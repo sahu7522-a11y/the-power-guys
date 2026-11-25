@@ -11,15 +11,15 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Dancing+Script:wght@600;700&family=Poppins:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'Noto Sans Devanagari', 'Arial', 'sans-serif'],
-            brand: ['Cinzel', 'Inter', 'serif'],
+            sans: ['Poppins', 'Noto Sans Devanagari', 'sans-serif'],
+            brand: ['Cinzel', 'Poppins', 'Noto Sans Devanagari', 'serif'],
           }
         }
       }
@@ -28,7 +28,7 @@
 
   <style>
     html, body {
-      font-family: 'Inter', 'Noto Sans Devanagari', Arial, sans-serif;
+      font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
       background: linear-gradient(180deg, #e5ecf6 0%, #f1f5f9 45%, #e2e8f0 100%);
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
@@ -36,12 +36,102 @@
     }
 
     .brand-title-pro {
-      font-family: 'Cinzel', 'Inter', serif;
+      font-family: 'Cinzel', 'Poppins', 'Noto Sans Devanagari', serif;
       background: linear-gradient(180deg, #fffbeb 0%, #fde68a 45%, #f59e0b 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       text-shadow: 0 2px 10px rgba(245, 158, 11, 0.25);
       letter-spacing: 0.05em;
+    }
+
+    .print-brand-heading {
+      font-family: 'Cinzel', 'Poppins', 'Noto Sans Devanagari', serif;
+      letter-spacing: 0.04em;
+    }
+
+    .print-doc-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .print-doc-table th,
+    .print-doc-table td {
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      vertical-align: middle;
+    }
+
+    .print-no-break,
+    .print-doc-table tr,
+    .print-upi-box,
+    .print-summary-box,
+    .print-footer-seal,
+    .tpg-seal-sign-wrap {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .tpg-seal-sign-wrap {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: nowrap;
+      max-width: 100%;
+    }
+
+    .tpg-rubber-stamp {
+      width: 94px;
+      height: 94px;
+      flex-shrink: 0;
+      transform: rotate(-9deg);
+      opacity: 0.92;
+      filter: contrast(1.06);
+    }
+
+    .tpg-sign-zone {
+      min-width: 148px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .tpg-handwritten-sig {
+      font-family: 'Dancing Script', 'Brush Script MT', 'Segoe Script', cursive;
+      color: #0b2254;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      transform: rotate(-4deg);
+      margin-bottom: -6px;
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 0 0.6px rgba(11, 34, 84, 0.45);
+      white-space: nowrap;
+    }
+
+    .tpg-sig-flourish {
+      width: 118px;
+      height: 12px;
+      margin-bottom: -3px;
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .tpg-sig-line {
+      width: 100%;
+      border-top: 1.5px solid #0c234b;
+      padding-top: 4px;
+      position: relative;
+      z-index: 1;
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -68,17 +158,24 @@
     @media print {
       @page {
         size: A4 portrait;
-        margin: 12mm;
+        margin: 10mm;
+      }
+
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        box-sizing: border-box !important;
       }
 
       html, body {
-        font-family: Arial, 'Noto Sans Devanagari', 'Inter', sans-serif !important;
+        font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif !important;
         background: #ffffff !important;
-        color: #000000 !important;
         margin: 0 !important;
         padding: 0 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        width: 100% !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
 
       #app-shell,
@@ -90,16 +187,75 @@
       body.print-material #print-material-doc {
         display: block !important;
         width: 100% !important;
+        overflow: visible !important;
       }
 
       body.print-bill #print-bill-doc {
         display: block !important;
         width: 100% !important;
+        overflow: visible !important;
       }
 
-      table { page-break-inside: auto; }
-      tr { page-break-inside: avoid; page-break-after: auto; }
-      thead { display: table-header-group; }
+      .overflow-x-auto,
+      .print-table-wrap {
+        overflow: visible !important;
+        overflow-x: visible !important;
+        max-width: 100% !important;
+      }
+
+      table,
+      .print-doc-table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+        page-break-inside: auto !important;
+      }
+
+      th, td {
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+        word-break: break-word !important;
+      }
+
+      thead {
+        display: table-header-group !important;
+      }
+
+      tr,
+      .print-no-break,
+      .print-upi-box,
+      .print-summary-box,
+      .print-footer-seal,
+      .tpg-seal-sign-wrap {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        page-break-after: auto !important;
+      }
+
+      .tpg-seal-sign-wrap {
+        display: inline-flex !important;
+        align-items: flex-end !important;
+        justify-content: flex-end !important;
+        gap: 14px !important;
+        flex-wrap: nowrap !important;
+      }
+
+      .tpg-rubber-stamp {
+        width: 96px !important;
+        height: 96px !important;
+        transform: rotate(-9deg) !important;
+        opacity: 0.92 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .tpg-handwritten-sig {
+        font-family: 'Dancing Script', 'Brush Script MT', 'Segoe Script', cursive !important;
+        color: #0b2254 !important;
+        font-size: 26px !important;
+      }
     }
   </style>
 </head>
@@ -205,7 +361,10 @@
             <div data-i18n="planner_title" class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">Smart Site Planner</div>
             <div data-i18n="planner_sub" class="text-[11px] text-blue-100">Auto-fill boxes &amp; wires by room or Smart AI</div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="openSiteReferenceModal()" data-i18n="btn_site_ref" class="px-2.5 py-2 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 text-sky-100 text-xs font-extrabold active:scale-95 transition">
+              Site Reference
+            </button>
             <button type="button" onclick="openRoomPlannerModal()" data-i18n="btn_room_planner" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-extrabold active:scale-95 transition">
               Room Planner
             </button>
@@ -254,19 +413,35 @@
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-blue-950/10 p-3.5 space-y-2.5">
-          <div class="relative">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              id="m-search"
-              type="text"
-              placeholder="Search item (2M, 3M, 6M, 12M, Pipe, Wire, MCB, Switch)..."
-              oninput="renderMaterials()"
-              class="w-full pl-9 pr-9 py-2.5 text-xs sm:text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f2957] focus:bg-white"
-            />
-            <button type="button" id="m-search-clear" onclick="clearMaterialSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 text-xs font-bold">✕</button>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 min-w-0">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                id="m-search"
+                type="text"
+                placeholder="Search item (2M, 3M, 6M, 12M, Pipe, Wire, MCB, Switch)..."
+                oninput="renderMaterials()"
+                class="w-full pl-9 pr-9 py-2.5 text-xs sm:text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f2957] focus:bg-white"
+              />
+              <button type="button" id="m-search-clear" onclick="clearMaterialSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 text-xs font-bold">✕</button>
+            </div>
+            <button
+              type="button"
+              id="btn-voice-add"
+              onclick="startVoiceSamanAdd()"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#0f2957] hover:bg-[#163a7a] active:scale-95 transition text-amber-300 border border-amber-400/40 text-xs font-extrabold shadow-xs"
+            >
+              <svg id="voice-mic-icon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
+              </svg>
+              <span id="btn-voice-label" data-i18n="btn_voice_add">Voice Add</span>
+            </button>
           </div>
+
+          <div id="m-voice-status" class="hidden rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2"></div>
 
           <div id="m-cat-bar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
         </div>
@@ -512,6 +687,16 @@
 
       <!-- TAB 3: CALCULATOR (6 TOOLS) -->
       <section id="tab-calculator" class="tab-panel hidden space-y-4">
+
+        <div class="bg-gradient-to-r from-[#0b1f44] to-[#163a7a] text-white rounded-2xl px-3.5 py-2.5 shadow-sm border border-amber-400/25 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div data-i18n="site_ref_banner_title" class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">Quick Site Reference Guide</div>
+            <div data-i18n="site_ref_banner_sub" class="text-[11px] text-blue-100 truncate">Heights, Wire Colors, Capacitors &amp; Safety</div>
+          </div>
+          <button type="button" onclick="openSiteReferenceModal()" data-i18n="btn_site_ref" class="shrink-0 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#091833] text-xs font-extrabold active:scale-95 transition">
+            Site Reference
+          </button>
+        </div>
 
         <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 bg-white p-1.5 rounded-2xl shadow-sm border border-blue-950/10">
           <button type="button" id="csub-load" onclick="switchCalcSub('load')" data-i18n="csub_load" class="py-2 px-1 text-[11px] font-bold rounded-xl transition">Load/MCB</button>
@@ -1080,6 +1265,10 @@ const KEYS = {
         nav_hisab: "Hisab",
         planner_title: "Smart Site Planner",
         planner_sub: "Auto-fill boxes & wires by room or Smart AI",
+        btn_site_ref: "Site Reference",
+        site_ref_banner_title: "Quick Site Reference Guide",
+        site_ref_banner_sub: "Heights, Wire Colors, Capacitors & Safety",
+        btn_voice_add: "Voice Add",
         btn_room_planner: "Room Planner",
         btn_smart_ai: "Smart AI Fill",
         mat_heading: "Customer Material List (Saman List)",
@@ -1179,6 +1368,10 @@ const KEYS = {
         nav_hisab: "हिसाब",
         planner_title: "स्मार्ट साइट प्लानर",
         planner_sub: "कमरे के हिसाब से बॉक्स और तार ऑटो भरें",
+        btn_site_ref: "साइट गाइड",
+        site_ref_banner_title: "क्विक साइट रेफरेंस गाइड",
+        site_ref_banner_sub: "पॉइंट ऊँचाई, वायर कलर, कैपेसिटर व सेफ्टी",
+        btn_voice_add: "बोलकर जोड़ें",
         btn_room_planner: "रूम प्लानर",
         btn_smart_ai: "स्मार्ट AI भरें",
         mat_heading: "ग्राहक सामान लिस्ट (Material List)",
@@ -1725,28 +1918,78 @@ const KEYS = {
       showToast(currentLang === "hi" ? "सेटिंग्स सेव हो गईं!" : "Settings saved!");
     }
 
+    let sealSvgSeq = 0;
+
     function buildSealAndSignHTML(s) {
+      const uid = "tpgseal_" + (++sealSvgSeq);
+      const bizUpper = (s.businessName || "THE POWER GUYS").toUpperCase();
+      const ownerName = s.owner || "Manish Sahu";
+
       const stampBlock = s.stampImg
-        ? `<img src="${esc(s.stampImg)}" alt="Seal" class="w-16 h-16 object-contain inline-block" />`
+        ? `<img src="${esc(s.stampImg)}" alt="Seal" class="w-24 h-24 object-contain inline-block shrink-0" style="transform:rotate(-8deg);" />`
         : s.autoStamp !== false
-        ? `<div class="inline-flex flex-col items-center justify-center w-20 h-20 rounded-full border-2 border-blue-900 text-blue-900 text-[8px] font-black uppercase text-center leading-tight p-1 rotate-[-8deg]">
-             <span>${esc(s.businessName)}</span>
-             <span class="border-y border-blue-900 my-0.5 px-1 text-[7px]">AUTHORIZED</span>
-             <span>SURAJPUR</span>
+        ? `<div class="tpg-rubber-stamp w-24 h-24 sm:w-[98px] sm:h-[98px] inline-flex items-center justify-center shrink-0" aria-label="Official Stamp">
+             <svg viewBox="0 0 200 200" width="96" height="96" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+               <defs>
+                 <path id="${uid}_top" d="M 32,100 A 68,68 0 1,1 168,100" fill="none" />
+                 <path id="${uid}_bot" d="M 22,100 A 78,78 0 0,0 178,100" fill="none" />
+                 <filter id="${uid}_ink" x="-8%" y="-8%" width="116%" height="116%">
+                   <feTurbulence type="fractalNoise" baseFrequency="0.68" numOctaves="2" seed="11" result="grain" />
+                   <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.45" xChannelSelector="R" yChannelSelector="G" />
+                 </filter>
+               </defs>
+               <g filter="url(#${uid}_ink)" fill="#0c234b" stroke="#0c234b">
+                 <!-- Soft ink pad wash -->
+                 <circle cx="100" cy="100" r="92" fill="#0c234b" fill-opacity="0.035" stroke="none" />
+                 <!-- Thick outer solid circular border -->
+                 <circle cx="100" cy="100" r="92" fill="none" stroke-width="4.6" />
+                 <!-- Fine inner accent circle -->
+                 <circle cx="100" cy="100" r="85" fill="none" stroke-width="1.2" stroke-opacity="0.85" />
+                 <!-- Inner dashed/dotted circular border -->
+                 <circle cx="100" cy="100" r="57" fill="none" stroke-width="2" stroke-dasharray="3.5 3.5" />
+                 <circle cx="100" cy="100" r="52.5" fill="none" stroke-width="0.9" stroke-opacity="0.65" />
+
+                 <!-- Curved top business name -->
+                 <text font-family="'Cinzel','Poppins',serif" font-size="13.2" font-weight="900" letter-spacing="1.4" fill="#0c234b" stroke="none">
+                   <textPath href="#${uid}_top" startOffset="50%" text-anchor="middle">${esc(bizUpper)}</textPath>
+                 </text>
+
+                 <!-- Curved bottom location -->
+                 <text font-family="'Poppins',sans-serif" font-size="11.6" font-weight="800" letter-spacing="1.2" fill="#0c234b" stroke="none">
+                   <textPath href="#${uid}_bot" startOffset="50%" text-anchor="middle">★ SURAJPUR (C.G.) ★</textPath>
+                 </text>
+
+                 <!-- Center authorization stripe banner -->
+                 <rect x="33" y="80" width="134" height="40" rx="4" fill="#f8fbff" fill-opacity="0.92" stroke="#0c234b" stroke-width="1.6" />
+                 <line x1="37" y1="83.5" x2="163" y2="83.5" stroke="#0c234b" stroke-width="0.8" stroke-opacity="0.7" />
+                 <line x1="37" y1="116.5" x2="163" y2="116.5" stroke="#0c234b" stroke-width="0.8" stroke-opacity="0.7" />
+
+                 <!-- Prominent center text -->
+                 <text x="100" y="97.5" text-anchor="middle" font-family="'Poppins',sans-serif" font-size="11" font-weight="900" letter-spacing="1.1" fill="#0c234b" stroke="none">★ AUTHORIZED ★</text>
+                 <text x="100" y="112" text-anchor="middle" font-family="'Cinzel','Poppins',serif" font-size="10.2" font-weight="800" letter-spacing="2.1" fill="#0c234b" stroke="none">SIGNATORY</text>
+               </g>
+             </svg>
            </div>`
         : "";
 
       const sigBlock = s.sigImg
-        ? `<img src="${esc(s.sigImg)}" alt="Signature" class="h-10 object-contain inline-block" />`
-        : `<div class="h-8"></div>`;
+        ? `<img src="${esc(s.sigImg)}" alt="Signature" class="h-11 max-w-[140px] object-contain inline-block -mb-1.5 relative z-10" />`
+        : `<div class="flex flex-col items-center justify-end">
+             <div class="tpg-handwritten-sig">${esc(ownerName)}</div>
+             <svg class="tpg-sig-flourish" viewBox="0 0 140 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+               <path d="M8 12 C 36 6, 86 4, 132 7 C 102 9, 64 11, 34 14" stroke="#0b2254" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.82" />
+             </svg>
+           </div>`;
 
       return `
-        <div class="flex items-end justify-end gap-3">
+        <div class="tpg-seal-sign-wrap print-footer-seal print-no-break" style="break-inside:avoid;page-break-inside:avoid;">
           ${stampBlock}
-          <div class="text-right">
+          <div class="tpg-sign-zone">
             ${sigBlock}
-            <div class="font-bold border-t border-black pt-0.5">${currentLang === "hi" ? "हस्ताक्षर" : "Authorized Sign"}: ${esc(s.owner)}</div>
-            <div class="text-[11px] text-slate-700">${esc(s.businessName)}</div>
+            <div class="tpg-sig-line">
+              <div class="text-[10.5px] font-bold text-[#0c234b] leading-tight">Authorized Sign: ${esc(ownerName)}</div>
+              <div class="text-[9.5px] font-semibold text-slate-600 leading-tight mt-0.5">${esc(s.businessName)}</div>
+            </div>
           </div>
         </div>
       `;
@@ -2100,6 +2343,489 @@ const KEYS = {
       closeModal();
     }
 
+    /* ==================== FEATURE 1: VOICE-TO-SAMAN LIST ==================== */
+    let activeVoiceRec = null;
+    let isVoiceListening = false;
+
+    function setVoiceStatus(msg, tone = "info", showFallbackBtn = false) {
+      const box = document.getElementById("m-voice-status");
+      if (!box) return;
+      if (!msg) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const toneMap = {
+        listening: "bg-amber-50 border border-amber-400 text-amber-950",
+        success: "bg-emerald-50 border border-emerald-300 text-emerald-900",
+        error: "bg-rose-50 border border-rose-300 text-rose-800",
+        info: "bg-blue-50 border border-blue-200 text-[#0f2957]"
+      };
+      box.className = `rounded-xl px-3 py-2 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 ${toneMap[tone] || toneMap.info}`;
+      const fallbackHtml = showFallbackBtn
+        ? `<button type="button" onclick="openVoiceQuickEntryModal()" class="px-2.5 py-1 rounded-lg bg-[#0f2957] text-amber-300 text-[11px] font-extrabold shrink-0">${currentLang === "hi" ? "कीबोर्ड माइक से जोड़ें" : "Quick Text / Mic"}</button>`
+        : `<button type="button" onclick="setVoiceStatus('')" class="text-slate-400 hover:text-slate-700 font-bold px-1 shrink-0" aria-label="Dismiss">✕</button>`;
+      box.innerHTML = `<span class="flex-1 min-w-0 leading-snug">${msg}</span>${fallbackHtml}`;
+      box.classList.remove("hidden");
+    }
+
+    function updateVoiceButtonState(listening) {
+      isVoiceListening = listening;
+      const btn = document.getElementById("btn-voice-add");
+      const lbl = document.getElementById("btn-voice-label");
+      const icon = document.getElementById("voice-mic-icon");
+      if (!btn || !lbl) return;
+      if (listening) {
+        btn.className = "shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 transition text-white border border-rose-300 text-xs font-extrabold shadow-xs animate-pulse";
+        lbl.textContent = currentLang === "hi" ? "सुन रहा है..." : "Listening...";
+        if (icon) icon.classList.add("text-amber-200");
+      } else {
+        btn.className = "shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#0f2957] hover:bg-[#163a7a] active:scale-95 transition text-amber-300 border border-amber-400/40 text-xs font-extrabold shadow-xs";
+        lbl.textContent = t("btn_voice_add");
+        if (icon) icon.classList.remove("text-amber-200");
+      }
+    }
+
+    function normalizeVoiceText(raw) {
+      let s = String(raw || "").trim();
+      const devDigits = "०१२३४५६७८९";
+      s = s.replace(/[०-९]/g, ch => String(devDigits.indexOf(ch)));
+      s = s.toLowerCase();
+
+      const wordMap = [
+        [/(^|\s)(डेढ़|dedh)(?=\s|$)/gi, "$11.5"],
+        [/(^|\s)(ढाई|dhai)(?=\s|$)/gi, "$12.5"],
+        [/(^|\s)(एक|ek|one)(?=\s|$)/gi, "$11"],
+        [/(^|\s)(दो|do|two)(?=\s|$)/gi, "$12"],
+        [/(^|\s)(तीन|teen|three)(?=\s|$)/gi, "$13"],
+        [/(^|\s)(चार|char|chaar|four)(?=\s|$)/gi, "$14"],
+        [/(^|\s)(पांच|पाँच|paanch|panch|five)(?=\s|$)/gi, "$15"],
+        [/(^|\s)(छह|छः|छ|chhe|che|six)(?=\s|$)/gi, "$16"],
+        [/(^|\s)(सात|saat|seven)(?=\s|$)/gi, "$17"],
+        [/(^|\s)(आठ|aath|eight)(?=\s|$)/gi, "$18"],
+        [/(^|\s)(नौ|nau|nine)(?=\s|$)/gi, "$19"],
+        [/(^|\s)(दस|das|ten)(?=\s|$)/gi, "$110"],
+        [/(^|\s)(बारह|barah|twelve)(?=\s|$)/gi, "$112"],
+        [/(^|\s)(पंद्रह|pandrah|fifteen)(?=\s|$)/gi, "$115"],
+        [/(^|\s)(बीस|bees|twenty)(?=\s|$)/gi, "$120"],
+        [/मॉड्यूल|माड्यूल|module|mod/gi, "m"],
+        [/एमएम|मिमी|millimeter/gi, "mm"],
+        [/एम्पीयर|ampere|amp/gi, "a"],
+        [/बॉक्स|बाक्स|बक्सा/gi, "box"],
+        [/प्लेट/gi, "plate"],
+        [/तार|वायर/gi, "wire"],
+        [/पाइप/gi, "pipe"],
+        [/बैंड|बेंड/gi, "bend"],
+        [/स्विच/gi, "switch"],
+        [/सॉकेट|साकेट/gi, "socket"],
+        [/होल्डर/gi, "holder"],
+        [/फैन|पंखा/gi, "fan"],
+        [/रेगुलेटर/gi, "regulator"],
+        [/टेप/gi, "tape"],
+        [/बेल/gi, "bell"],
+        [/एमसीबी/gi, "mcb"],
+        [/डीबी/gi, "db"],
+        [/जंक्शन/gi, "junction"],
+        [/कन्सील्ड|कंसील्ड/gi, "concealed"],
+        [/अर्थिंग|हरा/gi, "earthing"],
+        [/इन्वर्टर/gi, "inverter"],
+        [/कॉइल|बंडल|coil|bundle/gi, "coil"],
+        [/लेंथ|length/gi, "length"],
+        [/मीटर|mtr|meter/gi, "mtr"],
+        [/पीस|नग|pieces|piece|pcs|nos|no\./gi, "pcs"]
+      ];
+      wordMap.forEach(([re, rep]) => { s = s.replace(re, " " + rep + " "); });
+
+      s = s.replace(/(\d+(?:\.\d+)?)\s*(m|mm|a|w)\b/gi, "$1$2");
+      s = s.replace(/\s+/g, " ").trim();
+      return s;
+    }
+
+    function parseVoiceClause(clauseRaw) {
+      const norm = normalizeVoiceText(clauseRaw);
+      if (!norm) return null;
+
+      let qty = 1;
+      let cleaned = norm;
+
+      const qtyUnitMatch = cleaned.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*(pcs|coil|length|mtr|roll|box|set|kg)(?=\s|$)/i);
+      const trailingNumMatch = cleaned.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*$/);
+      const leadingNumMatch = cleaned.match(/^(\d+(?:\.\d+)?)\s+(?!(?:m|mm|a|w|way|sq)\b)/i);
+
+      if (trailingNumMatch) {
+        qty = Number(trailingNumMatch[1]) || 1;
+        cleaned = cleaned.slice(0, trailingNumMatch.index).trim();
+      } else if (qtyUnitMatch && !(qtyUnitMatch[2] === "box" && /\b\d+m\b/i.test(cleaned))) {
+        qty = Number(qtyUnitMatch[1]) || 1;
+        cleaned = (cleaned.slice(0, qtyUnitMatch.index) + " " + cleaned.slice(qtyUnitMatch.index + qtyUnitMatch[0].length)).trim();
+      } else if (leadingNumMatch) {
+        qty = Number(leadingNumMatch[1]) || 1;
+        cleaned = cleaned.slice(leadingNumMatch[0].length).trim();
+      }
+
+      cleaned = cleaned.replace(/\b(pcs|add|jodo|jod|do|de|chahiye|laga)\b/gi, " ").replace(/\s+/g, " ").trim();
+      if (!cleaned) cleaned = clauseRaw.trim();
+
+      const tokens = cleaned.split(/\s+/).filter(Boolean);
+      const specTokens = tokens.filter(tk => /^\d+(?:\.\d+)?(?:m|mm|a|way)$/i.test(tk));
+
+      let bestItem = null;
+      let bestScore = 0;
+
+      materialItems.forEach(item => {
+        const hay = normalizeVoiceText(item.name + " " + (item.nameHi || ""));
+        let score = 0;
+
+        if (specTokens.length) {
+          let allSpecsHit = true;
+          specTokens.forEach(st => {
+            const stPlain = st.replace(/mm$/i, "");
+            const hit = new RegExp(`(?:^|[^0-9a-z])${st.replace(".", "\\.")}(?:[^0-9a-z]|$)`, "i").test(hay)
+              || (/mm$/i.test(st) && new RegExp(`(?:^|[^0-9])${stPlain.replace(".", "\\.")}\\s*(?:sq\\s*mm|mm)`, "i").test(hay));
+            if (hit) score += 6;
+            else allSpecsHit = false;
+          });
+          if (!allSpecsHit) score -= 5;
+        }
+
+        tokens.forEach(tk => {
+          if (tk.length < 2) return;
+          if (hay.includes(tk)) score += (tk === "wire" || tk === "box" || tk === "plate" || tk === "pipe" || tk === "switch" || tk === "socket" || tk === "mcb" || tk === "fan" || tk === "bend" || tk === "regulator" || tk === "holder" || tk === "tape" || tk === "db") ? 4 : 2;
+        });
+
+        if (tokens.includes("box") && hay.includes("plate") && !tokens.includes("plate")) score -= 3;
+        if (tokens.includes("plate") && hay.includes("box") && !tokens.includes("box")) score -= 3;
+        if (tokens.includes("wire") && hay.includes("pipe")) score -= 3;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestItem = item;
+        }
+      });
+
+      const minThreshold = specTokens.length ? 7 : 5;
+      if (bestItem && bestScore >= minThreshold) {
+        bestItem.qty = (Number(bestItem.qty) || 0) + qty;
+        return { matched: true, item: bestItem, addedQty: qty };
+      }
+
+      const cleanTitle = clauseRaw.replace(/\s+\d+(?:\.\d+)?\s*(?:pcs|piece|pieces|नग|पीस)?\s*$/i, "").trim() || clauseRaw.trim();
+      let inferredUnit = "Pcs";
+      if (/wire|तार|coil|कॉइल/i.test(clauseRaw)) inferredUnit = "Coil";
+      else if (/pipe|पाइप|length/i.test(clauseRaw)) inferredUnit = "Length";
+      else if (/cable|केबल|mtr|meter|मीटर/i.test(clauseRaw)) inferredUnit = "Mtr";
+      else if (/tape|टेप|roll/i.test(clauseRaw)) inferredUnit = "Roll";
+
+      const newItem = {
+        id: "voice_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        cat: "Custom Items",
+        name: cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1),
+        nameHi: cleanTitle,
+        unit: inferredUnit,
+        qty: qty,
+        brand: "",
+        custom: true
+      };
+      materialItems.push(newItem);
+      return { matched: false, item: newItem, addedQty: qty };
+    }
+
+    function applyVoiceSamanTranscript(transcript) {
+      const raw = String(transcript || "").trim();
+      if (!raw) {
+        setVoiceStatus(currentLang === "hi" ? "कुछ सुनाई नहीं दिया, कृपया फिर से बोलें।" : "Nothing heard. Please try speaking again.", "error");
+        return;
+      }
+
+      const clauses = raw.split(/\s*(?:,|;|\band\b|\baur\b|और)\s*/i).map(x => x.trim()).filter(Boolean);
+      const summaries = [];
+
+      clauses.forEach(cl => {
+        const res = parseVoiceClause(cl);
+        if (!res) return;
+        const label = displayItemName(res.item);
+        const unitLbl = displayUnit(res.item.unit);
+        if (res.matched) {
+          summaries.push(`${esc(label)} (+${res.addedQty} → <strong>${res.item.qty} ${esc(unitLbl)}</strong>)`);
+        } else {
+          summaries.push(`${currentLang === "hi" ? "नया सामान" : "Added"}: ${esc(label)} (<strong>${res.item.qty} ${esc(unitLbl)}</strong>)`);
+        }
+      });
+
+      if (!summaries.length) {
+        setVoiceStatus(currentLang === "hi" ? `समझ नहीं आया: "${esc(raw)}"` : `Could not parse: "${esc(raw)}"`, "error");
+        return;
+      }
+
+      setStore(KEYS.materialItems, materialItems);
+      renderMaterials();
+      setVoiceStatus(`✓ "${esc(raw)}" → ${summaries.join(" • ")}`, "success");
+      showToast(currentLang === "hi" ? "वॉइस से सामान जुड़ गया!" : "Voice item added to Saman List!");
+    }
+
+    window.onAndroidVoiceResult = function(text) {
+      updateVoiceButtonState(false);
+      applyVoiceSamanTranscript(text);
+    };
+
+    window.onAndroidVoiceError = function(msg) {
+      updateVoiceButtonState(false);
+      setVoiceStatus(esc(msg || (currentLang === "hi" ? "वॉइस इनपुट रद्द हुआ" : "Voice input cancelled")), "error", true);
+    };
+
+    function openVoiceQuickEntryModal() {
+      const hi = currentLang === "hi";
+      openModal(hi ? "बोलकर / टाइप करके सामान जोड़ें" : "Quick Voice / Text Saman Add", `
+        <div class="space-y-3 text-xs">
+          <p class="text-slate-600 leading-relaxed">
+            ${hi
+              ? 'अपने कीबोर्ड का माइक (🎤) दबाकर बोलें या सीधे लिखें — जैसे: <strong>2M box 4, 1.5mm wire 3, 6A switch 10</strong>'
+              : 'Tap your keyboard mic (🎤) or type items directly — e.g. <strong>2M box 4, 1.5mm wire 3, 6A switch 10</strong>'}
+          </p>
+          <input id="vq-input" type="text" placeholder="${hi ? "जैसे: 2M box 4, 1.5mm wire 3" : "e.g. 2M box 4, 1.5mm wire 3"}" class="w-full px-3 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f2957]" />
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Cancel</button>
+            <button type="button" onclick="submitVoiceQuickEntry()" class="flex-1 py-2.5 rounded-xl bg-[#0f2957] text-amber-300 font-extrabold text-sm">${hi ? "लिस्ट में जोड़ें" : "Add to List"}</button>
+          </div>
+        </div>
+      `);
+      setTimeout(() => document.getElementById("vq-input")?.focus(), 80);
+    }
+
+    function submitVoiceQuickEntry() {
+      const val = (document.getElementById("vq-input")?.value || "").trim();
+      if (!val) return showToast(currentLang === "hi" ? "सामान का नाम लिखें" : "Enter item text first", "error");
+      closeModal();
+      applyVoiceSamanTranscript(val);
+    }
+
+    function startVoiceSamanAdd() {
+      const hi = currentLang === "hi";
+      if (isVoiceListening && activeVoiceRec) {
+        try { activeVoiceRec.stop(); } catch (e) {}
+        updateVoiceButtonState(false);
+        return;
+      }
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.startVoiceInput === "function") {
+        updateVoiceButtonState(true);
+        setVoiceStatus(hi ? '🎙️ बोलिए... जैसे "2M box 4" या "1.5mm wire 3"' : '🎙️ Speak now... e.g. "2M box 4" or "1.5mm wire 3"', "listening");
+        window.AndroidBridge.startVoiceInput(hi ? "hi-IN" : "en-IN");
+        return;
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        const msg = hi
+          ? "इस ब्राउज़र/WebView में माइक (Web Speech API) सपोर्ट नहीं है। आप कीबोर्ड माइक या Chrome का उपयोग कर सकते हैं।"
+          : "Mic / Web Speech API is not supported in this browser/WebView. Use Chrome or tap Quick Text / Mic.";
+        setVoiceStatus(msg, "error", true);
+        showToast(hi ? "माइक सपोर्ट उपलब्ध नहीं है" : "Voice recognition not supported here", "error");
+        return;
+      }
+
+      try {
+        const rec = new SpeechRec();
+        activeVoiceRec = rec;
+        rec.lang = hi ? "hi-IN" : "en-IN";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = () => {
+          updateVoiceButtonState(true);
+          setVoiceStatus(hi ? '🎙️ सुन रहा हूँ... बोलिए जैसे "2M box 4" या "1.5mm wire 3"' : '🎙️ Listening... say e.g. "2M box 4" or "1.5mm wire 3"', "listening");
+        };
+
+        rec.onresult = (event) => {
+          const transcript = event.results?.[0]?.[0]?.transcript || "";
+          updateVoiceButtonState(false);
+          applyVoiceSamanTranscript(transcript);
+        };
+
+        rec.onerror = (event) => {
+          updateVoiceButtonState(false);
+          const errCode = event?.error || "error";
+          const friendly = errCode === "not-allowed" || errCode === "service-not-allowed"
+            ? (hi ? "माइक की अनुमति (Permission) बंद है। कृपया Mic permission ऑन करें।" : "Microphone permission denied. Please allow mic access or use Quick Text.")
+            : errCode === "no-speech"
+            ? (hi ? "कोई आवाज़ सुनाई नहीं दी। फिर से माइक दबाकर बोलें।" : "No speech detected. Tap Voice Add and try again.")
+            : (hi ? "वॉइस पहचान में समस्या आई (" + errCode + ")। कीबोर्ड माइक का उपयोग करें।" : "Voice recognition unavailable (" + errCode + "). You can use Quick Text / Mic.");
+          setVoiceStatus(friendly, "error", true);
+        };
+
+        rec.onend = () => {
+          updateVoiceButtonState(false);
+          activeVoiceRec = null;
+        };
+
+        rec.start();
+      } catch (e) {
+        updateVoiceButtonState(false);
+        setVoiceStatus(hi ? "माइक शुरू नहीं हो सका। कृपया कीबोर्ड माइक से जोड़ें।" : "Could not start microphone. Use Quick Text / Mic.", "error", true);
+      }
+    }
+
+    /* ==================== FEATURE 2: QUICK SITE REFERENCE GUIDE ==================== */
+    let activeSiteRefTab = "heights";
+
+    function openSiteReferenceModal(initialTab = "heights") {
+      activeSiteRefTab = initialTab || "heights";
+      const hi = currentLang === "hi";
+      openModal(hi ? "क्विक साइट रेफरेंस गाइड" : "Quick Site Reference Guide", `
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+            <button type="button" id="sr-tab-heights" onclick="renderSiteRefSection('heights')" class="py-1.5 px-1 rounded-lg font-extrabold text-[11px] transition">${hi ? "ऊँचाई" : "Heights"}</button>
+            <button type="button" id="sr-tab-colors" onclick="renderSiteRefSection('colors')" class="py-1.5 px-1 rounded-lg font-extrabold text-[11px] transition">${hi ? "वायर कलर" : "Wire Color"}</button>
+            <button type="button" id="sr-tab-caps" onclick="renderSiteRefSection('caps')" class="py-1.5 px-1 rounded-lg font-extrabold text-[11px] transition">${hi ? "कैपेसिटर" : "Capacitor"}</button>
+            <button type="button" id="sr-tab-safety" onclick="renderSiteRefSection('safety')" class="py-1.5 px-1 rounded-lg font-extrabold text-[11px] transition">${hi ? "सेफ्टी" : "Safety"}</button>
+          </div>
+          <div id="sr-content" class="space-y-2.5"></div>
+          <button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-[#0f2957] text-amber-300 font-extrabold text-xs">${hi ? "बंद करें" : "Close Guide"}</button>
+        </div>
+      `);
+      renderSiteRefSection(activeSiteRefTab);
+    }
+
+    function renderSiteRefSection(tab) {
+      activeSiteRefTab = tab;
+      const hi = currentLang === "hi";
+      ["heights", "colors", "caps", "safety"].forEach(k => {
+        const btn = document.getElementById("sr-tab-" + k);
+        if (!btn) return;
+        btn.className = k === tab
+          ? "py-1.5 px-1 rounded-lg font-extrabold text-[11px] bg-[#0f2957] text-amber-300 shadow-xs transition"
+          : "py-1.5 px-1 rounded-lg font-bold text-[11px] text-slate-600 hover:bg-white transition";
+      });
+
+      const box = document.getElementById("sr-content");
+      if (!box) return;
+
+      if (tab === "heights") {
+        const rows = [
+          [hi ? "मेन MCB DB बॉक्स" : "Main MCB DB Box", "5.0 – 5.5 ft", "1500 – 1650 mm"],
+          [hi ? "रूम मेन स्विचबोर्ड (Entry)" : "Room Switchboard (Entry)", "4.0 – 4.5 ft", "1200 – 1350 mm"],
+          [hi ? "बेड साइड बोर्ड / चार्जर" : "Bed Side Board", "2.0 – 2.5 ft", "600 – 750 mm"],
+          [hi ? "किचन काउंटर पॉइंट" : "Kitchen Counter Point", "3.5 – 4.0 ft", "6–8\" above slab"],
+          [hi ? "टीवी / सेट-टॉप बॉक्स" : "TV / Set-Top Point", "3.5 – 4.5 ft", "1050 – 1350 mm"],
+          [hi ? "गीजर पॉइंट (16A बाथरूम)" : "Geyser Point (16A)", "6.5 – 7.0 ft", "1950 – 2100 mm"],
+          [hi ? "स्प्लिट AC पॉइंट (20A/25A)" : "Split AC Point (20A/25A)", "7.0 – 7.5 ft", "2100 – 2250 mm"],
+          [hi ? "एग्जॉस्ट फैन पॉइंट" : "Exhaust Fan Point", "7.5 – 8.0 ft", "2250 – 2400 mm"],
+          [hi ? "वॉल लाइट / मिरर लाइट" : "Wall / Mirror Light", "6.5 – 7.0 ft", "1950 – 2100 mm"],
+          [hi ? "फुट लैंप (Night Lamp)" : "Foot / Night Lamp", "1.0 – 1.25 ft", "300 – 380 mm"],
+          [hi ? "सीलिंग फैन बॉक्स" : "Ceiling Fan Box", hi ? "छत के सेंटर में" : "Slab Center", "Min 9.0 ft FFL"]
+        ];
+        box.innerHTML = `
+          <div class="text-[11px] font-bold text-[#0f2957] bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1.5">
+            ${hi ? "सभी ऊँचाई तैयार फर्श (FFL - Finished Floor Level) से मापी जाती है।" : "All heights are measured from Finished Floor Level (FFL)."}
+          </div>
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-[11px] border-collapse">
+              <thead>
+                <tr class="bg-[#0f2957] text-amber-300">
+                  <th class="px-2 py-1.5 text-left font-extrabold">${hi ? "पॉइंट / बोर्ड" : "Point / Board"}</th>
+                  <th class="px-2 py-1.5 text-center font-extrabold">${hi ? "फीट (ft)" : "Height (ft)"}</th>
+                  <th class="px-2 py-1.5 text-right font-extrabold">${hi ? "मिमी / नोट" : "mm / Note"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((r, i) => `
+                  <tr class="${i % 2 === 1 ? "bg-blue-50/60" : "bg-white"} border-t border-slate-200">
+                    <td class="px-2 py-1.5 font-bold text-slate-800">${r[0]}</td>
+                    <td class="px-2 py-1.5 text-center font-extrabold text-[#0f2957]">${r[1]}</td>
+                    <td class="px-2 py-1.5 text-right text-slate-600">${r[2]}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (tab === "colors") {
+        const colors = [
+          { swatch: "#dc2626", name: hi ? "लाल (Red)" : "Red", role: hi ? "मेन फेज (1-Phase Live / R-Phase)" : "Main Phase (1-Ph Live / R-Phase)" },
+          { swatch: "#eab308", name: hi ? "पीला (Yellow)" : "Yellow", role: hi ? "Y-Phase (3-Ph) या इन्वर्टर फेज लाइन" : "Y-Phase (3-Ph) or Inverter Phase" },
+          { swatch: "#2563eb", name: hi ? "नीला (Blue)" : "Blue", role: hi ? "B-Phase (3-Ph) या स्विच हाफ / 2-वे वायर" : "B-Phase (3-Ph) or Switch Half / 2-Way" },
+          { swatch: "#111827", name: hi ? "काला (Black)" : "Black", role: hi ? "न्यूट्रल तार (Neutral Return)" : "Neutral Wire (Return Path)" },
+          { swatch: "#16a34a", name: hi ? "हरा (Green)" : "Green", role: hi ? "बॉडी अर्थिंग (Earthing / PE)" : "Protective Earthing (PE)" },
+          { swatch: "#94a3b8", name: hi ? "सफेद / ग्रे (White/Grey)" : "White / Grey", role: hi ? "इन्वर्टर / 2-वे स्ट्रैपर / कंट्रोल वायर" : "Inverter / 2-Way Strapper / Control" }
+        ];
+        box.innerHTML = `
+          <div class="space-y-1.5">
+            ${colors.map(c => `
+              <div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="w-5 h-5 rounded-full border border-black/20 shrink-0" style="background:${c.swatch};"></span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-slate-900">${c.name}</div>
+                  <div class="text-[11px] text-slate-600">${c.role}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-[#0f2957] space-y-1">
+            <div class="font-extrabold">${hi ? "स्टैंडर्ड कॉपर वायर साइज:" : "Standard Copper Wire Sizes:"}</div>
+            <div>• <strong>1.0 / 1.5 mm²:</strong> ${hi ? "लाइट, फैन, इन्वर्टर व अर्थिंग" : "Lights, Fans, Inverter & Earthing"}</div>
+            <div>• <strong>2.5 mm²:</strong> ${hi ? "रूम सर्किट व 6A/16A सॉकेट" : "Room Circuit & Power Sockets"}</div>
+            <div>• <strong>4.0 / 6.0 mm²:</strong> ${hi ? "AC, गीजर, मेन लाइन व सब-मेन" : "AC, Geyser, Main Incomer & Sub-Main"}</div>
+          </div>
+        `;
+      } else if (tab === "caps") {
+        const caps = [
+          [hi ? "सीलिंग फैन (1200mm)" : "Ceiling Fan (1200mm)", "2.25 – 2.50 µF", hi ? "पुरानी वाइंडिंग: 3.15 µF" : "Old winding: 3.15 µF"],
+          [hi ? "हाई-स्पीड / एग्जॉस्ट / टेबल फैन" : "Exhaust / Table / Wall Fan", "1.50 – 2.50 µF", "440V AC MPP"],
+          [hi ? "कूलर पंप मोटर" : "Cooler Water Pump", "2.00 – 2.50 µF", "440V AC"],
+          [hi ? "डेजर्ट कूलर फैन मोटर" : "Desert Cooler Fan Motor", "4.0 – 6.0 µF", hi ? "110W–180W मोटर" : "Heavy cooler motor"],
+          [hi ? "0.5 HP मोटर (1-Phase)" : "0.5 HP Motor (1-Ph)", "10 – 15 µF", hi ? "सबमर्सिबल: 36 µF" : "Submersible: 36 µF"],
+          [hi ? "1.0 HP मोटर (1-Phase)" : "1.0 HP Motor (1-Ph)", "15 – 25 µF", hi ? "सबमर्सिबल: 50–72 µF" : "Submersible: 50–72 µF"],
+          [hi ? "1.5 HP सबमर्सिबल (1-Ph)" : "1.5 HP Submersible (1-Ph)", "72 – 100 µF", hi ? "रन / स्टार्ट सेट" : "Run / Start+Run"],
+          [hi ? "2.0 HP सबमर्सिबल (1-Ph)" : "2.0 HP Submersible (1-Ph)", "100 – 120 µF", "440V AC Oil/MPP"]
+        ];
+        box.innerHTML = `
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-[11px] border-collapse">
+              <thead>
+                <tr class="bg-[#0f2957] text-amber-300">
+                  <th class="px-2 py-1.5 text-left font-extrabold">${hi ? "उपकरण / मोटर" : "Appliance / Motor"}</th>
+                  <th class="px-2 py-1.5 text-center font-extrabold">${hi ? "कैपेसिटर (µF)" : "Capacitor"}</th>
+                  <th class="px-2 py-1.5 text-right font-extrabold">${hi ? "नोट" : "Note"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${caps.map((r, i) => `
+                  <tr class="${i % 2 === 1 ? "bg-blue-50/60" : "bg-white"} border-t border-slate-200">
+                    <td class="px-2 py-1.5 font-bold text-slate-800">${r[0]}</td>
+                    <td class="px-2 py-1.5 text-center font-extrabold text-emerald-700">${r[1]}</td>
+                    <td class="px-2 py-1.5 text-right text-slate-600">${r[2]}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1.5">
+            ${hi ? "टिप: हमेशा 440V AC रेटेड कैपेसिटर ही लगाएं; ज्यादा µF लगाने से पंखे/मोटर की कॉइल गर्म होकर जल सकती है।" : "Tip: Always use 440V AC rated capacitors; oversized µF causes winding overheating."}
+          </div>
+        `;
+      } else {
+        const notes = hi ? [
+          ["MCB बार-बार ट्रिप होना", "शॉर्ट-सर्किट (Phase–Neutral टच) या ओवरलोड चेक करें। सभी प्लग निकालकर एक-एक सर्किट ऑन करें।"],
+          ["RCCB / ELCB ट्रिप होना", "अर्थ लीकेज (>30mA), गीजर/मोटर में नमी, या कहीं न्यूट्रल और अर्थ का आपस में जुड़ना चेक करें।"],
+          ["पंखा धीमा / मोटर गुनगुनाना", "कैपेसिटर फूला/कमज़ोर होना, लो वोल्टेज (<190V), या बेयरिंग जाम होना मुख्य कारण हैं।"],
+          ["अर्थिंग व करंट चेक", "Neutral–Earth वोल्टेज 2V–3V से कम होना चाहिए; Phase–Earth लगभग 230V (Phase–Neutral के बराबर) हो।"],
+          ["जरूरी सेफ्टी नियम", "काम शुरू करने से पहले मेन आइसोलेटर बंद करें, टेस्टर/मल्टीमीटर से सप्लाई चेक करें, सभी MCB व स्विच के स्क्रू मजबूती से कसें।"]
+        ] : [
+          ["MCB Trips Instantly", "Indicates short-circuit (Phase–Neutral fault) or overload. Unplug appliances and isolate circuits one by one."],
+          ["RCCB / ELCB Tripping", "Indicates earth leakage (>30mA), damp concealed/geyser box, or Neutral accidentally touching Earth anywhere."],
+          ["Slow Fan / Motor Humming", "Check for weak/bulged capacitor, low supply voltage (<190V), loose neutral, or seized shaft bearing."],
+          ["Earthing Health Check", "Neutral–Earth should read < 2–3V AC; Phase–Earth should match Phase–Neutral (~230V AC)."],
+          ["Mandatory Site Safety", "Switch OFF main isolator first, test dead before touch, tighten every MCB/DB terminal screw firmly (loose contacts cause heat & fire), never bypass RCCB or earthing."]
+        ];
+        box.innerHTML = notes.map(n => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 border-l-4 border-l-amber-500 space-y-0.5">
+            <div class="font-extrabold text-[#0f2957]">⚡ ${n[0]}</div>
+            <div class="text-[11px] text-slate-700 leading-relaxed">${n[1]}</div>
+          </div>
+        `).join("");
+      }
+    }
+
     function openRoomPlannerModal() {
       openModal(currentLang === "hi" ? "रूम स्विचबोर्ड प्लानर" : "Room Switchboard Planner", `
         <div class="space-y-3 text-xs">
@@ -2213,66 +2939,89 @@ const KEYS = {
       const hi = currentLang === "hi";
 
       const rowsHtml = selected.length
-        ? selected.map((it, idx) => `
-            <tr>
-              <td class="border border-black px-2 py-1.5 text-center font-semibold">${idx + 1}</td>
-              <td class="border border-black px-2.5 py-1.5 font-semibold">${esc(displayItemName(it))}</td>
-              <td class="border border-black px-2 py-1.5 text-slate-800">${esc(it.brand || "—")}</td>
-              <td class="border border-black px-2 py-1.5 text-center font-extrabold">${it.qty}</td>
-              <td class="border border-black px-2 py-1.5 text-center">${esc(displayUnit(it.unit))}</td>
-              <td class="border border-black px-2 py-1.5 text-center">☐</td>
+        ? selected.map((it, idx) => {
+            const zebraBg = idx % 2 === 1 ? "background-color:#eef5ff;" : "background-color:#ffffff;";
+            return `
+            <tr style="${zebraBg}break-inside:avoid;page-break-inside:avoid;">
+              <td class="border border-[#cbd5e1] px-1.5 py-2 text-center font-bold text-[#0c234b]">${idx + 1}</td>
+              <td class="border border-[#cbd5e1] px-2 py-2 font-semibold text-[#0f172a]">${esc(displayItemName(it))}</td>
+              <td class="border border-[#cbd5e1] px-2 py-2 text-[#334155]">${esc(it.brand || "—")}</td>
+              <td class="border border-[#cbd5e1] px-1.5 py-2 text-center font-extrabold text-[#071226]">${it.qty}</td>
+              <td class="border border-[#cbd5e1] px-1.5 py-2 text-center font-medium text-[#1e3a8a]">${esc(displayUnit(it.unit))}</td>
+              <td class="border border-[#cbd5e1] px-1.5 py-2 text-center text-[#0c234b]">☐</td>
             </tr>
-          `).join("")
-        : `<tr><td colspan="6" class="border border-black px-3 py-6 text-center text-slate-500">${hi ? "अभी कोई सामान नहीं चुना गया है" : "No items selected yet."}</td></tr>`;
+          `;
+          }).join("")
+        : `<tr style="background-color:#ffffff;break-inside:avoid;page-break-inside:avoid;"><td colspan="6" class="border border-[#cbd5e1] px-3 py-6 text-center text-slate-500">${hi ? "अभी कोई सामान नहीं चुना गया है" : "No items selected yet."}</td></tr>`;
 
       return `
-        <div class="font-sans text-black">
-          <div class="border-b-2 border-black pb-3 mb-3 flex flex-wrap justify-between items-start gap-2">
-            <div class="flex items-center gap-2.5">
-              ${s.logoImg ? `<img src="${esc(s.logoImg)}" class="w-12 h-12 rounded-lg object-cover border border-black" />` : ""}
-              <div>
-                <div class="text-xl sm:text-2xl font-black uppercase tracking-tight leading-none">${esc(s.businessName)}</div>
-                <div class="text-xs sm:text-sm font-bold mt-1">${esc(s.tagline)}</div>
-                <div class="text-xs mt-0.5">${esc(s.address)}</div>
+        <div class="font-sans text-[#0f172a]" style="width:100%;overflow:visible;">
+          <!-- COLORFUL NAVY & GOLD LETTERHEAD -->
+          <div class="print-no-break rounded-xl overflow-hidden mb-3 shadow-sm" style="background:linear-gradient(135deg,#071226 0%,#0c234b 55%,#123168 100%);border-bottom:4px solid #f59e0b;break-inside:avoid;page-break-inside:avoid;">
+            <div class="px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${s.logoImg ? `<img src="${esc(s.logoImg)}" class="w-12 h-12 rounded-xl object-cover border-2 border-[#f59e0b] shrink-0 bg-white" />` : `<div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-black text-lg" style="background:linear-gradient(135deg,#fde68a 0%,#f59e0b 100%);color:#071226;">⚡</div>`}
+                <div class="min-w-0">
+                  <div class="print-brand-heading text-xl sm:text-2xl font-black uppercase leading-tight" style="color:#fde68a;">${esc(s.businessName)}</div>
+                  <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider mt-0.5" style="color:#f59e0b;">${esc(s.tagline)}</div>
+                  <div class="text-[11px] mt-0.5" style="color:#e2e8f0;">${esc(s.address)}</div>
+                </div>
+              </div>
+              <div class="text-left sm:text-right shrink-0">
+                <div class="inline-block px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider mb-1.5" style="background:linear-gradient(135deg,#fde68a 0%,#f59e0b 100%);color:#071226;">
+                  ${hi ? "सामान लिस्ट" : "MATERIAL LIST"}
+                </div>
+                <div class="text-xs font-extrabold" style="color:#ffffff;">Mob: ${esc(phoneStr)}</div>
+                <div class="text-[11px] mt-0.5" style="color:#fde68a;">${hi ? "तारीख" : "Date"}: <strong style="color:#ffffff;">${formatDateIN(meta.custDate)}</strong></div>
               </div>
             </div>
-            <div class="text-left sm:text-right">
-              <div class="text-xs sm:text-sm font-extrabold">Mob: ${esc(phoneStr)}</div>
-              <div class="text-xs mt-1">${hi ? "तारीख" : "Date"}: <strong>${formatDateIN(meta.custDate)}</strong></div>
-            </div>
           </div>
 
-          <div class="bg-slate-100 border border-black text-center py-1.5 px-2 mb-3">
-            <div class="text-xs sm:text-sm font-extrabold tracking-wider uppercase">${hi ? "इलेक्ट्रिकल सामान लिस्ट (SAMAN LIST)" : "ELECTRICAL MATERIAL LIST (SAMAN LIST)"}</div>
+          <!-- DOCUMENT TITLE BAR -->
+          <div class="print-no-break rounded-lg text-center py-1.5 px-3 mb-3" style="background:linear-gradient(90deg,#fef3c7 0%,#fde68a 50%,#fef3c7 100%);border:1.5px solid #f59e0b;break-inside:avoid;page-break-inside:avoid;">
+            <div class="text-xs sm:text-sm font-black tracking-wider uppercase" style="color:#071226;">${hi ? "इलेक्ट्रिकल सामान लिस्ट (SAMAN LIST)" : "ELECTRICAL MATERIAL LIST (SAMAN LIST)"}</div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs mb-3 border border-black p-2.5">
-            <div><strong>${hi ? "ग्राहक का नाम" : "Customer Name"}:</strong> ${esc(meta.custName || "______________________")}</div>
-            <div><strong>${hi ? "मोबाइल" : "Phone"}:</strong> ${esc(meta.custPhone || "—")}</div>
-            <div><strong>${hi ? "साइट / गाँव" : "Site / Village"}:</strong> ${esc(meta.custSite || "______________________")}</div>
-            ${meta.defaultBrand ? `<div><strong>${hi ? "ब्रांड / नोट" : "Brand / Note"}:</strong> ${esc(meta.defaultBrand)}</div>` : ""}
+          <!-- CUSTOMER DETAILS CARD -->
+          <div class="print-no-break grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs mb-3 rounded-lg p-2.5" style="background-color:#f0f6ff;border:1px solid #bfdbfe;border-left:4px solid #123168;break-inside:avoid;page-break-inside:avoid;">
+            <div><strong style="color:#0c234b;">${hi ? "ग्राहक का नाम" : "Customer Name"}:</strong> ${esc(meta.custName || "______________________")}</div>
+            <div><strong style="color:#0c234b;">${hi ? "मोबाइल" : "Phone"}:</strong> ${esc(meta.custPhone || "—")}</div>
+            <div><strong style="color:#0c234b;">${hi ? "साइट / गाँव" : "Site / Village"}:</strong> ${esc(meta.custSite || "______________________")}</div>
+            ${meta.defaultBrand ? `<div><strong style="color:#0c234b;">${hi ? "ब्रांड / नोट" : "Brand / Note"}:</strong> ${esc(meta.defaultBrand)}</div>` : ""}
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs border-collapse border border-black mb-4">
+          <!-- FIXED-LAYOUT NO-CUT TABLE -->
+          <div class="print-table-wrap mb-4" style="width:100%;overflow:visible;">
+            <table class="print-doc-table text-xs" style="width:100%;table-layout:fixed;border-collapse:collapse;word-wrap:break-word;overflow-wrap:break-word;">
+              <colgroup>
+                <col style="width:7%;" />
+                <col style="width:41%;" />
+                <col style="width:23%;" />
+                <col style="width:10%;" />
+                <col style="width:12%;" />
+                <col style="width:7%;" />
+              </colgroup>
               <thead>
-                <tr class="bg-slate-200 text-black">
-                  <th class="border border-black px-2 py-1.5 text-center w-10">${hi ? "क्र." : "Sr."}</th>
-                  <th class="border border-black px-2.5 py-1.5 text-left">${hi ? "सामान का नाम" : "Material / Item Name"}</th>
-                  <th class="border border-black px-2 py-1.5 text-left w-28">${hi ? "ब्रांड / नोट" : "Brand / Note"}</th>
-                  <th class="border border-black px-2 py-1.5 text-center w-14">${hi ? "मात्रा" : "Qty"}</th>
-                  <th class="border border-black px-2 py-1.5 text-center w-16">${hi ? "इकाई" : "Unit"}</th>
-                  <th class="border border-black px-2 py-1.5 text-center w-10">✓</th>
+                <tr style="background:linear-gradient(90deg,#071226 0%,#123168 100%);color:#fde68a;">
+                  <th class="border border-[#0c234b] px-1.5 py-2 text-center font-extrabold" style="color:#fde68a;">${hi ? "क्र." : "Sr."}</th>
+                  <th class="border border-[#0c234b] px-2 py-2 text-left font-extrabold" style="color:#ffffff;">${hi ? "सामान का नाम" : "Material / Item Name"}</th>
+                  <th class="border border-[#0c234b] px-2 py-2 text-left font-extrabold" style="color:#fde68a;">${hi ? "ब्रांड / नोट" : "Brand / Note"}</th>
+                  <th class="border border-[#0c234b] px-1.5 py-2 text-center font-extrabold" style="color:#ffffff;">${hi ? "मात्रा" : "Qty"}</th>
+                  <th class="border border-[#0c234b] px-1.5 py-2 text-center font-extrabold" style="color:#fde68a;">${hi ? "इकाई" : "Unit"}</th>
+                  <th class="border border-[#0c234b] px-1.5 py-2 text-center font-extrabold" style="color:#ffffff;">✓</th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
             </table>
           </div>
 
-          <div class="flex flex-wrap justify-between items-end gap-4 pt-3 border-t border-black text-xs">
-            <div>
-              <div><strong>${hi ? "कुल सामान" : "Total Items"}:</strong> ${selected.length}</div>
-              <div class="text-[11px] text-slate-700 mt-0.5">${hi ? "नोट: दुकान पर सामान की साइज व मात्रा अवश्य जांच लें।" : "Note: Please verify item sizes & quantities at the shop."}</div>
+          <!-- SUMMARY & SEAL FOOTER -->
+          <div class="print-footer-seal print-no-break flex flex-wrap justify-between items-end gap-4 pt-3 text-xs" style="border-top:2px solid #0c234b;break-inside:avoid;page-break-inside:avoid;">
+            <div class="space-y-1.5 max-w-xs">
+              <div class="inline-block px-3 py-1.5 rounded-lg font-extrabold" style="background:linear-gradient(135deg,#071226 0%,#123168 100%);color:#fde68a;border-left:4px solid #f59e0b;">
+                ${hi ? "कुल चुने हुए सामान" : "Total Selected Items"}: <span style="color:#ffffff;">${selected.length}</span>
+              </div>
+              <div class="text-[11px] text-slate-700">${hi ? "नोट: दुकान पर सामान की साइज व मात्रा अवश्य जांच लें।" : "Note: Please verify item sizes & quantities at the shop."}</div>
             </div>
             ${buildSealAndSignHTML(s)}
           </div>
@@ -2654,13 +3403,14 @@ const KEYS = {
       let sr = 1;
 
       if (c.points > 0) {
+        const zebraBg = (sr - 1) % 2 === 1 ? "background-color:#eef5ff;" : "background-color:#ffffff;";
         rows.push(`
-          <tr>
-            <td class="border border-black px-2 py-1.5 text-center">${sr++}</td>
-            <td class="border border-black px-2.5 py-1.5 font-semibold">${hi ? "इलेक्ट्रिकल पॉइंट वायरिंग" : "Electrical Point Wiring"}</td>
-            <td class="border border-black px-2 py-1.5 text-right">${c.points} Pts</td>
-            <td class="border border-black px-2 py-1.5 text-right">₹${c.rate}</td>
-            <td class="border border-black px-2 py-1.5 text-right font-bold">${formatINR(c.pointTotal)}</td>
+          <tr style="${zebraBg}break-inside:avoid;page-break-inside:avoid;">
+            <td class="border border-[#cbd5e1] px-1.5 py-2 text-center font-bold text-[#0c234b]">${sr++}</td>
+            <td class="border border-[#cbd5e1] px-2 py-2 font-semibold text-[#0f172a]">${hi ? "इलेक्ट्रिकल पॉइंट वायरिंग" : "Electrical Point Wiring"}</td>
+            <td class="border border-[#cbd5e1] px-1.5 py-2 text-right font-medium text-[#1e3a8a]">${c.points} Pts</td>
+            <td class="border border-[#cbd5e1] px-1.5 py-2 text-right text-[#334155]">₹${c.rate}</td>
+            <td class="border border-[#cbd5e1] px-2 py-2 text-right font-extrabold text-[#071226]">${formatINR(c.pointTotal)}</td>
           </tr>
         `);
       }
@@ -2668,20 +3418,21 @@ const KEYS = {
       extraItems.forEach(it => {
         if (it.name || it.rate > 0) {
           const amt = (Number(it.qty) || 0) * (Number(it.rate) || 0);
+          const zebraBg = (sr - 1) % 2 === 1 ? "background-color:#eef5ff;" : "background-color:#ffffff;";
           rows.push(`
-            <tr>
-              <td class="border border-black px-2 py-1.5 text-center">${sr++}</td>
-              <td class="border border-black px-2.5 py-1.5">${esc(it.name || "Extra Work")}</td>
-              <td class="border border-black px-2 py-1.5 text-right">${it.qty}</td>
-              <td class="border border-black px-2 py-1.5 text-right">₹${it.rate}</td>
-              <td class="border border-black px-2 py-1.5 text-right font-bold">${formatINR(amt)}</td>
+            <tr style="${zebraBg}break-inside:avoid;page-break-inside:avoid;">
+              <td class="border border-[#cbd5e1] px-1.5 py-2 text-center font-bold text-[#0c234b]">${sr++}</td>
+              <td class="border border-[#cbd5e1] px-2 py-2 font-medium text-[#0f172a]">${esc(it.name || "Extra Work")}</td>
+              <td class="border border-[#cbd5e1] px-1.5 py-2 text-right font-medium text-[#1e3a8a]">${it.qty}</td>
+              <td class="border border-[#cbd5e1] px-1.5 py-2 text-right text-[#334155]">₹${it.rate}</td>
+              <td class="border border-[#cbd5e1] px-2 py-2 text-right font-extrabold text-[#071226]">${formatINR(amt)}</td>
             </tr>
           `);
         }
       });
 
       if (!rows.length) {
-        rows.push(`<tr><td colspan="5" class="border border-black px-3 py-5 text-center text-slate-500">${hi ? "पॉइंट या काम जोड़ें" : "Enter points or extra work items"}</td></tr>`);
+        rows.push(`<tr style="background-color:#ffffff;break-inside:avoid;page-break-inside:avoid;"><td colspan="5" class="border border-[#cbd5e1] px-3 py-5 text-center text-slate-500">${hi ? "पॉइंट या काम जोड़ें" : "Enter points or extra work items"}</td></tr>`);
       }
 
       const upiId = s.upiId || "9691454741@ybl";
@@ -2689,78 +3440,95 @@ const KEYS = {
       const qrSrc = s.upiQrImg || `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(upiUri)}`;
 
       return `
-        <div class="font-sans text-black">
-          <div class="border-b-2 border-black pb-3 mb-3 flex flex-wrap justify-between items-start gap-2">
-            <div class="flex items-center gap-2.5">
-              ${s.logoImg ? `<img src="${esc(s.logoImg)}" class="w-12 h-12 rounded-lg object-cover border border-black" />` : ""}
-              <div>
-                <div class="text-xl sm:text-2xl font-black uppercase tracking-tight leading-none">${esc(s.businessName)}</div>
-                <div class="text-xs sm:text-sm font-bold mt-1">${esc(s.tagline)}</div>
-                <div class="text-xs mt-0.5">${esc(s.address)}</div>
+        <div class="font-sans text-[#0f172a]" style="width:100%;overflow:visible;">
+          <!-- COLORFUL NAVY & GOLD LETTERHEAD -->
+          <div class="print-no-break rounded-xl overflow-hidden mb-3 shadow-sm" style="background:linear-gradient(135deg,#071226 0%,#0c234b 55%,#123168 100%);border-bottom:4px solid #f59e0b;break-inside:avoid;page-break-inside:avoid;">
+            <div class="px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${s.logoImg ? `<img src="${esc(s.logoImg)}" class="w-12 h-12 rounded-xl object-cover border-2 border-[#f59e0b] shrink-0 bg-white" />` : `<div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-black text-lg" style="background:linear-gradient(135deg,#fde68a 0%,#f59e0b 100%);color:#071226;">⚡</div>`}
+                <div class="min-w-0">
+                  <div class="print-brand-heading text-xl sm:text-2xl font-black uppercase leading-tight" style="color:#fde68a;">${esc(s.businessName)}</div>
+                  <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider mt-0.5" style="color:#f59e0b;">${esc(s.tagline)}</div>
+                  <div class="text-[11px] mt-0.5" style="color:#e2e8f0;">${esc(s.address)}</div>
+                </div>
+              </div>
+              <div class="text-left sm:text-right shrink-0">
+                <div class="inline-block px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider mb-1.5" style="background:linear-gradient(135deg,#fde68a 0%,#f59e0b 100%);color:#071226;">
+                  ${esc(docLabel)} • ${esc(currentDocNo)}
+                </div>
+                <div class="text-xs font-extrabold" style="color:#ffffff;">Mob: ${esc(phoneStr)}</div>
+                <div class="text-[11px] mt-0.5" style="color:#fde68a;">${hi ? "तारीख" : "Date"}: <strong style="color:#ffffff;">${formatDateIN(d.date)}</strong></div>
               </div>
             </div>
-            <div class="text-left sm:text-right">
-              <div class="inline-block border-2 border-black px-2.5 py-0.5 text-xs font-extrabold uppercase">${esc(docLabel)} (${esc(currentDocNo)})</div>
-              <div class="text-xs font-bold mt-1">Mob: ${esc(phoneStr)}</div>
-              <div class="text-xs">${hi ? "तारीख" : "Date"}: <strong>${formatDateIN(d.date)}</strong></div>
-            </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs mb-3 border border-black p-2.5">
-            <div><strong>${hi ? "ग्राहक" : "Customer"}:</strong> ${esc(d.name || "Valued Customer")}</div>
-            <div><strong>${hi ? "मोबाइल" : "Phone"}:</strong> ${esc(d.phone || "—")}</div>
-            <div class="sm:col-span-2"><strong>${hi ? "साइट पता" : "Site Address"}:</strong> ${esc(d.site || "Surajpur (C.G.)")}</div>
+          <!-- CUSTOMER INFO CARD -->
+          <div class="print-no-break grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs mb-3 rounded-lg p-2.5" style="background-color:#f0f6ff;border:1px solid #bfdbfe;border-left:4px solid #123168;break-inside:avoid;page-break-inside:avoid;">
+            <div><strong style="color:#0c234b;">${hi ? "ग्राहक" : "Customer"}:</strong> ${esc(d.name || "Valued Customer")}</div>
+            <div><strong style="color:#0c234b;">${hi ? "मोबाइल" : "Phone"}:</strong> ${esc(d.phone || "—")}</div>
+            <div class="sm:col-span-2"><strong style="color:#0c234b;">${hi ? "साइट पता" : "Site Address"}:</strong> ${esc(d.site || "Surajpur (C.G.)")}</div>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs border-collapse border border-black mb-3">
+          <!-- FIXED-LAYOUT NO-CUT BILL TABLE -->
+          <div class="print-table-wrap mb-4" style="width:100%;overflow:visible;">
+            <table class="print-doc-table text-xs" style="width:100%;table-layout:fixed;border-collapse:collapse;word-wrap:break-word;overflow-wrap:break-word;">
+              <colgroup>
+                <col style="width:8%;" />
+                <col style="width:45%;" />
+                <col style="width:13%;" />
+                <col style="width:15%;" />
+                <col style="width:19%;" />
+              </colgroup>
               <thead>
-                <tr class="bg-slate-200 text-black">
-                  <th class="border border-black px-2 py-1.5 text-center w-10">${hi ? "क्र." : "Sr."}</th>
-                  <th class="border border-black px-2.5 py-1.5 text-left">${hi ? "कार्य विवरण" : "Description of Work"}</th>
-                  <th class="border border-black px-2 py-1.5 text-right w-16">${hi ? "मात्रा" : "Qty"}</th>
-                  <th class="border border-black px-2 py-1.5 text-right w-20">${hi ? "रेट" : "Rate"}</th>
-                  <th class="border border-black px-2 py-1.5 text-right w-24">${hi ? "राशि" : "Amount"}</th>
+                <tr style="background:linear-gradient(90deg,#071226 0%,#123168 100%);color:#fde68a;">
+                  <th class="border border-[#0c234b] px-1.5 py-2 text-center font-extrabold" style="color:#fde68a;">${hi ? "क्र." : "Sr."}</th>
+                  <th class="border border-[#0c234b] px-2 py-2 text-left font-extrabold" style="color:#ffffff;">${hi ? "कार्य विवरण" : "Description of Work"}</th>
+                  <th class="border border-[#0c234b] px-1.5 py-2 text-right font-extrabold" style="color:#fde68a;">${hi ? "मात्रा" : "Qty"}</th>
+                  <th class="border border-[#0c234b] px-1.5 py-2 text-right font-extrabold" style="color:#ffffff;">${hi ? "रेट" : "Rate"}</th>
+                  <th class="border border-[#0c234b] px-2 py-2 text-right font-extrabold" style="color:#fde68a;">${hi ? "राशि" : "Amount"}</th>
                 </tr>
               </thead>
               <tbody>${rows.join("")}</tbody>
             </table>
           </div>
 
-          <div class="flex flex-wrap justify-between items-start gap-3 mb-4">
-            <div class="flex items-center gap-2 border border-black p-1.5 rounded">
-              <img src="${esc(qrSrc)}" alt="UPI QR" class="w-16 h-16 object-contain" />
-              <div class="text-[10px]">
-                <div class="font-extrabold uppercase">${hi ? "UPI पेमेंट स्कैन" : "Scan & Pay (UPI)"}</div>
-                <div class="font-bold">${esc(upiId)}</div>
+          <!-- UPI QR & COLORFUL SUMMARY BOX -->
+          <div class="print-no-break flex flex-wrap justify-between items-start gap-3 mb-4" style="break-inside:avoid;page-break-inside:avoid;">
+            <div class="print-upi-box print-no-break flex items-center gap-2.5 p-2 rounded-xl" style="background-color:#f0fdf4;border:1.5px solid #16a34a;break-inside:avoid;page-break-inside:avoid;">
+              <img src="${esc(qrSrc)}" alt="UPI QR" class="w-16 h-16 object-contain rounded bg-white p-0.5 border border-emerald-200 shrink-0" />
+              <div class="text-[11px] min-w-0">
+                <div class="font-extrabold uppercase" style="color:#166534;">${hi ? "UPI पेमेंट स्कैन" : "Scan & Pay (UPI)"}</div>
+                <div class="font-bold text-[#0f172a] break-all">${esc(upiId)}</div>
+                <div class="text-[10px] text-emerald-700 mt-0.5">PhonePe • GPay • Paytm</div>
               </div>
             </div>
 
-            <div class="w-full sm:w-64 space-y-1 text-xs">
-              <div class="flex justify-between border-b border-slate-300 pb-1">
-                <span>${hi ? "उप-योग" : "Subtotal"}:</span>
-                <strong>${formatINR(c.subtotal)}</strong>
+            <div class="print-summary-box print-no-break w-full sm:w-72 rounded-xl overflow-hidden text-xs shadow-xs" style="border:1.5px solid #0c234b;break-inside:avoid;page-break-inside:avoid;">
+              <div class="px-3 py-1.5 flex justify-between" style="background-color:#f8fafc;border-bottom:1px solid #cbd5e1;">
+                <span class="font-semibold text-slate-700">${hi ? "उप-योग" : "Subtotal"}:</span>
+                <strong class="text-[#0f172a]">${formatINR(c.subtotal)}</strong>
               </div>
-              ${c.discount > 0 ? `<div class="flex justify-between border-b border-slate-300 pb-1"><span>${hi ? "छूट" : "Discount"}:</span><strong>- ${formatINR(c.discount)}</strong></div>` : ""}
-              <div class="flex justify-between border-b border-black pb-1 text-sm font-extrabold">
+              ${c.discount > 0 ? `<div class="px-3 py-1.5 flex justify-between" style="background-color:#fff7ed;border-bottom:1px solid #fed7aa;"><span class="font-semibold text-amber-900">${hi ? "छूट" : "Discount"}:</span><strong class="text-rose-700">- ${formatINR(c.discount)}</strong></div>` : ""}
+              <div class="px-3 py-2 flex justify-between items-center text-sm font-black" style="background:linear-gradient(90deg,#071226 0%,#123168 100%);color:#fde68a;">
                 <span>${hi ? "कुल राशि" : "Grand Total"}:</span>
-                <span>${formatINR(c.grandTotal)}</span>
+                <span style="color:#ffffff;">${formatINR(c.grandTotal)}</span>
               </div>
-              <div class="flex justify-between border-b border-slate-300 pb-1">
-                <span>${hi ? "एडवांस जमा" : "Advance Paid"}:</span>
-                <strong>${formatINR(c.advance)}</strong>
+              <div class="px-3 py-1.5 flex justify-between" style="background-color:#ecfdf5;border-bottom:1px solid #a7f3d0;">
+                <span class="font-semibold text-emerald-900">${hi ? "एडवांस जमा" : "Advance Paid"}:</span>
+                <strong class="text-emerald-700">${formatINR(c.advance)}</strong>
               </div>
-              <div class="flex justify-between text-sm font-extrabold pt-0.5">
-                <span>${hi ? "बाकी राशि" : "Balance Due"}:</span>
-                <span>${formatINR(c.balance)}</span>
+              <div class="px-3 py-2 flex justify-between items-center text-sm font-black" style="background:linear-gradient(90deg,#fef3c7 0%,#fde68a 100%);color:#071226;border-top:2px solid #f59e0b;">
+                <span>${hi ? "बाकी राशि (Balance Due)" : "Balance Due"}:</span>
+                <span style="color:#991b1b;">${formatINR(c.balance)}</span>
               </div>
             </div>
           </div>
 
-          <div class="flex flex-wrap justify-between items-end gap-4 pt-3 border-t border-black text-xs">
+          <!-- SEAL & SIGNATURE FOOTER -->
+          <div class="print-footer-seal print-no-break flex flex-wrap justify-between items-end gap-4 pt-3 text-xs" style="border-top:2px solid #0c234b;break-inside:avoid;page-break-inside:avoid;">
             <div>
-              <div class="font-bold">${hi ? `${s.businessName} चुनने के लिए धन्यवाद!` : `Thank you for choosing ${esc(s.businessName)}!`}</div>
-              <div class="text-[11px] text-slate-700">${hi ? "गुणवत्ता और सुरक्षा की गारंटी" : "Quality & Safety Guaranteed"}</div>
+              <div class="font-extrabold text-[#0c234b]">${hi ? `${s.businessName} चुनने के लिए धन्यवाद!` : `Thank you for choosing ${esc(s.businessName)}!`}</div>
+              <div class="text-[11px] font-semibold text-amber-700">${hi ? "गुणवत्ता और सुरक्षा की गारंटी" : "Quality & Safety Guaranteed"}</div>
             </div>
             ${buildSealAndSignHTML(s)}
           </div>

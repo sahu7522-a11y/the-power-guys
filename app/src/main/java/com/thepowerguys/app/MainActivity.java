@@ -13,8 +13,10 @@ import android.os.Message;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
+import android.speech.RecognizerIntent;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -39,6 +41,8 @@ import androidx.webkit.WebViewAssetLoader;
 
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -48,6 +52,7 @@ public class MainActivity extends AppCompatActivity {
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
+    private PermissionRequest pendingWebPermissionRequest;
     private String pendingBackupContent;
     private long lastBackPressTime = 0L;
 
@@ -101,6 +106,32 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
                 pendingBackupContent = null;
+            });
+
+    private final ActivityResultLauncher<String> audioPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (pendingWebPermissionRequest != null) {
+                    if (granted) {
+                        pendingWebPermissionRequest.grant(pendingWebPermissionRequest.getResources());
+                    } else {
+                        pendingWebPermissionRequest.deny();
+                    }
+                    pendingWebPermissionRequest = null;
+                }
+            });
+
+    private final ActivityResultLauncher<Intent> voiceInputLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                    ArrayList<String> matches =
+                            result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                    if (matches != null && !matches.isEmpty() && matches.get(0) != null) {
+                        String quoted = JSONObject.quote(matches.get(0));
+                        webView.evaluateJavascript("window.onAndroidVoiceResult && window.onAndroidVoiceResult(" + quoted + ");", null);
+                        return;
+                    }
+                }
+                webView.evaluateJavascript("window.onAndroidVoiceError && window.onAndroidVoiceError('No voice input received');", null);
             });
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -216,6 +247,28 @@ public class MainActivity extends AppCompatActivity {
                             Manifest.permission.ACCESS_FINE_LOCATION,
                             Manifest.permission.ACCESS_COARSE_LOCATION
                     });
+                }
+            }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                boolean wantsAudio = false;
+                for (String res : request.getResources()) {
+                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
+                        wantsAudio = true;
+                        break;
+                    }
+                }
+                if (!wantsAudio) {
+                    request.deny();
+                    return;
+                }
+                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
+                        == PackageManager.PERMISSION_GRANTED) {
+                    request.grant(request.getResources());
+                } else {
+                    pendingWebPermissionRequest = request;
+                    audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
                 }
             }
 
@@ -352,6 +405,25 @@ public class MainActivity extends AppCompatActivity {
                     (fileName == null || fileName.trim().isEmpty()) ? "the-power-guys-backup.json" : fileName.trim(),
                     content == null ? "{}" : content
             ));
+        }
+
+        @JavascriptInterface
+        public void startVoiceInput(String langTag) {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE,
+                        (langTag == null || langTag.trim().isEmpty()) ? "en-IN" : langTag.trim());
+                intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak item & qty (e.g. 2M box 4)");
+                try {
+                    voiceInputLauncher.launch(intent);
+                } catch (ActivityNotFoundException e) {
+                    webView.evaluateJavascript(
+                            "window.onAndroidVoiceError && window.onAndroidVoiceError('Voice recognition service not installed on this device');",
+                            null
+                    );
+                }
+            });
         }
     }
 
