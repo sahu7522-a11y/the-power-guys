@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy_dark">#071226</color>
+    <color name="navy_primary">#0C234B</color>
+    <color name="navy_light">#123168</color>
+    <color name="amber_accent">#F59E0B</color>
+    <color name="amber_light">#FDE68A</color>
+    <color name="white">#FFFFFF</color>
+</resources>
