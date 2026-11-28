@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#08142b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="The Power Guys" />
+  <title>THE POWER GUYS — Electrician Service</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'Arial', 'sans-serif'],
+            brand: ['Cinzel', 'Inter', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      font-family: 'Inter', 'Noto Sans Devanagari', Arial, sans-serif;
+      background: #e9eef5;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .brand-title-hybrid {
+      font-family: 'Cinzel', 'Inter', serif;
+      background: linear-gradient(180deg, #ffffff 0%, #fde68a 45%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.06em;
+    }
+
+    .hybrid-card {
+      background: #ffffff;
+      border-radius: 1.25rem;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #f59e0b;
+      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.16);
+    }
+
+    .carbon-panel {
+      background: linear-gradient(135deg, #0b1120 0%, #111827 55%, #1e293b 100%);
+      color: #f8fafc;
+      border-radius: 1.25rem;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 12px 28px -12px rgba(2, 6, 23, 0.55);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .pb-safe-nav {
+      padding-bottom: calc(6.85rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    #print-material-doc,
+    #print-bill-doc {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      html, body {
+        font-family: Arial, 'Noto Sans Devanagari', 'Inter', sans-serif !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      #app-shell,
+      #toast-container,
+      #modal-backdrop {
+        display: none !important;
+      }
+
+      body.print-material #print-material-doc {
+        display: block !important;
+        width: 100% !important;
+      }
+
+      body.print-bill #print-bill-doc {
+        display: block !important;
+        width: 100% !important;
+      }
+
+      table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+      thead { display: table-header-group; }
+    }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <div id="app-shell" class="min-h-screen flex flex-col max-w-2xl mx-auto bg-slate-100/95 shadow-2xl relative border-x border-blue-950/10">
+
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-[#060b16] via-[#0f172a] to-[#172554] text-white shadow-2xl border-b-2 border-amber-400/70">
+      <div class="px-3.5 sm:px-4 pt-3 pb-2.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+            <button type="button" onclick="openSettingsModal()" title="Profile Photo / Logo" class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30 shrink-0 ring-2 ring-amber-300/60 overflow-hidden">
+              <img id="hdr-logo-img" src="" alt="Logo" class="hidden w-full h-full object-cover" />
+              <svg id="hdr-logo-svg" class="w-6 h-6 text-[#071226]" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
+              </svg>
+            </button>
+
+            <div class="min-w-0 flex-1">
+              <h1 id="hdr-biz-name" class="brand-title-hybrid text-lg sm:text-2xl font-black uppercase leading-tight break-words">
+                THE POWER GUYS
+              </h1>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="h-0.5 w-3 bg-amber-400 rounded-full shrink-0"></span>
+                <p id="hdr-tagline" class="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.14em] text-blue-100/95 truncate">
+                  ELECTRICIAN SERVICE &amp; CONTRACTING
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btn-lang-toggle" onclick="toggleLanguage()" class="bg-amber-400 hover:bg-amber-300 active:scale-95 transition text-[#071226] text-xs font-black px-2.5 py-2 rounded-xl shadow-md">
+              हिंदी
+            </button>
+            <button type="button" onclick="openUPIModal()" class="bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-300/40 active:scale-95 transition text-emerald-200 text-xs font-extrabold px-2.5 py-2 rounded-xl">
+              UPI QR
+            </button>
+            <button type="button" onclick="openSettingsModal()" class="bg-white/10 hover:bg-white/20 active:scale-95 transition text-amber-200 text-xs font-bold p-2 rounded-xl border border-white/15" aria-label="Settings">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-white/15 bg-white/5 rounded-xl px-2.5 py-1.5">
+          <a id="hdr-phone-link" href="tel:+919691454741" class="inline-flex items-center gap-1.5 bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 px-2.5 py-1 rounded-lg text-xs font-extrabold transition">
+            <span id="hdr-phone-text">+91 96914 54741</span>
+          </a>
+          <button type="button" onclick="openHeaderAddressMap()" class="flex items-center gap-1 text-[11px] text-blue-100/95 hover:text-amber-200 font-semibold truncate max-w-full text-left">
+            <span id="hdr-address" class="truncate underline decoration-amber-300/50">Dabripara, Post Gangauti, Surajpur (C.G.)</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-3 sm:px-4 pt-4 pb-safe-nav space-y-4">
+
+      <!-- TAB 1: SAMAN LIST -->
+      <section id="tab-material" class="tab-panel space-y-4">
+        <div class="bg-gradient-to-r from-[#0b1f44] to-[#163a7a] text-white rounded-2xl p-3.5 shadow-md border border-amber-400/25 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div data-i18n="planner_title" class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">Smart Site Planner</div>
+            <div data-i18n="planner_sub" class="text-[11px] text-blue-100">Auto-fill boxes &amp; wires by room or Smart AI</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openRoomPlannerModal()" data-i18n="btn_room_planner" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-extrabold">Room Planner</button>
+            <button type="button" onclick="openSmartAIModal()" data-i18n="btn_smart_ai" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#091833] text-xs font-extrabold">Smart AI Fill</button>
+          </div>
+        </div>
+
+        <div class="hybrid-card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 data-i18n="mat_heading" class="text-sm font-extrabold uppercase tracking-wide text-[#0f2957] flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-amber-500 inline-block"></span>
+              Customer Material List (Saman List)
+            </h2>
+            <span id="m-selected-badge" class="text-[11px] font-extrabold bg-amber-100 text-amber-950 border border-amber-300/60 px-2.5 py-1 rounded-full">0 Selected</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label data-i18n="lbl_cust_name" class="block text-[11px] font-bold text-slate-600 mb-1">Customer Name</label><input id="m-cust-name" type="text" oninput="saveMaterialMeta()" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" /></div>
+            <div>
+              <label data-i18n="lbl_cust_phone" class="block text-[11px] font-bold text-slate-600 mb-1">Customer Phone</label>
+              <div class="flex gap-1.5">
+                <input id="m-cust-phone" type="tel" oninput="saveMaterialMeta()" class="flex-1 px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" />
+                <a id="m-call-btn" href="#" onclick="return callFromInput('m-cust-phone')" data-i18n="btn_call" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center">Call</a>
+              </div>
+            </div>
+            <div><label data-i18n="lbl_site" class="block text-[11px] font-bold text-slate-600 mb-1">Site / Village</label><input id="m-cust-site" type="text" oninput="saveMaterialMeta()" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" /></div>
+            <div><label data-i18n="lbl_date" class="block text-[11px] font-bold text-slate-600 mb-1">Date</label><input id="m-cust-date" type="date" onchange="saveMaterialMeta()" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" /></div>
+            <div class="sm:col-span-2"><label data-i18n="lbl_brand_note" class="block text-[11px] font-bold text-slate-600 mb-1">Default Brand Note (Optional)</label><input id="m-default-brand" type="text" oninput="saveMaterialMeta()" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" /></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-blue-950/10 p-3.5 space-y-2.5">
+          <div class="relative">
+            <input id="m-search" type="text" placeholder="Search item (2M, 3M, 6M, 12M, Pipe, Wire, MCB, Switch)..." oninput="renderMaterials()" class="w-full pl-3.5 pr-9 py-2.5 text-xs sm:text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl" />
+            <button type="button" id="m-search-clear" onclick="clearMaterialSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 text-xs font-bold">✕</button>
+          </div>
+          <div id="m-cat-bar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+
+        <div id="m-catalog-container" class="space-y-3"></div>
+
+        <div class="bg-white rounded-2xl shadow-sm border-2 border-dashed border-amber-400 p-4 space-y-3">
+          <h3 data-i18n="add_custom_title" class="text-xs font-extrabold uppercase tracking-wider text-[#0f2957]">+ Add Custom Item</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="m-add-name" type="text" placeholder="Item Name" class="sm:col-span-5 px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" />
+            <input id="m-add-qty" type="number" min="1" step="any" value="1" class="sm:col-span-2 px-2.5 py-2 text-center text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl" />
+            <select id="m-add-unit" class="sm:col-span-2 px-2 py-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
+              <option value="Pcs">Pcs</option><option value="Coil">Coil</option><option value="Length">Length</option>
+              <option value="Mtr">Mtr</option><option value="Box">Box</option><option value="Roll">Roll</option>
+              <option value="Set">Set</option><option value="Kg">Kg</option>
+            </select>
+            <input id="m-add-brand" type="text" placeholder="Brand/Note" class="sm:col-span-3 px-2.5 py-2 text-xs font-medium bg-slate-50 border border-slate-300 rounded-xl" />
+          </div>
+          <button type="button" onclick="addCustomMaterialItem()" data-i18n="btn_add_mat" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#091833] font-extrabold text-xs sm:text-sm">+ Add Item to Material List</button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 data-i18n="live_preview_mat" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Live Print-Ready Preview</h3>
+            <span class="text-[11px] font-semibold text-slate-500">A4 PDF + Seal/Sign</span>
+          </div>
+          <div id="m-live-preview" class="bg-white rounded-2xl shadow-md border-2 border-[#0f2957] p-4 sm:p-5 text-black"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" onclick="printMaterialList()" data-i18n="btn_print_mat" class="w-full py-3.5 px-4 rounded-xl bg-[#0f2957] text-amber-300 font-extrabold text-sm shadow-md">Print / Save PDF List</button>
+          <button type="button" onclick="shareMaterialWhatsApp()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 text-white font-extrabold text-sm shadow-md"><span id="m-wa-btn-text">WhatsApp List</span></button>
+          <button type="button" onclick="confirmResetMaterialQty()" data-i18n="btn_reset_qty" class="w-full py-3.5 px-4 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-extrabold text-sm">Reset Quantities</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: QUOTATION & FINAL BILL -->
+      <section id="tab-quotation" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm border border-blue-950/10">
+          <button type="button" id="doc-type-quotation" onclick="setDocType('QUOTATION')" class="py-2.5 text-xs font-extrabold rounded-xl">QUOTATION</button>
+          <button type="button" id="doc-type-bill" onclick="setDocType('FINAL BILL')" class="py-2.5 text-xs font-extrabold rounded-xl">FINAL BILL</button>
+        </div>
+
+        <div class="hybrid-card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 data-i18n="cust_details_title" class="text-sm font-extrabold uppercase tracking-wide text-[#0f2957]">Customer Details</h2>
+              <div id="q-doc-no-badge" class="text-[11px] font-bold text-slate-500 mt-0.5">Doc #: TPG-001</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openSavedBillsModal()" class="text-xs font-bold text-[#0f2957] bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg"><span data-i18n="btn_saved">Saved</span> (<span id="q-saved-count">0</span>)</button>
+              <button type="button" onclick="confirmResetQuotation()" data-i18n="btn_clear" class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1.5 rounded-lg">Clear</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label data-i18n="lbl_cust_name" class="block text-[11px] font-bold text-slate-600 mb-1">Customer Name</label><input id="q-name" type="text" oninput="recalcQuotation()" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" /></div>
+            <div>
+              <label data-i18n="lbl_cust_phone" class="block text-[11px] font-bold text-slate-600 mb-1">Customer Phone</label>
+              <div class="flex gap-1.5">
+                <input id="q-phone" type="tel" oninput="recalcQuotation()" class="flex-1 px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" />
+                <a id="q-call-btn" href="#" onclick="return callFromInput('q-phone')" data-i18n="btn_call" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center">Call</a>
+              </div>
+            </div>
+            <div><label data-i18n="lbl_site_addr" class="block text-[11px] font-bold text-slate-600 mb-1">Site Address</label><input id="q-site" type="text" oninput="recalcQuotation()" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" /></div>
+            <div><label data-i18n="lbl_date" class="block text-[11px] font-bold text-slate-600 mb-1">Date</label><input id="q-date" type="date" onchange="recalcQuotation()" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" /></div>
+            <div class="sm:col-span-2 bg-blue-50/70 border border-blue-200 rounded-xl p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label data-i18n="lbl_map_pin" class="block text-[11px] font-extrabold text-[#0f2957]">Google Maps Site Location Pin</label>
+                <button type="button" onclick="captureGPSPin('q-map')" data-i18n="btn_gps_pin" class="px-2.5 py-1 rounded-lg bg-amber-400 text-[#091833] text-[11px] font-extrabold">1-Tap Current GPS Pin</button>
+              </div>
+              <div class="flex gap-1.5">
+                <input id="q-map" type="text" oninput="recalcQuotation()" class="flex-1 px-3 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl" />
+                <button type="button" onclick="openSiteMap('q-map', 'q-site')" data-i18n="btn_map" class="px-3.5 py-2 rounded-xl bg-[#0f2957] text-amber-300 text-xs font-extrabold">Open Map</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hybrid-card p-4 space-y-3.5">
+          <h2 data-i18n="wiring_rate_title" class="text-sm font-extrabold uppercase tracking-wide text-[#0f2957]">Point Wiring Rate (Flexible)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label data-i18n="lbl_num_points" class="block text-[11px] font-bold text-slate-600 mb-1">Number of Points</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustPoints(-1)" class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-300 font-extrabold">−</button>
+                <input id="q-points" type="number" min="0" oninput="recalcQuotation()" class="flex-1 h-10 px-2 text-center text-base font-extrabold bg-slate-50 border border-slate-300 rounded-xl" />
+                <button type="button" onclick="adjustPoints(1)" class="w-10 h-10 rounded-xl bg-[#0f2957] text-amber-300 font-extrabold">+</button>
+              </div>
+            </div>
+            <div>
+              <label data-i18n="lbl_rate_point" class="block text-[11px] font-bold text-slate-600 mb-1">Rate per Point (₹)</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustPointRate(-10)" class="px-2.5 h-10 rounded-xl bg-slate-100 border border-slate-300 font-extrabold text-xs">-10</button>
+                <input id="q-rate" type="number" min="0" value="150" oninput="recalcQuotation()" class="flex-1 h-10 px-2 text-center text-base font-extrabold bg-amber-50 border-2 border-amber-400 rounded-xl" />
+                <button type="button" onclick="adjustPointRate(10)" class="px-2.5 h-10 rounded-xl bg-[#0f2957] text-amber-300 font-extrabold text-xs">+10</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-rate="100" onclick="setPointRate(100)" class="rate-chip px-3 py-1.5 rounded-full text-xs font-bold border">₹100</button>
+            <button type="button" data-rate="120" onclick="setPointRate(120)" class="rate-chip px-3 py-1.5 rounded-full text-xs font-bold border">₹120</button>
+            <button type="button" data-rate="130" onclick="setPointRate(130)" class="rate-chip px-3 py-1.5 rounded-full text-xs font-bold border">₹130</button>
+            <button type="button" data-rate="150" onclick="setPointRate(150)" class="rate-chip px-3 py-1.5 rounded-full text-xs font-bold border">₹150</button>
+            <button type="button" data-rate="180" onclick="setPointRate(180)" class="rate-chip px-3 py-1.5 rounded-full text-xs font-bold border">₹180</button>
+            <button type="button" data-rate="200" onclick="setPointRate(200)" class="rate-chip px-3 py-1.5 rounded-full text-xs font-bold border">₹200</button>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
+            <span id="q-point-formula" class="font-semibold text-slate-600">Wiring Subtotal (0 Pts × ₹150)</span>
+            <strong id="q-point-subtotal" class="text-sm font-extrabold text-[#0f2957]">₹0</strong>
+          </div>
+        </div>
+
+        <div class="hybrid-card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 data-i18n="extra_work_title" class="text-sm font-extrabold uppercase tracking-wide text-[#0f2957]">Extra Work Items</h2>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openRateCardModal()" data-i18n="btn_rate_card" class="text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300 px-2.5 py-1.5 rounded-xl">Rate Card</button>
+              <button type="button" onclick="addExtraItem('', 1, 0)" data-i18n="btn_custom_item" class="text-xs font-bold bg-[#0f2957] text-amber-300 px-2.5 py-1.5 rounded-xl">+ Custom</button>
+            </div>
+          </div>
+          <div id="q-quick-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="q-extra-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="carbon-panel p-4 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label data-i18n="lbl_discount" class="block text-[11px] font-semibold text-blue-100 mb-1">Discount (₹)</label><input id="q-discount" type="number" min="0" oninput="recalcQuotation()" class="w-full px-3 py-2 text-sm font-bold bg-white/10 border border-white/20 text-white rounded-xl" /></div>
+            <div><label data-i18n="lbl_advance" class="block text-[11px] font-semibold text-blue-100 mb-1">Advance Paid (₹)</label><input id="q-advance" type="number" min="0" oninput="recalcQuotation()" class="w-full px-3 py-2 text-sm font-bold bg-white/10 border border-white/20 text-white rounded-xl" /></div>
+          </div>
+          <div class="border-t border-white/15 pt-2.5 space-y-1.5 text-sm">
+            <div class="flex justify-between text-blue-100"><span data-i18n="lbl_subtotal">Subtotal:</span><strong id="q-subtotal">₹0</strong></div>
+            <div class="flex justify-between text-base font-extrabold text-amber-300"><span data-i18n="lbl_grand_total">Grand Total:</span><span id="q-grand-total">₹0</strong></div>
+            <div class="flex justify-between text-sm font-bold text-emerald-300"><span data-i18n="lbl_balance">Balance Due (Baki):</span><span id="q-balance">₹0</strong></div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 data-i18n="live_preview_bill" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Live Print-Ready Bill Preview</h3>
+            <button type="button" onclick="openUPIModal()" class="text-[11px] font-extrabold text-emerald-700 underline">Show UPI QR</button>
+          </div>
+          <div id="q-live-preview" class="bg-white rounded-2xl shadow-md border-2 border-[#0f2957] p-4 sm:p-5 text-black"></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" onclick="saveCurrentDocToHistory()" data-i18n="btn_save_doc" class="w-full py-3 px-3 rounded-xl bg-blue-900 text-white font-extrabold text-xs sm:text-sm shadow-md">Save Doc</button>
+          <button type="button" onclick="printQuotationPDF()" data-i18n="btn_print_pdf" class="w-full py-3 px-3 rounded-xl bg-[#0f2957] text-amber-300 font-extrabold text-xs sm:text-sm shadow-md">Print / PDF</button>
+          <button type="button" onclick="shareQuotationWhatsApp()" data-i18n="btn_wa_share" class="w-full py-3 px-3 rounded-xl bg-emerald-600 text-white font-extrabold text-xs sm:text-sm shadow-md">WhatsApp</button>
+          <button type="button" onclick="saveQuotationToHisab()" data-i18n="btn_to_hisab" class="w-full py-3 px-3 rounded-xl bg-amber-400 text-[#091833] font-extrabold text-xs sm:text-sm shadow-md">To Hisab</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: CALCULATOR -->
+      <section id="tab-calculator" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-4 sm:grid-cols-7 gap-1 bg-white p-1.5 rounded-2xl shadow-sm border border-blue-950/10">
+          <button type="button" id="csub-load" onclick="switchCalcSub('load')" data-i18n="csub_load" class="py-2 px-1 text-[11px] font-bold rounded-xl">Load/MCB</button>
+          <button type="button" id="csub-motor" onclick="switchCalcSub('motor')" data-i18n="csub_motor" class="py-2 px-1 text-[11px] font-bold rounded-xl">Motor/Panel</button>
+          <button type="button" id="csub-profile" onclick="switchCalcSub('profile')" data-i18n="csub_profile" class="py-2 px-1 text-[11px] font-bold rounded-xl">Profile LED</button>
+          <button type="button" id="csub-inverter" onclick="switchCalcSub('inverter')" data-i18n="csub_inv" class="py-2 px-1 text-[11px] font-bold rounded-xl">Inverter</button>
+          <button type="button" id="csub-vdrop" onclick="switchCalcSub('vdrop')" data-i18n="csub_vd" class="py-2 px-1 text-[11px] font-bold rounded-xl">Volt Drop</button>
+          <button type="button" id="csub-ohm" onclick="switchCalcSub('ohm')" data-i18n="csub_ohm" class="py-2 px-1 text-[11px] font-bold rounded-xl">12V/Color</button>
+          <button type="button" id="csub-normal" onclick="switchCalcSub('normal')" data-i18n="csub_norm" class="py-2 px-1 text-[11px] font-bold rounded-xl">Normal Calc</button>
+        </div>
+
+        <div id="cpanel-load" class="space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border p-4 space-y-4">
+            <h2 data-i18n="calc_load_title" class="text-sm font-bold uppercase text-[#0f2957]">Load, Copper Wire &amp; MCB</h2>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="c-phase-1" onclick="setCalcPhase(1)" data-i18n="phase_1" class="py-2.5 text-xs font-bold rounded-xl border">Single Phase (230V)</button>
+              <button type="button" id="c-phase-3" onclick="setCalcPhase(3)" data-i18n="phase_3" class="py-2.5 text-xs font-bold rounded-xl border">Three Phase (415V)</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="col-span-2">
+                <label data-i18n="lbl_load" class="block text-xs font-semibold text-slate-600 mb-1">Load</label>
+                <div class="flex">
+                  <input id="c-load-val" type="number" min="0" step="any" value="1800" oninput="calcLoad()" class="w-full px-3 py-2.5 text-base font-bold bg-slate-50 border rounded-l-xl" />
+                  <select id="c-load-unit" onchange="calcLoad()" class="px-2.5 py-2.5 text-xs font-extrabold bg-slate-200 border rounded-r-xl">
+                    <option value="W">Watts</option><option value="kW">kW</option><option value="HP">HP</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label data-i18n="lbl_pf" class="block text-xs font-semibold text-slate-600 mb-1">Power Factor</label>
+                <input id="c-pf" type="number" min="0.1" max="1" step="0.05" value="0.85" oninput="calcLoad()" class="w-full px-3 py-2.5 text-base font-bold bg-slate-50 border rounded-xl" />
+              </div>
+            </div>
+          </div>
+          <div class="bg-gradient-to-br from-[#0b1f44] to-[#13346e] text-white rounded-2xl p-4 shadow-md grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-white/10 rounded-xl p-3"><div data-i18n="out_curr" class="text-[10px] uppercase text-blue-100">Current</div><div id="res-current" class="text-lg font-extrabold text-amber-300 mt-1">0 A</div></div>
+            <div class="bg-white/10 rounded-xl p-3"><div data-i18n="out_wire" class="text-[10px] uppercase text-blue-100">Copper Wire</div><div id="res-wire" class="text-lg font-extrabold text-emerald-300 mt-1">--</div></div>
+            <div class="bg-white/10 rounded-xl p-3"><div data-i18n="out_mcb" class="text-[10px] uppercase text-blue-100">MCB Rating</div><div id="res-mcb" class="text-lg font-extrabold text-sky-300 mt-1">--</div></div>
+          </div>
+        </div>
+
+        <div id="cpanel-motor" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border p-4 space-y-4">
+            <h2 data-i18n="calc_motor_title" class="text-sm font-bold uppercase text-[#0f2957]">Motor Capacitor, MCB, Wire &amp; Starter Panel</h2>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="m-phase-1" onclick="setMotorPhase(1)" data-i18n="phase_1" class="py-2.5 text-xs font-bold rounded-xl border">Single Phase (230V)</button>
+              <button type="button" id="m-phase-3" onclick="setMotorPhase(3)" data-i18n="phase_3" class="py-2.5 text-xs font-bold rounded-xl border">Three Phase (415V)</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div><label data-i18n="lbl_mot_hp" class="block text-[11px] font-bold text-slate-600 mb-1">Motor Power (HP)</label><input id="mot-hp" type="number" min="0.1" step="0.1" value="1" oninput="calcMotor()" class="w-full px-3 py-2 text-base font-extrabold bg-slate-50 border rounded-xl" /></div>
+              <div><label data-i18n="lbl_mot_type" class="block text-[11px] font-bold text-slate-600 mb-1">Motor Type</label><select id="mot-kind" onchange="calcMotor()" class="w-full px-2.5 py-2 text-xs font-bold bg-slate-50 border rounded-xl"><option value="surface">Surface / Monoblock</option><option value="submersible">Submersible / Borewell</option></select></div>
+              <div><label data-i18n="lbl_mot_len" class="block text-[11px] font-bold text-slate-600 mb-1">Cable / Depth (m)</label><input id="mot-len" type="number" min="1" value="25" oninput="calcMotor()" class="w-full px-3 py-2 text-base font-bold bg-slate-50 border rounded-xl" /></div>
+              <div id="mot-1ph-box"><label data-i18n="lbl_mot_duty" class="block text-[11px] font-bold text-slate-600 mb-1">1-Ph Motor Duty</label><select id="mot-1ph-type" onchange="calcMotor()" class="w-full px-2.5 py-2 text-xs font-bold bg-slate-50 border rounded-xl"><option value="psc">Permanent Capacitor (PSC)</option><option value="capstart">Capacitor Start / Run</option></select></div>
+              <div id="mot-3ph-box" class="hidden col-span-2 grid grid-cols-2 gap-2">
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Current PF</label><input id="mot-pf1" type="number" min="0.4" max="0.99" step="0.01" value="0.78" oninput="calcMotor()" class="w-full px-2.5 py-2 text-sm font-bold bg-slate-50 border rounded-xl" /></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Target PF</label><input id="mot-pf2" type="number" min="0.80" max="0.99" step="0.01" value="0.95" oninput="calcMotor()" class="w-full px-2.5 py-2 text-sm font-bold bg-slate-50 border rounded-xl" /></div>
+              </div>
+            </div>
+          </div>
+          <div class="carbon-panel p-4 space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[10px] text-blue-100">Running Amps</div><div id="mot-out-amps" class="text-base font-extrabold text-amber-300 mt-0.5">--</div></div>
+              <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[10px] text-blue-100">Cable / Wire</div><div id="mot-out-wire" class="text-base font-extrabold text-emerald-300 mt-0.5">--</div></div>
+              <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[10px] text-blue-100">Motor MCB</div><div id="mot-out-mcb" class="text-base font-extrabold text-sky-300 mt-0.5">--</div></div>
+              <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[10px] text-blue-100">Capacitor</div><div id="mot-out-cap" class="text-sm font-extrabold text-amber-200 mt-0.5">--</div></div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3.5 border border-amber-300/30 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><div class="text-[10px] uppercase text-amber-300 font-extrabold">Recommended Starter Panel</div><div id="mot-starter-name" class="text-sm font-black text-white">--</div></div>
+                <span id="mot-olr-badge" class="text-xs font-extrabold bg-amber-400 text-[#091833] px-2.5 py-1 rounded-lg">OLR: --</span>
+              </div>
+              <p id="mot-starter-spec" class="text-xs text-blue-100">--</p>
+              <button type="button" onclick="sendStarterToSamanList()" class="w-full py-2 px-3 rounded-xl bg-amber-400 text-[#091833] text-xs font-extrabold">+ Add Starter Panel &amp; Motor Saman to List</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="cpanel-profile" class="hidden space-y-4">
+          <div class="hybrid-card p-4 space-y-3.5">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#0f2957] flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-amber-500 inline-block"></span>
+              False Ceiling Profile &amp; Cove LED Calculator
+            </h2>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setProfilePreset(12, 10, 1, 0)" class="text-xs font-bold bg-slate-100 hover:bg-amber-100 border border-slate-200 px-2.5 py-1 rounded-full">12×10 ft Cove</button>
+              <button type="button" onclick="setProfilePreset(16, 12, 1, 24)" class="text-xs font-bold bg-slate-100 hover:bg-amber-100 border border-slate-200 px-2.5 py-1 rounded-full">16×12 Hall + Profile</button>
+              <button type="button" onclick="setProfilePreset(14, 12, 2, 16)" class="text-xs font-bold bg-slate-100 hover:bg-amber-100 border border-slate-200 px-2.5 py-1 rounded-full">Double Cove + Lines</button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Room Length (ft)</label><input id="pf-len" type="number" min="0" step="0.5" value="14" oninput="calcProfileLED()" class="w-full px-3 py-2 text-sm font-extrabold bg-slate-50 border border-slate-300 rounded-xl" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Room Width (ft)</label><input id="pf-wid" type="number" min="0" step="0.5" value="12" oninput="calcProfileLED()" class="w-full px-3 py-2 text-sm font-extrabold bg-slate-50 border border-slate-300 rounded-xl" /></div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Cove Rounds</label>
+                <select id="pf-rounds" onchange="calcProfileLED()" class="w-full px-2.5 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl">
+                  <option value="0">No Cove (0)</option><option value="1" selected>Single Cove (1×)</option><option value="2">Double Cove (2×)</option>
+                </select>
+              </div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Extra Profile Lines (ft)</label><input id="pf-extra-ft" type="number" min="0" step="1" value="16" oninput="calcProfileLED()" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl" /></div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">LED Strip Watt / m</label>
+                <select id="pf-watt-m" onchange="calcProfileLED()" class="w-full px-2.5 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl">
+                  <option value="9.6">9.6W / mtr</option><option value="12" selected>12W / mtr</option><option value="14.4">14.4W / mtr</option><option value="18">18W / mtr</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Channel Length</label>
+                <select id="pf-chan-ft" onchange="calcProfileLED()" class="w-full px-2.5 py-2 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl">
+                  <option value="6.5" selected>2 Meter (6.5 ft)</option><option value="8">8 Feet Strip</option><option value="10">3 Meter (10 ft)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="carbon-panel p-4 space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[10px] text-blue-100">Total Running</div><div id="pf-out-len" class="text-sm font-extrabold text-amber-300 mt-0.5">--</div></div>
+              <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[10px] text-blue-100">LED Strip (5m Roll)</div><div id="pf-out-rolls" class="text-sm font-extrabold text-emerald-300 mt-0.5">--</div></div>
+              <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[10px] text-blue-100">Profile Channel</div><div id="pf-out-chan" class="text-sm font-extrabold text-sky-300 mt-0.5">--</div></div>
+              <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[10px] text-blue-100">12V SMPS Driver</div><div id="pf-out-smps" class="text-xs font-extrabold text-amber-200 mt-0.5">--</div></div>
+            </div>
+            <p id="pf-note" class="text-[11px] text-blue-100/90">--</p>
+            <button type="button" onclick="sendProfileToSamanList()" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 text-[#091833] text-xs font-extrabold">+ Add Profile Channel, LED Strip &amp; SMPS to Saman List</button>
+          </div>
+        </div>
+
+        <div id="cpanel-inverter" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border p-4 space-y-3">
+            <h2 data-i18n="calc_inv_title" class="text-sm font-bold uppercase text-[#0f2957]">Inverter &amp; Battery Backup Calculator</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">LED Bulbs (12W)</label><input id="inv-bulbs" type="number" min="0" value="5" oninput="calcInverter()" class="w-full px-2.5 py-2 text-sm font-bold bg-slate-50 border rounded-xl text-center" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Ceiling Fans (70W)</label><input id="inv-fans" type="number" min="0" value="3" oninput="calcInverter()" class="w-full px-2.5 py-2 text-sm font-bold bg-slate-50 border rounded-xl text-center" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">TV / Wi-Fi (100W)</label><input id="inv-tv" type="number" min="0" value="1" oninput="calcInverter()" class="w-full px-2.5 py-2 text-sm font-bold bg-slate-50 border rounded-xl text-center" /></div>
+              <div><label data-i18n="lbl_backup_hrs" class="block text-[11px] font-bold text-slate-600 mb-1">Backup (Hours)</label><input id="inv-hrs" type="number" min="0.5" step="0.5" value="4" oninput="calcInverter()" class="w-full px-2.5 py-2 text-sm font-bold bg-slate-50 border rounded-xl text-center" /></div>
+            </div>
+          </div>
+          <div class="bg-gradient-to-br from-[#0b1f44] to-[#13346e] text-white rounded-2xl p-4 shadow-md grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-white/10 rounded-xl p-3"><div class="text-[10px] text-blue-100">Total Load</div><div id="inv-out-load" class="text-lg font-extrabold text-white mt-1">0 W</div></div>
+            <div class="bg-white/10 rounded-xl p-3"><div class="text-[10px] text-blue-100">Inverter Size</div><div id="inv-out-va" class="text-lg font-extrabold text-amber-300 mt-1">--</div></div>
+            <div class="bg-white/10 rounded-xl p-3"><div class="text-[10px] text-blue-100">Battery Needed</div><div id="inv-out-bat" class="text-sm font-extrabold text-emerald-300 mt-1">--</div></div>
+          </div>
+        </div>
+
+        <div id="cpanel-vdrop" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border p-4 space-y-3">
+            <h2 data-i18n="calc_vd_title" class="text-sm font-bold uppercase text-[#0f2957]">Voltage Drop Calculator (Copper)</h2>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Voltage</label><select id="vd-volt" onchange="calcVDrop()" class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border rounded-xl"><option value="230" selected>230V</option><option value="415">415V</option><option value="12">12V</option></select></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Copper Wire</label><select id="vd-wire" onchange="calcVDrop()" class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border rounded-xl"><option value="1.5">1.5 sq mm</option><option value="2.5" selected>2.5 sq mm</option><option value="4.0">4.0 sq mm</option><option value="6.0">6.0 sq mm</option></select></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Length (m)</label><input id="vd-len" type="number" min="0" value="25" oninput="calcVDrop()" class="w-full px-3 py-2.5 text-base font-bold bg-slate-50 border rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Current (A)</label><input id="vd-amps" type="number" min="0" step="any" value="10" oninput="calcVDrop()" class="w-full px-3 py-2.5 text-base font-bold bg-slate-50 border rounded-xl" /></div>
+            </div>
+          </div>
+          <div class="carbon-panel p-4 space-y-3">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-white/10 rounded-xl p-3"><div class="text-[10px] text-blue-100">Volt Drop</div><div id="vd-out-v" class="text-lg font-extrabold text-amber-300 mt-1">0 V</div></div>
+              <div class="bg-white/10 rounded-xl p-3"><div class="text-[10px] text-blue-100">Drop %</div><div id="vd-out-pct" class="text-lg font-extrabold text-white mt-1">0%</div></div>
+              <div class="bg-white/10 rounded-xl p-3"><div class="text-[10px] text-blue-100">End Voltage</div><div id="vd-out-end" class="text-lg font-extrabold text-sky-300 mt-1">230 V</div></div>
+            </div>
+            <div id="vd-status" class="text-center text-xs font-bold py-2 px-3 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">Safe</div>
+          </div>
+        </div>
+
+        <div id="cpanel-ohm" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border p-4 space-y-3">
+            <div class="flex items-center justify-between"><h2 class="text-sm font-bold uppercase text-[#0f2957]">12V DIY / Ohm's Law</h2><button type="button" onclick="resetOhm()" class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">Reset</button></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">V</label><input id="ohm-v" type="number" step="any" class="w-full px-3 py-2.5 text-base font-bold bg-slate-50 border rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">A</label><input id="ohm-i" type="number" step="any" class="w-full px-3 py-2.5 text-base font-bold bg-slate-50 border rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Ω</label><input id="ohm-r" type="number" step="any" class="w-full px-3 py-2.5 text-base font-bold bg-slate-50 border rounded-xl" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">W</label><input id="ohm-p" type="number" step="any" class="w-full px-3 py-2.5 text-base font-bold bg-slate-50 border rounded-xl" /></div>
+            </div>
+            <button type="button" onclick="calcOhm()" class="w-full py-3 rounded-xl bg-[#0f2957] text-amber-300 font-bold text-sm">Calculate</button>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border p-4 space-y-4">
+            <div class="flex flex-col items-center py-3 bg-slate-50 rounded-2xl border">
+              <div class="flex items-center w-64">
+                <div class="h-1.5 flex-1 bg-slate-400"></div>
+                <div class="w-44 h-12 rounded-2xl bg-[#e8cc9e] border-2 border-[#bfa06e] flex items-center justify-evenly px-3">
+                  <div id="r-band-1" class="w-3.5 h-full"></div><div id="r-band-2" class="w-3.5 h-full"></div><div id="r-band-3" class="w-3.5 h-full"></div><div class="w-2"></div><div id="r-band-4" class="w-3.5 h-full"></div>
+                </div>
+                <div class="h-1.5 flex-1 bg-slate-400"></div>
+              </div>
+              <div id="r-output" class="mt-3 text-2xl font-extrabold text-[#0f2957]">1 kΩ ±5%</div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <select id="rb-1" onchange="calcResistor()" class="px-2.5 py-2.5 text-xs font-bold bg-slate-50 border rounded-xl"></select>
+              <select id="rb-2" onchange="calcResistor()" class="px-2.5 py-2.5 text-xs font-bold bg-slate-50 border rounded-xl"></select>
+              <select id="rb-3" onchange="calcResistor()" class="px-2.5 py-2.5 text-xs font-bold bg-slate-50 border rounded-xl"></select>
+              <select id="rb-4" onchange="calcResistor()" class="px-2.5 py-2.5 text-xs font-bold bg-slate-50 border rounded-xl"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="cpanel-normal" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border p-4 space-y-3">
+            <div class="flex items-center justify-between"><h2 data-i18n="calc_norm_title" class="text-sm font-bold uppercase text-[#0f2957]">Normal Calculator</h2><button type="button" onclick="clearNormalHistory()" class="text-xs font-bold text-rose-600">Clear Log</button></div>
+            <div class="bg-gradient-to-br from-[#0b1f44] to-[#13346e] text-white rounded-2xl p-4 text-right">
+              <div id="nc-expr" class="text-xs font-semibold text-amber-200/80 min-h-[1.1rem]"></div>
+              <div id="nc-display" class="text-3xl font-black mt-0.5">0</div>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" onclick="ncClearAll()" class="py-3.5 rounded-xl bg-rose-100 text-rose-800 font-black text-sm">AC</button>
+              <button type="button" onclick="ncToggleSign()" class="py-3.5 rounded-xl bg-slate-100 font-extrabold text-sm">+/−</button>
+              <button type="button" onclick="ncPercent()" class="py-3.5 rounded-xl bg-slate-100 font-extrabold text-sm">%</button>
+              <button type="button" onclick="ncOp('/')" class="py-3.5 rounded-xl bg-amber-100 text-[#0f2957] font-black">÷</button>
+              <button type="button" onclick="ncDigit('7')" class="py-3.5 rounded-xl bg-slate-50 border font-extrabold">7</button>
+              <button type="button" onclick="ncDigit('8')" class="py-3.5 rounded-xl bg-slate-50 border font-extrabold">8</button>
+              <button type="button" onclick="ncDigit('9')" class="py-3.5 rounded-xl bg-slate-50 border font-extrabold">9</button>
+              <button type="button" onclick="ncOp('*')" class="py-3.5 rounded-xl bg-amber-100 text-[#0f2957] font-black">×</button>
+              <button type="button" onclick="ncDigit('4')" class="py-3.5 rounded-xl bg-slate-50 border font-extrabold">4</button>
+              <button type="button" onclick="ncDigit('5')" class="py-3.5 rounded-xl bg-slate-50 border font-extrabold">5</button>
+              <button type="button" onclick="ncDigit('6')" class="py-3.5 rounded-xl bg-slate-50 border font-extrabold">6</button>
+              <button type="button" onclick="ncOp('-')" class="py-3.5 rounded-xl bg-amber-100 text-[#0f2957] font-black">−</button>
+              <button type="button" onclick="ncDigit('1')" class="py-3.5 rounded-xl bg-slate-50 border font-extrabold">1</button>
+              <button type="button" onclick="ncDigit('2')" class="py-3.5 rounded-xl bg-slate-50 border font-extrabold">2</button>
+              <button type="button" onclick="ncDigit('3')" class="py-3.5 rounded-xl bg-slate-50 border font-extrabold">3</button>
+              <button type="button" onclick="ncOp('+')" class="py-3.5 rounded-xl bg-amber-100 text-[#0f2957] font-black">+</button>
+              <button type="button" onclick="ncBackspace()" class="py-3.5 rounded-xl bg-slate-100 font-extrabold text-sm">⌫</button>
+              <button type="button" onclick="ncDigit('0')" class="py-3.5 rounded-xl bg-slate-50 border font-extrabold">0</button>
+              <button type="button" onclick="ncDecimal()" class="py-3.5 rounded-xl bg-slate-50 border font-extrabold">.</button>
+              <button type="button" onclick="ncEquals()" class="py-3.5 rounded-xl bg-amber-400 text-[#091833] font-black text-lg">=</button>
+            </div>
+            <div id="nc-history" class="space-y-1 pt-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: HISAB -->
+      <section id="tab-hisab" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 bg-white p-1.5 rounded-2xl shadow-sm border border-blue-950/10">
+          <button type="button" id="hsub-customers" onclick="switchHisabSub('customers')" data-i18n="hsub_khata" class="py-2 px-1 text-[11px] font-extrabold rounded-xl">Khata</button>
+          <button type="button" id="hsub-profit" onclick="switchHisabSub('profit')" data-i18n="hsub_profit" class="py-2 px-1 text-[11px] font-extrabold rounded-xl">Profit</button>
+          <button type="button" id="hsub-team" onclick="switchHisabSub('team')" data-i18n="hsub_team" class="py-2 px-1 text-[11px] font-extrabold rounded-xl">Team</button>
+          <button type="button" id="hsub-fault" onclick="switchHisabSub('fault')" class="py-2 px-1 text-[11px] font-extrabold rounded-xl">Fault Guide</button>
+          <button type="button" id="hsub-warranty" onclick="switchHisabSub('warranty')" data-i18n="hsub_warranty" class="py-2 px-1 text-[11px] font-extrabold rounded-xl">Warranty</button>
+          <button type="button" id="hsub-backup" onclick="switchHisabSub('backup')" data-i18n="hsub_backup" class="py-2 px-1 text-[11px] font-extrabold rounded-xl">Backup</button>
+        </div>
+
+        <div id="hpanel-customers" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-gradient-to-br from-rose-600 to-rose-700 text-white rounded-2xl p-4"><div data-i18n="lbl_total_baki" class="text-[11px] uppercase font-semibold">Total Baki Lena Hai</div><div id="hc-baki" class="text-xl sm:text-2xl font-extrabold mt-1">₹0</div></div>
+            <div class="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white rounded-2xl p-4"><div data-i18n="lbl_total_jama" class="text-[11px] uppercase font-semibold">Total Jama (Received)</div><div id="hc-jama" class="text-xl sm:text-2xl font-extrabold mt-1">₹0</div></div>
+          </div>
+          <div class="flex items-center justify-between"><h3 data-i18n="cust_accounts_title" class="text-xs font-bold uppercase text-slate-600">Customer Accounts</h3><button type="button" onclick="openNewCustomerModal()" data-i18n="btn_new_cust" class="text-xs font-bold bg-amber-400 text-[#091833] px-3.5 py-2 rounded-xl">+ New Customer</button></div>
+          <div id="hc-list" class="space-y-3"></div>
+        </div>
+
+        <div id="hpanel-profit" class="hidden space-y-4">
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-[#0f2957] text-white rounded-2xl p-3 text-center"><div data-i18n="lbl_gross_bill" class="text-[10px] font-bold uppercase">Total Bills</div><div id="pr-bills" class="text-base font-extrabold text-amber-300 mt-0.5">₹0</div></div>
+            <div class="bg-rose-700 text-white rounded-2xl p-3 text-center"><div data-i18n="lbl_total_exp" class="text-[10px] font-bold uppercase">Expense + Team</div><div id="pr-expense" class="text-base font-extrabold mt-0.5">₹0</div></div>
+            <div class="bg-emerald-700 text-white rounded-2xl p-3 text-center"><div data-i18n="lbl_net_profit" class="text-[10px] font-bold uppercase">Net Profit</div><div id="pr-net" class="text-base font-extrabold text-amber-200 mt-0.5">₹0</div></div>
+          </div>
+          <div class="hybrid-card p-4 space-y-3">
+            <h3 data-i18n="add_exp_title" class="text-xs font-extrabold uppercase text-[#0f2957]">+ Add Site Expense</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="exp-note" type="text" placeholder="e.g. Petrol / Tape" class="sm:col-span-6 px-3 py-2 text-xs font-semibold bg-slate-50 border rounded-xl" />
+              <input id="exp-amt" type="number" min="1" placeholder="₹ Amount" class="sm:col-span-3 px-3 py-2 text-xs font-bold bg-slate-50 border rounded-xl" />
+              <button type="button" onclick="addSiteExpense()" data-i18n="btn_add_exp" class="sm:col-span-3 py-2 px-3 rounded-xl bg-amber-400 text-[#091833] font-extrabold text-xs">+ Add</button>
+            </div>
+            <div id="exp-list" class="space-y-2 pt-1"></div>
+          </div>
+        </div>
+
+        <div id="hpanel-team" class="hidden space-y-4">
+          <div class="flex items-center justify-between"><h3 data-i18n="team_title" class="text-xs font-bold uppercase text-slate-600">Team Members</h3><button type="button" onclick="openAddTeamMemberModal()" data-i18n="btn_add_member" class="text-xs font-bold bg-[#0f2957] text-amber-300 px-3.5 py-2 rounded-xl">+ Add Member</button></div>
+          <div id="ht-members-list" class="space-y-3"></div>
+        </div>
+
+        <div id="hpanel-fault" class="hidden space-y-4">
+          <div class="hybrid-card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold uppercase tracking-wide text-[#0f2957] flex items-center gap-2">
+                <span class="w-2 h-5 rounded-full bg-amber-500 inline-block"></span>
+                Field Fault &amp; Low-Voltage Troubleshooting Guide
+              </h3>
+              <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Offline Ready</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="filterFaultGuide('all')" class="fg-pill px-3 py-1 rounded-full text-xs font-extrabold bg-[#0f2957] text-amber-300">All Faults</button>
+              <button type="button" onclick="filterFaultGuide('submersible')" class="fg-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border">1.5HP / Low Volt</button>
+              <button type="button" onclick="filterFaultGuide('rccb')" class="fg-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border">RCCB Trip</button>
+              <button type="button" onclick="filterFaultGuide('neutral')" class="fg-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border">Neutral / Earthing</button>
+              <button type="button" onclick="filterFaultGuide('mcb')" class="fg-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border">DB / Load</button>
+            </div>
+          </div>
+          <div id="fg-list" class="space-y-3"></div>
+        </div>
+
+        <div id="hpanel-warranty" class="hidden space-y-4">
+          <div class="flex items-center justify-between"><h3 data-i18n="warr_title" class="text-xs font-bold uppercase text-slate-600">Warranty Log</h3><button type="button" onclick="openAddWarrantyModal()" data-i18n="btn_add_warr" class="text-xs font-bold bg-amber-400 text-[#091833] px-3.5 py-2 rounded-xl">+ Add Warranty</button></div>
+          <div id="warr-list" class="space-y-3"></div>
+        </div>
+
+        <div id="hpanel-backup" class="hidden space-y-4">
+          <div class="hybrid-card p-4 space-y-3">
+            <h3 data-i18n="bk_title" class="text-sm font-extrabold uppercase text-[#0f2957]">Email &amp; File Backup / Restore</h3>
+            <div class="flex gap-2">
+              <input id="bk-email" type="email" placeholder="Backup Email" onchange="saveBackupEmail()" class="flex-1 px-3 py-2 text-xs font-semibold bg-slate-50 border rounded-xl" />
+              <button type="button" onclick="sendBackupEmail()" data-i18n="btn_send_email" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white font-extrabold text-xs">Email Backup</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="downloadBackupJSON()" data-i18n="btn_dl_json" class="py-3 px-4 rounded-xl bg-[#0f2957] text-amber-300 font-extrabold text-xs">Download Backup (.json)</button>
+              <button type="button" onclick="copyBackupToClipboard()" data-i18n="btn_copy_bk" class="py-3 px-4 rounded-xl bg-emerald-600 text-white font-extrabold text-xs">Copy Backup Text</button>
+            </div>
+            <textarea id="bk-restore-text" rows="3" placeholder="Paste saved JSON backup text here..." class="w-full p-2.5 text-xs font-mono bg-slate-50 border rounded-xl"></textarea>
+            <button type="button" onclick="restoreBackupJSON()" data-i18n="btn_restore_now" class="w-full py-2.5 rounded-xl bg-amber-400 text-[#091833] font-extrabold text-xs">Restore Data Now</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="fixed bottom-3 left-3 right-3 z-40">
+      <div class="max-w-xl mx-auto bg-gradient-to-r from-[#060b16] via-[#0f172a] to-[#060b16] text-white rounded-3xl shadow-2xl border border-amber-400/50 px-1.5 py-1.5 grid grid-cols-4 gap-1">
+        <button type="button" id="nav-material" onclick="switchTab('material')" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl"><span data-i18n="nav_saman" class="text-[11px] font-extrabold">Saman List</span></button>
+        <button type="button" id="nav-quotation" onclick="switchTab('quotation')" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl"><span data-i18n="nav_quote" class="text-[11px] font-bold">Quotation</span></button>
+        <button type="button" id="nav-calculator" onclick="switchTab('calculator')" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl"><span data-i18n="nav_calc" class="text-[11px] font-bold">Calculator</span></button>
+        <button type="button" id="nav-hisab" onclick="switchTab('hisab')" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl"><span data-i18n="nav_hisab" class="text-[11px] font-bold">Hisab</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border overflow-hidden">
+      <div class="bg-gradient-to-r from-[#071226] to-[#123168] text-white px-4 py-3 flex items-center justify-between">
+        <h3 id="modal-title" class="text-sm font-bold text-amber-300">Dialog</h3>
+        <button type="button" onclick="closeModal()" class="text-blue-100 hover:text-white p-1">✕</button>
+      </div>
+      <div id="modal-body" class="p-4 space-y-3 max-h-[84vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none space-y-2"></div>
+  <div id="print-material-doc" class="bg-white text-black"></div>
+  <div id="print-bill-doc" class="bg-white text-black"></div>
+
+  <script>
+    const KEYS = {
+      lang: "tpg_pro_lang", settings: "tpg_pro_settings", materialMeta: "tpg_pro_mat_meta",
+      materialItems: "tpg_pro_mat_items", quotation: "tpg_pro_quotation", savedDocs: "tpg_pro_saved_docs",
+      rateCard: "tpg_pro_rate_card", docSeq: "tpg_pro_doc_seq", customers: "tpg_pro_customers",
+      expenses: "tpg_pro_expenses", warranties: "tpg_pro_warranties", team: "tpg_pro_team"
+    };
+    const DEFAULT_SETTINGS = {
+      businessName: "THE POWER GUYS", tagline: "ELECTRICIAN SERVICE & CONTRACTING",
+      phone: "+91 96914 54741", phone2: "", owner: "Manish Sahu",
+      address: "Dabripara, Post Gangauti, Surajpur (C.G.)", defaultRate: 150,
+      upiId: "9691454741@ybl", upiQrImg: "", backupEmail: "", logoImg: "", sigImg: "", stampImg: "", autoStamp: true
+    };
+    let currentLang = "en";
+    const I18N = {
+      en: {
+        nav_saman: "Saman List", nav_quote: "Quotation", nav_calc: "Calculator", nav_hisab: "Hisab",
+        planner_title: "Smart Site Planner", planner_sub: "Auto-fill boxes & wires by room or Smart AI",
+        btn_room_planner: "Room Planner", btn_smart_ai: "Smart AI Fill",
+        mat_heading: "Customer Material List (Saman List)", lbl_cust_name: "Customer Name",
+        lbl_cust_phone: "Customer Phone", lbl_site: "Site / Village", lbl_site_addr: "Site Address",
+        lbl_map_pin: "Google Maps Site Location Pin", btn_gps_pin: "1-Tap Current GPS Pin",
+        btn_map: "Open Map", btn_call: "Call", lbl_date: "Date", lbl_brand_note: "Default Brand Note (Optional)",
+        add_custom_title: "+ Add Custom Item", btn_add_mat: "+ Add Item to Material List",
+        live_preview_mat: "Live Print-Ready Preview", btn_print_mat: "Print / Save PDF List",
+        btn_reset_qty: "Reset Quantities", cust_details_title: "Customer Details", btn_saved: "Saved",
+        btn_clear: "Clear", wiring_rate_title: "Point Wiring Rate (Flexible)", lbl_num_points: "Number of Points",
+        lbl_rate_point: "Rate per Point (₹)", extra_work_title: "Extra Work Items", btn_rate_card: "Rate Card",
+        btn_custom_item: "+ Custom", lbl_discount: "Discount (₹)", lbl_advance: "Advance Paid (₹)",
+        lbl_subtotal: "Subtotal:", lbl_grand_total: "Grand Total:", lbl_balance: "Balance Due (Baki):",
+        live_preview_bill: "Live Print-Ready Bill Preview", btn_save_doc: "Save Doc",
+        btn_print_pdf: "Print / PDF", btn_wa_share: "WhatsApp", btn_to_hisab: "To Hisab",
+        csub_load: "Load/MCB", csub_motor: "Motor/Panel", csub_profile: "Profile LED",
+        csub_inv: "Inverter", csub_vd: "Volt Drop", csub_ohm: "12V/Color", csub_norm: "Normal Calc",
+        calc_load_title: "Load, Copper Wire & MCB", phase_1: "Single Phase (230V)", phase_3: "Three Phase (415V)",
+        lbl_load: "Load", lbl_pf: "Power Factor", out_curr: "Current", out_wire: "Copper Wire", out_mcb: "MCB Rating",
+        calc_motor_title: "Motor Capacitor, MCB, Wire & Starter Panel", lbl_mot_hp: "Motor Power (HP)",
+        lbl_mot_type: "Motor Type", lbl_mot_len: "Cable / Depth (m)", lbl_mot_duty: "1-Ph Motor Duty",
+        out_amps: "Running Amps", out_cable: "Cable / Wire", out_mot_mcb: "Motor MCB", out_cap: "Capacitor",
+        starter_rec_lbl: "Recommended Starter Panel", btn_add_starter: "+ Add Starter Panel & Motor Saman to List",
+        calc_inv_title: "Inverter & Battery Backup Calculator", lbl_backup_hrs: "Backup (Hours)",
+        calc_vd_title: "Voltage Drop Calculator (Copper)", calc_norm_title: "Normal Calculator",
+        hsub_khata: "Khata", hsub_profit: "Profit", hsub_team: "Team", hsub_warranty: "Warranty", hsub_backup: "Backup",
+        lbl_total_baki: "Total Baki Lena Hai", lbl_total_jama: "Total Jama (Received)",
+        cust_accounts_title: "Customer Accounts", btn_new_cust: "+ New Customer",
+        lbl_gross_bill: "Total Bills", lbl_total_exp: "Expense + Team", lbl_net_profit: "Net Profit",
+        add_exp_title: "+ Add Site Expense", btn_add_exp: "+ Add", team_title: "Team Members",
+        btn_add_member: "+ Add Member", warr_title: "Warranty Log", btn_add_warr: "+ Add Warranty",
+        bk_title: "Email & File Backup / Restore", btn_send_email: "Email Backup",
+        btn_dl_json: "Download Backup (.json)", btn_copy_bk: "Copy Backup Text", btn_restore_now: "Restore Data Now"
+      },
+      hi: {
+        nav_saman: "सामान लिस्ट", nav_quote: "कोटेशन / बिल", nav_calc: "कैलकुलेटर", nav_hisab: "हिसाब",
+        planner_title: "स्मार्ट साइट प्लानर", planner_sub: "कमरे के हिसाब से बॉक्स और तार ऑटो भरें",
+        btn_room_planner: "रूम प्लानर", btn_smart_ai: "स्मार्ट AI भरें",
+        mat_heading: "ग्राहक सामान लिस्ट", lbl_cust_name: "ग्राहक का नाम", lbl_cust_phone: "मोबाइल नंबर",
+        lbl_site: "साइट / गाँव", lbl_site_addr: "साइट पता", lbl_map_pin: "गूगल मैप्स लोकेशन पिन",
+        btn_gps_pin: "1-टैप GPS पिन", btn_map: "मैप खोलें", btn_call: "कॉल", lbl_date: "तारीख",
+        lbl_brand_note: "ब्रांड / नोट", add_custom_title: "+ नया कस्टम सामान जोड़ें",
+        btn_add_mat: "+ सामान लिस्ट में जोड़ें", live_preview_mat: "लाइव प्रिंट प्रीव्यू",
+        btn_print_mat: "प्रिंट / PDF सेव करें", btn_reset_qty: "मात्रा रीसेट (0)",
+        cust_details_title: "ग्राहक विवरण", btn_saved: "सेव बिल", btn_clear: "साफ़ करें",
+        wiring_rate_title: "पॉइंट वायरिंग रेट", lbl_num_points: "कुल पॉइंट", lbl_rate_point: "प्रति पॉइंट रेट (₹)",
+        extra_work_title: "अतिरिक्त काम", btn_rate_card: "रेट कार्ड", btn_custom_item: "+ नया काम",
+        lbl_discount: "छूट (₹)", lbl_advance: "एडवांस जमा (₹)", lbl_subtotal: "उप-योग:",
+        lbl_grand_total: "कुल राशि:", lbl_balance: "बाकी राशि:", live_preview_bill: "लाइव बिल प्रीव्यू",
+        btn_save_doc: "बिल सेव करें", btn_print_pdf: "प्रिंट / PDF", btn_wa_share: "व्हाट्सएप",
+        btn_to_hisab: "खाते में भेजें", csub_load: "लोड / MCB", csub_motor: "मोटर / पैनल",
+        csub_profile: "प्रोफाइल LED", csub_inv: "इन्वर्टर", csub_vd: "वोल्ट ड्रॉप", csub_ohm: "12V / कलर",
+        csub_norm: "सामान्य कैल्क", calc_load_title: "लोड, कॉपर वायर और MCB", phase_1: "सिंगल फेज (230V)",
+        phase_3: "थ्री फेज (415V)", lbl_load: "लोड", lbl_pf: "पावर फैक्टर", out_curr: "करंट",
+        out_wire: "कॉपर तार", out_mcb: "MCB साइज", calc_motor_title: "मोटर कैपेसिटर, MCB और स्टार्टर पैनल",
+        lbl_mot_hp: "मोटर HP", lbl_mot_type: "मोटर प्रकार", lbl_mot_len: "केबल / गहराई (m)",
+        lbl_mot_duty: "1-फेज मोटर प्रकार", out_amps: "रनिंग करंट", out_cable: "केबल / तार",
+        out_mot_mcb: "मोटर MCB", out_cap: "कैपेसिटर", starter_rec_lbl: "सुझाया गया स्टार्टर पैनल",
+        btn_add_starter: "+ स्टार्टर पैनल लिस्ट में जोड़ें", calc_inv_title: "इन्वर्टर व बैटरी कैलकुलेटर",
+        lbl_backup_hrs: "बैकअप (घंटे)", calc_vd_title: "वोल्टेज ड्रॉप कैलकुलेटर", calc_norm_title: "सामान्य कैल्क",
+        hsub_khata: "खाता", hsub_profit: "मुनाफा", hsub_team: "टीम", hsub_warranty: "वारंटी", hsub_backup: "बैकअप",
+        lbl_total_baki: "कुल बाकी लेना है", lbl_total_jama: "कुल जमा राशि", cust_accounts_title: "ग्राहक खाता",
+        btn_new_cust: "+ नया ग्राहक", lbl_gross_bill: "कुल बिल", lbl_total_exp: "खर्च + टीम",
+        lbl_net_profit: "शुद्ध मुनाफा", add_exp_title: "+ साइट खर्च जोड़ें", btn_add_exp: "+ जोड़ें",
+        team_title: "टीम हाजिरी", btn_add_member: "+ सदस्य जोड़ें", warr_title: "वारंटी रिकॉर्ड",
+        btn_add_warr: "+ वारंटी जोड़ें", bk_title: "बैकअप / रीस्टोर", btn_send_email: "ईमेल बैकअप",
+        btn_dl_json: "डाउनलोड (.json)", btn_copy_bk: "कॉपी बैकअप", btn_restore_now: "रीस्टोर करें"
+      }
+    };
+    const CAT_HI = { "All": "सभी", "Pipe & Boxes": "पाइप और बॉक्स", "Wires": "तार", "Plates & Switches": "प्लेट और स्विच", "MCB & DB": "MCB और DB", "Custom Items": "कस्टम", "Selected Only": "केवल चुना हुआ" };
+    const UNIT_HI = { "Length": "लेंथ", "Pcs": "नग", "Roll": "रोल", "Kg": "किलो", "Coil": "कॉइल", "Mtr": "मीटर", "Box": "बॉक्स", "Set": "सेट" };
+    const EXTRA_PRESETS = [
+      { en: "MCB DB Fitting", hi: "MCB DB फिटिंग", qty: 1, rate: 1200 },
+      { en: "Earthing Work", hi: "अर्थिंग कार्य", qty: 1, rate: 1500 },
+      { en: "Jhiri Cutting", hi: "झिरी कटिंग", qty: 1, rate: 1000 },
+      { en: "Starter Panel Fitting", hi: "स्टार्टर पैनल फिटिंग", qty: 1, rate: 900 },
+      { en: "Inverter Wiring", hi: "इन्वर्टर वायरिंग", qty: 1, rate: 800 }
+    ];
+
+    function displayCat(c) { return currentLang === "hi" ? (CAT_HI[c] || c) : c; }
+    function displayUnit(u) { return currentLang === "hi" ? (UNIT_HI[u] || u) : u; }
+    function displayItemName(it) { return currentLang === "hi" && it.nameHi ? it.nameHi : it.name; }
+    function getStore(k, f) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch (e) { return f; } }
+    function setStore(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function formatINR(n) { return "₹" + (Number(n) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
+    function todayISO() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split("T")[0]; }
+    function formatDateIN(iso) { if (!iso) return ""; const p = iso.split("-"); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : iso; }
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+    function cleanTelHref(p) { const c = String(p || "").replace(/[^\d+]/g, ""); return c ? "tel:" + c : "#"; }
+    function callFromInput(id) { const c = (document.getElementById(id)?.value || "").trim().replace(/[^\d+]/g, ""); if (!c) { showToast("Enter phone number first", "error"); return false; } window.location.href = "tel:" + c; return false; }
+    function getSettings() { return { ...DEFAULT_SETTINGS, ...getStore(KEYS.settings, {}) }; }
+    function getFormattedPhones(s) { return [s.phone, s.phone2].filter(Boolean).join(" / "); }
+
+    function showToast(msg, type = "success") {
+      const box = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const cls = type === "error" ? "bg-rose-600 text-white" : type === "info" ? "bg-[#0f2957] text-amber-300" : "bg-emerald-600 text-white";
+      el.className = `${cls} px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold text-center`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    function openModal(title, html) { document.getElementById("modal-title").textContent = title; document.getElementById("modal-body").innerHTML = html; document.getElementById("modal-backdrop").classList.remove("hidden"); }
+    function closeModal() { document.getElementById("modal-backdrop").classList.add("hidden"); }
+
+    function captureGPSPin(targetId) {
+      if (!navigator.geolocation) return showToast("GPS not supported", "error");
+      navigator.geolocation.getCurrentPosition(pos => {
+        const url = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+        const el = document.getElementById(targetId);
+        if (el) { el.value = url; if (targetId === "q-map") recalcQuotation(); }
+        showToast("GPS pinned!");
+      }, () => showToast("Allow GPS permission", "error"));
+    }
+
+    function openSiteMap(mapId, siteId) {
+      const m = (document.getElementById(mapId)?.value || "").trim();
+      const s = (document.getElementById(siteId)?.value || "").trim();
+      if (m.startsWith("http")) return window.open(m, "_blank");
+      window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(m || s || getSettings().address), "_blank");
+    }
+
+    function openHeaderAddressMap() { window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(getSettings().address), "_blank"); }
+
+    function openUPIModal() {
+      const s = getSettings();
+      const upiId = s.upiId || "9691454741@ybl";
+      const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(s.businessName)}&cu=INR`;
+      const qrSrc = s.upiQrImg || `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
+      openModal("UPI QR Payment Card", `<div class="text-center space-y-3"><div class="font-black text-base text-[#0f2957]">${esc(s.businessName)}</div><img src="${esc(qrSrc)}" class="w-48 h-48 mx-auto object-contain border rounded-xl p-2" /><div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-xs font-black">${esc(upiId)}</div></div>`);
+    }
+
+    function openSettingsModal() {
+      const s = getSettings();
+      openModal("Settings", `
+        <div class="space-y-2.5 text-xs">
+          <div><label class="block font-bold mb-1">Business Name</label><input id="set-biz" type="text" value="${esc(s.businessName)}" class="w-full px-3 py-2 bg-slate-50 border rounded-xl font-bold" /></div>
+          <div><label class="block font-bold mb-1">Phone</label><input id="set-phone" type="tel" value="${esc(s.phone)}" class="w-full px-3 py-2 bg-slate-50 border rounded-xl font-bold" /></div>
+          <div><label class="block font-bold mb-1">Owner / Signatory</label><input id="set-owner" type="text" value="${esc(s.owner)}" class="w-full px-3 py-2 bg-slate-50 border rounded-xl font-bold" /></div>
+          <div><label class="block font-bold mb-1">Address</label><input id="set-address" type="text" value="${esc(s.address)}" class="w-full px-3 py-2 bg-slate-50 border rounded-xl" /></div>
+          <div><label class="block font-bold mb-1">UPI ID</label><input id="set-upi" type="text" value="${esc(s.upiId || "")}" class="w-full px-3 py-2 bg-slate-50 border rounded-xl font-bold" /></div>
+          <button type="button" onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-amber-400 text-[#091833] font-extrabold text-sm">Save</button>
+        </div>
+      `);
+    }
+
+    function saveSettings() {
+      const old = getSettings();
+      setStore(KEYS.settings, {
+        ...old,
+        businessName: document.getElementById("set-biz").value.trim() || DEFAULT_SETTINGS.businessName,
+        phone: document.getElementById("set-phone").value.trim() || DEFAULT_SETTINGS.phone,
+        owner: document.getElementById("set-owner").value.trim() || DEFAULT_SETTINGS.owner,
+        address: document.getElementById("set-address").value.trim() || DEFAULT_SETTINGS.address,
+        upiId: document.getElementById("set-upi").value.trim() || DEFAULT_SETTINGS.upiId
+      });
+      applyBrandingUI(); renderMaterialLivePreview(); recalcQuotation(); closeModal(); showToast("Saved!");
+    }
+
+    function applyBrandingUI() {
+      const s = getSettings();
+      document.getElementById("hdr-biz-name").textContent = s.businessName;
+      document.getElementById("hdr-tagline").textContent = s.tagline;
+      document.getElementById("hdr-phone-text").textContent = s.phone;
+      document.getElementById("hdr-phone-link").setAttribute("href", cleanTelHref(s.phone));
+      document.getElementById("hdr-address").textContent = s.address;
+    }
+
+    function buildSealAndSignHTML(s) {
+      const bizUpper = (s.businessName || "THE POWER GUYS").toUpperCase();
+      const locUpper = (s.address || "SURAJPUR (C.G.)").split(",").slice(-1)[0].trim().toUpperCase() || "SURAJPUR (C.G.)";
+      const sealUid = "seal_" + Math.random().toString(36).slice(2, 7);
+      const curvedSealSvg = `
+        <svg viewBox="0 0 120 120" class="w-24 h-24 shrink-0 overflow-visible">
+          <defs>
+            <path id="${sealUid}_top" d="M 18,60 A 42,42 0 1,1 102,60" />
+            <path id="${sealUid}_bot" d="M 102,60 A 42,42 0 1,1 18,60" />
+          </defs>
+          <circle cx="60" cy="60" r="54" fill="#f8faff" stroke="#0f2957" stroke-width="2.6" />
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="2.5 2" />
+          <circle cx="60" cy="60" r="33" fill="#ffffff" stroke="#0f2957" stroke-width="1.3" />
+          <text fill="#0f2957" font-size="8.2" font-weight="900" letter-spacing="1.4"><textPath href="#${sealUid}_top" startOffset="50%" text-anchor="middle">${esc(bizUpper)}</textPath></text>
+          <text x="60" y="56" text-anchor="middle" fill="#1e3a8a" font-size="5.6" font-weight="800">★ AUTHORIZED ★</text>
+          <text x="60" y="65" text-anchor="middle" fill="#b45309" font-size="5.8" font-weight="900">SIGNATORY</text>
+          <text fill="#0f2957" font-size="6.8" font-weight="800" letter-spacing="1.1"><textPath href="#${sealUid}_bot" startOffset="50%" text-anchor="middle">${esc(locUpper)}</textPath></text>
+        </svg>`;
+      const sigArtwork = `<div class="font-bold text-2xl text-slate-900 leading-none" style="font-family: 'Brush Script MT', 'Segoe Script', cursive;">${esc(s.owner || "Manish Sahu")}</div>`;
+      return `<div class="flex items-center justify-end gap-3 sm:gap-4 pt-1">${s.autoStamp !== false ? curvedSealSvg : ""}<div class="flex flex-col items-center text-center min-w-[165px]"><div class="pb-1 px-2">${sigArtwork}</div><div class="w-full border-t-2 border-slate-800 pt-1"><div class="text-xs font-black text-slate-900">${currentLang === "hi" ? "हस्ताक्षर" : "Authorized Sign"}: ${esc(s.owner)}</div><div class="text-[10px] font-extrabold uppercase text-slate-600">${esc(s.businessName)}</div></div></div></div>`;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById("tab-" + tab).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => { b.classList.remove("bg-amber-400", "text-[#071226]"); b.classList.add("text-blue-100"); });
+      const active = document.getElementById("nav-" + tab);
+      active.classList.remove("text-blue-100");
+      active.classList.add("bg-amber-400", "text-[#071226]");
+      if (tab === "hisab") { renderCustomers(); renderProfitPanel(); renderTeam(); renderFaultGuide(); renderWarranties(); }
+    }
+
+    function getDefaultCatalog() {
+      const raw = [
+        ["Pipe & Boxes", "PVC Conduit Pipe 20mm (3/4\") Heavy", "PVC पाइप 20mm हैवी", "Length", 0],
+        ["Pipe & Boxes", "PVC Bend 20mm", "PVC बैंड 20mm", "Pcs", 0],
+        ["Pipe & Boxes", "2 Module (2M) Metal/Concealed Box", "2 मॉड्यूल बॉक्स", "Pcs", 4],
+        ["Pipe & Boxes", "3 Module (3M) Metal/Concealed Box", "3 मॉड्यूल बॉक्स", "Pcs", 3],
+        ["Pipe & Boxes", "6 Module (6M) Metal/Concealed Box", "6 मॉड्यूल बॉक्स", "Pcs", 6],
+        ["Pipe & Boxes", "12 Module (12M) Metal/Concealed Box", "12 मॉड्यूल बॉक्स", "Pcs", 4],
+        ["Wires", "1.5 sq mm Copper Wire (Phase/Neutral)", "1.5 sq mm कॉपर तार", "Coil", 4],
+        ["Wires", "2.5 sq mm Copper Wire", "2.5 sq mm कॉपर तार", "Coil", 3],
+        ["Plates & Switches", "6A 1-Way Modular Switch", "6A 1-वे स्विच", "Pcs", 0],
+        ["Plates & Switches", "6A 5-Pin Modular Socket", "6A 5-पिन सॉकेट", "Pcs", 0],
+        ["MCB & DB", "8-Way SPN MCB DB Box", "8-वे MCB DB बॉक्स", "Pcs", 0],
+        ["MCB & DB", "32A DP Isolator / MCB", "32A DP आइसोलेटर", "Pcs", 0]
+      ];
+      return raw.map((r, i) => ({ id: "c_" + i, cat: r[0], name: r[1], nameHi: r[2], unit: r[3], qty: r[4], brand: "", custom: false }));
+    }
+
+    let materialItems = [], activeMatCat = "All";
+
+    function initMaterials() {
+      const meta = getStore(KEYS.materialMeta, { custName: "Rajesh Verma", custPhone: "", custSite: "Gangauti, Surajpur", custDate: todayISO(), defaultBrand: "V-Guard / Simon" });
+      document.getElementById("m-cust-name").value = meta.custName || "";
+      document.getElementById("m-cust-phone").value = meta.custPhone || "";
+      document.getElementById("m-cust-site").value = meta.custSite || "";
+      document.getElementById("m-cust-date").value = meta.custDate || todayISO();
+      document.getElementById("m-default-brand").value = meta.defaultBrand || "";
+      const saved = getStore(KEYS.materialItems, null);
+      materialItems = Array.isArray(saved) && saved.length ? saved : getDefaultCatalog();
+      setMaterialCategory("All");
+    }
+
+    function saveMaterialMeta() {
+      setStore(KEYS.materialMeta, {
+        custName: document.getElementById("m-cust-name").value,
+        custPhone: document.getElementById("m-cust-phone").value,
+        custSite: document.getElementById("m-cust-site").value,
+        custDate: document.getElementById("m-cust-date").value || todayISO(),
+        defaultBrand: document.getElementById("m-default-brand").value
+      });
+      renderMaterialLivePreview();
+    }
+
+    function getMaterialMeta() {
+      return {
+        custName: document.getElementById("m-cust-name").value.trim(),
+        custPhone: document.getElementById("m-cust-phone").value.trim(),
+        custSite: document.getElementById("m-cust-site").value.trim(),
+        custDate: document.getElementById("m-cust-date").value || todayISO(),
+        defaultBrand: document.getElementById("m-default-brand").value.trim()
+      };
+    }
+
+    function setMaterialCategory(cat) {
+      activeMatCat = cat;
+      const cats = ["All", "Pipe & Boxes", "Wires", "Plates & Switches", "MCB & DB", "Selected Only"];
+      document.getElementById("m-cat-bar").innerHTML = cats.map(c => `<button type="button" onclick="setMaterialCategory('${c}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold border ${c === cat ? "bg-[#0f2957] text-amber-300 border-[#0f2957]" : "bg-slate-100 text-slate-700 border-slate-200"}">${esc(displayCat(c))}</button>`).join("");
+      renderMaterials();
+    }
+
+    function clearMaterialSearch() { document.getElementById("m-search").value = ""; renderMaterials(); }
+
+    function renderMaterials() {
+      const query = (document.getElementById("m-search").value || "").trim().toLowerCase();
+      document.getElementById("m-search-clear").classList.toggle("hidden", !query);
+      const selectedCount = materialItems.filter(i => Number(i.qty) > 0).length;
+      document.getElementById("m-selected-badge").textContent = `${selectedCount} Selected`;
+      document.getElementById("m-wa-btn-text").textContent = selectedCount > 0 ? `WhatsApp List (${selectedCount})` : "WhatsApp List";
+
+      const categories = ["Pipe & Boxes", "Wires", "Plates & Switches", "MCB & DB", "Custom Items"];
+      let html = "";
+      categories.forEach(cat => {
+        if (activeMatCat !== "All" && activeMatCat !== "Selected Only" && activeMatCat !== cat) return;
+        const filtered = materialItems.filter(it => {
+          const itemCat = it.cat || "Custom Items";
+          if (itemCat !== cat) return false;
+          if (activeMatCat === "Selected Only" && !(Number(it.qty) > 0)) return false;
+          if (query && !it.name.toLowerCase().includes(query) && !(it.nameHi || "").toLowerCase().includes(query)) return false;
+          return true;
+        });
+        if (!filtered.length) return;
+        html += `<div class="bg-white rounded-2xl shadow-sm border overflow-hidden"><div class="bg-gradient-to-r from-[#071226] to-[#123168] text-white px-3.5 py-2 flex justify-between"><h3 class="text-xs font-extrabold uppercase text-amber-300">${esc(displayCat(cat))}</h3><span class="text-xs">${filtered.length}</span></div><div class="divide-y">${filtered.map(it => {
+          const active = Number(it.qty) > 0;
+          return `<div class="p-3 flex items-center justify-between gap-2 ${active ? "bg-amber-50/75" : ""}"><div class="text-xs sm:text-sm font-bold flex-1">${esc(displayItemName(it))}</div><div class="flex items-center gap-1"><button type="button" onclick="adjustMatQty('${esc(it.id)}', -1)" class="w-8 h-8 rounded-lg bg-slate-100 border font-extrabold">−</button><input type="number" min="0" value="${active ? esc(it.qty) : ""}" placeholder="0" oninput="updateMatQty('${esc(it.id)}', this.value)" class="w-12 h-8 text-center text-xs font-extrabold rounded-lg border" /><button type="button" onclick="adjustMatQty('${esc(it.id)}', 1)" class="w-8 h-8 rounded-lg bg-[#0f2957] text-amber-300 font-extrabold">+</button><span class="w-12 text-center text-[11px] font-bold bg-slate-100 border rounded-lg py-1.5">${esc(displayUnit(it.unit))}</span></div></div>`;
+        }).join("")}</div></div>`;
+      });
+      document.getElementById("m-catalog-container").innerHTML = html;
+      renderMaterialLivePreview();
+    }
+
+    function addOrIncrementMaterialByName(name, unit, addQty, cat = "Custom Items", brand = "") {
+      const existing = materialItems.find(i => i.name.toLowerCase() === name.toLowerCase());
+      if (existing) existing.qty = (Number(existing.qty) || 0) + (Number(addQty) || 0);
+      else materialItems.push({ id: "auto_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), cat, name, nameHi: name, unit, qty: Number(addQty) || 0, brand, custom: true });
+    }
+
+    function adjustMatQty(id, d) { const it = materialItems.find(x => x.id === id); if (!it) return; it.qty = Math.max(0, (Number(it.qty) || 0) + d); setStore(KEYS.materialItems, materialItems); renderMaterials(); }
+    function updateMatQty(id, v) { const it = materialItems.find(x => x.id === id); if (!it) return; it.qty = Math.max(0, Number(v) || 0); setStore(KEYS.materialItems, materialItems); renderMaterialLivePreview(); }
+    function addCustomMaterialItem() {
+      const name = document.getElementById("m-add-name").value.trim();
+      const qty = Math.max(1, Number(document.getElementById("m-add-qty").value) || 1);
+      const unit = document.getElementById("m-add-unit").value;
+      const brand = document.getElementById("m-add-brand").value.trim();
+      if (!name) return showToast("Enter item name", "error");
+      materialItems.push({ id: "cu_" + Date.now(), cat: "Custom Items", name, nameHi: name, unit, qty, brand, custom: true });
+      setStore(KEYS.materialItems, materialItems);
+      document.getElementById("m-add-name").value = "";
+      renderMaterials();
+    }
+    function confirmResetMaterialQty() { doResetMaterialQty(); showToast("Reset!"); }
+    function doResetMaterialQty() { materialItems.forEach(i => i.qty = 0); setStore(KEYS.materialItems, materialItems); renderMaterials(); }
+
+    function buildMaterialPrintHTML() {
+      const s = getSettings(), meta = getMaterialMeta();
+      const selected = materialItems.filter(i => Number(i.qty) > 0);
+      const rows = selected.length ? selected.map((it, idx) => `<tr class="${idx % 2 === 0 ? "bg-white" : "bg-amber-50/45"}"><td class="border border-indigo-900/40 px-1.5 py-1.5 text-center font-bold">${idx + 1}</td><td class="border border-indigo-900/40 px-2 py-1.5 font-bold">${esc(displayItemName(it))}</td><td class="border border-indigo-900/40 px-1.5 py-1.5 text-center">${esc(it.brand || "—")}</td><td class="border border-indigo-900/40 px-1.5 py-1.5 text-center font-black text-emerald-700">${it.qty}</td><td class="border border-indigo-900/40 px-1.5 py-1.5 text-center font-bold text-amber-800">${esc(displayUnit(it.unit))}</td><td class="border border-indigo-900/40 px-1.5 py-1.5 text-center">☐</td></tr>`).join("") : `<tr><td colspan="6" class="border p-4 text-center text-slate-500">No items selected</td></tr>`;
+      return `<div class="font-sans text-black"><div class="border-b-4 border-amber-400 bg-gradient-to-r from-indigo-950 via-blue-900 to-indigo-950 text-white rounded-t-xl p-3 mb-3 flex justify-between items-start gap-2"><div><div class="text-xl font-black text-amber-300">${esc(s.businessName)}</div><div class="text-xs text-sky-100">${esc(s.tagline)}</div><div class="text-xs text-amber-100/90">${esc(s.address)}</div></div><div class="text-right text-xs"><div class="font-extrabold text-amber-300">Mob: ${esc(getFormattedPhones(s))}</div><div>Date: <strong>${formatDateIN(meta.custDate)}</strong></div></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs mb-3 border border-indigo-900/30 bg-slate-50 rounded-lg p-2.5"><div><strong>Customer:</strong> ${esc(meta.custName || "—")}</div><div><strong>Site:</strong> ${esc(meta.custSite || "—")}</div></div><table class="w-full text-xs border-collapse border border-indigo-900/40 mb-4"><thead><tr class="bg-indigo-950 text-amber-300"><th class="border p-1.5">Sr.</th><th class="border p-1.5 text-left">Item Name</th><th class="border p-1.5">Note</th><th class="border p-1.5">Qty</th><th class="border p-1.5">Unit</th><th class="border p-1.5">✓</th></tr></thead><tbody>${rows}</tbody></table><div class="flex flex-wrap justify-between items-end gap-4 pt-3 border-t-2 border-amber-400 text-xs"><div><strong>Total Items:</strong> ${selected.length}</div>${buildSealAndSignHTML(s)}</div></div>`;
+    }
+
+    function renderMaterialLivePreview() { document.getElementById("m-live-preview").innerHTML = buildMaterialPrintHTML(); }
+    function printMaterialList() { triggerPrint(buildMaterialPrintHTML(), "print-material"); }
+    function triggerPrint(html, cls) { const el = document.getElementById(cls === "print-material" ? "print-material-doc" : "print-bill-doc"); el.innerHTML = html; document.body.classList.remove("print-material", "print-bill"); document.body.classList.add(cls); window.print(); }
+
+    function shareMaterialWhatsApp() {
+      const selected = materialItems.filter(i => Number(i.qty) > 0);
+      if (!selected.length) return showToast("Select items first", "error");
+      const s = getSettings();
+      const lines = [`*${s.businessName}* — Material List`, ...selected.map((it, i) => `${i + 1}. ${displayItemName(it)} — *${it.qty} ${displayUnit(it.unit)}*`)];
+      window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+    }
+
+    let docType = "QUOTATION", currentDocNo = "TPG-001", extraItems = [];
+    function renderQuickExtraChips() { document.getElementById("q-quick-chips").innerHTML = EXTRA_PRESETS.map(p => `<button type="button" onclick="addExtraItem('${esc(currentLang === "hi" ? p.hi : p.en)}', ${p.qty}, ${p.rate})" class="shrink-0 text-xs font-semibold bg-slate-100 border px-3 py-1.5 rounded-full">+ ${esc(currentLang === "hi" ? p.hi : p.en)}</button>`).join(""); }
+    function getSavedRateCard() { return getStore(KEYS.rateCard, [{ id: 1, name: "MCB DB Fitting", rate: 1200 }, { id: 2, name: "Earthing Work", rate: 1500 }]); }
+    function openRateCardModal() { const rc = getSavedRateCard(); openModal("Rate Card", rc.map((r, i) => `<div class="flex justify-between items-center p-2 bg-slate-50 rounded-xl text-xs"><div><b>${esc(r.name)}</b> — ${formatINR(r.rate)}</div><button type="button" onclick="addExtraItem('${esc(r.name)}',1,${r.rate});closeModal();" class="px-2.5 py-1 bg-[#0f2957] text-amber-300 rounded-lg font-bold">+ Add</button></div>`).join("")); }
+
+    function initQuotation() {
+      const s = getSettings(), saved = getStore(KEYS.quotation, null);
+      document.getElementById("q-name").value = saved?.name || "Rajesh Verma";
+      document.getElementById("q-phone").value = saved?.phone || "";
+      document.getElementById("q-site").value = saved?.site || "Gangauti, Surajpur";
+      document.getElementById("q-map").value = saved?.mapUrl || "";
+      document.getElementById("q-date").value = saved?.date || todayISO();
+      document.getElementById("q-points").value = saved?.points ?? 25;
+      document.getElementById("q-rate").value = saved?.rate ?? s.defaultRate;
+      document.getElementById("q-discount").value = saved?.discount || "";
+      document.getElementById("q-advance").value = saved?.advance ?? 1000;
+      extraItems = Array.isArray(saved?.extraItems) ? saved.extraItems : [{ id: 1, name: "MCB DB Fitting", qty: 1, rate: 1200 }];
+      setDocType(saved?.docType || "QUOTATION");
+      renderExtraItems(); recalcQuotation();
+    }
+
+    function setDocType(t) {
+      docType = t;
+      document.getElementById("doc-type-quotation").className = t === "QUOTATION" ? "py-2.5 text-xs font-extrabold rounded-xl bg-[#0f2957] text-amber-300" : "py-2.5 text-xs font-extrabold rounded-xl text-slate-600";
+      document.getElementById("doc-type-bill").className = t === "FINAL BILL" ? "py-2.5 text-xs font-extrabold rounded-xl bg-[#0f2957] text-amber-300" : "py-2.5 text-xs font-extrabold rounded-xl text-slate-600";
+      recalcQuotation();
+    }
+
+    function adjustPoints(d) { const el = document.getElementById("q-points"); el.value = Math.max(0, (Number(el.value) || 0) + d); recalcQuotation(); }
+    function adjustPointRate(d) { const el = document.getElementById("q-rate"); el.value = Math.max(0, (Number(el.value) || 0) + d); recalcQuotation(); }
+    function setPointRate(r) { document.getElementById("q-rate").value = r; recalcQuotation(); }
+    function addExtraItem(name = "", qty = 1, rate = 0) { extraItems.push({ id: Date.now() + Math.random(), name, qty, rate }); renderExtraItems(); recalcQuotation(); }
+    function updateExtraItem(i, f, v) { if (!extraItems[i]) return; extraItems[i][f] = f === "name" ? v : (Number(v) || 0); recalcQuotation(); }
+    function removeExtraItem(i) { extraItems.splice(i, 1); renderExtraItems(); recalcQuotation(); }
+
+    function renderExtraItems() {
+      document.getElementById("q-extra-list").innerHTML = extraItems.map((it, idx) => `<div class="p-3 bg-slate-50 border rounded-xl space-y-2"><div class="flex gap-2"><input type="text" value="${esc(it.name)}" placeholder="Work Name" oninput="updateExtraItem(${idx}, 'name', this.value)" class="flex-1 px-2.5 py-2 text-xs font-semibold bg-white border rounded-lg" /><button type="button" onclick="removeExtraItem(${idx})" class="px-2 text-rose-600 font-bold">✕</button></div><div class="grid grid-cols-3 gap-2 items-center"><input type="number" value="${it.qty}" oninput="updateExtraItem(${idx}, 'qty', this.value)" class="px-2 py-1.5 text-xs font-bold bg-white border rounded-lg" /><input type="number" value="${it.rate}" oninput="updateExtraItem(${idx}, 'rate', this.value)" class="px-2 py-1.5 text-xs font-bold bg-white border rounded-lg" /><div class="text-right text-xs font-extrabold text-[#0f2957]">${formatINR((Number(it.qty) || 0) * (Number(it.rate) || 0))}</div></div></div>`).join("");
+    }
+
+    function recalcQuotation() {
+      const points = Number(document.getElementById("q-points").value) || 0, rate = Number(document.getElementById("q-rate").value) || 0, pointTotal = points * rate;
+      let extraTotal = 0; extraItems.forEach(it => { extraTotal += (Number(it.qty) || 0) * (Number(it.rate) || 0); });
+      const subtotal = pointTotal + extraTotal, discount = Math.min(subtotal, Math.max(0, Number(document.getElementById("q-discount").value) || 0));
+      const grandTotal = Math.max(0, subtotal - discount), advance = Number(document.getElementById("q-advance").value) || 0, balance = Math.max(0, grandTotal - advance);
+      const d = { name: document.getElementById("q-name").value.trim(), phone: document.getElementById("q-phone").value.trim(), site: document.getElementById("q-site").value.trim(), date: document.getElementById("q-date").value || todayISO() };
+      setStore(KEYS.quotation, { ...d, docType, points, rate, discount, advance, extraItems });
+      document.getElementById("q-point-formula").textContent = `Wiring Subtotal (${points} Pts × ₹${rate})`;
+      document.getElementById("q-point-subtotal").textContent = formatINR(pointTotal);
+      document.getElementById("q-subtotal").textContent = formatINR(subtotal);
+      document.getElementById("q-grand-total").textContent = formatINR(grandTotal);
+      document.getElementById("q-balance").textContent = formatINR(balance);
+
+      const s = getSettings(), rows = [];
+      if (points > 0) rows.push(`<tr><td class="border p-1.5 text-center">1</td><td class="border p-1.5 font-bold">Point Wiring</td><td class="border p-1.5 text-right">${points} Pts</td><td class="border p-1.5 text-right">₹${rate}</td><td class="border p-1.5 text-right font-bold">${formatINR(pointTotal)}</td></tr>`);
+      extraItems.forEach(it => { if (it.name || it.rate > 0) rows.push(`<tr><td class="border p-1.5 text-center">${rows.length + 1}</td><td class="border p-1.5">${esc(it.name || "Extra")}</td><td class="border p-1.5 text-right">${it.qty}</td><td class="border p-1.5 text-right">₹${it.rate}</td><td class="border p-1.5 text-right font-bold">${formatINR((Number(it.qty) || 0) * (Number(it.rate) || 0))}</td></tr>`); });
+      document.getElementById("q-live-preview").innerHTML = `<div class="font-sans text-black"><div class="border-b-4 border-amber-400 bg-gradient-to-r from-indigo-950 via-blue-900 to-indigo-950 text-white rounded-t-xl p-3 mb-3 flex justify-between"><div><div class="text-xl font-black text-amber-300">${esc(s.businessName)}</div><div class="text-xs">${esc(s.address)}</div></div><div class="text-right text-xs"><div class="font-bold text-amber-200">${esc(docType)} (${esc(currentDocNo)})</div><div>Date: <strong>${formatDateIN(d.date)}</strong></div></div></div><table class="w-full text-xs border-collapse border mb-3"><thead><tr class="bg-indigo-950 text-amber-300"><th class="border p-1.5">Sr.</th><th class="border p-1.5 text-left">Work</th><th class="border p-1.5">Qty</th><th class="border p-1.5">Rate</th><th class="border p-1.5">Amount</th></tr></thead><tbody>${rows.join("") || `<tr><td colspan="5" class="border p-3 text-center">Add work</td></tr>`}</tbody></table><div class="flex justify-between items-end pt-3 border-t-2 border-amber-400 text-xs"><div><div>Total: <strong>${formatINR(grandTotal)}</strong></div><div>Balance: <strong>${formatINR(balance)}</strong></div></div>${buildSealAndSignHTML(s)}</div></div>`;
+    }
+
+    function printQuotationPDF() { triggerPrint(document.getElementById("q-live-preview").innerHTML, "print-bill"); }
+    function shareQuotationWhatsApp() { const s = getSettings(); window.open("https://wa.me/?text=" + encodeURIComponent(`*${s.businessName}*\nTotal: ${document.getElementById("q-grand-total").textContent}\nBalance: ${document.getElementById("q-balance").textContent}`), "_blank"); }
+    function saveCurrentDocToHistory() { const l = getStore(KEYS.savedDocs, []); l.unshift(getStore(KEYS.quotation, {})); setStore(KEYS.savedDocs, l); document.getElementById("q-saved-count").textContent = l.length; showToast("Saved!"); }
+    function openSavedBillsModal() { const l = getStore(KEYS.savedDocs, []); openModal("Saved Docs", l.map((x, i) => `<div class="p-2 bg-slate-50 rounded-xl text-xs flex justify-between"><span>${esc(x.name || "Doc")} — ${esc(x.docType || "")}</span><button type="button" onclick="loadSaved(${i})" class="px-2 py-1 bg-[#0f2957] text-amber-300 rounded font-bold">Load</button></div>`).join("") || "<p class='text-xs'>None</p>"); }
+    function loadSaved(i) { const x = getStore(KEYS.savedDocs, [])[i]; if (!x) return; document.getElementById("q-name").value = x.name || ""; document.getElementById("q-points").value = x.points || 0; document.getElementById("q-rate").value = x.rate || 150; recalcQuotation(); closeModal(); }
+    function confirmResetQuotation() { document.getElementById("q-points").value = 0; extraItems = []; renderExtraItems(); recalcQuotation(); }
+    function saveQuotationToHisab() { const d = getStore(KEYS.quotation, {}); if (!d.name) return showToast("Enter Customer Name", "error"); const c = getStore(KEYS.customers, []); c.unshift({ id: Date.now(), name: d.name, phone: d.phone || "", site: d.site || "", entries: [{ id: Date.now(), date: todayISO(), type: "bill", amount: Number(document.getElementById("q-grand-total").textContent.replace(/[^\d.]/g, "")) || 0, note: "Bill" }] }); setStore(KEYS.customers, c); showToast("Saved to Khata!"); }
+
+    let cPhase = 1, motPhase = 1, lastProfilePlan = null;
+    function switchCalcSub(sub) { ["load", "motor", "profile", "inverter", "vdrop", "ohm", "normal"].forEach(k => { document.getElementById("cpanel-" + k).classList.toggle("hidden", k !== sub); document.getElementById("csub-" + k).className = k === sub ? "py-2 px-1 text-[11px] font-bold rounded-xl bg-[#0f2957] text-amber-300" : "py-2 px-1 text-[11px] font-bold rounded-xl text-slate-600"; }); }
+    function setCalcPhase(p) { cPhase = p; document.getElementById("c-phase-1").className = p === 1 ? "py-2.5 text-xs font-bold rounded-xl border bg-[#0f2957] text-amber-300" : "py-2.5 text-xs font-bold rounded-xl border bg-slate-50"; document.getElementById("c-phase-3").className = p === 3 ? "py-2.5 text-xs font-bold rounded-xl border bg-[#0f2957] text-amber-300" : "py-2.5 text-xs font-bold rounded-xl border bg-slate-50"; calcLoad(); }
+    function calcLoad() { const v = Number(document.getElementById("c-load-val").value) || 0, u = document.getElementById("c-load-unit").value, pf = Number(document.getElementById("c-pf").value) || 0.85, w = u === "kW" ? v * 1000 : u === "HP" ? v * 746 : v, a = cPhase === 1 ? w / (230 * pf) : w / (1.732 * 415 * pf); document.getElementById("res-current").textContent = a.toFixed(2) + " A"; document.getElementById("res-wire").textContent = a <= 13 ? "1.5 mm²" : a <= 18 ? "2.5 mm²" : "4.0 mm²"; document.getElementById("res-mcb").textContent = ([10, 16, 20, 25, 32, 40, 63].find(r => r >= a * 1.25) || 63) + " A"; }
+    function setMotorPhase(p) { motPhase = p; document.getElementById("m-phase-1").className = p === 1 ? "py-2.5 text-xs font-bold rounded-xl border bg-[#0f2957] text-amber-300" : "py-2.5 text-xs font-bold rounded-xl border bg-slate-50"; document.getElementById("m-phase-3").className = p === 3 ? "py-2.5 text-xs font-bold rounded-xl border bg-[#0f2957] text-amber-300" : "py-2.5 text-xs font-bold rounded-xl border bg-slate-50"; document.getElementById("mot-1ph-box").classList.toggle("hidden", p !== 1); document.getElementById("mot-3ph-box").classList.toggle("hidden", p !== 3); calcMotor(); }
+    function calcMotor() { const hp = Math.max(0.1, Number(document.getElementById("mot-hp").value) || 1), isSub = document.getElementById("mot-kind").value === "submersible", a = (hp * 746) / (230 * 0.78 * 0.72); document.getElementById("mot-out-amps").textContent = a.toFixed(1) + " A"; document.getElementById("mot-out-wire").textContent = hp <= 1 ? "1.5 mm²" : "2.5 mm²"; document.getElementById("mot-out-mcb").textContent = "16A C"; document.getElementById("mot-out-cap").textContent = isSub ? "50-72 µF" : "18 µF"; document.getElementById("mot-starter-name").textContent = `${hp} HP Starter Panel`; document.getElementById("mot-olr-badge").textContent = `OLR: ${(a * 0.9).toFixed(1)}A`; document.getElementById("mot-starter-spec").textContent = "Starter box + OLR protection"; }
+    function sendStarterToSamanList() { materialItems.push({ id: "st_" + Date.now(), cat: "Custom Items", name: document.getElementById("mot-starter-name").textContent, unit: "Pcs", qty: 1, custom: true }); setStore(KEYS.materialItems, materialItems); renderMaterials(); showToast("Added!"); }
+
+    function setProfilePreset(len, wid, rounds, extraFt) {
+      document.getElementById("pf-len").value = len; document.getElementById("pf-wid").value = wid;
+      document.getElementById("pf-rounds").value = rounds; document.getElementById("pf-extra-ft").value = extraFt;
+      calcProfileLED();
+    }
+
+    function calcProfileLED() {
+      const len = Math.max(0, Number(document.getElementById("pf-len").value) || 0);
+      const wid = Math.max(0, Number(document.getElementById("pf-wid").value) || 0);
+      const rounds = Number(document.getElementById("pf-rounds").value) || 0;
+      const extraFt = Math.max(0, Number(document.getElementById("pf-extra-ft").value) || 0);
+      const wattPerM = Number(document.getElementById("pf-watt-m").value) || 12;
+      const chanFt = Number(document.getElementById("pf-chan-ft").value) || 6.5;
+
+      const coveFt = 2 * (len + wid) * rounds;
+      const totalFt = coveFt + extraFt;
+      const totalMtr = totalFt * 0.3048;
+      const rolls5m = totalMtr > 0 ? Math.ceil(totalMtr / 5) : 0;
+      const profilePcs = extraFt > 0 ? Math.ceil(extraFt / chanFt) : 0;
+      const totalWatts = totalMtr * wattPerM;
+      const reqWattsSafe = totalWatts * 1.25;
+      const smpsSizes = [60, 100, 150, 200, 250, 300, 360, 400];
+      let smpsText = "0 W", smpsCount = 0, smpsRating = 120;
+      if (reqWattsSafe > 0) {
+        if (reqWattsSafe <= 360) { smpsRating = smpsSizes.find(w => w >= reqWattsSafe) || 360; smpsCount = 1; }
+        else { smpsRating = 240; smpsCount = Math.ceil(reqWattsSafe / 240); }
+        smpsText = `${smpsCount} × ${smpsRating}W (${Math.round(smpsRating / 12)}A)`;
+      }
+      lastProfilePlan = { totalFt, totalMtr, rolls5m, profilePcs, chanFt, smpsCount, smpsRating, wattPerM };
+      document.getElementById("pf-out-len").textContent = `${totalFt.toFixed(0)} ft (${totalMtr.toFixed(1)}m)`;
+      document.getElementById("pf-out-rolls").textContent = `${rolls5m} Roll`;
+      document.getElementById("pf-out-chan").textContent = profilePcs > 0 ? `${profilePcs} Pcs` : "0 Pcs";
+      document.getElementById("pf-out-smps").textContent = smpsText;
+      document.getElementById("pf-note").textContent = `Cove: ${coveFt.toFixed(0)} ft + Profile: ${extraFt.toFixed(0)} ft = ${totalWatts.toFixed(0)}W load (12V SMPS +25% margin).`;
+    }
+
+    function sendProfileToSamanList() {
+      if (!lastProfilePlan || lastProfilePlan.totalFt <= 0) return showToast("Enter room size first", "error");
+      const p = lastProfilePlan;
+      if (p.rolls5m > 0) addOrIncrementMaterialByName(`12V LED Strip (${p.wattPerM}W/m, 5m Roll)`, "Roll", p.rolls5m, "Custom Items", "Warm/White");
+      if (p.profilePcs > 0) addOrIncrementMaterialByName(`LED Profile Channel (${p.chanFt} ft)`, "Pcs", p.profilePcs, "Custom Items", "Profile");
+      if (p.smpsCount > 0) addOrIncrementMaterialByName(`12V Slim SMPS (${p.smpsRating}W)`, "Pcs", p.smpsCount, "Custom Items", "SMPS");
+      setStore(KEYS.materialItems, materialItems); renderMaterials(); showToast("Added to Saman List!");
+    }
+
+    function calcInverter() { const w = (Number(document.getElementById("inv-bulbs").value) || 0) * 12 + (Number(document.getElementById("inv-fans").value) || 0) * 70 + (Number(document.getElementById("inv-tv").value) || 0) * 100; document.getElementById("inv-out-load").textContent = w + " W"; document.getElementById("inv-out-va").textContent = "900 VA"; document.getElementById("inv-out-bat").textContent = "150Ah (12V)"; }
+    function calcVDrop() { const v = Number(document.getElementById("vd-volt").value) || 230, area = Number(document.getElementById("vd-wire").value) || 2.5, len = Number(document.getElementById("vd-len").value) || 0, amps = Number(document.getElementById("vd-amps").value) || 0, vd = (2 * len * amps * 0.0175) / area; document.getElementById("vd-out-v").textContent = vd.toFixed(2) + " V"; document.getElementById("vd-out-pct").textContent = ((vd / v) * 100).toFixed(1) + "%"; document.getElementById("vd-out-end").textContent = (v - vd).toFixed(1) + " V"; }
+    function calcOhm() { const v = parseFloat(document.getElementById("ohm-v").value), i = parseFloat(document.getElementById("ohm-i").value); if (!isNaN(v) && !isNaN(i) && i !== 0) { document.getElementById("ohm-r").value = (v / i).toFixed(2); document.getElementById("ohm-p").value = (v * i).toFixed(2); } }
+    function resetOhm() { ["ohm-v", "ohm-i", "ohm-r", "ohm-p"].forEach(id => document.getElementById(id).value = ""); }
+    function initResistor() { ["rb-1", "rb-2", "rb-3", "rb-4"].forEach(id => document.getElementById(id).innerHTML = `<option value="1">Brown</option><option value="2">Red</option>`); calcResistor(); }
+    function calcResistor() { document.getElementById("r-band-1").style.backgroundColor = "#78350f"; document.getElementById("r-band-2").style.backgroundColor = "#111827"; document.getElementById("r-band-3").style.backgroundColor = "#dc2626"; document.getElementById("r-band-4").style.backgroundColor = "#d97706"; document.getElementById("r-output").textContent = "1 kΩ ±5%"; }
+    let ncVal = "0"; function updateNCDisplay() { document.getElementById("nc-display").textContent = ncVal; } function ncDigit(d) { ncVal = ncVal === "0" ? d : ncVal + d; updateNCDisplay(); } function ncDecimal() { if (!ncVal.includes(".")) ncVal += "."; updateNCDisplay(); } function ncClearAll() { ncVal = "0"; updateNCDisplay(); } function ncToggleSign() { ncVal = ncVal.startsWith("-") ? ncVal.slice(1) : "-" + ncVal; updateNCDisplay(); } function ncPercent() { ncVal = String((parseFloat(ncVal) || 0) / 100); updateNCDisplay(); } function ncBackspace() { ncVal = ncVal.length > 1 ? ncVal.slice(0, -1) : "0"; updateNCDisplay(); } function ncOp(op) { ncVal += " " + op + " "; updateNCDisplay(); } function ncEquals() { try { ncVal = String(Function('"use strict";return (' + ncVal.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-") + ')')()); } catch (e) {} updateNCDisplay(); } function clearNormalHistory() { document.getElementById("nc-history").innerHTML = ""; }
+
+    const FAULT_GUIDES = [
+      { id: "fg1", cat: "submersible", title: "1.5 HP Single-Phase Submersible — Low Voltage (< 200V) Check", hiTitle: "1.5 HP सिंगल-फेज सबमर्सिबल — लो-वोल्टेज (< 200V) जांच", steps: ["Measure voltage at starter/DB; below 200V motor current rises and causes heating/overload trip.", "Check running amps with clamp meter against starter OLR setting and capacitor health.", "Check 3-core flat cable joints & insulation for moisture/leakage."], hiSteps: ["स्टार्टर या DB पर वोल्टेज जांचें; 200V से कम पर करंट बढ़ता है और ओवरलोड ट्रिप होता है।", "क्लैम्प मीटर से रनिंग एम्पियर, OLR और कैपेसिटर देखें।", "3-कोर फ्लैट केबल के जोड़ों में नमी या लीकेज जांचें।"] },
+      { id: "fg2", cat: "rccb", title: "RCCB / ELCB Repeatedly Tripping — Quick Isolation", hiTitle: "RCCB / ELCB बार-बार ट्रिप होना — तुरंत फॉल्ट अलग करें", steps: ["Switch off all outgoing MCBs below RCCB, reset RCCB, then turn ON one MCB at a time.", "The MCB that trips RCCB points to leakage between Phase/Neutral and Earth.", "Check geyser, cooler/pump, outdoor light, or damp switchbox."], hiSteps: ["RCCB के नीचे की सभी MCB बंद करके RCCB ऑन करें, फिर एक-एक करके MCB चालू करें।", "जिस MCB से RCCB ट्रिप करे, उसी सर्किट में अर्थ लीकेज है।", "गीजर, पंप/कूलर, बाहर की लाइट या नमी वाले बॉक्स की जांच करें।"] },
+      { id: "fg3", cat: "neutral", title: "Broken / Loose Neutral or High Earth-Neutral Voltage", hiTitle: "न्यूट्रल लूज़/ब्रेक या अर्थ-न्यूट्रल वोल्टेज अधिक आना", steps: ["Check Neutral busbar/link tightness in main switch/DB; loose neutral causes flickering.", "Test voltage between Neutral and Earthing (1.5 sq mm green copper).", "Re-tighten main neutral & earthing lugs and check continuity."], hiSteps: ["मेन स्विच या DB में न्यूट्रल लिंक की कसावट जांचें; लूज़ न्यूट्रल से लाइट फ्लिकर होती है।", "न्यूट्रल और अर्थिंग (1.5 sq mm हरा तार) के बीच वोल्टेज मापें।", "मेन न्यूट्रल व अर्थिंग टर्मिनल कसकर कंटिन्यूटी चेक करें।"] },
+      { id: "fg4", cat: "mcb", title: "MCB / Switchboard Heating or Frequent Overload Trip", hiTitle: "MCB या स्विचबोर्ड गर्म होना / बार-बार ट्रिप होना", steps: ["Check connected load (AC, geyser, motor) against wire size and MCB amp rating.", "Look for darkened/burnt wire insulation or loose screw lugs.", "Split heavy appliances onto dedicated power circuit."], hiSteps: ["AC, गीजर, मोटर का लोड तार की साइज और MCB रेटिंग से मिलाएं।", "जले/काले पड़े तार या ढीले स्क्रू देखें।", "हैवी लोड के लिए अलग पावर सर्किट दें।"] }
+    ];
+    let activeFaultCat = "all";
+
+    function filterFaultGuide(cat) {
+      activeFaultCat = cat;
+      document.querySelectorAll(".fg-pill").forEach(btn => {
+        const match = btn.getAttribute("onclick").includes(`'${cat}'`);
+        btn.className = match ? "fg-pill px-3 py-1 rounded-full text-xs font-extrabold bg-[#0f2957] text-amber-300" : "fg-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border";
+      });
+      renderFaultGuide();
+    }
+
+    function renderFaultGuide() {
+      const box = document.getElementById("fg-list"); if (!box) return;
+      const hi = currentLang === "hi";
+      const items = FAULT_GUIDES.filter(f => activeFaultCat === "all" || f.cat === activeFaultCat);
+      box.innerHTML = items.map(f => `<div class="hybrid-card p-4 space-y-2.5 text-xs"><div class="font-extrabold text-sm text-[#0f2957]">${esc(hi ? f.hiTitle : f.title)}</div><ul class="space-y-1.5 text-slate-700 list-disc pl-4 leading-relaxed">${(hi ? f.hiSteps : f.steps).map(st => `<li>${esc(st)}</li>`).join("")}</ul><button type="button" onclick="copyFaultChecklist('${esc(f.id)}')" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-950 font-extrabold text-[11px]">Copy Checklist</button></div>`).join("");
+    }
+
+    function copyFaultChecklist(id) {
+      const f = FAULT_GUIDES.find(x => x.id === id); if (!f) return;
+      const hi = currentLang === "hi";
+      const txt = `*${hi ? f.hiTitle : f.title}*\n` + (hi ? f.hiSteps : f.steps).map((s, i) => `${i + 1}. ${s}`).join("\n");
+      navigator.clipboard?.writeText(txt).then(() => showToast("Checklist copied!"), () => showToast(txt, "info"));
+    }
+
+    function switchHisabSub(sub) {
+      ["customers", "profit", "team", "fault", "warranty", "backup"].forEach(k => {
+        document.getElementById("hpanel-" + k).classList.toggle("hidden", k !== sub);
+        document.getElementById("hsub-" + k).className = k === sub ? "py-2 px-1 text-[11px] font-extrabold rounded-xl bg-[#0f2957] text-amber-300" : "py-2 px-1 text-[11px] font-extrabold rounded-xl text-slate-600";
+      });
+      if (sub === "customers") renderCustomers();
+      else if (sub === "profit") renderProfitPanel();
+      else if (sub === "team") renderTeam();
+      else if (sub === "fault") renderFaultGuide();
+      else if (sub === "warranty") renderWarranties();
+    }
+
+    function calcCustomerStats(c) { let bill = 0, paid = 0; (c.entries || []).forEach(e => { if (e.type === "bill") bill += Number(e.amount) || 0; else paid += Number(e.amount) || 0; }); return { bill, paid, baki: Math.max(0, bill - paid) }; }
+    function renderCustomers() { const c = getStore(KEYS.customers, []); let b = 0, j = 0; c.forEach(x => { const s = calcCustomerStats(x); b += s.baki; j += s.paid; }); document.getElementById("hc-baki").textContent = formatINR(b); document.getElementById("hc-jama").textContent = formatINR(j); document.getElementById("hc-list").innerHTML = c.map(x => `<div class="bg-white p-3.5 rounded-2xl border flex justify-between items-center text-xs font-bold"><div><div class="text-sm font-extrabold">${esc(x.name)}</div><div class="text-slate-500">${esc(x.site || "")}</div></div><span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">Baki: ${formatINR(calcCustomerStats(x).baki)}</span></div>`).join("") || `<div class="bg-white p-4 rounded-2xl text-xs text-center text-slate-500">No customers yet</div>`; }
+    function openNewCustomerModal() { openModal("New Customer", `<input id="nc-n" class="w-full p-2 border rounded-xl text-xs mb-2" placeholder="Name"/><input id="nc-a" type="number" class="w-full p-2 border rounded-xl text-xs mb-2" placeholder="Bill Amount"/><button type="button" onclick="const c=getStore(KEYS.customers,[]);c.unshift({id:Date.now(),name:document.getElementById('nc-n').value||'Customer',entries:[{type:'bill',amount:Number(document.getElementById('nc-a').value)||0}]});setStore(KEYS.customers,c);renderCustomers();closeModal();" class="w-full py-2 bg-amber-400 rounded-xl font-bold text-xs">Save</button>`); }
+    function renderProfitPanel() { const c = getStore(KEYS.customers, []), exp = getStore(KEYS.expenses, []); let bills = 0, eSum = 0; c.forEach(x => bills += calcCustomerStats(x).bill); exp.forEach(x => eSum += Number(x.amount) || 0); document.getElementById("pr-bills").textContent = formatINR(bills); document.getElementById("pr-expense").textContent = formatINR(eSum); document.getElementById("pr-net").textContent = formatINR(bills - eSum); document.getElementById("exp-list").innerHTML = exp.map(x => `<div class="flex justify-between p-2 bg-slate-50 rounded-xl text-xs"><span>${esc(x.note)}</span><b>${formatINR(x.amount)}</b></div>`).join(""); }
+    function addSiteExpense() { const note = document.getElementById("exp-note").value.trim(), amount = Number(document.getElementById("exp-amt").value) || 0; if (!note || amount <= 0) return; const l = getStore(KEYS.expenses, []); l.unshift({ id: Date.now(), note, amount }); setStore(KEYS.expenses, l); document.getElementById("exp-note").value = ""; document.getElementById("exp-amt").value = ""; renderProfitPanel(); }
+    function getTeamData() { return getStore(KEYS.team, [{ id: 1, name: "Rakesh Sahu (Deepu)", dailyRate: 500, logs: [] }, { id: 2, name: "Ghanshyam", dailyRate: 500, logs: [] }]); }
+    function renderTeam() { const t = getTeamData(); document.getElementById("ht-members-list").innerHTML = t.map(m => `<div class="bg-white p-3.5 rounded-2xl border flex justify-between items-center text-xs font-bold"><span>${esc(m.name)}</span><span>${formatINR(m.dailyRate)}/day</span></div>`).join(""); }
+    function openAddTeamMemberModal() {}
+    function renderWarranties() { const w = getStore(KEYS.warranties, []); document.getElementById("warr-list").innerHTML = w.map(x => `<div class="bg-white p-3.5 rounded-2xl border text-xs"><b>${esc(x.item)}</b> — ${esc(x.custName)} (${esc(x.months)}m)</div>`).join("") || `<div class="bg-white p-4 rounded-2xl text-xs text-center text-slate-500">No warranty records</div>`; }
+    function openAddWarrantyModal() { openModal("Add Warranty", `<input id="wr-c" class="w-full p-2 border rounded-xl text-xs mb-2" placeholder="Customer"/><input id="wr-i" class="w-full p-2 border rounded-xl text-xs mb-2" placeholder="Item"/><button type="button" onclick="const w=getStore(KEYS.warranties,[]);w.unshift({custName:document.getElementById('wr-c').value||'Customer',item:document.getElementById('wr-i').value||'Work',months:12});setStore(KEYS.warranties,w);renderWarranties();closeModal();" class="w-full py-2 bg-amber-400 rounded-xl font-bold text-xs">Save</button>`); }
+    function saveBackupEmail() { const s = getSettings(); s.backupEmail = document.getElementById("bk-email").value.trim(); setStore(KEYS.settings, s); }
+    function sendBackupEmail() { const e = document.getElementById("bk-email").value.trim(); if (!e) return showToast("Enter email", "error"); window.location.href = `mailto:${encodeURIComponent(e)}?subject=THE%20POWER%20GUYS%20Backup&body=${encodeURIComponent(JSON.stringify(getStore(KEYS.customers, [])))}`; }
+    function downloadBackupJSON() { const b = new Blob([JSON.stringify({ customers: getStore(KEYS.customers, []), materialItems })], { type: "application/json" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = `power-guys-backup-${todayISO()}.json`; a.click(); URL.revokeObjectURL(u); }
+    function copyBackupToClipboard() { navigator.clipboard?.writeText(JSON.stringify({ customers: getStore(KEYS.customers, []), materialItems })); showToast("Copied!"); }
+    function restoreBackupJSON() { try { const p = JSON.parse(document.getElementById("bk-restore-text").value); if (p.customers) setStore(KEYS.customers, p.customers); if (p.materialItems) { materialItems = p.materialItems; setStore(KEYS.materialItems, materialItems); } renderMaterials(); renderCustomers(); showToast("Restored!"); } catch (e) { showToast("Invalid JSON", "error"); } }
+    function openRoomPlannerModal() { openModal("Room Planner", `<button type="button" onclick="adjustMatQty('c_2',2);closeModal();" class="w-full py-2 bg-amber-400 rounded-xl font-bold text-xs">+2 2M Boxes</button>`); }
+    function openSmartAIModal() { openModal("Smart AI", `<button type="button" onclick="adjustMatQty('c_6',2);closeModal();" class="w-full py-2 bg-amber-400 rounded-xl font-bold text-xs">+2 1.5mm Wire</button>`); }
+    function toggleLanguage() { currentLang = currentLang === "en" ? "hi" : "en"; document.getElementById("btn-lang-toggle").textContent = currentLang === "en" ? "हिंदी" : "EN"; renderMaterials(); recalcQuotation(); renderFaultGuide(); }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applyBrandingUI(); initMaterials(); initQuotation(); renderQuickExtraChips();
+      switchCalcSub("load"); setCalcPhase(1); setMotorPhase(1); calcProfileLED(); calcInverter(); calcVDrop(); initResistor(); updateNCDisplay();
+      switchHisabSub("customers"); renderFaultGuide(); switchTab("material");
+    });
+  </script>
+</body>
+</html>

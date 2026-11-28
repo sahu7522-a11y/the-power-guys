@@ -39,6 +39,15 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.pdf.PdfRenderer;
+import android.os.ParcelFileDescriptor;
+import android.util.Base64;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -54,6 +63,7 @@ public class MainActivity extends AppCompatActivity {
     private GeolocationPermissions.Callback pendingGeoCallback;
     private PermissionRequest pendingWebPermissionRequest;
     private String pendingBackupContent;
+    private byte[] pendingImageBytes;
     private long lastBackPressTime = 0L;
 
     private final ActivityResultLauncher<Intent> fileChooserLauncher =
@@ -108,15 +118,54 @@ public class MainActivity extends AppCompatActivity {
                 pendingBackupContent = null;
             });
 
-    private final ActivityResultLauncher<String> audioPermissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-                if (pendingWebPermissionRequest != null) {
-                    if (granted) {
-                        pendingWebPermissionRequest.grant(pendingWebPermissionRequest.getResources());
-                    } else {
-                        pendingWebPermissionRequest.deny();
+    private final ActivityResultLauncher<Intent> saveImageLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                    Uri uri = result.getData().getData();
+                    if (uri != null && pendingImageBytes != null) {
+                        try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                            if (out != null) {
+                                out.write(pendingImageBytes);
+                                out.flush();
+                                Toast.makeText(this, "Image saved successfully!", Toast.LENGTH_SHORT).show();
+                            }
+                        } catch (Exception e) {
+                            Toast.makeText(this, "Could not save image file", Toast.LENGTH_SHORT).show();
+                        }
                     }
-                    pendingWebPermissionRequest = null;
+                }
+                pendingImageBytes = null;
+            });
+
+    private final ActivityResultLauncher<String[]> webPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                PermissionRequest request = pendingWebPermissionRequest;
+                pendingWebPermissionRequest = null;
+                if (request == null) {
+                    return;
+                }
+                ArrayList<String> grantedResources = new ArrayList<>();
+                for (String res : request.getResources()) {
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res)) {
+                        boolean camGranted = Boolean.TRUE.equals(result.get(Manifest.permission.CAMERA))
+                                || ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                                == PackageManager.PERMISSION_GRANTED;
+                        if (camGranted) {
+                            grantedResources.add(res);
+                        }
+                    } else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
+                        boolean micGranted = Boolean.TRUE.equals(result.get(Manifest.permission.RECORD_AUDIO))
+                                || ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                                == PackageManager.PERMISSION_GRANTED;
+                        if (micGranted) {
+                            grantedResources.add(res);
+                        }
+                    }
+                }
+                if (!grantedResources.isEmpty()) {
+                    request.grant(grantedResources.toArray(new String[0]));
+                } else {
+                    request.deny();
                 }
             });
 
@@ -218,6 +267,28 @@ public class MainActivity extends AppCompatActivity {
                 MainActivity.this.filePathCallback = filePathCallback;
 
                 Intent intent = fileChooserParams.createIntent();
+                String[] acceptTypes = fileChooserParams.getAcceptTypes();
+                if (acceptTypes != null && acceptTypes.length > 0) {
+                    ArrayList<String> validMimes = new ArrayList<>();
+                    for (String t : acceptTypes) {
+                        if (t != null) {
+                            for (String part : t.split(",")) {
+                                String clean = part.trim();
+                                if (clean.contains("/")) {
+                                    validMimes.add(clean);
+                                } else if (".pdf".equalsIgnoreCase(clean)) {
+                                    validMimes.add("application/pdf");
+                                }
+                            }
+                        }
+                    }
+                    if (validMimes.size() > 1) {
+                        intent.setType("*/*");
+                        intent.putExtra(Intent.EXTRA_MIME_TYPES, validMimes.toArray(new String[0]));
+                    } else if (validMimes.size() == 1) {
+                        intent.setType(validMimes.get(0));
+                    }
+                }
                 try {
                     fileChooserLauncher.launch(intent);
                 } catch (ActivityNotFoundException e) {
@@ -252,23 +323,47 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onPermissionRequest(PermissionRequest request) {
-                boolean wantsAudio = false;
-                for (String res : request.getResources()) {
-                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
-                        wantsAudio = true;
-                        break;
+                runOnUiThread(() -> {
+                    ArrayList<String> neededAndroidPerms = new ArrayList<>();
+                    ArrayList<String> grantableResources = new ArrayList<>();
+
+                    for (String res : request.getResources()) {
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res)) {
+                            grantableResources.add(res);
+                            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
+                                    != PackageManager.PERMISSION_GRANTED) {
+                                neededAndroidPerms.add(Manifest.permission.CAMERA);
+                            }
+                        } else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
+                            grantableResources.add(res);
+                            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
+                                    != PackageManager.PERMISSION_GRANTED) {
+                                neededAndroidPerms.add(Manifest.permission.RECORD_AUDIO);
+                            }
+                        }
                     }
-                }
-                if (!wantsAudio) {
-                    request.deny();
-                    return;
-                }
-                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
-                        == PackageManager.PERMISSION_GRANTED) {
-                    request.grant(request.getResources());
-                } else {
-                    pendingWebPermissionRequest = request;
-                    audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
+
+                    if (grantableResources.isEmpty()) {
+                        request.deny();
+                        return;
+                    }
+
+                    if (neededAndroidPerms.isEmpty()) {
+                        request.grant(grantableResources.toArray(new String[0]));
+                    } else {
+                        if (pendingWebPermissionRequest != null) {
+                            pendingWebPermissionRequest.deny();
+                        }
+                        pendingWebPermissionRequest = request;
+                        webPermissionLauncher.launch(neededAndroidPerms.toArray(new String[0]));
+                    }
+                });
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingWebPermissionRequest == request) {
+                    pendingWebPermissionRequest = null;
                 }
             }
 
@@ -391,6 +486,23 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void launchImageSaveDialog(@NonNull String fileName, @NonNull String base64DataUrl) {
+        try {
+            String pureBase64 = base64DataUrl.contains(",")
+                    ? base64DataUrl.substring(base64DataUrl.indexOf(',') + 1)
+                    : base64DataUrl;
+            pendingImageBytes = Base64.decode(pureBase64, Base64.DEFAULT);
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("image/png");
+            intent.putExtra(Intent.EXTRA_TITLE, fileName);
+            saveImageLauncher.launch(intent);
+        } catch (Exception e) {
+            pendingImageBytes = null;
+            Toast.makeText(this, "Could not export PNG image", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     public class AndroidBridge {
         @JavascriptInterface
         public void printDocument(String jobName) {
@@ -404,6 +516,14 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> launchBackupSaveDialog(
                     (fileName == null || fileName.trim().isEmpty()) ? "the-power-guys-backup.json" : fileName.trim(),
                     content == null ? "{}" : content
+            ));
+        }
+
+        @JavascriptInterface
+        public void saveImageFile(String fileName, String base64DataUrl) {
+            runOnUiThread(() -> launchImageSaveDialog(
+                    (fileName == null || fileName.trim().isEmpty()) ? "the-power-guys-sld.png" : fileName.trim(),
+                    base64DataUrl == null ? "" : base64DataUrl
             ));
         }
 
@@ -424,6 +544,52 @@ public class MainActivity extends AppCompatActivity {
                     );
                 }
             });
+        }
+        @JavascriptInterface
+        public String renderPdfBase64ToPng(String base64Pdf) {
+            File tempFile = null;
+            try {
+                if (base64Pdf == null || base64Pdf.trim().isEmpty()) {
+                    return "";
+                }
+                String pureBase64 = base64Pdf.contains(",")
+                        ? base64Pdf.substring(base64Pdf.indexOf(',') + 1)
+                        : base64Pdf;
+                byte[] pdfBytes = Base64.decode(pureBase64, Base64.DEFAULT);
+                tempFile = File.createTempFile("tpg_floorplan_", ".pdf", getCacheDir());
+                try (FileOutputStream fos = new FileOutputStream(tempFile)) {
+                    fos.write(pdfBytes);
+                    fos.flush();
+                }
+                try (ParcelFileDescriptor pfd = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY);
+                     PdfRenderer renderer = new PdfRenderer(pfd)) {
+                    if (renderer.getPageCount() <= 0) {
+                        return "";
+                    }
+                    try (PdfRenderer.Page page = renderer.openPage(0)) {
+                        int pw = Math.max(1, page.getWidth());
+                        int ph = Math.max(1, page.getHeight());
+                        float scale = Math.min(2.0f, 1600f / Math.max(pw, ph));
+                        int bmpW = Math.max(1, Math.round(pw * scale));
+                        int bmpH = Math.max(1, Math.round(ph * scale));
+                        Bitmap bmp = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888);
+                        Canvas canvas = new Canvas(bmp);
+                        canvas.drawColor(Color.WHITE);
+                        page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        bmp.compress(Bitmap.CompressFormat.PNG, 92, baos);
+                        bmp.recycle();
+                        return "data:image/png;base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+                    }
+                }
+            } catch (Exception e) {
+                return "";
+            } finally {
+                if (tempFile != null && tempFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    tempFile.delete();
+                }
+            }
         }
     }
 

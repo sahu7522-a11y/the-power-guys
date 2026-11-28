@@ -9,13 +9,13 @@ import {
   Code2,
   Copy,
   Check,
+  Download,
   FileCode2,
   FolderTree,
   GitBranch,
   Monitor,
   ShieldCheck,
   Smartphone,
-  Zap,
 } from 'lucide-react';
 
 interface ProjectFile {
@@ -117,8 +117,8 @@ jobs:
   },
   {
     path: 'app/src/main/AndroidManifest.xml',
-    badge: 'Permissions & Intents',
-    description: 'Declares Internet, GPS Location, and package visibility for WhatsApp, Maps, Dialer, Email, and UPI.',
+    badge: 'V3 Permissions & Intents',
+    description: 'Declares Internet, GPS Location, Mic Voice Input, Camera/Photos for Before-After Site Photos, and intents for WhatsApp, Maps, Dialer, Email & UPI.',
     content: `<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -126,8 +126,24 @@ jobs:
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
@@ -216,13 +232,14 @@ android.nonTransitiveRClass=true`,
 ];
 
 const NATIVE_FEATURES = [
+  '100% Offline Embedded CSS — zero Tailwind CDN dependency, works with internet completely off',
   'WebViewAssetLoader HTTPS origin for localStorage, GPS & Clipboard',
-  'Native A4 Print & Save-as-PDF via Android PrintManager (window.print)',
-  'Native JSON Backup File Save dialog (Storage Access Framework)',
-  'Gallery Image Picker for Logo, UPI QR, Signature & Seal uploads',
+  'Native A4 Print & PDF (Saman List, Quotation, Job Report, Earthing Report & SLD)',
+  'Native JSON Backup & SLD PNG Export dialogs (Storage Access Framework)',
+  'Native Voice Recognition bridge for Voice Saman Add & AI Electrician Assistant',
+  'Camera & Gallery Image Picker for Logo, UPI QR, Seal & Before/After Site Photos',
   'Runtime GPS permission flow for 1-Tap Current Location Pin',
   'Direct intents for WhatsApp, Google Maps, Phone Dialer & Email',
-  'Adaptive + multi-density PNG launcher icons (mdpi to xxxhdpi)',
   'Default Android debug signing only — zero custom keystore or debugConfig',
 ];
 
@@ -243,19 +260,23 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#060f20] text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-amber-400/20 bg-[#071226]/95 backdrop-blur-md">
+    <div
+      className={`${
+        activeView === 'preview' ? 'h-dvh overflow-hidden' : 'min-h-screen'
+      } flex flex-col bg-[#060f20] text-slate-100`}
+    >
+      <header className="sticky top-0 z-30 shrink-0 border-b border-amber-400/20 bg-[#071226]/95 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
-              <Zap className="w-5 h-5 text-[#071226] fill-[#071226]" />
+            <div className="w-10 h-10 rounded-xl overflow-hidden border border-amber-400/50 shadow-lg shadow-amber-500/20 shrink-0 bg-[#040d21]">
+              <img src="/app-icon.png" alt="The Power Guys" className="w-full h-full object-cover" />
             </div>
             <div className="min-w-0">
               <div className="text-sm sm:text-base font-black tracking-wide text-amber-300 truncate">
                 THE POWER GUYS — Android Project
               </div>
               <div className="text-[11px] text-slate-400 truncate">
-                com.thepowerguys.app • Default Debug Signing • GitHub Actions APK Ready
+                com.thepowerguys.app • 100% Offline HTML • Default Debug Signing
               </div>
             </div>
           </div>
@@ -321,17 +342,18 @@ export default function App() {
       </header>
 
       {activeView === 'preview' ? (
-        <main className="flex-1 flex items-stretch justify-center p-0 sm:p-4">
+        <main className="flex-1 min-h-0 flex items-stretch justify-center p-0 sm:p-4">
           <div
-            className={`w-full transition-all duration-200 bg-white overflow-hidden ${
+            className={`w-full h-full transition-all duration-200 bg-white overflow-hidden ${
               frameMode === 'mobile'
-                ? 'max-w-[430px] sm:rounded-[2rem] sm:border-[6px] sm:border-slate-800 sm:shadow-2xl h-[calc(100vh-4.25rem)] sm:h-[calc(100vh-6.25rem)]'
-                : 'max-w-5xl sm:rounded-2xl sm:border sm:border-white/15 shadow-2xl h-[calc(100vh-4.25rem)] sm:h-[calc(100vh-6.25rem)]'
+                ? 'max-w-[430px] sm:rounded-[2rem] sm:border-[6px] sm:border-slate-800 sm:shadow-2xl'
+                : 'max-w-5xl sm:rounded-2xl sm:border sm:border-white/15 shadow-2xl'
             }`}
           >
             <iframe
               src="/assets/aistudio/index_859e2750.html"
               title="The Power Guys App Preview"
+              allow="camera; microphone; geolocation; clipboard-write; fullscreen"
               className="w-full h-full border-0 bg-white"
             />
           </div>
@@ -365,14 +387,25 @@ export default function App() {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-[#0b1933] border border-blue-400/25 p-4 space-y-2">
-              <div className="flex items-center gap-2 text-sky-300 text-xs font-extrabold uppercase tracking-wider">
-                <FolderTree className="w-4 h-4" />
-                Exact HTML Embedded
+            <div className="rounded-2xl bg-[#0b1933] border border-blue-400/25 p-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sky-300 text-xs font-extrabold uppercase tracking-wider">
+                  <FolderTree className="w-4 h-4" />
+                  100% Offline index.html
+                </div>
+                <a
+                  href="/assets/aistudio/index_859e2750.html"
+                  download="index.html"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#071226] text-[11px] font-extrabold transition"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Download
+                </a>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Your complete final app is bundled untouched at{' '}
-                <code className="text-amber-200">app/src/main/assets/index.html</code> and bridged to native Android Print, GPS, Gallery, Backup, WhatsApp &amp; Maps.
+                Bundled at{' '}
+                <code className="text-amber-200">app/src/main/assets/index.html</code> with complete compiled offline CSS embedded inside{' '}
+                <code className="text-emerald-300">&lt;style&gt;</code> (zero CDN required).
               </p>
             </div>
           </section>

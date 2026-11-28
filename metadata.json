@@ -1,6 +1,6 @@
 {
   "name": "The Power Guys — Android Project",
   "description": "Complete Android WebView project and GitHub Actions Debug APK workflow for The Power Guys Electrician Service app.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["camera", "microphone", "geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
