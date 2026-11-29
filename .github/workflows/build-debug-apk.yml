@@ -31,13 +31,27 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Prepare consistent version & verify signing key
+        run: |
+          APP_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
+          APP_VERSION_NAME="1.7.${GITHUB_RUN_NUMBER}"
+          echo "APP_VERSION_CODE=${APP_VERSION_CODE}" >> $GITHUB_ENV
+          echo "APP_VERSION_NAME=${APP_VERSION_NAME}" >> $GITHUB_ENV
+          echo "Building versionCode=${APP_VERSION_CODE}, versionName=${APP_VERSION_NAME}"
+          keytool -list -keystore app/debug.keystore -storetype PKCS12 -storepass android
 
-      - name: Upload Debug APK Artifact
+      - name: Build Update-Compatible APK
+        run: |
+          gradle assembleDebug \
+            -PappVersionCode=${{ env.APP_VERSION_CODE }} \
+            -PappVersionName=${{ env.APP_VERSION_NAME }} \
+            --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk"
+
+      - name: Upload Update-Compatible APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ThePowerGuys-Debug-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk
           if-no-files-found: error
           retention-days: 30

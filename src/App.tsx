@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Code2,
@@ -14,9 +14,12 @@ import {
   FolderTree,
   GitBranch,
   Monitor,
+  RefreshCw,
   ShieldCheck,
   Smartphone,
 } from 'lucide-react';
+
+const APP_PREVIEW_VERSION = 'v6.7';
 
 interface ProjectFile {
   path: string;
@@ -246,8 +249,43 @@ const NATIVE_FEATURES = [
 export default function App() {
   const [activeView, setActiveView] = useState<'preview' | 'android'>('preview');
   const [frameMode, setFrameMode] = useState<'mobile' | 'full'>('mobile');
+  const [reloadTick, setReloadTick] = useState<number>(() => Date.now());
+  const lastStampRef = useRef<number | null>(null);
   const [selectedFile, setSelectedFile] = useState<string>(PROJECT_FILES[0].path);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (activeView !== 'preview') return;
+    let active = true;
+    const checkBuildStamp = async () => {
+      try {
+        const res = await fetch(`/api/app-build-stamp?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = (await res.json()) as { stamp?: number };
+        const stamp = Number(data?.stamp || 0);
+        if (!active || !stamp) return;
+        if (lastStampRef.current === null) {
+          lastStampRef.current = stamp;
+        } else if (lastStampRef.current !== stamp) {
+          lastStampRef.current = stamp;
+          setReloadTick(Date.now());
+        }
+      } catch {
+        // Ignore transient network errors while dev server restarts
+      }
+    };
+    checkBuildStamp();
+    const timer = window.setInterval(checkBuildStamp, 6000);
+    const onFocus = () => checkBuildStamp();
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onFocus);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onFocus);
+    };
+  }, [activeView]);
 
   const currentFile =
     PROJECT_FILES.find((file) => file.path === selectedFile) ?? PROJECT_FILES[0];
@@ -310,6 +348,18 @@ export default function App() {
             </div>
 
             {activeView === 'preview' && (
+              <button
+                type="button"
+                onClick={() => setReloadTick(Date.now())}
+                title="Reload Live Preview"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs font-bold text-emerald-300 hover:bg-white/10 transition cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Reload</span>
+              </button>
+            )}
+
+            {activeView === 'preview' && (
               <div className="hidden sm:inline-flex rounded-xl bg-slate-900/90 p-1 border border-white/10">
                 <button
                   type="button"
@@ -351,7 +401,8 @@ export default function App() {
             }`}
           >
             <iframe
-              src="/assets/aistudio/index_859e2750.html"
+              key={`${APP_PREVIEW_VERSION}-${reloadTick}`}
+              src={`/assets/aistudio/index_859e2750.html?v=${APP_PREVIEW_VERSION}-${reloadTick}`}
               title="The Power Guys App Preview"
               allow="camera; microphone; geolocation; clipboard-write; fullscreen"
               className="w-full h-full border-0 bg-white"
