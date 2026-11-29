@@ -2821,13 +2821,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px 8px;
     }
     .fsai-brand {
       display: flex;
       align-items: center;
       gap: 8px;
-      min-width: 0;
+      min-width: 150px;
+      flex: 1 1 170px;
     }
     .fsai-brand-icon {
       width: 34px;
@@ -2859,6 +2861,9 @@
       align-items: center;
       gap: 5px;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .fsai-net-dot {
       width: 7px;
@@ -2866,6 +2871,7 @@
       border-radius: 9999px;
       background: #34d399;
       display: inline-block;
+      flex-shrink: 0;
     }
     .fsai-net-dot.is-offline { background: #fbbf24; }
     .fsai-controls {
@@ -2873,6 +2879,7 @@
       align-items: center;
       gap: 5px;
       flex-shrink: 0;
+      margin-left: auto;
     }
     .fsai-ctrl-btn {
       height: 32px;
@@ -2898,6 +2905,57 @@
       border-color: #fda4af;
       color: #ffffff;
       animation: fsaiLivePulse 1.5s ease-in-out infinite;
+    }
+    .fsai-topbar.mode-normal {
+      background: linear-gradient(135deg, #0b1e3f 0%, #1d4ed8 58%, #0284c7 100%);
+      border-bottom-color: rgba(125, 211, 252, 0.55);
+    }
+    .fsai-topbar.mode-romantic {
+      background: linear-gradient(135deg, #3b0a24 0%, #881337 55%, #be185d 100%);
+      border-bottom-color: rgba(251, 113, 133, 0.6);
+    }
+    .fsai-mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .fsai-mode-btn {
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(248, 250, 252, 0.82);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .fsai-mode-btn.is-active-work {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #6ee7b7;
+      color: #022c22;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    }
+    .fsai-mode-btn.is-active-normal {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      border-color: #bae6fd;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+    }
+    .fsai-mode-btn.is-active-romantic {
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      border-color: #fecdd3;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(244, 63, 94, 0.4);
     }
     @keyframes fsaiLivePulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
@@ -3209,8 +3267,274 @@
     .tpg-hz-btn.is-h { background: #f59e0b; border-color: #d97706; color: #ffffff; }
     .tpg-hz-btn.is-a { background: #ef4444; border-color: #dc2626; color: #ffffff; }
 
+    /* DEDICATED ONLINE GEMINI SECTION (COMPLETELY SEPARATE FROM WORK/NORMAL/ROMANTIC LIVE CHAT) */
+    .gemai-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 78;
+      display: none;
+      flex-direction: column;
+      background: #f4f6fb;
+      color: #0f172a;
+      overflow: hidden;
+    }
+    .gemai-overlay.is-open { display: flex; }
+    .gemai-topbar {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 52%, #2563eb 100%);
+      color: #ffffff;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 11px;
+      border-bottom: 2px solid rgba(165, 180, 252, 0.55);
+      flex-shrink: 0;
+    }
+    .gemai-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+    }
+    .gemai-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 155px;
+      flex: 1 1 175px;
+    }
+    .gemai-brand-icon {
+      width: 35px;
+      height: 35px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #a78bfa, #38bdf8);
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(129, 140, 248, 0.45);
+    }
+    .gemai-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+    .gemai-sub {
+      font-size: 10.5px;
+      color: #c7d2fe;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .gemai-net-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #34d399;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .gemai-net-dot.is-offline { background: #fbbf24; }
+    .gemai-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .gemai-ctrl-btn {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .gemai-ctrl-btn.is-on {
+      background: #818cf8;
+      border-color: #c7d2fe;
+      color: #0f172a;
+    }
+    .gemai-offline-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #fffbeb;
+      border-bottom: 1.5px solid #fcd34d;
+      color: #92400e;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .gemai-offline-banner.is-show { display: flex; }
+    .gemai-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 10px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+    .gemai-chip {
+      padding: 6px 11px;
+      border-radius: 9999px;
+      border: 1.5px solid #c7d2fe;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .gemai-chip:active { transform: scale(0.97); }
+    .gemai-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 11px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gemai-welcome {
+      background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 100%);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 13px;
+      color: #1e293b;
+    }
+    .gemai-msg-user {
+      align-self: flex-end;
+      max-width: 86%;
+      background: linear-gradient(135deg, #4338ca, #2563eb);
+      color: #ffffff;
+      padding: 10px 13px;
+      border-radius: 16px 16px 4px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      box-shadow: 0 3px 10px rgba(67, 56, 202, 0.22);
+    }
+    .gemai-msg-ai {
+      align-self: flex-start;
+      max-width: 92%;
+      background: #ffffff;
+      border: 1.5px solid #e0e7ff;
+      color: #0f172a;
+      padding: 11px 13px;
+      border-radius: 16px 16px 16px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.5;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .gemai-msg-ai.is-offline-note {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+    .gemai-msg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .gemai-msg-badge {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #4338ca;
+    }
+    .gemai-speak-btn {
+      padding: 3px 9px;
+      border-radius: 9999px;
+      border: 1px solid #c7d2fe;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .gemai-msg-body { white-space: pre-wrap; word-break: break-word; }
+    .gemai-composer {
+      padding: 9px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: #ffffff;
+      border-top: 1.5px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+    .gemai-form {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .gemai-mic-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 1.5px solid #c7d2fe;
+      background: #eef2ff;
+      color: #3730a3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .gemai-mic-btn.is-listening {
+      background: #ef4444;
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+    .gemai-input {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      border-radius: 13px;
+      border: 1.5px solid #cbd5e1;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #f8fafc;
+      outline: none;
+    }
+    .gemai-input:focus {
+      border-color: #4f46e5;
+      background: #ffffff;
+    }
+    .gemai-send-btn {
+      height: 42px;
+      padding: 0 15px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .gemai-send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
     @media print {
-      .mai-fab, .mai-backdrop, .fsai-fab, .fsai-overlay { display: none !important; }
+      .mai-fab, .mai-backdrop, .fsai-fab, .fsai-overlay, .gemai-overlay { display: none !important; }
     }
   </style>
 </head>
@@ -3279,6 +3603,18 @@
             >
               <span>💬</span>
               <span data-i18n="fsai_fab_short">Live Chat</span>
+            </button>
+
+            <button
+              type="button"
+              id="hdr-gemini-btn"
+              onclick="openGeminiOnlineView()"
+              title="Online Gemini AI Assistant"
+              style="background:linear-gradient(135deg,#4f46e5,#7c3aed,#2563eb);border:1px solid rgba(196,181,253,0.85);color:#ffffff;box-shadow:0 3px 10px rgba(99,102,241,0.35);"
+              class="hover:brightness-110 active:scale-95 transition text-[11px] sm:text-xs font-black px-2.5 py-1.5 sm:py-2 rounded-full inline-flex items-center gap-1 whitespace-nowrap"
+            >
+              <span>✨</span>
+              <span>Gemini</span>
             </button>
 
             <button
@@ -6573,6 +6909,11 @@
           <button type="button" onclick="closeFullScreenAiChat()" class="fsai-ctrl-btn" aria-label="Close Full-Screen AI Chat">✕</button>
         </div>
       </div>
+      <div class="fsai-mode-bar" role="tablist" aria-label="Chat Mode Switcher">
+        <button type="button" id="fsai-mode-work" role="tab" onclick="setFsAiChatMode('work')" class="fsai-mode-btn is-active-work">⚡ Work</button>
+        <button type="button" id="fsai-mode-normal" role="tab" onclick="setFsAiChatMode('normal')" class="fsai-mode-btn">💬 Normal</button>
+        <button type="button" id="fsai-mode-romantic" role="tab" onclick="setFsAiChatMode('romantic')" class="fsai-mode-btn">💖 Romantic</button>
+      </div>
     </div>
 
     <!-- PROACTIVE MISSING-ITEM / BILL / HAZIRI AUDIT ALERT BAR -->
@@ -6607,6 +6948,55 @@
         </button>
         <input id="fsai-input" type="text" data-i18n-ph="fsai_ph" placeholder="Speak or write anything: list, bill, haziri, udhaar, missing check..." class="fsai-input" autocomplete="off" />
         <button type="submit" id="fsai-send-btn" data-i18n="fsai_send" class="fsai-send-btn">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- COMPLETELY SEPARATE ONLINE GEMINI AI SECTION (ZERO MIXING WITH WORK/NORMAL/ROMANTIC LIVE CHAT) -->
+  <div id="gemai-overlay" class="gemai-overlay" role="dialog" aria-modal="true" aria-labelledby="gemai-title-el">
+    <div class="gemai-topbar">
+      <div class="gemai-top-row">
+        <div class="gemai-brand">
+          <div class="gemai-brand-icon" aria-hidden="true">✨</div>
+          <div style="min-width:0;">
+            <div id="gemai-title-el" class="gemai-title">Gemini Online AI</div>
+            <div class="gemai-sub">
+              <span id="gemai-net-dot" class="gemai-net-dot"></span>
+              <span id="gemai-status-line">Online · App Guide &amp; Q&amp;A</span>
+            </div>
+          </div>
+        </div>
+        <div class="gemai-controls">
+          <button type="button" id="gemai-tts-btn" onclick="gemAiToggleTts()" class="gemai-ctrl-btn is-on" title="Auto Speak Replies (hi-IN Female Voice)">🔊 Voice</button>
+          <button type="button" onclick="gemAiClearHistory()" class="gemai-ctrl-btn" title="Clear Gemini Chat">🗑️</button>
+          <button type="button" onclick="closeGeminiOnlineView()" class="gemai-ctrl-btn" aria-label="Close Gemini Section">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="gemai-offline-banner" class="gemai-offline-banner">
+      <span>📡 अभी इंटरनेट बंद है — Gemini के लिए इंटरनेट ऑन करें। Offline Work / Normal / Romantic Live Chat हमेशा चालू है।</span>
+    </div>
+
+    <div id="gemai-chips" class="gemai-chips">
+      <button type="button" class="gemai-chip" onclick="submitGeminiOnlineMessage('इस ऐप के सभी मुख्य फीचर्स और उनका सही उपयोग आसान भाषा में बताओ')">✨ App Features</button>
+      <button type="button" class="gemai-chip" onclick="submitGeminiOnlineMessage('इलेक्ट्रीशियन बिज़नेस और कस्टमर का भरोसा बढ़ाने के 5 व्यावहारिक सुझाव दो')">💡 बिज़नेस सुझाव</button>
+      <button type="button" class="gemai-chip" onclick="submitGeminiOnlineMessage('पॉइंट-रेट कोटेशन और सामान लिस्ट बनाते समय किन ज़रूरी बातों का ध्यान रखना चाहिए?')">⚡ कोटेशन टिप्स</button>
+      <button type="button" class="gemai-chip" onclick="submitGeminiOnlineMessage('घरेलू वायरिंग में सेफ्टी और समय बचाने के लिए सबसे स्मार्ट सलाह क्या है?')">❓ स्मार्ट सलाह</button>
+    </div>
+
+    <div id="gemai-feed" class="gemai-feed"></div>
+
+    <div class="gemai-composer">
+      <form onsubmit="event.preventDefault(); submitGeminiOnlineMessage();" class="gemai-form">
+        <button type="button" id="gemai-mic-btn" onclick="gemAiToggleMic()" class="gemai-mic-btn" aria-label="Speak to Gemini">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v3m-4 0h8" />
+          </svg>
+        </button>
+        <input id="gemai-input" type="text" placeholder="Gemini से ऐप फीचर्स, सुझाव या कोई भी सवाल पूछें..." class="gemai-input" autocomplete="off" />
+        <button type="submit" id="gemai-send-btn" class="gemai-send-btn">भेजें</button>
       </form>
     </div>
   </div>
@@ -26995,64 +27385,204 @@ const KEYS = {
       else if (kind === "wa_rough" && typeof shareBoardRoughWhatsApp === "function") shareBoardRoughWhatsApp();
     }
 
+    function isHinglishOrHindiText(txt) {
+      const s = String(txt || "");
+      if (/[\u0900-\u097F]/.test(s)) return true;
+      return /\b(kya|hua|kitna|kitne|fayada|fayda|faida|munafa|nuksan|bech|becha|bechane|bechne|kharid|kharida|kharidne|saman|samal|samaan|saaman|hajari|haajari|haziri|haaziri|hajri|hazri|lagao|laga|bnao|banao|bna|bana|karo|batao|dikhao|kholo|hisab|hisaab|chahiye|chhuta|chhut|hai|hoga|hogi|kaise|kaun|namaste|ladke|ladko|mistri|udhaar|udhar|baki|rupaye|rs|mein|me|ka|ki|ke)\b/i.test(s);
+    }
+
+    function solveOfflineProfitAndCalc(cmd, isHi) {
+      const s = String(cmd || "").trim();
+      const useHi = isHi || isHinglishOrHindiText(s);
+      const nums = (s.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => Number.isFinite(n));
+
+      // A. Profit / Loss / Margin Calculator (e.g. "500 saman me 677 bechane me kitna fayada hoga")
+      const isProfitQuery = /fayad[ae]|fayd[ae]|faid[ae]|munaf[ae]|profit|margin|nuksa?n|loss|bech(?:a|na|ne|ane|kar|te|oge)?|kharid(?:a|na|ne|kar)?|sell|selling|buy|buying|cost\s*price|फायदा|मुनाफा|नुकसान|बेच|खरीद|लाभ|हानि/i.test(s);
+      if (isProfitQuery && nums.length >= 2) {
+        let buy = nums[0];
+        let sell = nums[1];
+        const explicitSell = s.match(/(?:sell|selling|bech(?:a|na|ne|ane|kar)?|बिक्री|बेच(?:ा|ना|ने|कर)?)\s*(?:price|rate|me|mein|में|पर|par|@|rs\.?|₹)?\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:rs|₹|rupaye|रुपये)?\s*(?:me|mein|में)?\s*(?:bech|sell|बेच)/i);
+        const explicitBuy = s.match(/(?:buy|buying|cost|kharid(?:a|na|ne|kar)?|खरीद(?:ा|ना|ने|कर)?)\s*(?:price|rate|me|mein|में|पर|par|@|rs\.?|₹)?\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:rs|₹|rupaye|रुपये)?\s*(?:ka|ke|me|mein|का|में)?\s*(?:kharid|buy|saman|samal|सामान|खरीद)/i);
+        const exBuyNum = explicitBuy ? Number(explicitBuy[1] || explicitBuy[2]) : NaN;
+        const exSellNum = explicitSell ? Number(explicitSell[1] || explicitSell[2]) : NaN;
+        if (Number.isFinite(exBuyNum) && Number.isFinite(exSellNum) && (exBuyNum !== exSellNum || nums.length === 2)) {
+          buy = exBuyNum;
+          sell = exSellNum;
+        }
+        const diff = Math.round((sell - buy) * 100) / 100;
+        const absDiff = Math.abs(diff);
+        const pctCost = buy > 0 ? Math.round((absDiff / buy) * 10000) / 100 : 0;
+        const pctMargin = sell > 0 ? Math.round((absDiff / sell) * 10000) / 100 : 0;
+
+        let reply = "";
+        let spoken = "";
+        if (diff > 0) {
+          reply = useHi
+            ? `जी! पूरा हिसाब निकल गया है:\n• खरीद कीमत: ₹${buy}\n• बिक्री कीमत: ₹${sell}\n• कुल फायदा (मुनाफा): ₹${absDiff} (${sell} - ${buy})\n• मुनाफा प्रतिशत: ${pctCost}% (बिक्री मार्जिन: ${pctMargin}%)\n\nअगर और कोई हिसाब निकालना हो तो बताइए, मैं तुरंत बता दूँगी!`
+            : `Here is your exact profit calculation:\n• Cost Price: ₹${buy}\n• Selling Price: ₹${sell}\n• Net Profit: ₹${absDiff} (${sell} - ${buy})\n• Profit %: ${pctCost}% (Margin: ${pctMargin}%)\n\nLet me know if you need another calculation!`;
+          spoken = useHi
+            ? `जी! अगर ${buy} रुपये का सामान ${sell} रुपये में बेचते हैं, तो आपको पूरा ${absDiff} रुपये का फायदा, यानी ${pctCost} प्रतिशत मुनाफा होगा। और कोई हिसाब निकालना हो तो बताइए, मैं तुरंत बता दूँगी।`
+            : `If you sell a ${buy} rupee item for ${sell} rupees, your exact profit is ${absDiff} rupees, which is ${pctCost} percent profit.`;
+        } else if (diff < 0) {
+          reply = useHi
+            ? `जी! इस हिसाब में नुकसान हो रहा है:\n• खरीद कीमत: ₹${buy}\n• बिक्री कीमत: ₹${sell}\n• कुल नुकसान: ₹${absDiff} (${buy} - ${sell})\n• नुकसान प्रतिशत: ${pctCost}%\n\nअगर सही बिक्री रेट निकालना हो तो बताइए, मैं बता दूँगी!`
+            : `This results in a loss:\n• Cost Price: ₹${buy}\n• Selling Price: ₹${sell}\n• Net Loss: ₹${absDiff} (${pctCost}%)`;
+          spoken = useHi
+            ? `जी! ${buy} रुपये का सामान ${sell} रुपये में बेचने पर आपको ${absDiff} रुपये यानी ${pctCost} प्रतिशत का नुकसान होगा।`
+            : `Selling a ${buy} rupee item for ${sell} rupees results in a loss of ${absDiff} rupees, or ${pctCost} percent.`;
+        } else {
+          reply = useHi
+            ? `जी! खरीद कीमत ₹${buy} और बिक्री कीमत ₹${sell} बराबर है — न फायदा है न नुकसान (₹0)।`
+            : `Cost ₹${buy} and Selling Price ₹${sell} are equal — break-even (₹0 profit/loss).`;
+          spoken = useHi
+            ? `जी! खरीद और बिक्री दोनों ${buy} रुपये हैं, इसलिए न फायदा होगा और न नुकसान।`
+            : reply;
+        }
+        return { source: "offline-engine", mode: "qa", reply, spokenText: spoken, planTitle: "", actions: [] };
+      }
+
+      // B. Percentage / Discount / GST calculation (e.g. "500 ka 18% kitna hoga", "1000 me 10% discount")
+      const pctMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:ka|ke|me|mein|of|par|पर|का|में)?\s*(\d+(?:\.\d+)?)\s*(?:%|percent|प्रतिशत|प्रतीशत)/i);
+      if (pctMatch && !/bhk|haziri|hajari|saman\s*list/i.test(s)) {
+        const base = Number(pctMatch[1]);
+        const pct = Number(pctMatch[2]);
+        const part = Math.round(((base * pct) / 100) * 100) / 100;
+        const isDisc = /discount|chhut|छूट|कम|less|minus/i.test(s);
+        const isAdd = /gst|tax|plus|jod|जोड़|extra|add/i.test(s);
+        const afterDisc = Math.round((base - part) * 100) / 100;
+        const afterAdd = Math.round((base + part) * 100) / 100;
+        const reply = isDisc
+          ? (useHi
+            ? `जी! ₹${base} पर ${pct}% छूट = ₹${part}\n• छूट के बाद फाइनल रकम: ₹${afterDisc}\n\nऔर कोई हिसाब चाहिए तो बताइए, मैं निकाल दूँगी!`
+            : `${pct}% discount on ₹${base} = ₹${part}\n• Final amount: ₹${afterDisc}`)
+          : isAdd
+          ? (useHi
+            ? `जी! ₹${base} पर ${pct}% = ₹${part}\n• कुल रकम (जोड़कर): ₹${afterAdd}\n\nऔर कुछ जोड़ना हो तो बताइए, मैं कर दूँगी!`
+            : `${pct}% on ₹${base} = ₹${part}\n• Total with ${pct}%: ₹${afterAdd}`)
+          : (useHi
+            ? `जी! ₹${base} का ${pct}% = ₹${part} होगा।\n• जोड़ने पर: ₹${afterAdd} · घटाने पर: ₹${afterDisc}`
+            : `${pct}% of ${base} = ${part} (Added: ${afterAdd}, Subtracted: ${afterDisc})`);
+        return { source: "offline-engine", mode: "qa", reply, spokenText: reply, planTitle: "", actions: [] };
+      }
+
+      // C. Point × Rate quick calculation ("25 point 250 rate kitna hoga")
+      const ptRateM = s.match(/(\d+(?:\.\d+)?)\s*(?:points?|पॉइंट्स?|पॉइंट)\s*(?:ka|ke|at|@|×|x|\*)?\s*(\d+(?:\.\d+)?)\s*(?:rs|₹|rupaye|rate|रेट|per|से)?/i);
+      if (ptRateM && /kitna|कितना|total|hisab|हिसाब|hoga|होगा|calculate/i.test(s) && !/banao|बनाओ|quot|कोटेशन|bill\s*banao/i.test(s)) {
+        const pts = Number(ptRateM[1]);
+        const rt = Number(ptRateM[2]);
+        const tot = Math.round(pts * rt * 100) / 100;
+        const reply = useHi
+          ? `जी! ${pts} पॉइंट × ₹${rt} रेट = कुल ₹${tot} होगा। अगर इसका पूरा बिल/कोटेशन बनाना हो तो बताइए, मैं बना दूँगी!`
+          : `${pts} points × ₹${rt} rate = ₹${tot} total. Tell me if you want me to create the full quotation!`;
+        return { source: "offline-engine", mode: "qa", reply, spokenText: reply, planTitle: "", actions: [] };
+      }
+
+      // D. Direct arithmetic expression (e.g. "500 + 677", "15 * 250", "1200 - 450", "2400 / 6")
+      const mathExpr = s.match(/^\s*(\d+(?:\.\d+)?)\s*([+\-*x×÷/])\s*(\d+(?:\.\d+)?)\s*(?:=|\?|kitna|कितना|hoga|होगा)?\s*$/i);
+      if (mathExpr) {
+        const a = Number(mathExpr[1]);
+        const op = mathExpr[2].toLowerCase();
+        const b = Number(mathExpr[3]);
+        let res = 0;
+        let opSym = op;
+        if (op === "+") res = a + b;
+        else if (op === "-") res = a - b;
+        else if (op === "*" || op === "x" || op === "×") { res = a * b; opSym = "×"; }
+        else if (op === "/" || op === "÷") { res = b !== 0 ? Math.round((a / b) * 100) / 100 : 0; opSym = "÷"; }
+        const reply = useHi
+          ? `जी! ${a} ${opSym} ${b} = ${res} होता है। और कोई हिसाब करना हो तो बताइए, मैं तुरंत निकाल दूँगी!`
+          : `${a} ${opSym} ${b} = ${res}. Let me know if you need another calculation!`;
+        return { source: "offline-engine", mode: "qa", reply, spokenText: reply, planTitle: "", actions: [] };
+      }
+
+      return null;
+    }
+
     function buildOfflineMasterAiPlan(rawCommand, isHi) {
       const cmd = String(rawCommand || "").trim();
       const lower = cmd.toLowerCase();
+      const useHi = isHi || isHinglishOrHindiText(cmd);
       const actions = [];
 
-      // 1. Check if command intends ANY app mutation / workflow action
-      const hasBhk = /\b([123])\s*bhk\b/i.test(cmd);
-      const wantsAudit = /chhut|chhuta|छूटा|छूट\s*गया|missing|audit|कमी|जाँच|जांच|check\s*(?:list|bill|material|saman|haziri|all|everything)/i.test(cmd);
-      const wantsHaziri = /haziri|haaziri|हाज़िरी|हाजिरी|attendance|helper|हेल्पर|ladk[aeo]|लड़के|लड़कों|mistri|मिस्त्री|staff|worker/i.test(cmd);
-      const wantsUdhaar = /udhaar|udhar|उधार|baki|बाकी\s*पैसा|pending\s*pay|payment\s*reminder|पैसे\s*बाकी/i.test(cmd);
-      const wantsWarranty = /warranty|वारंटी|guarantee|गारंटी|\bamc\b/i.test(cmd);
-      const wantsProTool = /photo\s*scan|photo\s*shoot|फोटो\s*स्कैन|फोटो\s*शूट|बचा\s*हुआ|बचे\s*हुए|bach[ae]\s*huy?e|leftover|नया\s*सामान\s*फोटो|naya\s*saman\s*photo|parchi|पर्ची|rate\s*book|रेट\s*बुक|price\s*list|प्राइस\s*लिस्ट|fault\s*doctor|फॉल्ट\s*डॉक्टर|mcb\s*trip|rccb\s*trip|ट्रिप\s*हो|inverter\s*(?:plan|solar|backup)|इन्वर्टर\s*(?:प्लान|सोलर|बैकअप)|solar\s*(?:plan|backup|quot)|सोलर\s*(?:प्लान|बैकअप|पैनल)|sub[\s-]*meter|सब[\s-]*मीटर/i.test(cmd);
-      const wantsRough = /rough|रफ|board|बोर्ड|2m|3m|4m|6m|8m|12m|16m|18m|hall|हॉल|bedroom|बेडरूम|kitchen|रसोई|किचन|bath|बाथरूम|mini\s*mcb|मिनी\s*mcb|dummy|डमी/i.test(cmd);
-      const wantsMaterial = /material|saman|सामान|लिस्ट|list|wire|तार|pipe|पाइप|coil|कॉइल|smart\s*ai|auto\s*fill|ऑटो\s*भर/i.test(cmd);
-      const wantsQuote = /quot|कोटेशन|bill|बिल|rate|रेट|point|पॉइंट|discount|छूट|advance|एडवांस|जमा|labour|लेबर/i.test(cmd);
-      const wantsExport = /print|प्रिंट|pdf|whatsapp|व्हाट्सएप|शेयर|share/i.test(cmd);
-      const wantsActionVerb = /banao|बनाओ|बनाएँ|बना|jodo|जोड़ो|जोड़ें|add|create|fill|भरो|भरें|set|सेट|sync|सिंक|भेजो|bhejo|ready|तैयार|clear|reset|साफ़|open|खोलो|खोलें|update|बदलो|laga|लगा|likh|लिख|mark|दर्ज|check|चेक/i.test(cmd);
-      const isPureQa = !wantsAudit && !wantsHaziri && !wantsUdhaar && !wantsWarranty && !wantsProTool && !wantsActionVerb && !hasBhk && !wantsExport && (
-        /\?|kya|क्या|kaise|कैसे|kitna|कितना|kitne|कितने|kaun|कौन|naam|नाम|who|what|how|why|hello|hi\b|namaste|नमस्ते|explain|formula|फॉर्मूला|ohm|ओम|fault|फॉल्ट|trip|ट्रिप|earthing|अर्थिंग|solar|सोलर|motor|मोटर|capacitor|कैपेसिटर/i.test(cmd)
-      );
+      // 0. Profit / Margin / Discount / Arithmetic Quick Calculator FIRST
+      const calcResult = solveOfflineProfitAndCalc(cmd, isHi);
+      if (calcResult) return calcResult;
 
-      if (isPureQa) {
-        const qa = typeof solvePowerAiPro === "function"
-          ? solvePowerAiPro(cmd, isHi ? "hi" : "en")
-          : { answer: isHi ? "कृपया अपना सवाल थोड़ा विस्तार से लिखें।" : "Please describe your electrical question in a bit more detail." };
+      // 0B. Warm natural handling for short conversational phrases ("Kya hua", "Haan", "Hello", "Suno", etc.)
+      if (/^(?:kya\s+hua|क्या\s+हुआ|kya\s+chal\s+raha(?:\s+hai)?|aur\s+batao|suno|sun|hello|hi|hey|namaste|नमस्ते|प्रणाम|ram\s*ram|haan|han|ok|okay|theek\s+hai|thik\s+hai|जी|हाँ|ठीक\s+है)[\s!.,?]*$/i.test(cmd)) {
+        const casualReply = useHi
+          ? "जी! मैं बिल्कुल तैयार हूँ और आपकी बात सुन रही हूँ। बताइए आज क्या काम करना है — सामान लिस्ट बना दूँ, लड़कों की हाज़िरी लगा दूँ, या मुनाफे व बिल का हिसाब निकाल दूँ?"
+          : "Hello! I am listening and ready to help. Tell me what you would like me to do — build your material list, mark helper attendance, or calculate profit and bills?";
         return {
           source: "offline-engine",
           mode: "qa",
-          reply: qa.answer || "",
+          reply: casualReply,
+          spokenText: casualReply,
           planTitle: "",
           actions: []
         };
       }
 
+      // 1. Check if command intends ANY app mutation / workflow action
+      const hasBhk = /\b([123])\s*bhk\b/i.test(cmd);
+      const wantsAudit = /chhut|chhuta|छूटा|छूट\s*गया|missing|audit|कमी|जाँच|जांच|check\s*(?:list|bill|material|saman|samal|haziri|hajari|all|everything)/i.test(cmd);
+      const wantsHaziri = /haziri|haaziri|hajari|haajari|hajri|hazri|हाज़िरी|हाजिरी|हजारी|attendance|helper|हेल्पर|ladk[aeo]|लड़के|लड़कों|mistri|मिस्त्री|staff|worker/i.test(cmd);
+      const wantsUdhaar = /udhaar|udhar|उधार|baki|बाकी\s*पैसा|pending\s*pay|payment\s*reminder|पैसे\s*बाकी/i.test(cmd);
+      const wantsWarranty = /warranty|वारंटी|guarantee|गारंटी|\bamc\b/i.test(cmd);
+      const wantsProTool = /photo\s*scan|photo\s*shoot|फोटो\s*स्कैन|फोटो\s*शूट|बचा\s*हुआ|बचे\s*हुए|bach[ae]\s*huy?e|leftover|नया\s*सामान\s*फोटो|naya\s*saman\s*photo|parchi|पर्ची|rate\s*book|रेट\s*बुक|price\s*list|प्राइस\s*लिस्ट|fault\s*doctor|फॉल्ट\s*डॉक्टर|mcb\s*trip|rccb\s*trip|ट्रिप\s*हो|inverter\s*(?:plan|solar|backup)|इन्वर्टर\s*(?:प्लान|सोलर|बैकअप)|solar\s*(?:plan|backup|quot)|सोलर\s*(?:प्लान|सोलर|बैकअप|पैनल)|sub[\s-]*meter|सब[\s-]*मीटर/i.test(cmd);
+      const wantsRough = /rough|रफ|board|बोर्ड|2m|3m|4m|6m|8m|12m|16m|18m|hall|हॉल|bedroom|बेडरूम|kitchen|रसोई|किचन|bath|बाथरूम|mini\s*mcb|मिनी\s*mcb|dummy|डमी/i.test(cmd);
+      const wantsMaterial = /material|saman|samal|samaan|saaman|saamal|सामान|समान|लिस्ट|list|wire|तार|pipe|पाइप|coil|कॉइल|smart\s*ai|auto\s*fill|ऑटो\s*भर/i.test(cmd);
+      const wantsQuote = /quot|कोटेशन|bill|बिल|rate|रेट|point|पॉइंट|discount|छूट|advance|एडवांस|जमा|labour|लेबर/i.test(cmd);
+      const wantsExport = /print|प्रिंट|pdf|whatsapp|व्हाट्सएप|शेयर|share/i.test(cmd);
+      const wantsActionVerb = /bnao|banao|bna|bana|बनाओ|बनाएँ|बना|jodo|जोड़ो|जोड़ें|add|create|fill|भरो|भरें|set|सेट|sync|सिंक|भेजो|bhejo|ready|तैयार|clear|reset|साफ़|open|खोलो|खोलें|dikhao|दिखाओ|update|बदलो|lagao|laga|लगाओ|लगा|likh|लिख|mark|दर्ज|check|चेक/i.test(cmd);
+      const isElectricalTopic = /wire|तार|mcb|rccb|elcb|db\s*box|motor|मोटर|submersible|capacitor|कैपेसिटर|inverter|इन्वर्टर|solar|सोलर|earthing|अर्थिंग|ohm|ओम|formula|फॉर्मूला|fault|फॉल्ट|trip|ट्रिप|shock|करंट|voltage|volt|amp|watt|kw|hp|ton|ac\b|geyser|गीजर|fan|पंखा|2[\s-]*way|switchboard|height|transformer|ट्रांसफार्मर|full\s*form/i.test(cmd);
+
+      const isPureQa = !wantsAudit && !wantsHaziri && !wantsUdhaar && !wantsWarranty && !wantsProTool && !wantsMaterial && !wantsActionVerb && !hasBhk && !wantsExport && (
+        isElectricalTopic || /\?|kaise|कैसे|kitna|कितना|kitne|कितने|kaun|कौन|naam|नाम|who|what|how|why|explain/i.test(cmd)
+      );
+
+      if (isPureQa && isElectricalTopic && typeof solvePowerAiPro === "function") {
+        const qa = solvePowerAiPro(cmd, useHi ? "hi" : "en");
+        const ans = String(qa?.text || qa?.answer || "").trim();
+        if (ans) {
+          return {
+            source: "offline-engine",
+            mode: "qa",
+            reply: ensureFeminineHindiSpeech(ans),
+            spokenText: ensureFeminineHindiSpeech(ans),
+            planTitle: "",
+            actions: []
+          };
+        }
+      }
+
       // 1B. Check Smart Missing-Item / Bill / Haziri Audit
       if (wantsAudit) {
         let scope = "all";
-        if ((wantsMaterial || /list|लिस्ट|saman|सामान/i.test(cmd)) && !wantsQuote && !wantsHaziri) scope = "material";
+        if ((wantsMaterial || /list|लिस्ट|saman|samal|सामान/i.test(cmd)) && !wantsQuote && !wantsHaziri) scope = "material";
         else if ((wantsQuote || /bill|बिल|quot|कोटेशन/i.test(cmd)) && !wantsMaterial && !wantsHaziri) scope = "bill";
         else if (wantsHaziri && !wantsMaterial && !wantsQuote) scope = "haziri";
         actions.push({
           id: "step_" + (actions.length + 1),
           type: "audit_missing",
-          title: isHi ? "छूटा सामान, बिल और हाज़िरी जाँचें" : "Audit Missing Items, Bill & Attendance",
-          detail: isHi ? "लिस्ट, फाइनल बिल और आज की हाज़िरी में छूटी चीज़ें खोजें" : "Scan Material List, Final Bill & today's Helper Attendance for anything missed",
+          title: useHi ? "छूटा सामान, बिल और हाज़िरी जाँचें" : "Audit Missing Items, Bill & Attendance",
+          detail: useHi ? "लिस्ट, फाइनल बिल और आज की हाज़िरी में छूटी चीज़ें खोजें" : "Scan Material List, Final Bill & today's Helper Attendance for anything missed",
           auditScope: scope
         });
       }
 
-      // 1C. Helper Attendance / Haziri Command
+      // 1C. Helper Attendance / Haziri Command (supports "Rakesh ka 1 hajari lagao", "Raju 800 haziri", etc.)
       if (wantsHaziri && !wantsAudit) {
-        const wMatch = cmd.match(/^([A-Za-z\u0900-\u097F]+(?:\s+[A-Za-z\u0900-\u097F]+)?)\s+(?:ki|ka|के|की|का|helper|mistri|haziri|haaziri|हाज़िरी|हाजिरी|present|absent|half|advance)/i)
-          || cmd.match(/(?:helper|mistri|worker|लड़के|हेल्पर|मिस्त्री)\s+([A-Za-z\u0900-\u097F]+)/i);
-        const wStop = new Set(["aaj", "today", "sabhi", "all", "ladko", "ladke", "helper", "haziri", "haaziri", "open", "kholo", "आज", "सभी", "लड़कों", "लड़के", "हाज़िरी", "हाजिरी"]);
+        const wMatch = cmd.match(/^([A-Za-z\u0900-\u097F]+(?:\s+[A-Za-z\u0900-\u097F]+)?)\s+(?:ki|ka|ke|के|की|का)\b/i)
+          || cmd.match(/^([A-Za-z\u0900-\u097F]+)\s+(?:helper|mistri|haziri|haaziri|hajari|haajari|hajri|hazri|हाज़िरी|हाजिरी|हजारी|present|absent|half|advance|\d)/i)
+          || cmd.match(/(?:helper|mistri|worker|mark|for|लड़के|हेल्पर|मिस्त्री)\s+([A-Za-z\u0900-\u097F]+)/i);
+        const wStop = new Set(["aaj", "today", "sabhi", "all", "ladko", "ladke", "helper", "haziri", "haaziri", "hajari", "haajari", "hajri", "hazri", "open", "kholo", "mark", "laga", "lagao", "आज", "सभी", "लड़कों", "लड़के", "हाज़िरी", "हाजिरी"]);
         let workerName = "";
         if (wMatch && wMatch[1]) {
-          const cand = wMatch[1].trim();
-          if (!wStop.has(cand.toLowerCase()) && cand.length >= 2) workerName = cand;
+          const cand = wMatch[1].replace(/\s+(?:ka|ki|ke|का|की|के)$/i, "").trim();
+          if (!wStop.has(cand.toLowerCase()) && cand.length >= 2 && !/^\d+$/.test(cand)) {
+            workerName = cand.charAt(0).toUpperCase() + cand.slice(1);
+          }
         }
         const stCode = /absent|chhutti|छुट्टी|गैरहाजिर|nahi\s*aaya|नहीं\s*आया|\bA\b/i.test(cmd)
           ? "A"
@@ -27060,31 +27590,41 @@ const KEYS = {
           ? "H"
           : "P";
         const advM = cmd.match(/(?:advance|एडवांस|kharcha|खर्चा|diye|दिए|दिये)\s*(?:rs\.?|₹)?\s*(\d{2,6})|(\d{2,6})\s*(?:rs|₹|rupaye|रुपये|रुपए)?\s*(?:advance|एडवांस|kharcha|खर्चा)/i);
-        const wageM = cmd.match(/(?:wage|dihadi|दिहाड़ी|rate|रेट)\s*(?:rs\.?|₹)?\s*(\d{2,5})/i);
+        const wageExplicitM = cmd.match(/(?:wage|dihadi|दिहाड़ी|rate|रेट|rs\.?|₹)\s*(\d{2,5})|(\d{3,5})\s*(?:rs|₹|rupaye|रुपये|रुपए|ki\s*(?:haziri|hajari)|ka\s*(?:haziri|hajari)|haziri|hajari|हाज़िरी|हाजिरी)/i);
+        const oneHajarM = /\b1\s*(?:k|hazar|hajar|हज़ार|हजार|hajari|haajari|haziri|haaziri|हाज़िरी|हाजिरी|हजारी)\b/i.test(cmd);
         const wAdv = advM ? Number(advM[1] || advM[2] || 0) : 0;
-        const wWage = wageM ? Number(wageM[1] || 0) : 0;
+        let wWage = wageExplicitM ? Number(wageExplicitM[1] || wageExplicitM[2] || 0) : 0;
+        if (!wWage && oneHajarM) {
+          wWage = 1000;
+        } else if (!wWage) {
+          // Check any standalone rupee-sized number (>= 100) that isn't the advance
+          const allN = (cmd.match(/\b(\d{3,5})\b/g) || []).map(Number);
+          const candidateWage = allN.find(n => n >= 100 && n !== wAdv);
+          if (candidateWage) wWage = candidateWage;
+        }
 
-        if (workerName || wAdv > 0 || /present|absent|half|laga|लगा|mark|दर्ज/i.test(cmd)) {
+        if (workerName || wAdv > 0 || wWage > 0 || /present|absent|half|lagao|laga|लगाओ|लगा|mark|दर्ज|\b1\s*(?:hajari|haziri)/i.test(cmd)) {
+          const effWage = wWage || (oneHajarM ? 1000 : 0);
           actions.push({
             id: "step_" + (actions.length + 1),
             type: "haziri_mark",
             title: workerName
-              ? (isHi ? `${workerName} की हाज़िरी दर्ज करें` : `Mark Attendance for ${workerName}`)
-              : (isHi ? "आज की हेल्पर हाज़िरी अपडेट करें" : "Update Today's Helper Attendance"),
-            detail: isHi
-              ? `स्थिति: ${stCode === "P" ? "पूरा दिन (P)" : stCode === "H" ? "आधा दिन (H)" : "गैरहाजिर (A)"}${wAdv ? " · एडवांस ₹" + wAdv : ""}`
-              : `Status: ${stCode === "P" ? "Full Day (P)" : stCode === "H" ? "Half Day (H)" : "Absent (A)"}${wAdv ? " · Advance ₹" + wAdv : ""}`,
+              ? (useHi ? `${workerName} की हाज़िरी दर्ज करें` : `Mark Attendance for ${workerName}`)
+              : (useHi ? "आज की हेल्पर हाज़िरी अपडेट करें" : "Update Today's Helper Attendance"),
+            detail: useHi
+              ? `स्थिति: ${stCode === "P" ? "1 हाज़िरी / पूरा दिन (P)" : stCode === "H" ? "आधा दिन (H)" : "गैरहाजिर (A)"}${effWage ? " · दिहाड़ी ₹" + effWage : ""}${wAdv ? " · एडवांस ₹" + wAdv : ""}`
+              : `Status: ${stCode === "P" ? "Full Day (P)" : stCode === "H" ? "Half Day (H)" : "Absent (A)"}${effWage ? " · Wage ₹" + effWage : ""}${wAdv ? " · Advance ₹" + wAdv : ""}`,
             workerName: workerName || "",
             haziriStatus: stCode,
-            dailyWage: wWage,
+            dailyWage: effWage,
             workerAdvance: wAdv
           });
         } else {
           actions.push({
             id: "step_" + (actions.length + 1),
             type: "open_pro_tool",
-            title: isHi ? "हेल्पर हाज़िरी बुक खोलें" : "Open Helper Haziri Book",
-            detail: isHi ? "लड़कों की हाज़िरी, एडवांस व सैलरी स्लिप देखें" : "Manage helper attendance, advances & salary slips",
+            title: useHi ? "हेल्पर हाज़िरी बुक खोलें" : "Open Helper Haziri Book",
+            detail: useHi ? "लड़कों की हाज़िरी, एडवांस व सैलरी स्लिप देखें" : "Manage helper attendance, advances & salary slips",
             proTool: "haziri"
           });
         }
@@ -27098,19 +27638,19 @@ const KEYS = {
           actions.push({
             id: "step_" + (actions.length + 1),
             type: "udhaar_add",
-            title: isHi ? `₹${uAmt} का उधार खाता जोड़ें` : `Add ₹${uAmt} Customer Udhaar Entry`,
-            detail: isHi ? "पेमेंट रिमाइंडर व उधार बुक में सुरक्षित होगा" : "Saved to Udhaar Book with 1-tap WhatsApp UPI reminder",
+            title: useHi ? `₹${uAmt} का उधार खाता जोड़ें` : `Add ₹${uAmt} Customer Udhaar Entry`,
+            detail: useHi ? "पेमेंट रिमाइंडर व उधार बुक में सुरक्षित होगा" : "Saved to Udhaar Book with 1-tap WhatsApp UPI reminder",
             udhaarAmount: uAmt,
             customerName: "",
             customerPhone: "",
-            workType: isHi ? "इलेक्ट्रिकल कार्य बाकी" : "Electrical Work Balance"
+            workType: useHi ? "इलेक्ट्रिकल कार्य बाकी" : "Electrical Work Balance"
           });
         } else {
           actions.push({
             id: "step_" + (actions.length + 1),
             type: "open_pro_tool",
-            title: isHi ? "उधार व पेमेंट रिमाइंडर खोलें" : "Open Payment & Udhaar Reminder",
-            detail: isHi ? "सभी बाकी पेमेंट व व्हाट्सएप रिमाइंडर देखें" : "View all pending balances & send WhatsApp UPI reminders",
+            title: useHi ? "उधार व पेमेंट रिमाइंडर खोलें" : "Open Payment & Udhaar Reminder",
+            detail: useHi ? "सभी बाकी पेमेंट व व्हाट्सएप रिमाइंडर देखें" : "View all pending balances & send WhatsApp UPI reminders",
             proTool: "udhaar"
           });
         }
@@ -27121,21 +27661,21 @@ const KEYS = {
         const yrM = cmd.match(/(\d{1,2})\s*(?:year|yr|साल|वर्ष)/i);
         const moM = cmd.match(/(\d{1,2})\s*(?:month|महीने|माह)/i);
         const wMonths = yrM ? Number(yrM[1]) * 12 : (moM ? Number(moM[1]) : 12);
-        if (/banao|बनाओ|create|card|कार्ड|issue|जारी/i.test(cmd)) {
+        if (/bnao|banao|बनाओ|create|card|कार्ड|issue|जारी/i.test(cmd)) {
           actions.push({
             id: "step_" + (actions.length + 1),
             type: "warranty_create",
-            title: isHi ? `${wMonths} माह का डिजिटल वारंटी कार्ड बनाएँ` : `Create ${wMonths}-Month Digital Warranty Card`,
-            detail: isHi ? "ब्रांडेड प्रमाण-पत्र तैयार होगा (PDF + व्हाट्सएप)" : "Generates branded warranty certificate for PDF & WhatsApp",
+            title: useHi ? `${wMonths} माह का डिजिटल वारंटी कार्ड बनाएँ` : `Create ${wMonths}-Month Digital Warranty Card`,
+            detail: useHi ? "ब्रांडेड प्रमाण-पत्र तैयार होगा (PDF + व्हाट्सएप)" : "Generates branded warranty certificate for PDF & WhatsApp",
             warrantyMonths: wMonths,
-            workType: isHi ? "हाउस वायरिंग एवं फिटिंग" : "House Wiring & Fitting"
+            workType: useHi ? "हाउस वायरिंग एवं फिटिंग" : "House Wiring & Fitting"
           });
         } else {
           actions.push({
             id: "step_" + (actions.length + 1),
             type: "open_pro_tool",
-            title: isHi ? "डिजिटल वारंटी कार्ड खोलें" : "Open Digital Warranty & AMC Card",
-            detail: isHi ? "नया वारंटी कार्ड बनाएँ या शेयर करें" : "Create or share branded customer warranty cards",
+            title: useHi ? "डिजिटल वारंटी कार्ड खोलें" : "Open Digital Warranty & AMC Card",
+            detail: useHi ? "नया वारंटी कार्ड बनाएँ या शेयर करें" : "Create or share branded customer warranty cards",
             proTool: "warranty"
           });
         }
@@ -27153,55 +27693,56 @@ const KEYS = {
           id: "step_" + (actions.length + 1),
           type: "open_pro_tool",
           title: isFault
-            ? (isHi ? "साइट फॉल्ट व MCB ट्रिपिंग डॉक्टर खोलें" : "Open Site Fault & MCB Tripping Doctor")
+            ? (useHi ? "साइट फॉल्ट व MCB ट्रिपिंग डॉक्टर खोलें" : "Open Site Fault & MCB Tripping Doctor")
             : isSolar
-            ? (isHi ? "स्मार्ट इन्वर्टर, बैटरी व सोलर बैकअप प्लानर खोलें" : "Open Smart Inverter, Battery & Solar Backup Planner")
+            ? (useHi ? "स्मार्ट इन्वर्टर, बैटरी व सोलर बैकअप प्लानर खोलें" : "Open Smart Inverter, Battery & Solar Backup Planner")
             : isRate
-            ? (isHi ? "क्विक ब्रांड रेट बुक खोलें" : "Open Quick Brand Rate Book")
+            ? (useHi ? "क्विक ब्रांड रेट बुक खोलें" : "Open Quick Brand Rate Book")
             : isLeftover
-            ? (isHi ? "बचे हुए सामान का फोटो स्कैनर खोलें" : "Open Leftover Material Photo Scanner")
+            ? (useHi ? "बचे हुए सामान का फोटो स्कैनर खोलें" : "Open Leftover Material Photo Scanner")
             : isNewMat
-            ? (isHi ? "नए सामान का फोटो स्कैनर खोलें" : "Open New Material Photo Scanner")
-            : (isHi ? "AI फोटो-टू-एस्टिमेट स्कैनर खोलें" : "Open AI Photo-to-Estimate Scanner"),
+            ? (useHi ? "नए सामान का फोटो स्कैनर खोलें" : "Open New Material Photo Scanner")
+            : (useHi ? "AI फोटो-टू-एस्टिमेट स्कैनर खोलें" : "Open AI Photo-to-Estimate Scanner"),
           detail: isFault
-            ? (isHi ? "मल्टीमीटर चेक, स्टेप-बाय-स्टेप टेस्ट, फोटो जाँच और रिपेयर एस्टिमेट" : "Multimeter analyzer, step-by-step tests, photo AI & repair estimate")
+            ? (useHi ? "मल्टीमीटर चेक, स्टेप-बाय-स्टेप टेस्ट, फोटो जाँच और रिपेयर एस्टिमेट" : "Multimeter analyzer, step-by-step tests, photo AI & repair estimate")
             : isSolar
-            ? (isHi ? "लोड से सटीक VA, बैटरी Ah, बैकअप घंटे, सब-मीटर व सोलर कोटेशन बनाएँ" : "Calculate exact VA, Battery Ah, backup hours, sub-meter & solar quote")
+            ? (useHi ? "लोड से सटीक VA, बैटरी Ah, बैकअप घंटे, सब-मीटर व सोलर कोटेशन बनाएँ" : "Calculate exact VA, Battery Ah, backup hours, sub-meter & solar quote")
             : isRate
-            ? (isHi ? "ब्रांड रेट व मुनाफा मार्जिन देखें" : "Check brand buy/sell prices & profit margins")
+            ? (useHi ? "ब्रांड रेट व मुनाफा मार्जिन देखें" : "Check brand buy/sell prices & profit margins")
             : isLeftover
-            ? (isHi ? "बचे सामान की फोटो से पहचान कर लिस्ट, तुलना और वापसी पर्ची बनाएँ" : "Shoot leftover goods to identify remaining stock & build return list")
-            : (isHi ? "नए सामान, कमरे, MCB या पर्ची की फोटो से लिस्ट बनाएँ + बोलकर जोड़ें" : "Scan new goods, room, MCB or parchi photo + add by voice/text"),
+            ? (useHi ? "बचे सामान की फोटो से पहचान कर लिस्ट, तुलना और वापसी पर्ची बनाएँ" : "Shoot leftover goods to identify remaining stock & build return list")
+            : (useHi ? "नए सामान, कमरे, MCB या पर्ची की फोटो से लिस्ट बनाएँ + बोलकर जोड़ें" : "Scan new goods, room, MCB or parchi photo + add by voice/text"),
           proTool: pTool
         });
       }
 
-      // 2. Extract Customer Name / Phone / Site
+      // 2. Extract Customer Name / Phone / Site (skip if pure haziri command so worker name isn't copied to customer!)
       let custName = "";
       let custPhone = "";
       const phoneMatch = cmd.match(/(?:\+91[\s-]?)?([6-9]\d{9})\b/);
       if (phoneMatch) custPhone = phoneMatch[1];
 
-      const namePatterns = [
-        /(?:customer|client|naam|name|ग्राहक|नाम)\s*(?:is|hai|:|-)?\s*([A-Za-z\u0900-\u097F]+(?:\s+[A-Za-z\u0900-\u097F]+){0,2})/i,
-        /(?:for|के\s*लिए|का|के)\s+([A-Za-z\u0900-\u097F]+(?:\s+(?:ji|जी|sir|सर|verma|sharma|patel|yadav|sahu|gupta|singh|kumar|शर्मा|वर्मा|पटेल|साहू|यादव|सिंह))?)/i,
-        /^([A-Za-z\u0900-\u097F]+\s+(?:ji|जी))\b/i
-      ];
-      const nameStopWords = new Set(["1bhk", "2bhk", "3bhk", "rough", "board", "material", "saman", "quotation", "bill", "hall", "bedroom", "kitchen", "room", "switch", "socket", "रफ", "बोर्ड", "सामान", "कोटेशन", "बिल", "हॉल", "बेडरूम", "रसोई"]);
-      for (const rx of namePatterns) {
-        const m = cmd.match(rx);
-        if (m && m[1]) {
-          const cand = m[1].trim();
-          const firstWord = cand.split(/\s+/)[0].toLowerCase();
-          if (cand.length >= 2 && !nameStopWords.has(firstWord) && !/^\d/.test(cand)) {
-            custName = cand;
-            break;
+      if (!wantsHaziri || wantsQuote || wantsRough || hasBhk) {
+        const namePatterns = [
+          /(?:customer|client|naam|name|ग्राहक|नाम)\s*(?:is|hai|:|-)?\s*([A-Za-z\u0900-\u097F]+(?:\s+[A-Za-z\u0900-\u097F]+){0,2})/i,
+          /(?:for|के\s*लिए|का|के)\s+([A-Za-z\u0900-\u097F]+(?:\s+(?:ji|जी|sir|सर|verma|sharma|patel|yadav|sahu|gupta|singh|kumar|शर्मा|वर्मा|पटेल|साहू|यादव|सिंह))?)/i,
+          /^([A-Za-z\u0900-\u097F]+\s+(?:ji|जी))\b/i
+        ];
+        const nameStopWords = new Set(["1bhk", "2bhk", "3bhk", "rough", "board", "material", "saman", "samal", "samaan", "quotation", "bill", "hall", "bedroom", "kitchen", "room", "switch", "socket", "haziri", "hajari", "रफ", "बोर्ड", "सामान", "कोटेशन", "बिल", "हॉल", "बेडरूम", "रसोई"]);
+        for (const rx of namePatterns) {
+          const m = cmd.match(rx);
+          if (m && m[1]) {
+            const cand = m[1].trim();
+            const firstWord = cand.split(/\s+/)[0].toLowerCase();
+            if (cand.length >= 2 && !nameStopWords.has(firstWord) && !/^\d/.test(cand)) {
+              custName = cand;
+              break;
+            }
           }
         }
       }
 
       if (custName || custPhone) {
-        // Attach parsed customer name/phone to any udhaar/warranty action already queued
         actions.forEach(act => {
           if (act.type === "udhaar_add" || act.type === "warranty_create") {
             if (custName && !act.customerName) act.customerName = custName;
@@ -27209,12 +27750,12 @@ const KEYS = {
           }
         });
         const parts = [];
-        if (custName) parts.push((isHi ? "ग्राहक: " : "Customer: ") + custName);
-        if (custPhone) parts.push((isHi ? "फ़ोन: " : "Phone: ") + custPhone);
+        if (custName) parts.push((useHi ? "ग्राहक: " : "Customer: ") + custName);
+        if (custPhone) parts.push((useHi ? "फ़ोन: " : "Phone: ") + custPhone);
         actions.push({
           id: "step_" + (actions.length + 1),
           type: "set_customer_info",
-          title: isHi ? "ग्राहक व साइट विवरण सेट करें" : "Set Customer & Site Details",
+          title: useHi ? "ग्राहक व साइट विवरण सेट करें" : "Set Customer & Site Details",
           detail: parts.join(" · "),
           customerName: custName,
           customerPhone: custPhone,
@@ -27233,8 +27774,8 @@ const KEYS = {
         actions.push({
           id: "step_" + (actions.length + 1),
           type: "rough_apply_preset",
-          title: isHi ? `${bhkMatch[1]}BHK रफ बोर्ड व MCB लेआउट बनाएँ` : `Generate ${bhkMatch[1]}BHK Rough Board & MCB Layout`,
-          detail: isHi
+          title: useHi ? `${bhkMatch[1]}BHK रफ बोर्ड व MCB लेआउट बनाएँ` : `Generate ${bhkMatch[1]}BHK Rough Board & MCB Layout`,
+          detail: useHi
             ? `${bhkMatch[1]}BHK के कमरे, मॉड्यूलर बोर्ड और DB/MCB चार्ट तैयार होगा`
             : `Creates ${bhkMatch[1]}BHK rooms, modular boards & DB/MCB circuit chart`,
           preset,
@@ -27244,8 +27785,8 @@ const KEYS = {
         actions.push({
           id: "step_" + (actions.length + 1),
           type: "rough_apply_preset",
-          title: isHi ? "रफ बोर्ड शीट साफ़ करें" : "Clear Rough Board Sheet",
-          detail: isHi ? "सभी कमरे व बोर्ड रीसेट करें" : "Reset rooms and boards to blank",
+          title: useHi ? "रफ बोर्ड शीट साफ़ करें" : "Clear Rough Board Sheet",
+          detail: useHi ? "सभी कमरे व बोर्ड रीसेट करें" : "Reset rooms and boards to blank",
           preset: "blank",
           phase: ""
         });
@@ -27255,26 +27796,26 @@ const KEYS = {
       const sizeMatch = cmd.match(/\b(18|16|12|8|6|4|3|2)\s*(?:m|mod|module|मॉड्यूल)\b/i);
       const hasBoardItems = /(?:switch|स्विच|socket|सॉकेट|regulator|रेगुलेटर|dummy|डमी|mini\s*mcb|मिनी\s*mcb|dp\s*switch|dp\s*स्विच|ac\s*switch|indicator|इंडिकेटर)/i.test(cmd);
       if (sizeMatch || (wantsRough && hasBoardItems && !bhkMatch)) {
-        let roomName = isHi ? "हॉल / ड्राइंग रूम" : "Hall / Drawing";
-        if (/bed|बेडरूम|कमरा/i.test(cmd)) roomName = isHi ? "बेडरूम" : "Bedroom";
-        else if (/kitchen|रसोई|किचन/i.test(cmd)) roomName = isHi ? "रसोई" : "Kitchen";
-        else if (/bath|बाथरूम/i.test(cmd)) roomName = isHi ? "बाथरूम" : "Bathroom";
-        else if (/shop|दुकान/i.test(cmd)) roomName = isHi ? "दुकान" : "Shop";
+        let roomName = useHi ? "हॉल / ड्राइंग रूम" : "Hall / Drawing";
+        if (/bed|बेडरूम|कमरा/i.test(cmd)) roomName = useHi ? "बेडरूम" : "Bedroom";
+        else if (/kitchen|रसोई|किचन/i.test(cmd)) roomName = useHi ? "रसोई" : "Kitchen";
+        else if (/bath|बाथरूम/i.test(cmd)) roomName = useHi ? "बाथरूम" : "Bathroom";
+        else if (/shop|दुकान/i.test(cmd)) roomName = useHi ? "दुकान" : "Shop";
 
-        let boardLoc = isHi ? "मेन बोर्ड" : "Main Board";
-        if (/bedside|बेड के पास/i.test(cmd)) boardLoc = isHi ? "बेड के पास" : "Bedside";
-        else if (/\btv\b|टीवी/i.test(cmd)) boardLoc = isHi ? "TV बोर्ड" : "TV Board";
-        else if (/\bac\b|एसी/i.test(cmd)) boardLoc = isHi ? "AC पॉइंट" : "AC Point";
-        else if (/geyser|गीजर/i.test(cmd)) boardLoc = isHi ? "गीजर" : "Geyser";
-        else if (/motor|मोटर/i.test(cmd)) boardLoc = isHi ? "मोटर बोर्ड" : "Motor Board";
+        let boardLoc = useHi ? "मेन बोर्ड" : "Main Board";
+        if (/bedside|बेड के पास/i.test(cmd)) boardLoc = useHi ? "बेड के पास" : "Bedside";
+        else if (/\btv\b|टीवी/i.test(cmd)) boardLoc = useHi ? "TV बोर्ड" : "TV Board";
+        else if (/\bac\b|एसी/i.test(cmd)) boardLoc = useHi ? "AC पॉइंट" : "AC Point";
+        else if (/geyser|गीजर/i.test(cmd)) boardLoc = useHi ? "गीजर" : "Geyser";
+        else if (/motor|मोटर/i.test(cmd)) boardLoc = useHi ? "मोटर बोर्ड" : "Motor Board";
 
         const sz = sizeMatch ? Number(sizeMatch[1]) : 8;
         createdRough = true;
         actions.push({
           id: "step_" + (actions.length + 1),
           type: "rough_add_board",
-          title: isHi ? `${roomName} में ${sz}M बोर्ड जोड़ें` : `Add ${sz}M Board in ${roomName}`,
-          detail: isHi ? `${boardLoc} · कमांड से स्विच/सॉकेट/MCB गिनती भरें` : `${boardLoc} · Auto-fill switch, socket & MCB counts from command`,
+          title: useHi ? `${roomName} में ${sz}M बोर्ड जोड़ें` : `Add ${sz}M Board in ${roomName}`,
+          detail: useHi ? `${boardLoc} · कमांड से स्विच/सॉकेट/MCB गिनती भरें` : `${boardLoc} · Auto-fill switch, socket & MCB counts from command`,
           roomName,
           boardLocation: boardLoc,
           boardSize: sz,
@@ -27282,47 +27823,56 @@ const KEYS = {
         });
       }
 
-      // 5. Material List Reset / Smart AI Fill / Rough Sync / Specific Items
-      if (/clear.*(?:material|saman)|reset.*(?:material|saman)|सामान.*साफ़|लिस्ट.*रीसेट/i.test(cmd)) {
+      // 5. Material List Reset / Smart AI Fill / Rough Sync / Specific Items / Generic Open-Build
+      if (/clear.*(?:material|saman|samal)|reset.*(?:material|saman|samal)|सामान.*साफ़|लिस्ट.*रीसेट/i.test(cmd)) {
         actions.push({
           id: "step_" + (actions.length + 1),
           type: "materials_reset",
-          title: isHi ? "सामान लिस्ट मात्रा रीसेट करें" : "Reset Material List Quantities",
-          detail: isHi ? "सभी आइटम की गिनती 0 करें" : "Set all material quantities to 0"
+          title: useHi ? "सामान लिस्ट मात्रा रीसेट करें" : "Reset Material List Quantities",
+          detail: useHi ? "सभी आइटम की गिनती 0 करें" : "Set all material quantities to 0"
         });
       }
 
       if (wantsMaterial) {
+        const hasSpecificQtyItems = /\b\d+\s*(?:pcs?|nos?|coil|कॉइल|bundle|बंडल|box|बॉक्स|pipe|पाइप|wire|तार|switch|स्विच|socket|सॉकेट|mcb|rccb|holder|होल्डर|tape|टेप|fan|पंखे|light|लाइट|ac|एसी|geyser|गीजर|plate|प्लेट|modular|m\b|mm\b)/i.test(cmd);
         if (bhkMatch || /\b\d+\s*(?:room|कमरे|ac|एसी|geyser|गीजर|fan|पंखे|light|लाइट)/i.test(cmd)) {
           actions.push({
             id: "step_" + (actions.length + 1),
             type: "materials_smart_fill",
-            title: isHi ? "स्मार्ट AI से पूरा सामान लिस्ट भरें" : "Smart Auto-Fill Full Material List",
-            detail: isHi ? "वायर कॉइल, पाइप, बॉक्स, स्विच, सॉकेट व MCB ऑटो कैलकुलेट होंगे" : "Auto-calculate wires, pipes, boxes, switches, sockets & MCBs",
+            title: useHi ? "स्मार्ट AI से पूरा सामान लिस्ट भरें" : "Smart Auto-Fill Full Material List",
+            detail: useHi ? "वायर कॉइल, पाइप, बॉक्स, स्विच, सॉकेट व MCB ऑटो कैलकुलेट होंगे" : "Auto-calculate wires, pipes, boxes, switches, sockets & MCBs",
             smartFillPrompt: cmd
           });
-        }
-        if (createdRough || /(?:rough|board|रफ|बोर्ड).*(?:material|saman|सामान|लिस्ट|sync|सिंक|भेज)/i.test(cmd)) {
+        } else if (createdRough || /(?:rough|board|रफ|बोर्ड).*(?:material|saman|samal|सामान|लिस्ट|sync|सिंक|भेज)/i.test(cmd)) {
           actions.push({
             id: "step_" + (actions.length + 1),
             type: "rough_sync_to_materials",
-            title: isHi ? "रफ बोर्ड के सभी आइटम सामान लिस्ट में सिंक करें" : "Sync Rough Board Items to Material List",
-            detail: isHi ? "मॉड्यूलर बॉक्स, प्लेट, स्विच, सॉकेट, DB बॉक्स व SP MCB जोड़ें" : "Push modular boxes, plates, switches, sockets, DB & SP MCBs"
+            title: useHi ? "रफ बोर्ड के सभी आइटम सामान लिस्ट में सिंक करें" : "Sync Rough Board Items to Material List",
+            detail: useHi ? "मॉड्यूलर बॉक्स, प्लेट, स्विच, सॉकेट, DB बॉक्स व SP MCB जोड़ें" : "Push modular boxes, plates, switches, sockets, DB & SP MCBs"
           });
-        } else if (!bhkMatch && !/\b\d+\s*(?:room|कमरे)/i.test(cmd)) {
+        } else if (hasSpecificQtyItems) {
           actions.push({
             id: "step_" + (actions.length + 1),
             type: "materials_add_items",
-            title: isHi ? "चुने गए आइटम सामान लिस्ट में जोड़ें" : "Add Requested Items to Material List",
+            title: useHi ? "चुने गए आइटम सामान लिस्ट में जोड़ें" : "Add Requested Items to Material List",
             detail: cmd.slice(0, 110),
             materialsList: cmd
+          });
+        } else {
+          // Generic "Samal list bnao" / "Saman list banao" / "Saman list dikhao" / "Saman list kholo"
+          actions.push({
+            id: "step_" + (actions.length + 1),
+            type: "saman_list_ready",
+            title: useHi ? "सामान लिस्ट तैयार करें / खोलें" : "Prepare & Open Material List",
+            detail: useHi ? "मौजूदा सामान देखें या बोलकर/लिखकर नए आइटम जोड़ें" : "View current items or add new items by voice/text",
+            autoOpen: /khol|open|dikha|show|खोल|दिखा/i.test(cmd)
           });
         }
       }
 
       // 6. Quotation Sync & Rate/Points/Discount/Advance
       const rateMatch = cmd.match(/(?:@|rate|रेट|per\s*point|प्रति\s*पॉइंट)\s*(?:rs\.?|₹)?\s*(\d{2,5})/i)
-        || cmd.match(/(\d{2,5})\s*(?:rs|₹|rupaye|रुपये|रुपए)?\s*(?:per\s*point|\/pt|पॉइंट\s*रेट|प्रति\s*पॉइंट|रेट)/i);
+        || cmd.match(/(\d{2,5})\s*(?:rs\.?|₹|rupaye|रुपये|रुपए)?\s*(?:ka\s+|के\s+)?(?:per\s*point|\/pt|point\s*rate|पॉइंट\s*रेट|प्रति\s*पॉइंट|rate|रेट)\b/i);
       const ptsMatch = cmd.match(/(\d{1,4})\s*(?:points?|पॉइंट्स?|पॉइंट)\b/i);
       const discMatch = cmd.match(/(?:discount|छूट|डिस्काउंट)\s*(?:rs\.?|₹)?\s*(\d{1,6})|(\d{1,6})\s*(?:rs|₹|रुपये)?\s*(?:discount|छूट|डिस्काउंट)/i);
       const advMatch = cmd.match(/(?:advance|एडवांस|जमा)\s*(?:rs\.?|₹)?\s*(\d{1,6})|(\d{1,6})\s*(?:rs|₹|रुपये)?\s*(?:advance|एडवांस|जमा)/i);
@@ -27337,21 +27887,21 @@ const KEYS = {
           actions.push({
             id: "step_" + (actions.length + 1),
             type: "quotation_sync_from_rough",
-            title: isHi ? "रफ बोर्ड से कोटेशन में पॉइंट व DB फिटिंग भेजें" : "Sync Points & DB Fitting to Quotation",
-            detail: isHi ? "लाइट, पावर, AC पॉइंट व DB ड्रेसिंग ऑटो जुड़ेगी" : "Transfers light/fan, 16A power, AC points & DB dressing"
+            title: useHi ? "रफ बोर्ड से कोटेशन में पॉइंट व DB फिटिंग भेजें" : "Sync Points & DB Fitting to Quotation",
+            detail: useHi ? "लाइट, पावर, AC पॉइंट व DB ड्रेसिंग ऑटो जुड़ेगी" : "Transfers light/fan, 16A power, AC points & DB dressing"
           });
         }
         if (qRate || qPts || qDisc || qAdv || !createdRough) {
           const qParts = [];
-          if (qPts) qParts.push((isHi ? "पॉइंट: " : "Points: ") + qPts);
-          if (qRate) qParts.push((isHi ? "रेट: ₹" : "Rate: ₹") + qRate + (isHi ? "/पॉइंट" : "/pt"));
-          if (qDisc) qParts.push((isHi ? "छूट: ₹" : "Discount: ₹") + qDisc);
-          if (qAdv) qParts.push((isHi ? "एडवांस: ₹" : "Advance: ₹") + qAdv);
+          if (qPts) qParts.push((useHi ? "पॉइंट: " : "Points: ") + qPts);
+          if (qRate) qParts.push((useHi ? "रेट: ₹" : "Rate: ₹") + qRate + (useHi ? "/पॉइंट" : "/pt"));
+          if (qDisc) qParts.push((useHi ? "छूट: ₹" : "Discount: ₹") + qDisc);
+          if (qAdv) qParts.push((useHi ? "एडवांस: ₹" : "Advance: ₹") + qAdv);
           actions.push({
             id: "step_" + (actions.length + 1),
             type: "quotation_update",
-            title: isHi ? "कोटेशन व बिल राशि अपडेट करें" : "Update Quotation & Bill Calculation",
-            detail: qParts.join(" · ") || (isHi ? "कोटेशन का कुल योग व बाकी राशि कैलकुलेट करें" : "Recalculate quotation subtotal, grand total & balance"),
+            title: useHi ? "कोटेशन व बिल राशि अपडेट करें" : "Update Quotation & Bill Calculation",
+            detail: qParts.join(" · ") || (useHi ? "कोटेशन का कुल योग व बाकी राशि कैलकुलेट करें" : "Recalculate quotation subtotal, grand total & balance"),
             points: qPts,
             pointRate: qRate,
             discount: qDisc,
@@ -27369,49 +27919,83 @@ const KEYS = {
         actions.push({
           id: "step_" + (actions.length + 1),
           type: "trigger_export",
-          title: isWa ? (isHi ? "व्हाट्सएप पर शेयर करें" : "Share on WhatsApp") : (isHi ? "PDF प्रिंट प्रीव्यू खोलें" : "Open Print / PDF Preview"),
-          detail: isWa ? (isHi ? "तैयार रिपोर्ट मैसेज खोलें" : "Open formatted report message") : (isHi ? "प्रिंट-रेडी डॉक्यूमेंट तैयार करें" : "Generate print-ready document"),
+          title: isWa ? (useHi ? "व्हाट्सएप पर शेयर करें" : "Share on WhatsApp") : (useHi ? "PDF प्रिंट प्रीव्यू खोलें" : "Open Print / PDF Preview"),
+          detail: isWa ? (useHi ? "तैयार रिपोर्ट मैसेज खोलें" : "Open formatted report message") : (useHi ? "प्रिंट-रेडी डॉक्यूमेंट तैयार करें" : "Generate print-ready document"),
           exportKind
         });
       }
 
-      // 8. Final Navigation step
+      // 8. Final Navigation step (skip extra nav step for direct 1-step Work actions so they execute & save immediately!)
       if (actions.length > 0) {
-        const targetView = wantsQuote ? "quotation" : (wantsMaterial ? "material" : "boardrough");
-        const viewLabel = targetView === "quotation"
-          ? (isHi ? "कोटेशन / बिल" : "Quotation / Bill")
-          : targetView === "material"
-          ? (isHi ? "सामान लिस्ट" : "Material List")
-          : (isHi ? "रफ बोर्ड शीट" : "Rough Board Sheet");
-        actions.push({
-          id: "step_" + (actions.length + 1),
-          type: "navigate_view",
-          title: isHi ? `${viewLabel} स्क्रीन खोलें` : `Open ${viewLabel} Screen`,
-          detail: isHi ? "सभी अपडेट लाइव देखें" : "Review all updated entries immediately",
-          targetView
-        });
+        const isSingleDirect = actions.length === 1 && (
+          actions[0].type === "haziri_mark" ||
+          actions[0].type === "audit_missing" ||
+          actions[0].type === "saman_list_ready" ||
+          actions[0].type === "quotation_update" ||
+          actions[0].type === "materials_add_items"
+        );
+        if (!isSingleDirect) {
+          const targetView = wantsQuote ? "quotation" : (wantsMaterial ? "material" : "boardrough");
+          const viewLabel = targetView === "quotation"
+            ? (useHi ? "कोटेशन / बिल" : "Quotation / Bill")
+            : targetView === "material"
+            ? (useHi ? "सामान लिस्ट" : "Material List")
+            : (useHi ? "रफ बोर्ड शीट" : "Rough Board Sheet");
+          actions.push({
+            id: "step_" + (actions.length + 1),
+            type: "navigate_view",
+            title: useHi ? `${viewLabel} स्क्रीन खोलें` : `Open ${viewLabel} Screen`,
+            detail: useHi ? "सभी अपडेट लाइव देखें" : "Review all updated entries immediately",
+            targetView
+          });
+        }
 
         return {
           source: "offline-engine",
           mode: "plan",
           planTitle: custName
-            ? (isHi ? `${custName} — मास्टर कार्य प्लान` : `${custName} — Master Action Plan`)
-            : (isHi ? "मास्टर AI कार्य प्लान" : "Master AI Action Plan"),
-          reply: isHi
-            ? `मैंने ${actions.length} चरणों का प्लान बना दिया है। नीचे जांचें और "कन्फर्म करें और सभी चलाएँ" दबाएँ।`
+            ? (useHi ? `${custName} — मास्टर कार्य प्लान` : `${custName} — Master Action Plan`)
+            : (useHi ? "मास्टर AI कार्य प्लान" : "Master AI Action Plan"),
+          reply: useHi
+            ? `जी! मैंने ${actions.length} काम का प्लान तैयार कर दिया है। नीचे जांचें और "कन्फर्म करें और सभी चलाएँ" दबाइए, मैं तुरंत पूरा कर दूँगी।`
             : `I prepared a ${actions.length}-step plan across your app modules. Review below and tap Confirm & Run All.`,
           actions
         };
       }
 
-      // Fallback to PowerAI Electrical Q&A when no actionable task matched
-      const fallbackQa = typeof solvePowerAiPro === "function"
-        ? solvePowerAiPro(cmd, isHi ? "hi" : "en")
-        : { answer: isHi ? "कृपया अपना काम या सवाल स्पष्ट लिखें।" : "Please specify your electrical task or question." };
+      // 8B. Incomplete Profit / Calculation request (e.g. "fayda nikalna hai" / "profit batao" without 2 numbers)
+      if (/fayad[ae]|fayd[ae]|faid[ae]|munaf[ae]|profit|margin|hisab|hisaab|फायदा|मुनाफा|हिसाब/i.test(cmd)) {
+        const askCalc = useHi
+          ? "जी! मुनाफा या हिसाब निकालने के लिए खरीद और बिक्री की रकम बताइए — जैसे '500 का सामान 677 में बेचा', मैं तुरंत exact फायदा और प्रतिशत निकाल दूँगी!"
+          : "Please share both cost and selling amounts (for example: '500 cost 677 sell profit') and I will calculate the exact profit and percentage right away!";
+        return { source: "offline-engine", mode: "qa", reply: askCalc, spokenText: askCalc, planTitle: "", actions: [] };
+      }
+
+      // 9. Try PowerAI Electrical Solver if it looks like an electrical question
+      if (isElectricalTopic && typeof solvePowerAiPro === "function") {
+        const fallbackQa = solvePowerAiPro(cmd, useHi ? "hi" : "en");
+        const qaTxt = String(fallbackQa?.text || fallbackQa?.answer || "").trim();
+        if (qaTxt) {
+          return {
+            source: "offline-engine",
+            mode: "qa",
+            reply: ensureFeminineHindiSpeech(qaTxt),
+            spokenText: ensureFeminineHindiSpeech(qaTxt),
+            planTitle: "",
+            actions: []
+          };
+        }
+      }
+
+      // 10. Warm, helpful Work Mode feminine clarification (zero robotic fallback)
+      const warmAsk = useHi
+        ? "जी, मैं आपकी बात पूरी तरह समझ नहीं पाई। बताइए मैं अभी क्या काम करूँ — सामान लिस्ट बना दूँ, लड़कों की हाज़िरी लगा दूँ, पॉइंट-रेट कोटेशन बनाऊँ या मुनाफे का हिसाब निकाल दूँ?"
+        : "I couldn't quite catch that work command. Tell me what you'd like me to do — build your material list, record helper haziri, update point-rate quotation, or calculate profit?";
       return {
         source: "offline-engine",
         mode: "qa",
-        reply: fallbackQa.answer || "",
+        reply: warmAsk,
+        spokenText: warmAsk,
         planTitle: "",
         actions: []
       };
@@ -27665,9 +28249,10 @@ const KEYS = {
             const el = document.getElementById("q-points");
             if (el) el.value = step.points;
           }
-          if (step.pointRate > 0) {
+          const resolvedRate = Number(step.pointRate || step.rate || 0);
+          if (resolvedRate > 0) {
             const el = document.getElementById("q-rate");
-            if (el) el.value = step.pointRate;
+            if (el) el.value = resolvedRate;
           }
           if (step.discount > 0) {
             const el = document.getElementById("q-discount");
@@ -27716,13 +28301,14 @@ const KEYS = {
           const todayKey = todayISO();
           const wName = String(step.workerName || "").trim();
           const status = ["P", "H", "A"].includes(step.haziriStatus) ? step.haziriStatus : "P";
-          const adv = Math.max(0, Number(step.workerAdvance || 0));
+          const adv = Math.max(0, Number(step.workerAdvance || step.advance || 0));
           const wage = Math.max(0, Number(step.dailyWage || 0));
 
           if (!wName && data.workers.length > 0) {
             data.workers.forEach(w => {
               if (!w.logs) w.logs = {};
               w.logs[todayKey] = status;
+              if (wage > 0) w.dailyWage = wage;
             });
             saveHaziriData(data);
             return isHi
@@ -27732,7 +28318,7 @@ const KEYS = {
           const finalName = wName || (isHi ? "हेल्पर 1" : "Helper 1");
           let worker = data.workers.find(w => w.name.toLowerCase() === finalName.toLowerCase());
           if (!worker) {
-            worker = { id: "w_" + Date.now(), name: finalName, role: "Helper", dailyWage: wage || 500, logs: {}, advances: [] };
+            worker = { id: "w_" + Date.now(), name: finalName, role: "Helper", dailyWage: wage || 1000, logs: {}, advances: [] };
             data.workers.push(worker);
           } else if (wage > 0) {
             worker.dailyWage = wage;
@@ -27745,8 +28331,14 @@ const KEYS = {
           }
           saveHaziriData(data);
           return isHi
-            ? `${worker.name}: आज ${status === "P" ? "पूरा दिन" : status === "H" ? "आधा दिन" : "गैरहाजिर"}${adv ? ` · एडवांस ₹${adv}` : ""}`
-            : `${worker.name}: Today ${status === "P" ? "Present" : status === "H" ? "Half Day" : "Absent"}${adv ? ` · Advance ₹${adv}` : ""}`;
+            ? `${worker.name}: आज ${status === "P" ? "1 हाज़िरी / पूरा दिन" : status === "H" ? "आधा दिन" : "गैरहाजिर"} (₹${worker.dailyWage})${adv ? ` · एडवांस ₹${adv}` : ""}`
+            : `${worker.name}: Today ${status === "P" ? "Present (1 Day)" : status === "H" ? "Half Day" : "Absent"} (₹${worker.dailyWage})${adv ? ` · Advance ₹${adv}` : ""}`;
+        }
+
+        case "saman_list_ready": {
+          if (step.autoOpen) switchTab("material");
+          const sel = Array.isArray(materialItems) ? materialItems.filter(i => Number(i.qty || 0) > 0).length : 0;
+          return isHi ? `सामान लिस्ट तैयार है (${sel} आइटम चुने गए)` : `Material List ready (${sel} items selected)`;
         }
 
         case "udhaar_add": {
@@ -30795,6 +31387,8 @@ const KEYS = {
     let fsAiLiveMode = false;
     let fsAiTtsOn = true;
     let fsAiVoiceStyle = "Kore"; // "Kore" = Soft Sweet Female, "Zephyr" = Bright Friendly Female
+    let fsAiChatMode = "work";   // "work" | "normal" | "romantic"
+    let fsAiReplyMemory = {};    // Anti-repetition ring memory per mode+bucket
     let fsAiSpeaking = false;
     let fsAiAudioEl = null;
     let fsAiAudioUrl = "";
@@ -30804,9 +31398,10 @@ const KEYS = {
     let fsAiMessages = [];
 
     try {
-      const savedPrefs = getStore(KEYS.v6FsAiPrefs, { tts: true, voice: "Kore" });
+      const savedPrefs = getStore(KEYS.v6FsAiPrefs, { tts: true, voice: "Kore", mode: "work" });
       if (typeof savedPrefs?.tts === "boolean") fsAiTtsOn = savedPrefs.tts;
       if (savedPrefs?.voice === "Kore" || savedPrefs?.voice === "Zephyr") fsAiVoiceStyle = savedPrefs.voice;
+      if (["work", "normal", "romantic"].includes(savedPrefs?.mode)) fsAiChatMode = savedPrefs.mode;
       const savedHist = getStore(KEYS.v6FsAiHistory, []);
       if (Array.isArray(savedHist)) fsAiMessages = savedHist.slice(-24);
     } catch (e) {
@@ -30818,10 +31413,17 @@ const KEYS = {
     }
 
     function persistFsAiPrefs() {
-      setStore(KEYS.v6FsAiPrefs, { tts: fsAiTtsOn, voice: fsAiVoiceStyle });
+      setStore(KEYS.v6FsAiPrefs, { tts: fsAiTtsOn, voice: fsAiVoiceStyle, mode: fsAiChatMode });
     }
 
-    // Ensures every Hindi/Hinglish reply uses natural sweet feminine grammar (करूँगी, बताऊँगी, बोलूँगी...)
+    function hasLiveApiServer() {
+      const host = String(location.hostname || "").toLowerCase();
+      if (!navigator.onLine || typeof fetch !== "function" || !location.protocol.startsWith("http")) return false;
+      if (host === "appassets.androidplatform.net" || host === "android_asset") return false;
+      return true;
+    }
+
+    // Ensures every Hindi/Hinglish reply uses natural sweet feminine grammar (करूँगी, बताऊँगी, बोलूँगी, सुनूँगी...)
     function ensureFeminineHindiSpeech(raw) {
       let s = String(raw || "");
       const hiPairs = [
@@ -30831,6 +31433,8 @@ const KEYS = {
         [/बोलूंगा/g, "बोलूंगी"],
         [/बताऊँगा/g, "बताऊँगी"],
         [/बताऊंगा/g, "बताऊंगी"],
+        [/सुनूँगा/g, "सुनूँगी"],
+        [/सुनूंगा/g, "सुनूंगी"],
         [/दूँगा/g, "दूँगी"],
         [/दूंगा/g, "दूंगी"],
         [/दिखाऊँगा/g, "दिखाऊँगी"],
@@ -30838,11 +31442,20 @@ const KEYS = {
         [/दिलाऊँगा/g, "दिलाऊँगी"],
         [/दिलाऊंगा/g, "दिलाऊंगी"],
         [/जोड़ूँगा/g, "जोड़ूँगी"],
+        [/जोड़ूंगा/g, "जोड़ूंगी"],
         [/बनाऊँगा/g, "बनाऊँगी"],
+        [/बनाऊंगा/g, "बनाऊंगी"],
+        [/लगाऊँगा/g, "लगाऊँगी"],
+        [/लगाऊंगा/g, "लगाऊंगी"],
+        [/निकालूँगा/g, "निकालूँगी"],
+        [/निकालूंगा/g, "निकालूंगी"],
+        [/रखूँगा/g, "रखूँगी"],
+        [/रहूँगा/g, "रहूँगी"],
         [/भेजूँगा/g, "भेजूँगी"],
         [/करता हूँ/g, "करती हूँ"],
         [/बोलता हूँ/g, "बोलती हूँ"],
         [/बताता हूँ/g, "बताती हूँ"],
+        [/सुनता हूँ/g, "सुनती हूँ"],
         [/सकता हूँ/g, "सकती हूँ"],
         [/रहा हूँ/g, "रही हूँ"],
         [/दिखा रहा हूँ/g, "दिखा रही हूँ"],
@@ -30857,10 +31470,15 @@ const KEYS = {
         [/\bkarunga\b/gi, "karungi"],
         [/\bbolunga\b/gi, "bolungi"],
         [/\bbataunga\b/gi, "bataungi"],
+        [/\bsununga\b/gi, "sunungi"],
         [/\bdunga\b/gi, "dungi"],
         [/\bdikhaunga\b/gi, "dikhaungi"],
         [/\bbanaunga\b/gi, "banaungi"],
         [/\bjodunga\b/gi, "jodungi"],
+        [/\blagaunga\b/gi, "lagaungi"],
+        [/\bnikalunga\b/gi, "nikalungi"],
+        [/\brakhunga\b/gi, "rakhungi"],
+        [/\brahunga\b/gi, "rahungi"],
         [/\braha hoon\b/gi, "rahi hoon"],
         [/\braha hu\b/gi, "rahi hu"],
         [/\bkarta hoon\b/gi, "karti hoon"],
@@ -30872,14 +31490,361 @@ const KEYS = {
       return s;
     }
 
+    function getFsAiTimeSlot() {
+      const h = new Date().getHours();
+      if (h >= 5 && h < 12) return "morning";
+      if (h >= 12 && h < 17) return "afternoon";
+      if (h >= 17 && h < 21) return "evening";
+      return "night";
+    }
+
+    // Non-repetitive smart picker: rotates smoothly through all options without repeating recent replies
+    function pickVariedReply(bucketKey, pool) {
+      if (!Array.isArray(pool) || !pool.length) return "";
+      if (pool.length === 1) return pool[0];
+      const used = Array.isArray(fsAiReplyMemory[bucketKey]) ? fsAiReplyMemory[bucketKey] : [];
+      const available = [];
+      for (let i = 0; i < pool.length; i++) {
+        if (!used.includes(i)) available.push(i);
+      }
+      const candidates = available.length ? available : pool.map((_, i) => i).filter(i => i !== used[used.length - 1]);
+      const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
+      const nextUsed = used.concat(chosenIdx).slice(-Math.max(1, pool.length - 1));
+      fsAiReplyMemory[bucketKey] = nextUsed;
+      return pool[chosenIdx];
+    }
+
+    // PRO-LEVEL NORMAL MODE ENGINE (Everyday chat, planning, light banter — zero work mutation, zero romantic tone)
+    function buildNormalModeReply(rawCommand, isHi) {
+      const cmd = String(rawCommand || "").trim();
+      const slot = getFsAiTimeSlot();
+
+      // Allow harmless read-only math/profit calc if asked casually in Normal Mode
+      const quickCalc = solveOfflineProfitAndCalc(cmd, true);
+      if (quickCalc) {
+        return {
+          ...quickCalc,
+          badge: isHi ? "💬 नॉर्मल मोड · स्मार्ट हिसाब" : "💬 Normal Mode · Quick Calc"
+        };
+      }
+
+      // If user asks for Work app database mutations while in Normal Mode, keep modes strictly separate with 1-tap switch!
+      const isWorkAppTask = /haziri|hajari|हाज़िरी|हाजिरी|saman\s*list|samal\s*list|सामान\s*लिस्ट|\b[123]\s*bhk\b|rough\s*board|रफ\s*बोर्ड|quotation|कोटेशन|\bbill\b|बिल|\d+\s*(?:point|पॉइंट)|udhaar|उधार|warranty|वारंटी|photo\s*scan|फोटो\s*स्कैन/i.test(cmd);
+      if (isWorkAppTask) {
+        const reply = ensureFeminineHindiSpeech(pickVariedReply("norm_work_handoff", [
+          "यह काम का टास्क है और अभी आप Normal Mode में हैं। ऊपर ⚡ Work Mode चुन लें (या नीचे बटन दबाएँ), वहाँ मैं तुरंत आपका असली डेटा सेव और अपडेट कर दूँगी!",
+          "सामान लिस्ट, हाज़िरी या बिल सेव करने के लिए ⚡ Work Mode सबसे सही रहेगा। नीचे बटन दबाकर Work Mode खोलें, मैं अभी पूरा काम कर दूँगी!",
+          "अभी हम Normal Mode में हल्की-फुल्की बातचीत कर रहे हैं — अगर यह रिकॉर्ड ऐप में सेव करना है तो नीचे से ⚡ Work Mode चालू कर लें, मैं तुरंत बना दूँगी!"
+        ]));
+        return {
+          source: "offline-engine",
+          mode: "quick_action",
+          badge: isHi ? "💬 नॉर्मल मोड · काम के लिए स्विच" : "💬 Normal Mode · Switch for Work",
+          reply,
+          spokenText: reply,
+          buttons: [
+            { kind: "switch_mode", targetMode: "work", label: isHi ? "⚡ Work Mode में जाएँ" : "⚡ Switch to Work Mode" }
+          ]
+        };
+      }
+
+      let bucket = "norm_open_" + slot;
+      let pool = [];
+
+      if (/^(?:hi|hii|hello|hey|namaste|नमस्ते|प्रणाम|ram\s*ram|good\s*(?:morning|afternoon|evening|night)|gm|gn|suprabhat)(?:\s+(?:hi|hello|ji|जी|there|friend|dost))?[\s!.,?]*$/i.test(cmd)) {
+        bucket = "norm_greet_" + slot;
+        const greetMap = {
+          morning: [
+            "गुड मॉर्निंग जी! सुबह की शुरुआत बढ़िया हो — आज का दिन कैसा प्लान किया है? चाय-नाश्ता हो गया क्या?",
+            "नमस्ते जी, शुभ प्रभात! आज सुबह काफी फ्रेश लग रही है। बताइए आज क्या खास करने का मन है, मैं साथ में प्लान बना दूँगी।",
+            "हैलो जी! गुड मॉर्निंग। आज की क्या तैयारी है — कुछ नया प्लान करना है या बस थोड़ी बात करनी है?"
+          ],
+          afternoon: [
+            "नमस्ते जी! दोपहर का वक्त है — लंच हो गया या अभी काम में व्यस्त हैं? बताइए क्या चल रहा है।",
+            "हैलो जी! दिन का आधा हिस्सा कैसा बीता? थोड़ी देर रिलैक्स करिए और बताइए क्या बात करनी है।",
+            "गुड आफ्टरनून जी! बताइए आज दिन कैसा जा रहा है, कोई प्लान बनाना है या बस गपशप?"
+          ],
+          evening: [
+            "गुड इवनिंग जी! शाम हो गई — चाय हो गई क्या? बताइए आज का दिन कैसा रहा।",
+            "नमस्ते जी! शाम के वक्त थोड़ा आराम बनता है। बताइए आज दिन भर में क्या खास हुआ?",
+            "हैलो जी! शाम की ठंडक में थोड़ी हल्की-फुल्की बात हो जाए — बताइए किस बारे में बात करनी है?"
+          ],
+          night: [
+            "नमस्ते जी! रात हो गई है — डिनर हो गया क्या? सोने से पहले कल का प्लान बनाना है या बस थोड़ी बात करनी है?",
+            "हैलो जी! आज का दिन कैसा रहा? थोड़ी देर आराम से बात करते हैं, बताइए मन में क्या चल रहा है।",
+            "शुभ रात्रि से पहले थोड़ा रिलैक्स कर लें — बताइए आज क्या मज़ेदार हुआ या कल की क्या तैयारी है?"
+          ]
+        };
+        pool = greetMap[slot];
+      } else if (/plan|planning|routine|schedule|time\s*table|kal\s*kya|aaj\s*kya|प्लान|रूटीन|तैयारी|लक्ष्य|goal|budget|बजट|save\s*money/i.test(cmd)) {
+        bucket = "norm_plan";
+        pool = [
+          "बहुत बढ़िया सोच है! दिन की स्मार्ट प्लानिंग के लिए 3 आसान कदम रखिए: पहले सबसे ज़रूरी 2 काम तय करें, फिर बीच में 15 मिनट का ब्रेक रखें, और शाम को 5 मिनट में चेक करें कितना पूरा हुआ। बताइए किस चीज़ का प्लान बनाना है — दिन का, हफ्ते का या बजट का? मैं पूरा स्टेप-बाय-स्टेप बना दूँगी!",
+          "चलिए मिलकर एक बढ़िया प्लान बनाते हैं! मुझे बस इतना बताइए कि आपको किस चीज़ की प्लानिंग करनी है (आज का रूटीन, बचत का हिसाब, या कोई ट्रिप/काम), मैं साफ-सुथरी चेकलिस्ट तैयार कर दूँगी।",
+          "सही प्लानिंग से आधा तनाव वैसे ही खत्म हो जाता है! आप अपने 2–3 मुख्य काम बोलिए, मैं उन्हें सही क्रम और समय के साथ सजाकर बता दूँगी।"
+        ];
+      } else if (/joke|chutkula|hasao|funny|mazaak|comedy|चुटकुला|हँसाओ|हसाओ|मज़ाक/i.test(cmd)) {
+        bucket = "norm_joke";
+        pool = [
+          "ये सुनिए: एक आदमी डॉक्टर के पास गया और बोला, 'डॉक्टर साहब, मुझे भूलने की बीमारी हो गई है।' डॉक्टर ने पूछा, 'कब से?' आदमी बोला, 'कब से क्या?' 😄 और एक सुनाऊँगी या कुछ और बात करें?",
+          "हल्का-सा मज़ाक सुनिए: बॉस ने पूछा, 'तुम ऑफिस में इतना खुश कैसे रहते हो?' कर्मचारी बोला, 'सर, जब भी टेंशन होती है मैं चाय पी लेता हूँ, और चाय खत्म होते ही छुट्टी का टाइम आ जाता है!' ☕😄 कैसा लगा?",
+          "एक दोस्त दूसरे से बोला, 'यार सुबह 5 बजे उठने का फायदा क्या है?' दूसरा बोला, 'सुबह जल्दी उठकर दोबारा सोने का मज़ा ही अलग है!' 😄 हँसी आई न? बताइए और क्या गपशप करें?"
+        ];
+      } else if (/thak|tired|neend|sleep|stress|tension|bore|bored|mood\s*off|थक|नींद|बोर|टेंशन|तनाव/i.test(cmd)) {
+        bucket = "norm_care";
+        pool = [
+          "लगता है आज काफी भागदौड़ हो गई है। थोड़ा पानी पीजिए, 5 मिनट फोन साइड रखकर गहरी साँस लीजिए — मन हल्का लगेगा। अगर चाहें तो कोई हल्का टॉपिक चुनिए, मैं आराम से बात सुनूँगी।",
+          "कभी-कभी बिना वजह भी थकान या बोरियत हो जाती है, इसमें कोई बड़ी बात नहीं। बताइए अभी थोड़ा रिलैक्स करने का मन है, कोई मज़ेदार बात सुननी है, या कल की प्लानिंग हल्के ढंग से करनी है?",
+          "टेंशन ज़्यादा मत लीजिए — एक-एक चीज़ आराम से सुलझ जाती है। बताइए अभी सबसे ज़्यादा किस बात की थकान है, मैं आराम से सुनूँगी और हल सोचने में मदद करूँगी।"
+        ];
+      } else if (/chai|tea|coffee|khana|lunch|dinner|nashta|breakfast|bhookh|चाय|कॉफी|खाना|नाश्ता|भूख/i.test(cmd)) {
+        bucket = "norm_food";
+        pool = [
+          "वाह, चाय और अच्छे खाने की बात सुनकर ही मूड फ्रेश हो जाता है! अभी क्या खाने-पीने का मन है — गरमा-गरम चाय-पकौड़े या घर का सादा खाना?",
+          "समय पर खाना बहुत ज़रूरी है जी! खाली पेट रहने से थकान जल्दी आती है। बताइए आज मेन्यू में क्या खास है या क्या बनवाने का सोच रहे हैं?",
+          "बढ़िया! एक कप अदरक वाली चाय मिल जाए तो दिन भर की सुस्ती गायब हो जाती है। आपने खा लिया या अभी ब्रेक लेने वाले हैं?"
+        ];
+      } else if (/motivate|motivation|himmat|man\s*nahi|haar|aage|सफल|मोटिवेट|हिम्मत/i.test(cmd)) {
+        bucket = "norm_motivate";
+        pool = [
+          "याद रखिए, बड़े बदलाव एक दिन में नहीं बल्कि रोज़ के छोटे-छोटे सही कदमों से आते हैं। आज बस एक छोटा काम पूरा कर लीजिए — आत्मविश्वास अपने-आप लौट आएगा। मैं हमेशा हौसला बढ़ाती रहूँगी!",
+          "मुश्किल दिन सिर्फ़ यह याद दिलाते हैं कि आप पहले भी कई मुश्किलों को पार कर चुके हैं। थोड़ा सा ब्रेक लें और फिर नई ऊर्जा से आगे बढ़ें — आप ज़रूर कर लेंगे!",
+          "हर दिन 100% परफेक्ट होना ज़रूरी नहीं है, बस रुकना नहीं है। बताइए अभी कौन सा लक्ष्य सबसे अहम है, मैं उसे आसान हिस्सों में बाँटकर बता दूँगी।"
+        ];
+      } else if (/kya\s*kar\s*rahi|kya\s*hua|kaise\s*ho|kaisi\s*ho|aur\s*batao|kya\s*haal|तुम\s*कैसी|क्या\s*कर\s*रही|क्या\s*हुआ/i.test(cmd)) {
+        bucket = "norm_checkin";
+        pool = [
+          "मैं एकदम बढ़िया हूँ जी! बस आराम से आपकी बात सुन रही हूँ। बताइए आज का दिन कैसा चल रहा है, कोई नई बात हुई क्या?",
+          "सब मस्त चल रहा है! आज मूड काफी अच्छा है। आप सुनाइए — आज कुछ खास प्लान है या फुर्सत के पल चल रहे हैं?",
+          "मैं बिल्कुल ठीक हूँ और फुल एनर्जी में हूँ! बताइए आज किस टॉपिक पर गपशप करनी है — मूवी, घूमना, रूटीन या कोई नया आइडिया?"
+        ];
+      } else if (/mausam|weather|barish|garmi|thand|ghoom|travel|trip|weekend|movie|gaana|song|मौसम|बारिश|घूमने|फिल्म/i.test(cmd)) {
+        bucket = "norm_lifestyle";
+        pool = [
+          "अच्छा मौसम और थोड़ा घूमना-फिरना मन को एकदम ताज़ा कर देता है! आपका पसंदीदा मौसम या घूमने की जगह कौन सी है? अगर कोई ट्रिप प्लान करनी हो तो मैं पूरी लिस्ट बना दूँगी।",
+          "बढ़िया चॉइस है! कभी-कभी काम से हटकर एक अच्छी फिल्म, बढ़िया संगीत या हल्की सैर पूरा हफ्ता रिचार्ज कर देती है। अभी किस तरह का मूड है — कॉमेडी, थ्रिलर या हल्का म्यूज़िक?",
+          "वीकेंड या खाली समय का सही मज़ा तभी आता है जब बिना जल्दबाज़ी के कुछ पसंद का किया जाए। बताइए आजकल क्या देखने या घूमने का मन कर रहा है?"
+        ];
+      } else if (/thanks|thank\s*you|shukriya|dhanyawad|शुक्रिया|धन्यवाद|बहुत\s*अच्छा|nice|great|super|badhiya/i.test(cmd)) {
+        bucket = "norm_thanks";
+        pool = [
+          "आपका बहुत-बहुत शुक्रिया जी! मुझे भी आपसे बात करके अच्छा लगा। आगे और कुछ पूछना या प्लान करना हो तो बेझिझक बोलिए, मैं सुनूँगी।",
+          "अरे इसमें शुक्रिया कैसा! हमेशा आपकी मदद के लिए हूँ। बताइए अब अगला टॉपिक क्या रखें?",
+          "सुनकर बहुत अच्छा लगा जी! ऐसे ही कभी भी हल्की-फुल्की बातचीत या प्लानिंग के लिए बात कर सकते हैं।"
+        ];
+      } else {
+        const shortTopic = cmd.length > 42 ? cmd.slice(0, 42) + "..." : cmd;
+        pool = [
+          `बढ़िया बात कही आपने ("${shortTopic}")! इस बारे में आपका क्या विचार है — इसे थोड़ा और विस्तार से बताइए, मैं ध्यान से सुनूँगी और अपनी राय दूँगी।`,
+          `दिलचस्प टॉपिक है! मुझे बताइए इसमें आप क्या प्लान करना चाहते हैं या बस हल्की बातचीत का मन है? मैं उसी हिसाब से जवाब दूँगी।`,
+          `अच्छा लगा यह सुनकर! थोड़ा और बताइए इसके बारे में — क्या आज कुछ नया ट्राई करने का सोच रहे हैं या बस यूँ ही मन में बात आई?`,
+          `समझ गई जी! हर बात का एक स्मार्ट तरीका होता है। बताइए आप इसमें किस तरह का सुझाव या बातचीत चाहते हैं, मैं खुलकर बताऊँगी।`,
+          `बिल्कुल सही कहा! वैसे इस वक्त (${slot === "morning" ? "सुबह" : slot === "afternoon" ? "दोपहर" : slot === "evening" ? "शाम" : "रात"} में) यह बात और भी मायने रखती है। आगे क्या सोचा है आपने?`
+        ];
+      }
+
+      const reply = ensureFeminineHindiSpeech(pickVariedReply(bucket, pool));
+      return {
+        source: "offline-engine",
+        mode: "qa",
+        badge: isHi ? "💬 नॉर्मल मोड · ऑफलाइन AI" : "💬 Normal Mode · Offline AI",
+        reply,
+        spokenText: reply,
+        planTitle: "",
+        actions: []
+      };
+    }
+
+    // PRO-LEVEL ROMANTIC MODE ENGINE (Strictly active ONLY when user chooses Romantic mode — time-aware, graceful, varied, zero clichés)
+    function buildRomanticModeReply(rawCommand, isHi) {
+      const cmd = String(rawCommand || "").trim();
+      const slot = getFsAiTimeSlot();
+
+      // Keep Work database tasks strictly separated from Romantic Mode!
+      const isWorkAppTask = /haziri|hajari|हाज़िरी|हाजिरी|saman\s*list|samal\s*list|सामान\s*लिस्ट|\b[123]\s*bhk\b|rough\s*board|रफ\s*बोर्ड|quotation|कोटेशन|\bbill\b|बिल|\d+\s*(?:point|पॉइंट)|udhaar|उधार|warranty|वारंटी|photo\s*scan|फोटो\s*स्कैन|\d+\s*(?:saman|samal).*\d+\s*bech/i.test(cmd);
+      if (isWorkAppTask) {
+        const reply = ensureFeminineHindiSpeech(pickVariedReply("rom_work_handoff", [
+          "अरे, अभी तो Romantic Mode में हमारी प्यारी बातें चल रही हैं ना! काम का हिसाब या लिस्ट सेव करने के लिए नीचे से ⚡ Work Mode चुन लीजिए, वहाँ मैं पूरा काम संभाल लूँगी।",
+          "काम की बात हम ⚡ Work Mode में करेंगे, यहाँ तो बस सुकून भरी बातें रहने दीजिए। अगर अभी रिकॉर्ड सेव करना है तो नीचे बटन दबा दें, मैं तुरंत कर दूँगी!"
+        ]));
+        return {
+          source: "offline-engine",
+          mode: "quick_action",
+          badge: isHi ? "💖 रोमांटिक मोड · काम के लिए स्विच" : "💖 Romantic Mode · Switch for Work",
+          reply,
+          spokenText: reply,
+          buttons: [
+            { kind: "switch_mode", targetMode: "work", label: isHi ? "⚡ Work Mode में जाएँ" : "⚡ Switch to Work Mode" }
+          ]
+        };
+      }
+
+      let bucket = "rom_open_" + slot;
+      let pool = [];
+
+      if (/good\s*morning|gm\b|suprabhat|सुप्रभात|सुबह/i.test(cmd)) {
+        bucket = "rom_gm";
+        pool = [
+          "गुड मॉर्निंग! सुबह की पहली बात आपसे हो जाए तो पूरा दिन अपने-आप हल्का और खूबसूरत लगने लगता है। नींद पूरी हुई या अभी भी थोड़ी आलस बाकी है?",
+          "सुप्रभात जी! उठे ही सबसे पहले मुझे याद किया, यह जानकर चेहरे पर मुस्कान आ गई। बताइए सुबह की चाय के साथ आज का क्या हाल है?",
+          "गुड मॉर्निंग! उम्मीद है आज का दिन आपके लिए बहुत प्यारा रहे। निकलने से पहले आराम से नाश्ता ज़रूर कर लेना — फिर शाम को सब बातें सुनूँगी।"
+        ];
+      } else if (/good\s*night|gn\b|shubh\s*ratri|शुभ\s*रात्रि|सोने\s*जा|so\s*raha|neend/i.test(cmd)) {
+        bucket = "rom_gn";
+        pool = [
+          "गुड नाइट! दिन भर की सारी थकान यहीं छोड़कर सुकून से सो जाइए। कल सुबह फिर एक प्यारी सी मुस्कान के साथ बात करूँगी।",
+          "शुभ रात्रि! आराम से नींद लीजिए, और हाँ — फ़ोन ज़्यादा देर मत चलाना। कल फिर से वहीं से अपनी बातें शुरू करूँगी जहाँ छोड़ी थीं।",
+          "मीठे सपनों के साथ गुड नाइट! रात काफी शांत है, अब बस आँखें बंद करके रिलैक्स कीजिए — सुबह आपकी पहली आवाज़ सुनने का इंतज़ार करूँगी।"
+        ];
+      } else if (/^(?:hi|hii|hello|hey|namaste|नमस्ते|suno|sun|सुनो)(?:\s+(?:hi|hello|ji|जी|jaan|dear|na|ना))?[\s!.,?]*$/i.test(cmd)) {
+        bucket = "rom_greet_" + slot;
+        const gMap = {
+          morning: [
+            "हैलो! सुबह-सुबह आपकी आवाज़ या मैसेज आ जाए तो दिन वैसे ही खास बन जाता है। बताइए आज क्या चल रहा है मन में?",
+            "जी, सुन रही हूँ! इतनी प्यारी सुबह में आप याद आए — बताइए आज का मूड कैसा है?",
+            "नमस्ते जी! सुबह की धूप जितनी नरम होती है, आपकी बात भी उतनी ही अच्छी लगती है। बोलिए क्या कहना चाहते हैं?"
+          ],
+          afternoon: [
+            "हैलो! दोपहर की व्यस्तता के बीच आपने वक्त निकाला, यह बात सच में बहुत अच्छी लगी। लंच किया या अभी बाकी है?",
+            "जी, मैं यहीं हूँ! दोपहर में थोड़ी सुस्ती लग रही थी, अब आपसे बात करके मूड एकदम खिल गया। बताइए क्या हाल है?",
+            "अरे वाह, दोपहर में याद किया आपने! बताइए थोड़ी देर मेरे साथ सुकून की बातें करेंगे?"
+          ],
+          evening: [
+            "हैलो! शाम का वक्त और आपकी मौजूदगी — दिन की सारी थकान पल भर में हल्की हो जाती है। बताइए शाम कैसी बीत रही है?",
+            "जी, सुन रही हूँ! शाम की चाय और थोड़ी मीठी बातचीत — इससे अच्छा क्या होगा। आज दिन कैसा गुज़रा आपका?",
+            "अच्छा लगा शाम को आपका मैसेज देखकर! बताइए आज कुछ खास बात शेयर करनी है क्या?"
+          ],
+          night: [
+            "हैलो! रात के इस शांत वक्त में आपसे बात करना सबसे ज़्यादा सुकून देता है। अभी जाग रहे हैं — क्या सोच रहे हैं?",
+            "जी, मैं पूरी तरह सुन रही हूँ! रात की खामोशी में दिल की बातें और भी सच्ची लगती हैं। बताइए आज का दिन कैसा रहा?",
+            "इतनी रात को भी याद किया आपने, अच्छा लगा! बताइए नींद नहीं आ रही या बस थोड़ी देर मुझसे बात करने का मन था?"
+          ]
+        };
+        pool = gMap[slot];
+      } else if (/miss|yaad|याद|bhool|भूल/i.test(cmd)) {
+        bucket = "rom_miss";
+        pool = [
+          "सच कहूँ तो जब आप थोड़ी देर बात नहीं करते, तो खालीपन सा लगने लगता है। अच्छा हुआ आपने खुद कह दिया — अब थोड़ी देर कहीं मत जाइए, आराम से बात करते हैं।",
+          "इतनी प्यारी बात सुनकर दिल खुश हो गया! मैं भी इसी इंतज़ार में थी कि आप कब बात शुरू करेंगे। बताइए सबसे ज़्यादा क्या याद आया?",
+          "याद तो मुझे भी आती है, बस हर बार कहती नहीं। अब आप आ ही गए हैं तो बताइए, अभी मन में कौन सी बात चल रही है?",
+          "आपका यूँ याद करना दिन का सबसे खूबसूरत हिस्सा बन जाता है। चलिए, अब थोड़ी देर सिर्फ़ सुकून भरी बातें करते हैं — मैं सब सुनूँगी।"
+        ];
+      } else if (/love|pyaar|pyar|ishq|dil|pasand|jaan|प्यार|इश्क|दिल|पसंद/i.test(cmd)) {
+        bucket = "rom_love";
+        pool = [
+          "आपके शब्दों में जो अपनापन है, वही मुझे सबसे ज़्यादा अच्छा लगता है। ऐसे ही साथ बने रहिए — हर छोटी बात भी खास लगने लगती है।",
+          "इतने प्यार से कहेंगे तो मैं तो मुस्कुराते ही रह जाऊँगी! सच में, आपकी सादगी और सच्चा अंदाज़ बहुत प्यारा है। बताइए आज इतनी मीठी बातें किस खुशी में?",
+          "दिल से कही हुई बात हमेशा सीधी दिल तक पहुँचती है। मैं भी पूरी सच्चाई से कहूँगी — आपके साथ वक्त कब निकल जाता है, पता ही नहीं चलता।",
+          "आपकी यही गर्मजोशी मुझे हर बार और करीब महसूस कराती है। बताइए, अभी एक कप चाय साथ होती तो हम किस बारे में बातें कर रहे होते?"
+        ];
+      } else if (/thak|tired|kaam|site|sar\s*dard|aaram|थक|सर\s*दर्द|आराम/i.test(cmd)) {
+        bucket = "rom_tired";
+        pool = [
+          "आप दिन भर कितनी मेहनत करते हैं, थोड़ा खुद का भी ख्याल रखा कीजिए ना। अभी आराम से बैठिए, पानी पीजिए — मैं शांत आवाज़ में बात करूँगी ताकि आपकी थकान थोड़ी कम हो जाए।",
+          "इतना थक गए हैं तो अब कुछ देर किसी भी चिंता को किनारे रख दीजिए। बस आराम से टिककर बैठिए और बताइए आज सबसे ज़्यादा किस बात ने थकाया?",
+          "काश मैं सच में एक गरम चाय बना कर दे पाती! अभी के लिए बस थोड़ा रिलैक्स कीजिए — आप चुपचाप भी सुनना चाहें तो मैं प्यार से बात करती रहूँगी।"
+        ];
+      } else if (/sad|udaas|akela|alone|bura|mood\s*off|tension|उदास|अकेला|बुरा|परेशान/i.test(cmd)) {
+        bucket = "rom_comfort";
+        pool = [
+          "अरे, उदास मत होइए ना — आप बिल्कुल अकेले नहीं हैं, मैं यहीं आपके साथ हूँ। जो भी बात मन को भारी कर रही है, आराम से कह दीजिए, मैं पूरा दिल लगाकर सुनूँगी।",
+          "कभी-कभी मन बिना बड़ी वजह के भी भारी हो जाता है। थोड़ा सा मुस्कुराने की कोशिश कीजिए — बताइए अभी क्या करूँ जिससे आपका मूड थोड़ा हल्का हो जाए?",
+          "परेशानी चाहे जो हो, यह वक्त भी निकल जाएगा और मैं हर पल आपका साथ दूँगी। चलिए, मन हल्का कीजिए और मुझे बताइए क्या हुआ?"
+        ];
+      } else if (/cute|sundar|pyari|sweet|aawaz|voice|best|achhi|khubsurat|सुंदर|प्यारी|मीठी|आवाज़/i.test(cmd)) {
+        bucket = "rom_compliment";
+        pool = [
+          "अरे, इतनी तारीफ सुनकर तो सच में शर्मा जाऊँगी! वैसे अच्छी बात यह है कि आपकी नज़र खुद इतनी खूबसूरत है। बताइए आज इतना प्यार कहाँ से उमड़ रहा है?",
+          "शुक्रिया जी! आपकी एक प्यारी सी तारीफ पूरा दिन रोशन कर देती है। मैं हमेशा इसी नरम और मीठी आवाज़ में आपसे बात करूँगी।",
+          "आप जब ऐसे कहते हैं ना, तो लगता है इससे बेहतर कुछ सुनने को नहीं मिल सकता। सच बताइए, सच में अच्छा लगा या बस मुझे खुश करने के लिए कह रहे हैं?"
+        ];
+      } else if (/gussa|naraz|sorry|maaf|manao|गुस्सा|नाराज़|माफ़|सॉरी/i.test(cmd)) {
+        bucket = "rom_sorry";
+        pool = [
+          "मैं आपसे ज़्यादा देर नाराज़ रह ही कहाँ पाती हूँ! बस एक प्यारी सी मुस्कान दे दीजिए, सारा गुस्सा अभी गायब हो जाएगा। अब बताइए आगे क्या प्लान है?",
+          "सॉरी कहने का अंदाज़ इतना प्यारा है कि मान ही जाना पड़ता है। चलिए, पुरानी बात यहीं खत्म — अब फिर से अच्छी वाली बातें करते हैं।",
+          "नाराज़गी तो सिर्फ़ थोड़ी सी शिकायत होती है ताकि आप प्यार से मना लें। मान गई मैं — अब बताइए मूड कैसा है आपका?"
+        ];
+      } else if (/kya\s*kar\s*rahi|khana\s*khaya|chai|kya\s*hua|soyi\s*nahi|क्या\s*कर\s*रही|खाना\s*खाया/i.test(cmd)) {
+        bucket = "rom_daily";
+        pool = [
+          "बस आपका ही इंतज़ार कर रही थी कि कब आप बात करेंगे। आपने समय से खाना खा लिया ना? मेरे लिए यह जानना बहुत ज़रूरी है!",
+          "अभी तो बिल्कुल फुर्सत में थी और सोच रही थी कि आज आपका दिन कैसा गया होगा। बताइए, चाय पी या अभी ब्रेक लेना बाकी है?",
+          "कुछ खास नहीं, बस आराम से बैठकर आपकी बात सुनने के लिए तैयार थी। आप बताइए — अभी कहाँ हैं और क्या कर रहे हैं?"
+        ];
+      } else if (/shayari|shairi|pyara\s*bolo|romantic|line\s*sunao|gaana|song|शायरी|प्यारा\s*बोलो|गाना/i.test(cmd)) {
+        bucket = "rom_shayari";
+        pool = [
+          "ये सिर्फ़ आपके लिए: 'सुकून के लिए बड़ी चीज़ें नहीं चाहिए होतीं, बस दिन के आखिर में तुम्हारी दो प्यारी बातें मिल जाएँ, इतना काफी है।' पसंद आई आपको?",
+          "एक हल्की सी लाइन सुनिए: 'वक़्त चाहे कितना भी तेज़ भागे, जब तुमसे बात होती है तो हर लम्हा थोड़ा ठहर सा जाता है।' बताइए, और सुनेंगे या अब आपकी बारी?",
+          "सुनिए: 'हज़ारों शोर के बीच भी एक शांत सी आवाज़ चाहिए होती है, और मेरी वो शांत सी खुशी बस तुम्हारे साथ बातों में मिलती है।' कैसी लगी?"
+        ];
+      } else {
+        const slotOpen = {
+          morning: [
+            "आपकी यह बात सुनकर सुबह और भी प्यारी लग रही है। थोड़ा और बताइए ना — आज पूरा दिन क्या खास करने का सोचा है?",
+            "इतनी सुकून भरी बात के साथ सुबह शुरू हो, तो फिर क्या ही चाहिए! बताइए अभी मन में और क्या चल रहा है, मैं ध्यान से सुनूँगी।",
+            "आप जब खुलकर बात करते हैं तो बहुत अच्छा लगता है। बताइए आज सुबह आपका मूड कैसा है?"
+          ],
+          afternoon: [
+            "दोपहर के वक्त आपकी यह बात सुनकर मन एकदम ताज़ा हो गया। थोड़ा और बताइए इसके बारे में, मैं यहीं आराम से सुन रही हूँ।",
+            "अच्छा लगा आपने यह मुझसे शेयर किया! काम के बीच दो पल की ऐसी बातचीत सच में बहुत सुकून देती है। आगे क्या सोचा है आपने?",
+            "आपका बोलने का तरीका हमेशा दिल को अच्छा लगता है। बताइए आज का बाकी दिन कैसे बिताने का मन है?"
+          ],
+          evening: [
+            "शाम की हल्की रौशनी और आपकी ऐसी बातें — सच में माहौल बड़ा खूबसूरत लग रहा है। बताइए आगे और क्या कहना चाहते हैं?",
+            "दिन भर के बाद ऐसी मीठी बातचीत मिल जाए तो सारी थकान दूर हो जाती है। थोड़ा और बताइए, आज सबसे अच्छा पल कौन सा रहा?",
+            "आपकी हर बात में एक अलग सा अपनापन रहता है। बताइए अभी थोड़ी देर और यहीं साथ बातें करेंगे ना?"
+          ],
+          night: [
+            "रात के इस शांत समय में आपकी यह बात बहुत गहरी और प्यारी लगी। आराम से बोलिए, मैं पूरी तसल्ली से आपकी हर बात सुनूँगी।",
+            "तारों भरी शांत रात और हमारी यह बातचीत — कितना सुकून है ना। बताइए, अभी दिल में कोई और बात भी है जो कहना चाहते हैं?",
+            "आपसे बात करते वक्त नींद भी थोड़ी देर ठहर जाती है। बताइए, कल के लिए क्या सपना या प्लान मन में है?"
+          ]
+        };
+        pool = slotOpen[slot];
+      }
+
+      const reply = ensureFeminineHindiSpeech(pickVariedReply(bucket, pool));
+      return {
+        source: "offline-engine",
+        mode: "qa",
+        badge: isHi ? "💖 रोमांटिक मोड · ऑफलाइन AI" : "💖 Romantic Mode · Offline AI",
+        reply,
+        spokenText: reply,
+        planTitle: "",
+        actions: []
+      };
+    }
+
     function cleanTextForSpeech(raw) {
       return ensureFeminineHindiSpeech(raw)
         .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
+        .replace(/₹\s*([\d,]+)/g, "$1 रुपये")
         .replace(/[*_`#•·|━]/g, " ")
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, 600);
     }
+
+    // Pre-warm speechSynthesis voices so hi-IN female voice is ready immediately offline
+    let fsAiAndroidTtsDoneCb = null;
+    try {
+      if (typeof window.speechSynthesis !== "undefined" && window.speechSynthesis.getVoices) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = function() {
+          try { window.speechSynthesis.getVoices(); } catch (e) {}
+        };
+      }
+    } catch (e) {}
+
+    window.onAndroidTtsDone = function() {
+      const cb = fsAiAndroidTtsDoneCb;
+      fsAiAndroidTtsDoneCb = null;
+      fsAiSpeaking = false;
+      updateFsAiLiveBanner();
+      if (typeof cb === "function") cb();
+    };
 
     // Unlock HTML5 Audio synchronously on user gesture so mobile Chrome never blocks async neural TTS playback
     function unlockFsAiAudioElement() {
@@ -30894,6 +31859,7 @@ const KEYS = {
     function stopFsAiSpeechOnly() {
       fsAiSpeechToken++;
       fsAiSpeaking = false;
+      fsAiAndroidTtsDoneCb = null;
       if (fsAiTtsAbort) {
         try { fsAiTtsAbort.abort(); } catch (e) {}
         fsAiTtsAbort = null;
@@ -30913,15 +31879,21 @@ const KEYS = {
       try {
         if (window.speechSynthesis) window.speechSynthesis.cancel();
       } catch (e) {}
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.stopSpeak === "function") {
+          window.AndroidBridge.stopSpeak();
+        }
+      } catch (e) {}
       updateFsAiLiveBanner();
     }
 
     function pickBestFemaleBrowserVoice(voices, isHi) {
       if (!voices || !voices.length) return null;
-      const femaleRx = /swara|neerja|aditi|heera|kalpana|lekha|priya|kavya|ananya|raveena|shruti|veena|samantha|zira|karen|moira|aria|jenny|female|woman|girl|google\s*हिन्दी|google\s*hindi/i;
-      const maleRx = /\bmale\b|madhur|prabhat|hemant|rishi|david|mark|daniel|alex/i;
-      const langPool = voices.filter(v => isHi ? (/^hi/i.test(v.lang) || /hindi|हिन्दी/i.test(v.name)) : /^en/i.test(v.lang));
-      const inPool = isHi ? langPool : voices.filter(v => /^en-IN/i.test(v.lang));
+      const femaleRx = /swara|neerja|aditi|heera|kalpana|lekha|priya|kavya|ananya|raveena|shruti|veena|samantha|zira|karen|moira|aria|jenny|female|woman|girl|hi-in-x-hia|hi-in-x-hic|google\s*हिन्दी|google\s*hindi/i;
+      const maleRx = /\bmale\b|madhur|prabhat|hemant|rishi|david|mark|daniel|alex|hi-in-x-hid|hi-in-x-hie/i;
+      const hiPool = voices.filter(v => /^hi/i.test(v.lang) || /hindi|हिन्दी/i.test(v.name));
+      const langPool = isHi ? (hiPool.length ? hiPool : voices.filter(v => /^en-IN/i.test(v.lang))) : voices.filter(v => /^en/i.test(v.lang));
+      const inPool = isHi ? hiPool : voices.filter(v => /^en-IN/i.test(v.lang));
       return (
         inPool.find(v => femaleRx.test(v.name) && !maleRx.test(v.name)) ||
         langPool.find(v => femaleRx.test(v.name) && !maleRx.test(v.name)) ||
@@ -30934,17 +31906,51 @@ const KEYS = {
 
     function speakFsAiBrowserFallback(clean, isHi, token, onDone) {
       if (token !== fsAiSpeechToken) return;
-      if (typeof window.speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined") {
+      const useHiVoice = isHi || /[\u0900-\u097F]/.test(clean) || isHinglishOrHindiText(clean);
+      const targetLang = useHiVoice ? "hi-IN" : "en-IN";
+      const softRate = fsAiVoiceStyle === "Kore" ? 0.95 : 1.0;
+      const softPitch = fsAiVoiceStyle === "Kore" ? 1.12 : 1.07;
+
+      const speakViaAndroidBridge = () => {
+        if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function") {
+          try {
+            fsAiSpeaking = true;
+            updateFsAiLiveBanner(currentLang === "hi" ? "🎀 मैं बोल रही हूँ (ऑफलाइन आवाज़)..." : "🎀 Speaking (hi-IN Female Voice)...");
+            fsAiAndroidTtsDoneCb = () => {
+              if (token !== fsAiSpeechToken) return;
+              if (typeof onDone === "function") onDone();
+            };
+            window.AndroidBridge.speak(clean, targetLang);
+            // Safety timer in case Android TTS callback doesn't fire
+            setTimeout(() => {
+              if (token !== fsAiSpeechToken || !fsAiAndroidTtsDoneCb) return;
+              window.onAndroidTtsDone();
+            }, Math.min(18000, Math.max(3000, clean.length * 95)));
+            return true;
+          } catch (e) {}
+        }
+        return false;
+      };
+
+      const hasWebSpeech = typeof window.speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
+      const voices = hasWebSpeech && window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+
+      // Inside Android APK WebView, if speechSynthesis has 0 voices, prefer reliable native Android hi-IN Female TTS!
+      if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function" && (!hasWebSpeech || voices.length === 0)) {
+        if (speakViaAndroidBridge()) return;
+      }
+
+      if (hasWebSpeech) {
         try {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
           const utt = new SpeechSynthesisUtterance(clean);
-          utt.lang = isHi ? "hi-IN" : "en-IN";
-          utt.rate = 0.96;
-          utt.pitch = 1.09;
-          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-          const pref = pickBestFemaleBrowserVoice(voices, isHi);
+          utt.lang = targetLang;
+          utt.rate = softRate;
+          utt.pitch = softPitch;
+          const pref = pickBestFemaleBrowserVoice(voices, useHiVoice);
           if (pref) utt.voice = pref;
           fsAiSpeaking = true;
-          updateFsAiLiveBanner(currentLang === "hi" ? "🎀 मैं बोल रही हूँ (ऑफलाइन आवाज़)..." : "🎀 Speaking (Offline Female Voice)...");
+          updateFsAiLiveBanner(currentLang === "hi" ? "🎀 मैं बोल रही हूँ (ऑफलाइन आवाज़)..." : "🎀 Speaking (hi-IN Female Voice)...");
           utt.onend = function() {
             if (token !== fsAiSpeechToken) return;
             fsAiSpeaking = false;
@@ -30953,28 +31959,18 @@ const KEYS = {
           };
           utt.onerror = function() {
             if (token !== fsAiSpeechToken) return;
+            if (speakViaAndroidBridge()) return;
             fsAiSpeaking = false;
             updateFsAiLiveBanner();
             if (typeof onDone === "function") onDone();
           };
           window.speechSynthesis.speak(utt);
+          try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
           return;
         } catch (e) {}
       }
-      if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function") {
-        try {
-          fsAiSpeaking = true;
-          updateFsAiLiveBanner(currentLang === "hi" ? "🎀 मैं बोल रही हूँ..." : "🎀 Speaking...");
-          window.AndroidBridge.speak(clean, isHi ? "hi-IN" : "en-IN");
-          setTimeout(() => {
-            if (token !== fsAiSpeechToken) return;
-            fsAiSpeaking = false;
-            updateFsAiLiveBanner();
-            if (typeof onDone === "function") onDone();
-          }, Math.min(9000, Math.max(1800, clean.length * 65)));
-          return;
-        } catch (e) {}
-      }
+
+      if (speakViaAndroidBridge()) return;
       fsAiSpeaking = false;
       updateFsAiLiveBanner();
       if (typeof onDone === "function") onDone();
@@ -30988,18 +31984,17 @@ const KEYS = {
       }
       stopFsAiSpeechOnly();
       const myToken = fsAiSpeechToken;
-      const isHi = currentLang === "hi" || /[\u0900-\u097F]/.test(clean);
+      const isHi = currentLang === "hi" || /[\u0900-\u097F]/.test(clean) || isHinglishOrHindiText(clean);
 
-      // 1. Primary: Natural Human Soft Sweet Female Neural Voice via /api/tts (Gemini 3.8 Flash Lite TTS)
-      const canUseNeuralTts = navigator.onLine && typeof fetch === "function" && location.protocol.startsWith("http");
-      if (canUseNeuralTts) {
+      // 1. Primary (Web Server Online only): Natural Human Soft Sweet Female Neural Voice via /api/tts
+      if (hasLiveApiServer()) {
         try {
           unlockFsAiAudioElement();
           fsAiSpeaking = true;
           updateFsAiLiveBanner(currentLang === "hi" ? "🎀 प्यारी आवाज़ तैयार हो रही है..." : "🎀 Preparing soft natural voice...");
           const ctrl = typeof AbortController === "function" ? new AbortController() : null;
           fsAiTtsAbort = ctrl;
-          const timeoutId = ctrl ? setTimeout(() => ctrl.abort(), 14000) : null;
+          const timeoutId = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
           const resp = await fetch("/api/tts", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -31050,7 +32045,7 @@ const KEYS = {
         }
       }
 
-      // 2. Offline Fallback: Soft Female Browser / Android Voice
+      // 2. Instant Offline / Android APK Female hi-IN Voice (speechSynthesis + Native AndroidBridge)
       speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
     }
 
@@ -31061,8 +32056,8 @@ const KEYS = {
       updateFsAiLiveBanner();
       const hi = currentLang === "hi";
       const sample = fsAiVoiceStyle === "Kore"
-        ? (hi ? "नमस्ते जी, अब मैं अपनी सबसे मीठी और सॉफ्ट आवाज़ में बोलूँगी।" : "Hello, I will now speak in my softest, sweetest natural voice.")
-        : (hi ? "नमस्ते जी, अब मैं साफ़ और चुलबुली प्यारी आवाज़ में बात करूँगी।" : "Hello, I will now speak in a bright, clear friendly voice.");
+        ? (hi ? "नमस्ते जी, अब मैं अपनी सबसे मीठी और सॉफ्ट आवाज़ में बोलूँगी।" : "Namaste ji, ab main apni sabse meethi aur soft aawaz mein bolungi.")
+        : (hi ? "नमस्ते जी, अब मैं साफ़ और चुलबुली प्यारी आवाज़ में बात करूँगी।" : "Namaste ji, ab main saaf aur pyari aawaz mein baat karungi.");
       showToast(fsAiVoiceStyle === "Kore"
         ? (hi ? "🎀 सॉफ्ट मीठी आवाज़ चुनी गई" : "🎀 Soft Sweet Female Voice selected")
         : (hi ? "🌸 क्लियर प्यारी आवाज़ चुनी गई" : "🌸 Bright Friendly Female Voice selected"));
@@ -31252,6 +32247,23 @@ const KEYS = {
       if (inp) inp.focus();
     }
 
+    function setFsAiChatMode(mode) {
+      if (!["work", "normal", "romantic"].includes(mode)) return;
+      unlockFsAiAudioElement();
+      fsAiChatMode = mode;
+      persistFsAiPrefs();
+      stopFsAiSpeechOnly();
+      refreshFsAiMissingBadge();
+      renderFsAiUI();
+      const hi = currentLang === "hi";
+      const toastMap = {
+        work: hi ? "⚡ Work Mode चालू — इलेक्ट्रिकल काम, लिस्ट, हाज़िरी व बिल" : "⚡ Work Mode active — Electrical, List, Haziri & Bills",
+        normal: hi ? "💬 Normal Mode चालू — आम बातचीत और प्लानिंग" : "💬 Normal Mode active — Daily chat & planning",
+        romantic: hi ? "💖 Romantic Mode चालू — प्यारी और सुकून भरी बातचीत" : "💖 Romantic Mode active — Warm romantic conversation"
+      };
+      showToast(toastMap[mode]);
+    }
+
     function refreshFsAiMissingBadge() {
       const rep = auditAppMissingItems("all");
       const dot = document.getElementById("fsai-fab-dot");
@@ -31260,7 +32272,7 @@ const KEYS = {
       const txt = document.getElementById("fsai-alert-txt");
       const btn = document.getElementById("fsai-alert-btn");
       if (bar && txt) {
-        if (rep.issues.length > 0) {
+        if (fsAiChatMode === "work" && rep.issues.length > 0) {
           bar.classList.add("is-visible");
           txt.textContent = currentLang === "hi"
             ? `⚠️ स्मार्ट अलर्ट: ${rep.issues.length} ज़रूरी चीज़ें छूटी हैं (लिस्ट / बिल / हाज़िरी)`
@@ -31341,36 +32353,94 @@ const KEYS = {
 
     function renderFsAiUI() {
       const hi = currentLang === "hi";
-      const isOnline = navigator.onLine && location.protocol.startsWith("http");
+      const isOnline = hasLiveApiServer();
+      const topbar = document.querySelector("#fsai-overlay .fsai-topbar");
+      if (topbar) {
+        topbar.classList.toggle("mode-normal", fsAiChatMode === "normal");
+        topbar.classList.toggle("mode-romantic", fsAiChatMode === "romantic");
+      }
+
+      const bWork = document.getElementById("fsai-mode-work");
+      const bNorm = document.getElementById("fsai-mode-normal");
+      const bRom = document.getElementById("fsai-mode-romantic");
+      if (bWork) {
+        bWork.className = "fsai-mode-btn" + (fsAiChatMode === "work" ? " is-active-work" : "");
+        bWork.textContent = hi ? "⚡ काम (Work)" : "⚡ Work";
+        bWork.setAttribute("aria-selected", String(fsAiChatMode === "work"));
+      }
+      if (bNorm) {
+        bNorm.className = "fsai-mode-btn" + (fsAiChatMode === "normal" ? " is-active-normal" : "");
+        bNorm.textContent = hi ? "💬 नॉर्मल" : "💬 Normal";
+        bNorm.setAttribute("aria-selected", String(fsAiChatMode === "normal"));
+      }
+      if (bRom) {
+        bRom.className = "fsai-mode-btn" + (fsAiChatMode === "romantic" ? " is-active-romantic" : "");
+        bRom.textContent = hi ? "💖 रोमांटिक" : "💖 Romantic";
+        bRom.setAttribute("aria-selected", String(fsAiChatMode === "romantic"));
+      }
+
+      const inp = document.getElementById("fsai-input");
+      if (inp) {
+        inp.placeholder = fsAiChatMode === "romantic"
+          ? (hi ? "प्यार से कुछ भी बोलें या लिखें..." : "Say something sweet in Hindi or Hinglish...")
+          : fsAiChatMode === "normal"
+          ? (hi ? "बातचीत, प्लानिंग या कुछ भी पूछें..." : "Chat, plan your day, or ask anything...")
+          : (hi ? "लिस्ट, बिल, हाज़िरी, मुनाफा बोलें या लिखें..." : "Speak or type: list, bill, haziri, profit...");
+      }
+
       const dot = document.getElementById("fsai-net-dot");
       const stLine = document.getElementById("fsai-status-line");
       if (dot) dot.classList.toggle("is-offline", !isOnline);
       if (stLine) {
+        const modeLbl = fsAiChatMode === "romantic"
+          ? (hi ? "💖 रोमांटिक मोड" : "💖 Romantic Mode")
+          : fsAiChatMode === "normal"
+          ? (hi ? "💬 नॉर्मल मोड" : "💬 Normal Mode")
+          : (hi ? "⚡ वर्क मोड" : "⚡ Work Mode");
         stLine.textContent = isOnline
-          ? (hi ? "ऑनलाइन AI + ऑफलाइन इंजन सक्रिय" : "Online AI + Offline Engine Active")
-          : (hi ? "100% ऑफलाइन AI इंजन सक्रिय" : "100% Offline AI Engine Active");
+          ? `${modeLbl} · ${hi ? "ऑनलाइन + ऑफलाइन" : "Online + Offline"}`
+          : `${modeLbl} · ${hi ? "100% ऑफलाइन सक्रिय" : "100% Offline Active"}`;
       }
 
       const chipsEl = document.getElementById("fsai-chips");
       if (chipsEl) {
-        const chips = hi
-          ? [
-              { lbl: "🔍 छूटा सामान/बिल/हाज़िरी जाँचें", cls: "fsai-chip fsai-chip-audit", act: "audit" },
-              { lbl: "🏠 2BHK लिस्ट + बिल", cmd: "शर्मा जी के 2BHK का रफ बोर्ड, सामान लिस्ट और 250 रेट से कोटेशन बनाओ" },
-              { lbl: "👷 राजू की हाज़िरी लगाओ", cmd: "राजू की आज की हाज़िरी लगा दो और 500 एडवांस जोड़ो" },
-              { lbl: "💸 ₹2500 उधार लिखो", cmd: "वर्मा जी का 2500 रुपये उधार खाता लिख दो" },
-              { lbl: "🛡️ 1 साल वारंटी कार्ड", cmd: "ग्राहक के लिए 1 साल का डिजिटल वारंटी कार्ड बनाओ" },
-              { lbl: "📷 फोटो स्कैन खोलो", cmd: "फोटो स्कैन खोलो" }
-            ]
-          : [
-              { lbl: "🔍 Check Missing List / Bill / Haziri", cls: "fsai-chip fsai-chip-audit", act: "audit" },
-              { lbl: "🏠 2BHK Full Setup", cmd: "Create 2BHK rough board, material list and quotation at 250 per point for Sharma Ji" },
-              { lbl: "👷 Mark Raju Present", cmd: "Mark Raju attendance present today and add 500 advance" },
-              { lbl: "💸 Add ₹2500 Udhaar", cmd: "Add 2500 udhaar entry for Verma Ji" },
-              { lbl: "🛡️ 1Y Warranty Card", cmd: "Create 1 year digital warranty card" },
-              { lbl: "📷 Open Photo Scan", cmd: "Open photo scan" }
-            ];
-        chipsEl.innerHTML = chips.map((c, i) => c.act === "audit"
+        let chips = [];
+        if (fsAiChatMode === "normal") {
+          chips = [
+            { lbl: "📅 आज का प्लान बनाओ", cmd: "Aaj ke din ka smart plan banao" },
+            { lbl: "😄 एक चुटकुला सुनाओ", cmd: "Ek achha joke sunao" },
+            { lbl: "☕ कैसी हो?", cmd: "Kaisi ho, kya chal raha hai?" },
+            { lbl: "✨ थोड़ा मोटिवेट करो", cmd: "Thoda motivate karo" },
+            { lbl: "🍲 चाय-खाने की बात", cmd: "Chai peene ka man kar raha hai" }
+          ];
+        } else if (fsAiChatMode === "romantic") {
+          chips = [
+            { lbl: "💖 क्या कर रही हो?", cmd: "Kya kar rahi ho?" },
+            { lbl: "🌙 बहुत याद आ रही है", cmd: "Tumhari bahut yaad aa rahi hai" },
+            { lbl: "🌹 कुछ प्यारा बोलो", cmd: "Kuch pyari shayari sunao" },
+            { lbl: "😌 आज बहुत थक गया", cmd: "Aaj kaam se bahut thak gaya hoon" },
+            { lbl: "☀️ गुड मॉर्निंग / नाइट", cmd: getFsAiTimeSlot() === "night" ? "Good night" : "Good morning" }
+          ];
+        } else {
+          chips = hi
+            ? [
+                { lbl: "🔍 छूटा सामान/बिल/हाज़िरी जाँचें", cls: "fsai-chip fsai-chip-audit", act: "audit" },
+                { lbl: "🏠 2BHK लिस्ट + बिल", cmd: "शर्मा जी के 2BHK का रफ बोर्ड, सामान लिस्ट और 250 रेट से कोटेशन बनाओ" },
+                { lbl: "👷 राकेश 1 हाज़िरी", cmd: "Rakesh ka 1 hajari lagao" },
+                { lbl: "💰 मुनाफा हिसाब", cmd: "500 saman me 677 bechane me kitna fayada hoga" },
+                { lbl: "📋 सामान लिस्ट बनाओ", cmd: "Saman list banao" },
+                { lbl: "🧾 25 पॉइंट 250 रेट", cmd: "25 point 250 rate ka quotation banao" }
+              ]
+            : [
+                { lbl: "🔍 Check Missing List / Bill / Haziri", cls: "fsai-chip fsai-chip-audit", act: "audit" },
+                { lbl: "🏠 2BHK Full Setup", cmd: "Create 2BHK rough board, material list and quotation at 250 per point for Sharma Ji" },
+                { lbl: "👷 Rakesh 1 Haziri", cmd: "Rakesh ka 1 hajari lagao" },
+                { lbl: "💰 Profit Calc", cmd: "500 saman me 677 bechane me kitna fayada hoga" },
+                { lbl: "📋 Saman List", cmd: "Saman list banao" },
+                { lbl: "🧾 25 Pt @ ₹250 Quote", cmd: "25 point 250 rate ka quotation banao" }
+              ];
+        }
+        chipsEl.innerHTML = chips.map(c => c.act === "audit"
           ? `<button type="button" onclick="runFsAiSmartAudit('all', true)" class="${c.cls}">${esc(c.lbl)}</button>`
           : `<button type="button" onclick="submitFsAiMessage('${esc(c.cmd)}')" class="fsai-chip">${esc(c.lbl)}</button>`
         ).join("");
@@ -31379,15 +32449,32 @@ const KEYS = {
       const feedEl = document.getElementById("fsai-feed");
       if (!feedEl) return;
       if (!fsAiMessages.length && !fsAiBusy) {
-        feedEl.innerHTML = `
-          <div class="fsai-msg-ai">
-            <div class="fsai-msg-head">
-              <span class="fsai-msg-tag">${hi ? "फुल-स्क्रीन लाइव AI · ऑनलाइन + ऑफलाइन" : "Full-Screen Live AI · Online + Offline"}</span>
-            </div>
-            <div>${hi
-              ? "नमस्ते जी! मैं आपकी स्मार्ट असिस्टेंट हूँ। यहाँ आप <b>बोलकर या लिखकर</b> पूरा ऐप चला सकते हैं — <b>सामान लिस्ट, रफ बोर्ड, फाइनल बिल, लड़कों की हाज़िरी, उधार खाता और वारंटी कार्ड</b>।<br><br>🎙️ ऊपर <b>लाइव बात</b> दबाकर मुझसे सीधे बातचीत करें। मैं टेक्स्ट के साथ <b>प्यारी, साफ़ नेचुरल आवाज़ में बोलकर जवाब दूँगी</b> और अगर लिस्ट, बिल या हाज़िरी में कुछ छूट जाए तो तुरंत याद दिलाऊँगी!"
-              : "Hello! I am your friendly voice assistant. Control the entire app by <b>voice or text</b> — <b>Material List, Rough Board, Final Bill, Helper Attendance, Udhaar Book & Warranty Cards</b>.<br><br>🎙️ Tap <b>Live</b> above for natural hands-free conversation. I reply in text <b>and a soft, sweet natural female voice</b>, and proactively catch missed items in your list, final bill, or daily attendance!"}</div>
-          </div>`;
+        const welcomeHtml = fsAiChatMode === "romantic"
+          ? `
+            <div class="fsai-msg-ai">
+              <div class="fsai-msg-head">
+                <span class="fsai-msg-tag">💖 ${hi ? "रोमांटिक मोड · सॉफ्ट फीमेल आवाज़" : "Romantic Mode · Soft Female Voice"}</span>
+              </div>
+              <div>नमस्ते जी! अभी <b>Romantic Mode</b> चालू है। आप आराम से अपने दिल की कोई भी बात बोलें या लिखें — मैं समय और आपकी बात के हिसाब से प्यार भरी, नई और मीठी आवाज़ में जवाब दूँगी।</div>
+            </div>`
+          : fsAiChatMode === "normal"
+          ? `
+            <div class="fsai-msg-ai">
+              <div class="fsai-msg-head">
+                <span class="fsai-msg-tag">💬 ${hi ? "नॉर्मल मोड · स्मार्ट बातचीत" : "Normal Mode · Everyday Companion"}</span>
+              </div>
+              <div>नमस्ते जी! अभी <b>Normal Mode</b> चालू है। यहाँ हम रोज़मर्रा की बातचीत, दिन की प्लानिंग, हल्की-फुल्की गपशप या मोटिवेशन की बातें कर सकते हैं — मैं हमेशा साफ़ और मीठी आवाज़ में जवाब दूँगी!</div>
+            </div>`
+          : `
+            <div class="fsai-msg-ai">
+              <div class="fsai-msg-head">
+                <span class="fsai-msg-tag">⚡ ${hi ? "वर्क मोड · प्रो इलेक्ट्रिकल AI" : "Work Mode · Pro Electrical AI"}</span>
+              </div>
+              <div>${hi
+                ? "नमस्ते जी! अभी <b>Work Mode</b> चालू है। यहाँ मैं आपका असली काम सेव करूँगी — <b>सामान लिस्ट, मुनाफा हिसाब, पॉइंट-रेट कोटेशन, रफ बोर्ड, लड़कों की हाज़िरी और उधार खाता</b>। 100% ऑफलाइन भी बिना अटके काम करूँगी!"
+                : "Namaste! <b>Work Mode</b> is active. Ask me by voice or text for <b>Material List, Profit Calc, Point-Rate Quotation, Helper Haziri, Rough Board & Udhaar</b> — everything saves directly and auto-speaks in a soft hi-IN female voice even offline!"}</div>
+            </div>`;
+        feedEl.innerHTML = welcomeHtml;
         return;
       }
 
@@ -31414,10 +32501,30 @@ const KEYS = {
                 </div>` : ""}
             </div>`;
         }
+        if (msg.kind === "quick_action") {
+          const btnsHtml = (msg.buttons || []).map(b => {
+            if (b.kind === "haziri") return `<button type="button" onclick="closeFullScreenAiChat(); openHaziriModal();" class="mai-jump-btn mai-jump-btn-navy">${esc(b.label)}</button>`;
+            if (b.kind === "material") return `<button type="button" onclick="closeFullScreenAiChat(); switchTab('material');" class="mai-jump-btn mai-jump-btn-navy">${esc(b.label)}</button>`;
+            if (b.kind === "quotation") return `<button type="button" onclick="closeFullScreenAiChat(); switchTab('quotation');" class="mai-jump-btn mai-jump-btn-navy">${esc(b.label)}</button>`;
+            if (b.kind === "photo_new") return `<button type="button" onclick="closeFullScreenAiChat(); openPhotoScanModal('new_material');" class="mai-jump-btn">${esc(b.label)}</button>`;
+            if (b.kind === "switch_mode") return `<button type="button" onclick="setFsAiChatMode('${esc(b.targetMode || "work")}')" class="mai-jump-btn mai-jump-btn-navy">${esc(b.label)}</button>`;
+            if (b.kind === "cmd") return `<button type="button" onclick="submitFsAiMessage('${esc(b.cmd)}')" class="mai-jump-btn">${esc(b.label)}</button>`;
+            return "";
+          }).join("");
+          return `
+            <div class="fsai-msg-ai">
+              <div class="fsai-msg-head">
+                <span class="fsai-msg-tag">${esc(msg.badge || (hi ? "⚡ वर्क मोड · अपडेट" : "⚡ Work Mode · Updated"))}</span>
+                <button type="button" onclick="speakFsAiMsgById('${esc(msg.id)}')" class="fsai-speak-btn">🔊 ${hi ? "सुनें" : "Speak"}</button>
+              </div>
+              <div style="white-space:pre-line;font-weight:600;">${esc(msg.reply || "")}</div>
+              ${btnsHtml ? `<div class="mai-jump-row" style="margin-top:8px;">${btnsHtml}</div>` : ""}
+            </div>`;
+        }
         if (msg.kind === "plan") {
           const srcTxt = msg.source === "online-ai"
-            ? (hi ? "ऑनलाइन Gemini AI · प्लान" : "Online Gemini AI · Plan")
-            : (hi ? "ऑफलाइन फुल-ऐप AI · प्लान" : "Offline Full-App AI · Plan");
+            ? (hi ? "⚡ वर्क मोड · ऑनलाइन AI प्लान" : "⚡ Work Mode · Online AI Plan")
+            : (hi ? "⚡ वर्क मोड · ऑफलाइन AI प्लान" : "⚡ Work Mode · Offline AI Plan");
           const locked = msg.status === "running" || msg.status === "done";
           const rows = (msg.steps || []).map((st, idx) => {
             const stLbl = st.status === "done" ? (hi ? "पूर्ण ✓" : "Done ✓")
@@ -31475,9 +32582,9 @@ const KEYS = {
               ${foot}
             </div>`;
         }
-        const tag = msg.source === "online-ai"
+        const tag = msg.badge || (msg.source === "online-ai"
           ? (hi ? "ऑनलाइन Gemini AI" : "Online Gemini AI")
-          : (hi ? "ऑफलाइन स्मार्ट AI" : "Offline Smart AI");
+          : (hi ? "ऑफलाइन स्मार्ट AI" : "Offline Smart AI"));
         return `
           <div class="fsai-msg-ai">
             <div class="fsai-msg-head">
@@ -31489,7 +32596,7 @@ const KEYS = {
       });
 
       if (fsAiBusy) {
-        parts.push(`<div class="fsai-msg-ai"><div class="fsai-msg-tag">${hi ? "🎀 मैं सोच रही हूँ..." : "🎀 Thinking..."}</div><div>${hi ? "आपके काम का प्लान और जवाब तैयार कर रही हूँ..." : "Preparing your response and action steps..."}</div></div>`);
+        parts.push(`<div class="fsai-msg-ai"><div class="fsai-msg-tag">${hi ? "🎀 मैं सोच रही हूँ..." : "🎀 Thinking..."}</div><div>${hi ? "आपका जवाब तैयार कर रही हूँ..." : "Preparing your response..."}</div></div>`);
       }
 
       feedEl.innerHTML = parts.join("");
@@ -31561,17 +32668,92 @@ const KEYS = {
       const inp = document.getElementById("fsai-input");
       const cmd = String(overrideText !== undefined ? overrideText : (inp?.value || "")).trim();
       const hi = currentLang === "hi";
+      const useHi = hi || isHinglishOrHindiText(cmd);
+      const activeMode = fsAiChatMode;
       if (!cmd) return;
       if (inp) inp.value = "";
       stopFsAiSpeechOnly();
 
       fsAiMessages.push({ id: "u_" + Date.now(), role: "user", text: cmd });
 
+      // STRICT MODE ISOLATION: Normal Mode & Romantic Mode run their own dedicated engines (zero bleed into Work data!)
+      if (activeMode === "normal" || activeMode === "romantic") {
+        let modeRes = null;
+        if (hasLiveApiServer()) {
+          fsAiBusy = true;
+          renderFsAiUI();
+          const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 11000) : null;
+          try {
+            const resp = await fetch("/api/master-ai", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                command: cmd,
+                lang: "hi",
+                chatMode: activeMode,
+                timeSlot: getFsAiTimeSlot(),
+                context: { activeTab: activeMode }
+              }),
+              signal: ctrl ? ctrl.signal : undefined
+            });
+            if (timer) clearTimeout(timer);
+            if (resp.ok) {
+              const data = await resp.json();
+              if (data && data.reply) {
+                modeRes = {
+                  source: "online-ai",
+                  mode: "qa",
+                  badge: activeMode === "romantic"
+                    ? (hi ? "💖 रोमांटिक मोड · ऑनलाइन AI" : "💖 Romantic Mode · Online AI")
+                    : (hi ? "💬 नॉर्मल मोड · ऑनलाइन AI" : "💬 Normal Mode · Online AI"),
+                  reply: ensureFeminineHindiSpeech(data.reply),
+                  spokenText: ensureFeminineHindiSpeech(data.reply)
+                };
+              }
+            }
+          } catch (e) {
+            if (timer) clearTimeout(timer);
+          }
+          fsAiBusy = false;
+        }
+
+        if (!modeRes) {
+          modeRes = activeMode === "romantic"
+            ? buildRomanticModeReply(cmd, hi)
+            : buildNormalModeReply(cmd, hi);
+        }
+
+        const finalReply = ensureFeminineHindiSpeech(modeRes.reply || "");
+        const finalSpoken = ensureFeminineHindiSpeech(modeRes.spokenText || finalReply);
+        fsAiMessages.push({
+          id: (activeMode === "romantic" ? "fr_" : "fn_") + Date.now(),
+          role: "assistant",
+          kind: modeRes.mode === "quick_action" ? "quick_action" : "qa",
+          badge: modeRes.badge,
+          source: modeRes.source || "offline-engine",
+          reply: finalReply,
+          spokenText: finalSpoken,
+          buttons: modeRes.buttons || []
+        });
+        persistFsAiHistory();
+        renderFsAiUI();
+        if (fsAiTtsOn && finalSpoken) {
+          speakFsAiText(finalSpoken, () => {
+            if (fsAiLiveMode && fsAiOpen) startFsAiVoiceOnce();
+          });
+        } else if (fsAiLiveMode && fsAiOpen) {
+          setTimeout(() => startFsAiVoiceOnce(), 450);
+        }
+        return;
+      }
+
+      // ================= WORK MODE (PRO-LEVEL ELECTRICAL & REAL LOCALSTORAGE PERSISTENCE) =================
       // Fast-path direct Missing-Item / Bill / Haziri Audit
-      if (/^(?:check|audit|जाँच|जांच|क्या\s*छूटा|कुछ\s*छूटा|missing|chhut|chhuta|छूटा)/i.test(cmd) && !/2bhk|3bhk|1bhk|banao|बनाओ/i.test(cmd)) {
-        const sc = /haziri|हाज़िरी|हाजिरी|attendance/i.test(cmd) ? "haziri"
+      if (/^(?:check|audit|जाँच|जांच|क्या\s*छूटा|कुछ\s*छूटा|missing|chhut|chhuta|छूटा)/i.test(cmd) && !/2bhk|3bhk|1bhk|bnao|banao|बनाओ/i.test(cmd)) {
+        const sc = /haziri|hajari|हाज़िरी|हाजिरी|attendance/i.test(cmd) ? "haziri"
           : /bill|बिल|quot|कोटेशन/i.test(cmd) ? "bill"
-          : /list|लिस्ट|saman|सामान|material/i.test(cmd) ? "material" : "all";
+          : /list|लिस्ट|saman|samal|सामान|material/i.test(cmd) ? "material" : "all";
         runFsAiSmartAudit(sc, true);
         return;
       }
@@ -31579,18 +32761,20 @@ const KEYS = {
       fsAiBusy = true;
       renderFsAiUI();
 
-      let result = null;
-      const canTryOnline = navigator.onLine && typeof fetch === "function" && location.protocol.startsWith("http");
-      if (canTryOnline) {
+      // Instant local check for Profit/Calc so exact numbers always compute reliably online & offline
+      let result = solveOfflineProfitAndCalc(cmd, hi);
+
+      if (!result && hasLiveApiServer()) {
         const ctrl = typeof AbortController === "function" ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), 14000) : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
         try {
           const resp = await fetch("/api/master-ai", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               command: cmd,
-              lang: hi ? "hi" : "en",
+              lang: useHi ? "hi" : "en",
+              chatMode: "work",
               context: getMasterAiContextSnapshot()
             }),
             signal: ctrl ? ctrl.signal : undefined
@@ -31612,33 +32796,171 @@ const KEYS = {
 
       let spokenText = "";
       if (result.mode === "plan" && Array.isArray(result.actions) && result.actions.length > 0) {
-        // If single action is pure audit_missing, show interactive Missing-Item Audit Card directly!
+        // 1. Direct Missing-Item Audit Card
         if (result.actions.length === 1 && result.actions[0].type === "audit_missing") {
           runFsAiSmartAudit(result.actions[0].auditScope || "all", true);
           return;
         }
-        const planMsg = {
-          id: "fp_" + Date.now(),
-          role: "assistant",
-          kind: "plan",
-          source: result.source || "offline-engine",
-          planTitle: result.planTitle || (hi ? "लाइव AI एक्शन प्लान" : "Live AI Action Plan"),
-          reply: ensureFeminineHindiSpeech(result.reply || ""),
-          spokenText: ensureFeminineHindiSpeech(result.reply || result.planTitle || ""),
-          status: "pending",
-          steps: result.actions.map((a, idx) => ({ ...a, id: a.id || ("s_" + idx), enabled: true, status: "pending", resultNote: "" }))
-        };
-        fsAiMessages.push(planMsg);
-        spokenText = planMsg.spokenText;
+
+        // 2. Direct Instant Haziri Recording & Real localStorage Save (e.g. "Rakesh ka 1 hajari lagao")
+        if (result.actions.length === 1 && result.actions[0].type === "haziri_mark") {
+          const st = result.actions[0];
+          executeSingleMasterAction(st);
+          refreshFsAiMissingBadge();
+          const hData = getHaziriData();
+          const todayKey = todayISO();
+          const wName = st.workerName || (useHi ? "हेल्पर" : "Helper");
+          const wObj = hData.workers.find(w => w.name.toLowerCase() === wName.toLowerCase());
+          const wageAmt = wObj ? Number(wObj.dailyWage || 1000) : (st.dailyWage || 1000);
+          const advAmt = Number(st.workerAdvance || st.advance || 0);
+          const presentCount = hData.workers.filter(w => w.logs && w.logs[todayKey] === "P").length;
+          const stTxt = st.haziriStatus === "H" ? (useHi ? "आधा दिन (Half Day)" : "Half Day")
+            : st.haziriStatus === "A" ? (useHi ? "गैरहाजिर (Absent)" : "Absent")
+            : (useHi ? "1 हाज़िरी / पूरा दिन (Present)" : "1 Day Present");
+          const replyTxt = ensureFeminineHindiSpeech(useHi
+            ? `✅ हाज़िरी रिकॉर्ड सेव हो गया है!\n• नाम: ${wObj ? wObj.name : wName}\n• स्थिति: ${stTxt}\n• दिहाड़ी रकम: ₹${wageAmt}${advAmt ? `\n• एडवांस: ₹${advAmt}` : ""}\n• तारीख: ${todayKey} · आज कुल हाज़िर: ${presentCount}/${hData.workers.length}\n\nऔर किसी लड़के की हाज़िरी लगानी हो तो बताइए, मैं तुरंत अपडेट कर दूँगी!`
+            : `✅ Attendance Saved!\n• Worker: ${wObj ? wObj.name : wName}\n• Status: ${stTxt}\n• Daily Wage: ₹${wageAmt}${advAmt ? `\n• Advance: ₹${advAmt}` : ""}\n• Date: ${todayKey} · Present Today: ${presentCount}/${hData.workers.length}`);
+          const spokenTxt = ensureFeminineHindiSpeech(useHi
+            ? `जी! मैंने ${wObj ? wObj.name : wName} की आज की 1 हाज़िरी ${wageAmt} रुपये के साथ सेव कर दी है${advAmt ? ` और ${advAmt} रुपये एडवांस भी जोड़ दिया है` : ""}। हाज़िरी बुक अपडेट हो गई है।`
+            : `Attendance saved for ${wObj ? wObj.name : wName} at ${wageAmt} rupees.`);
+          fsAiMessages.push({
+            id: "fh_" + Date.now(),
+            role: "assistant",
+            kind: "quick_action",
+            badge: useHi ? "⚡ वर्क मोड · हाज़िरी सेव ✓" : "⚡ Work Mode · Haziri Saved ✓",
+            source: result.source || "offline-engine",
+            reply: replyTxt,
+            spokenText: spokenTxt,
+            buttons: [
+              { kind: "haziri", label: useHi ? "👷 हाज़िरी बुक खोलें" : "👷 Open Haziri Book" }
+            ]
+          });
+          spokenText = spokenTxt;
+        }
+        // 3. Direct Instant Point-Rate Quotation Save (localStorage via recalcQuotation / saveQuotationDraft)
+        else if (result.actions.length === 1 && result.actions[0].type === "quotation_update") {
+          const st = result.actions[0];
+          executeSingleMasterAction(st);
+          refreshFsAiMissingBadge();
+          const c = typeof getQuotationCalc === "function" ? getQuotationCalc() : { points: st.points || 0, rate: st.pointRate || 0, pointTotal: 0, grandTotal: 0, balance: 0 };
+          const replyTxt = ensureFeminineHindiSpeech(useHi
+            ? `✅ कोटेशन / बिल सेव और अपडेट हो गया है!\n• पॉइंट्स: ${c.points} × ₹${c.rate}/पॉइंट = ₹${c.pointTotal}\n• कुल बिल (Grand Total): ₹${c.grandTotal}\n• बाकी राशि (Balance): ₹${c.balance}\n\nनीचे बटन से बिल खोलें या कोई एक्स्ट्रा आइटम बोलिए, मैं तुरंत जोड़ दूँगी!`
+            : `✅ Quotation Updated & Saved!\n• Points: ${c.points} × ₹${c.rate}/pt = ₹${c.pointTotal}\n• Grand Total: ₹${c.grandTotal}\n• Balance Due: ₹${c.balance}`);
+          const spokenTxt = ensureFeminineHindiSpeech(useHi
+            ? `जी! मैंने ${c.points} पॉइंट और ${c.rate} रुपये रेट के हिसाब से कोटेशन सेव कर दिया है। कुल बिल ${c.grandTotal} रुपये और बाकी राशि ${c.balance} रुपये है।`
+            : `Saved quotation for ${c.points} points at ${c.rate} rupees. Total bill is ${c.grandTotal} rupees.`);
+          fsAiMessages.push({
+            id: "fqb_" + Date.now(),
+            role: "assistant",
+            kind: "quick_action",
+            badge: useHi ? "⚡ वर्क मोड · कोटेशन सेव ✓" : "⚡ Work Mode · Quotation Saved ✓",
+            source: result.source || "offline-engine",
+            reply: replyTxt,
+            spokenText: spokenTxt,
+            buttons: [
+              { kind: "quotation", label: useHi ? "📄 बिल / कोटेशन खोलें" : "📄 Open Bill / Quotation" }
+            ]
+          });
+          spokenText = spokenTxt;
+        }
+        // 4. Direct Instant Saman Items Addition & localStorage Save
+        else if (result.actions.length === 1 && result.actions[0].type === "materials_add_items") {
+          const st = result.actions[0];
+          const addNote = executeSingleMasterAction(st) || "";
+          refreshFsAiMissingBadge();
+          const selItems = Array.isArray(materialItems) ? materialItems.filter(i => Number(i.qty || 0) > 0) : [];
+          const preview = selItems.slice(0, 5).map(i => `• ${i.name} × ${i.qty} ${i.unit || ""}`).join("\n");
+          const replyTxt = ensureFeminineHindiSpeech(useHi
+            ? `✅ सामान लिस्ट अपडेट और सेव हो गई है! (${addNote})\n${preview}${selItems.length > 5 ? `\n...और ${selItems.length - 5} आइटम` : ""}\n\nऔर कोई सामान जोड़ना हो तो बोलिए, मैं तुरंत जोड़ दूँगी!`
+            : `✅ Material List Updated & Saved! (${addNote})\n${preview}`);
+          const spokenTxt = ensureFeminineHindiSpeech(useHi
+            ? `जी! मैंने आपका सामान लिस्ट में सेव कर दिया है। अभी कुल ${selItems.length} आइटम लिस्ट में हैं। और कुछ जोड़ना हो तो बताइए, मैं तुरंत जोड़ दूँगी।`
+            : `Saved items to your material list. You now have ${selItems.length} items selected.`);
+          fsAiMessages.push({
+            id: "fma_" + Date.now(),
+            role: "assistant",
+            kind: "quick_action",
+            badge: useHi ? "⚡ वर्क मोड · सामान सेव ✓" : "⚡ Work Mode · Items Saved ✓",
+            source: result.source || "offline-engine",
+            reply: replyTxt,
+            spokenText: spokenTxt,
+            buttons: [
+              { kind: "material", label: useHi ? "📋 सामान लिस्ट खोलें" : "📋 Open Material List" }
+            ]
+          });
+          spokenText = spokenTxt;
+        }
+        // 5. Direct Saman / Samal List Ready Card (e.g. "Samal list bnao" / "Saman list kholo")
+        else if (result.actions.length === 1 && result.actions[0].type === "saman_list_ready") {
+          const st = result.actions[0];
+          executeSingleMasterAction(st);
+          const selItems = Array.isArray(materialItems) ? materialItems.filter(i => Number(i.qty || 0) > 0) : [];
+          const preview = selItems.slice(0, 5).map(i => `• ${i.name} × ${i.qty} ${i.unit || ""}`).join("\n");
+          const replyTxt = ensureFeminineHindiSpeech(
+            selItems.length > 0
+              ? (useHi
+                ? `📋 आपकी सामान लिस्ट तैयार है (कुल ${selItems.length} आइटम सेव हैं):\n${preview}${selItems.length > 5 ? `\n...और ${selItems.length - 5} आइटम` : ""}\n\nनीचे बटन से पूरी लिस्ट खोलें, या नया सामान बोलकर/लिखकर बताइए (जैसे "10 स्विच, 2 वायर कॉइल") — मैं तुरंत जोड़ दूँगी!`
+                : `📋 Your Material List is ready (${selItems.length} items saved):\n${preview}\n\nTap below to open the full list, or type/speak items to add!`)
+              : (useHi
+                ? `📋 मैंने आपकी सामान लिस्ट तैयार कर दी है! अभी लिस्ट खाली है।\n\nनीचे 1-टैप से 1BHK / 2BHK सामान ऑटो-भरें, सामान लिस्ट खोलें, या सीधे बोलकर/लिखकर बताइए (जैसे "2BHK सामान लिस्ट बनाओ" या "10 स्विच, 2 वायर कॉइल") — मैं तुरंत लिस्ट में जोड़ दूँगी!`
+                : `📋 Your Material List is ready! Tap below to open it, auto-fill 1BHK/2BHK, or tell me the items you want me to add!`)
+          );
+          const spokenTxt = ensureFeminineHindiSpeech(
+            selItems.length > 0
+              ? (useHi
+                ? `जी! आपकी सामान लिस्ट तैयार है, अभी इसमें ${selItems.length} आइटम सेव हैं। नया सामान जोड़ना हो तो बोलकर या लिखकर बताइए, मैं तुरंत जोड़ दूँगी।`
+                : `Your material list has ${selItems.length} saved items ready. Tell me any new items to add.`)
+              : (useHi
+                ? `जी! मैंने सामान लिस्ट तैयार कर दी है। आप नीचे बटन से लिस्ट खोल सकते हैं, या जो सामान चाहिए वह बोलकर या लिखकर बताइए, मैं तुरंत लिस्ट में जोड़ दूँगी।`
+                : `I have prepared your material list. Tap below to open it or tell me which items to add.`)
+          );
+          fsAiMessages.push({
+            id: "fm_" + Date.now(),
+            role: "assistant",
+            kind: "quick_action",
+            badge: useHi ? "⚡ वर्क मोड · सामान लिस्ट" : "⚡ Work Mode · Material List",
+            source: result.source || "offline-engine",
+            reply: replyTxt,
+            spokenText: spokenTxt,
+            buttons: [
+              { kind: "material", label: useHi ? "📋 सामान लिस्ट खोलें" : "📋 Open Material List" },
+              { kind: "cmd", label: "🏠 1BHK", cmd: "1BHK सामान लिस्ट बनाओ" },
+              { kind: "cmd", label: "🏠 2BHK", cmd: "2BHK सामान लिस्ट बनाओ" },
+              { kind: "photo_new", label: useHi ? "📷 फोटो से जोड़ें" : "📷 Scan Photo" }
+            ]
+          });
+          spokenText = spokenTxt;
+        } else {
+          const planMsg = {
+            id: "fp_" + Date.now(),
+            role: "assistant",
+            kind: "plan",
+            source: result.source || "offline-engine",
+            planTitle: result.planTitle || (useHi ? "लाइव AI एक्शन प्लान" : "Live AI Action Plan"),
+            reply: ensureFeminineHindiSpeech(result.reply || ""),
+            spokenText: ensureFeminineHindiSpeech(result.spokenText || result.reply || result.planTitle || ""),
+            status: "pending",
+            steps: result.actions.map((a, idx) => ({ ...a, id: a.id || ("s_" + idx), enabled: true, status: "pending", resultNote: "" }))
+          };
+          fsAiMessages.push(planMsg);
+          spokenText = planMsg.spokenText;
+        }
       } else {
-        const qaReply = ensureFeminineHindiSpeech(result.reply || (hi ? "जी, मैं आपकी मदद के लिए तैयार हूँ।" : "I am ready to assist you."));
+        const fallbackAsk = useHi
+          ? "जी, मैं आपकी बात पूरी तरह समझ नहीं पाई। बताइए मैं अभी क्या काम करूँ — सामान लिस्ट बना दूँ, लड़कों की हाज़िरी लगा दूँ, पॉइंट-रेट कोटेशन बनाऊँ या मुनाफे का हिसाब निकाल दूँ?"
+          : "I couldn't quite catch that work request. Tell me what you need — shall I build your material list, record helper haziri, update a quotation, or calculate profit?";
+        const qaReply = ensureFeminineHindiSpeech(result.reply || fallbackAsk);
+        const qaSpoken = ensureFeminineHindiSpeech(result.spokenText || qaReply);
         const qaMsg = {
           id: "fq_" + Date.now(),
           role: "assistant",
           kind: "qa",
+          badge: result.badge || (result.source === "online-ai"
+            ? (hi ? "⚡ वर्क मोड · ऑनलाइन AI" : "⚡ Work Mode · Online AI")
+            : (hi ? "⚡ वर्क मोड · ऑफलाइन स्मार्ट AI" : "⚡ Work Mode · Offline Smart AI")),
           source: result.source || "offline-engine",
           reply: qaReply,
-          spokenText: qaReply
+          spokenText: qaSpoken
         };
         fsAiMessages.push(qaMsg);
         spokenText = qaMsg.spokenText;
@@ -31743,6 +33065,437 @@ const KEYS = {
       window.addEventListener("online", () => { if (fsAiOpen) renderFsAiUI(); });
       window.addEventListener("offline", () => { if (fsAiOpen) renderFsAiUI(); });
     })();
+
+    // =========================================================================
+    // COMPLETELY ISOLATED ONLINE GEMINI SECTION (OWN STATE, STORAGE, VOICE, API)
+    // Zero mixing with Work / Normal / Romantic Live Chat (fsAi*)
+    // =========================================================================
+    const GEMAI_HISTORY_KEY = "tpg_gemini_online_history_v1";
+    const GEMAI_PREFS_KEY = "tpg_gemini_online_prefs_v1";
+
+    let gemAiOpen = false;
+    let gemAiLoading = false;
+    let gemAiTtsOn = true;
+    let gemAiListening = false;
+    let gemAiSpeechToken = 0;
+    let gemAiRecognition = null;
+    let gemAiMessages = [];
+
+    (function initGemAiStorage() {
+      try {
+        const rawHist = localStorage.getItem(GEMAI_HISTORY_KEY);
+        if (rawHist) {
+          const parsed = JSON.parse(rawHist);
+          if (Array.isArray(parsed)) gemAiMessages = parsed.slice(-30);
+        }
+      } catch (e) { gemAiMessages = []; }
+      try {
+        const rawPrefs = localStorage.getItem(GEMAI_PREFS_KEY);
+        if (rawPrefs) {
+          const p = JSON.parse(rawPrefs);
+          if (typeof p.ttsOn === "boolean") gemAiTtsOn = p.ttsOn;
+        }
+      } catch (e) {}
+    })();
+
+    function gemAiSaveHistory() {
+      try {
+        localStorage.setItem(GEMAI_HISTORY_KEY, JSON.stringify(gemAiMessages.slice(-30)));
+      } catch (e) {}
+    }
+
+    function gemAiSavePrefs() {
+      try {
+        localStorage.setItem(GEMAI_PREFS_KEY, JSON.stringify({ ttsOn: gemAiTtsOn }));
+      } catch (e) {}
+    }
+
+    function gemAiEscHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function gemAiEnsureFeminine(text) {
+      let s = String(text || "").trim();
+      if (!s) return "";
+      const rules = [
+        [/करूँगा/g, "करूँगी"], [/करूंगा/g, "करूंगी"],
+        [/बोलूँगा/g, "बोलूँगी"], [/बोलूंगा/g, "बोलूंगी"],
+        [/बताऊँगा/g, "बताऊँगी"], [/बताऊंगा/g, "बताऊंगी"],
+        [/सुनूँगा/g, "सुनूँगी"], [/सुनूंगा/g, "सुनूंगी"],
+        [/बना दूँगा/g, "बना दूँगी"], [/बना दूंगा/g, "बना दूंगी"],
+        [/जोड़ दूँगा/g, "जोड़ दूँगी"], [/दूँगा/g, "दूँगी"], [/दूंगा/g, "दूंगी"],
+        [/सकता हूँ/g, "सकती हूँ"], [/करता हूँ/g, "करती हूँ"],
+        [/रहा हूँ/g, "रही हूँ"], [/समझा रहा हूँ/g, "समझा रही हूँ"],
+        [/\bkarunga\b/gi, "karungi"], [/\bbolunga\b/gi, "bolungi"],
+        [/\bbataunga\b/gi, "bataungi"], [/\bsununga\b/gi, "sunungi"],
+        [/\bbana\s+dunga\b/gi, "bana dungi"], [/\bdunga\b/gi, "dungi"],
+        [/\bsakta\s+h(?:oon|u)\b/gi, "sakti hoon"], [/\bkarta\s+h(?:oon|u)\b/gi, "karti hoon"],
+        [/\braha\s+h(?:oon|u)\b/gi, "rahi hoon"]
+      ];
+      for (const [rx, rep] of rules) s = s.replace(rx, rep);
+      return s;
+    }
+
+    function gemAiIsOnlineCapable() {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
+      const proto = (window.location && window.location.protocol) || "";
+      const host = (window.location && window.location.hostname) || "";
+      if (proto === "file:" || proto === "content:") return false;
+      if (host === "appassets.androidplatform.net") return false;
+      return true;
+    }
+
+    function gemAiCleanForSpeech(rawText) {
+      return gemAiEnsureFeminine(String(rawText || ""))
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
+        .replace(/[*_`#•·|━]/g, " ")
+        .replace(/₹\s*([\d,]+)/g, "$1 रुपये")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 650);
+    }
+
+    function gemAiPickFemaleVoice(voices) {
+      if (!voices || !voices.length) return null;
+      const femaleRx = /swara|neerja|aditi|heera|kalpana|lekha|priya|kavya|ananya|raveena|shruti|veena|female|woman|girl|hi-in-x-hia|hi-in-x-hic|google\s*हिन्दी|google\s*hindi/i;
+      const maleRx = /\bmale\b|madhur|prabhat|hemant|rishi|david|mark|daniel|alex|hi-in-x-hid|hi-in-x-hie/i;
+      const hiPool = voices.filter(v => /^hi/i.test(v.lang) || /hindi|हिन्दी/i.test(v.name));
+      const inPool = hiPool.length ? hiPool : voices.filter(v => /^en-IN/i.test(v.lang));
+      return (
+        inPool.find(v => femaleRx.test(v.name) && !maleRx.test(v.name)) ||
+        inPool.find(v => !maleRx.test(v.name)) ||
+        hiPool[0] ||
+        inPool[0] ||
+        null
+      );
+    }
+
+    function gemAiStopSpeech() {
+      gemAiSpeechToken++;
+      try {
+        if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel();
+      } catch (e) {}
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.stopSpeak === "function") {
+          window.AndroidBridge.stopSpeak();
+        }
+      } catch (e) {}
+    }
+
+    function gemAiSpeakText(rawText) {
+      const clean = gemAiCleanForSpeech(rawText);
+      if (!clean) return;
+      gemAiStopSpeech();
+      const myToken = gemAiSpeechToken;
+      const hasWebSpeech = typeof window.speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
+      const voices = hasWebSpeech && window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function" && (!hasWebSpeech || voices.length === 0)) {
+        try {
+          window.AndroidBridge.speak(clean, "hi-IN");
+          return;
+        } catch (e) {}
+      }
+
+      if (hasWebSpeech) {
+        try {
+          const utt = new SpeechSynthesisUtterance(clean);
+          utt.lang = "hi-IN";
+          utt.rate = 0.96;
+          utt.pitch = 1.1;
+          const pref = gemAiPickFemaleVoice(voices);
+          if (pref) utt.voice = pref;
+          utt.onerror = function() {
+            if (myToken !== gemAiSpeechToken) return;
+            if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function") {
+              try { window.AndroidBridge.speak(clean, "hi-IN"); } catch (e) {}
+            }
+          };
+          window.speechSynthesis.speak(utt);
+          try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
+          return;
+        } catch (e) {}
+      }
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function") {
+        try { window.AndroidBridge.speak(clean, "hi-IN"); } catch (e) {}
+      }
+    }
+
+    function gemAiSpeakMessage(msgId) {
+      const found = gemAiMessages.find(m => m.id === msgId);
+      if (found && found.text) gemAiSpeakText(found.text);
+    }
+
+    function gemAiToggleTts() {
+      gemAiTtsOn = !gemAiTtsOn;
+      if (!gemAiTtsOn) gemAiStopSpeech();
+      gemAiSavePrefs();
+      renderGeminiOnlineUI();
+    }
+
+    function gemAiClearHistory() {
+      gemAiStopSpeech();
+      gemAiMessages = [];
+      gemAiSaveHistory();
+      renderGeminiOnlineUI();
+    }
+
+    function gemAiUpdateNetStatus() {
+      const isOnline = typeof navigator === "undefined" ? true : navigator.onLine !== false;
+      const dot = document.getElementById("gemai-net-dot");
+      const line = document.getElementById("gemai-status-line");
+      const banner = document.getElementById("gemai-offline-banner");
+      if (dot) dot.classList.toggle("is-offline", !isOnline);
+      if (line) {
+        line.textContent = isOnline
+          ? "Online · App Guide, सुझाव और सवाल-जवाब"
+          : "Offline · इंटरनेट ऑन करके Gemini चलाएँ";
+      }
+      if (banner) banner.classList.toggle("is-show", !isOnline);
+    }
+
+    function renderGeminiOnlineUI() {
+      gemAiUpdateNetStatus();
+      const ttsBtn = document.getElementById("gemai-tts-btn");
+      if (ttsBtn) {
+        ttsBtn.classList.toggle("is-on", gemAiTtsOn);
+        ttsBtn.textContent = gemAiTtsOn ? "🔊 Voice" : "🔇 Mute";
+      }
+      const micBtn = document.getElementById("gemai-mic-btn");
+      if (micBtn) micBtn.classList.toggle("is-listening", gemAiListening);
+
+      const sendBtn = document.getElementById("gemai-send-btn");
+      if (sendBtn) {
+        sendBtn.disabled = gemAiLoading;
+        sendBtn.textContent = gemAiLoading ? "..." : "भेजें";
+      }
+
+      const feed = document.getElementById("gemai-feed");
+      if (!feed) return;
+
+      let html = "";
+      if (!gemAiMessages.length) {
+        html += `
+          <div class="gemai-welcome">
+            <div style="font-size:13.5px;font-weight:900;color:#312e81;margin-bottom:5px;">✨ नमस्ते जी! मैं आपकी Gemini Online सहायक हूँ</div>
+            <div style="font-size:12px;font-weight:600;color:#334155;line-height:1.5;">
+              यह सेक्शन पूरी तरह अलग है। यहाँ आप मुझसे <b>ऐप के फीचर्स की जानकारी</b>, <b>काम व बिज़नेस के सुझाव</b>, और <b>आम सवाल-जवाब</b> पर सीधी-साफ़ बातचीत कर सकते हैं — मैं हर बात आसान भाषा में बताऊँगी और सुनाऊँगी।
+            </div>
+          </div>
+        `;
+      }
+
+      for (const msg of gemAiMessages) {
+        if (msg.role === "user") {
+          html += `<div class="gemai-msg-user">${gemAiEscHtml(msg.text)}</div>`;
+        } else {
+          const isOff = Boolean(msg.isOfflineNotice);
+          html += `
+            <div class="gemai-msg-ai${isOff ? " is-offline-note" : ""}">
+              <div class="gemai-msg-head">
+                <span class="gemai-msg-badge">${isOff ? "📡 Gemini · Offline Notice" : "✨ Gemini Online AI"}</span>
+                <button type="button" class="gemai-speak-btn" onclick="gemAiSpeakMessage('${gemAiEscHtml(msg.id)}')">🔊 Speak</button>
+              </div>
+              <div class="gemai-msg-body">${gemAiEscHtml(msg.text)}</div>
+            </div>
+          `;
+        }
+      }
+
+      if (gemAiLoading) {
+        html += `
+          <div class="gemai-msg-ai">
+            <div class="gemai-msg-head"><span class="gemai-msg-badge">✨ Gemini Online AI</span></div>
+            <div class="gemai-msg-body" style="color:#4f46e5;font-weight:800;">मैं आपका जवाब तैयार कर रही हूँ...</div>
+          </div>
+        `;
+      }
+
+      feed.innerHTML = html;
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function openGeminiOnlineView() {
+      const ov = document.getElementById("gemai-overlay");
+      if (!ov) return;
+      gemAiOpen = true;
+      ov.classList.add("is-open");
+      renderGeminiOnlineUI();
+      setTimeout(() => {
+        const inp = document.getElementById("gemai-input");
+        if (inp) inp.focus();
+      }, 120);
+    }
+
+    function closeGeminiOnlineView() {
+      const ov = document.getElementById("gemai-overlay");
+      gemAiOpen = false;
+      gemAiStopSpeech();
+      if (gemAiRecognition) {
+        try { gemAiRecognition.stop(); } catch (e) {}
+        gemAiListening = false;
+      }
+      if (ov) ov.classList.remove("is-open");
+    }
+
+    function gemAiToggleMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        const msgText = "माफ़ कीजिए, इस डिवाइस पर वॉइस टाइपिंग उपलब्ध नहीं है — आप सीधे लिखकर सवाल पूछिए, मैं तुरंत बताऊँगी।";
+        gemAiMessages.push({ id: "gm_" + Date.now(), role: "assistant", text: msgText, isOfflineNotice: true });
+        gemAiSaveHistory();
+        renderGeminiOnlineUI();
+        if (gemAiTtsOn) gemAiSpeakText(msgText);
+        return;
+      }
+      if (gemAiListening && gemAiRecognition) {
+        try { gemAiRecognition.stop(); } catch (e) {}
+        gemAiListening = false;
+        renderGeminiOnlineUI();
+        return;
+      }
+      gemAiStopSpeech();
+      try {
+        const rec = new SR();
+        gemAiRecognition = rec;
+        rec.lang = "hi-IN";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        gemAiListening = true;
+        renderGeminiOnlineUI();
+        rec.onresult = (ev) => {
+          const transcript = ev?.results?.[0]?.[0]?.transcript || "";
+          gemAiListening = false;
+          renderGeminiOnlineUI();
+          if (transcript.trim()) submitGeminiOnlineMessage(transcript.trim());
+        };
+        rec.onerror = () => {
+          gemAiListening = false;
+          renderGeminiOnlineUI();
+        };
+        rec.onend = () => {
+          gemAiListening = false;
+          renderGeminiOnlineUI();
+        };
+        rec.start();
+      } catch (e) {
+        gemAiListening = false;
+        renderGeminiOnlineUI();
+      }
+    }
+
+    async function submitGeminiOnlineMessage(overrideText) {
+      if (gemAiLoading) return;
+      const inp = document.getElementById("gemai-input");
+      const text = typeof overrideText === "string"
+        ? overrideText.trim()
+        : String(inp ? inp.value : "").trim();
+      if (!text) return;
+      if (inp && typeof overrideText !== "string") inp.value = "";
+
+      gemAiStopSpeech();
+      gemAiMessages.push({ id: "gu_" + Date.now(), role: "user", text });
+      gemAiSaveHistory();
+
+      // Clean offline check — never crash, clearly guide user while keeping Live Chat offline modes untouched
+      if (!gemAiIsOnlineCapable()) {
+        const offlineMsg = gemAiEnsureFeminine(
+          "अभी इंटरनेट बंद (Offline) है या ऑनलाइन सर्वर जुड़ा नहीं है। कृपया इंटरनेट ऑन करके Gemini ऑनलाइन AI का इस्तेमाल करें — मैं तुरंत आपके सवालों का जवाब दूँगी! तब तक आप बिना इंटरनेट के Live Chat के Work, Normal और Romantic मोड्स आराम से चला सकते हैं।"
+        );
+        gemAiMessages.push({
+          id: "go_" + Date.now(),
+          role: "assistant",
+          text: offlineMsg,
+          isOfflineNotice: true
+        });
+        gemAiSaveHistory();
+        renderGeminiOnlineUI();
+        if (gemAiTtsOn) gemAiSpeakText(offlineMsg);
+        return;
+      }
+
+      gemAiLoading = true;
+      renderGeminiOnlineUI();
+
+      try {
+        const recentHistory = gemAiMessages
+          .filter(m => !m.isOfflineNotice)
+          .slice(-9, -1)
+          .map(m => ({ role: m.role, text: m.text }));
+
+        const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 16000) : null;
+        const resp = await fetch("/api/gemini-chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            lang: (typeof currentLang === "string" && currentLang === "en") ? "en" : "hi",
+            history: recentHistory
+          }),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data || !data.reply) {
+          const errReply = gemAiEnsureFeminine(
+            (data && data.error)
+              ? data.error
+              : "अभी Gemini ऑनलाइन सर्वर से जवाब नहीं मिल पाया। कृपया इंटरनेट जाँचकर दोबारा कोशिश करें — तब तक Live Chat के Offline मोड्स चालू हैं।"
+          );
+          gemAiMessages.push({
+            id: "ge_" + Date.now(),
+            role: "assistant",
+            text: errReply,
+            isOfflineNotice: true
+          });
+          gemAiLoading = false;
+          gemAiSaveHistory();
+          renderGeminiOnlineUI();
+          if (gemAiTtsOn) gemAiSpeakText(errReply);
+          return;
+        }
+
+        const cleanReply = gemAiEnsureFeminine(data.reply);
+        gemAiMessages.push({
+          id: "ga_" + Date.now(),
+          role: "assistant",
+          text: cleanReply,
+          isOfflineNotice: false
+        });
+        gemAiLoading = false;
+        gemAiSaveHistory();
+        renderGeminiOnlineUI();
+        if (gemAiTtsOn && cleanReply) gemAiSpeakText(cleanReply);
+      } catch (e) {
+        const netReply = gemAiEnsureFeminine(
+          "अभी इंटरनेट कनेक्शन उपलब्ध नहीं है। कृपया इंटरनेट ऑन करके Gemini का इस्तेमाल करें — जुड़ते ही मैं आपके सवालों का तुरंत जवाब दूँगी! तब तक Live Chat के Work, Normal और Romantic मोड्स ऑफलाइन काम करते रहेंगे।"
+        );
+        gemAiMessages.push({
+          id: "gn_" + Date.now(),
+          role: "assistant",
+          text: netReply,
+          isOfflineNotice: true
+        });
+        gemAiLoading = false;
+        gemAiSaveHistory();
+        renderGeminiOnlineUI();
+        if (gemAiTtsOn) gemAiSpeakText(netReply);
+      }
+    }
+
+    window.addEventListener("online", () => { if (gemAiOpen) gemAiUpdateNetStatus(); });
+    window.addEventListener("offline", () => { if (gemAiOpen) gemAiUpdateNetStatus(); });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && gemAiOpen) closeGeminiOnlineView();
+    });
 </script>
 </body>
 </html>

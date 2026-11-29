@@ -14,6 +14,9 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.speech.RecognizerIntent;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -53,6 +56,8 @@ import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Locale;
+import java.util.Set;
 import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
@@ -60,6 +65,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String APP_URL = "https://appassets.androidplatform.net/assets/index.html";
 
     private WebView webView;
+    private TextToSpeech textToSpeech;
+    private boolean ttsReady = false;
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
@@ -245,6 +252,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
+        initNativeTts();
 
         webView.setWebViewClient(new WebViewClient() {
             @Nullable
@@ -563,6 +571,23 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
         }
+
+        @JavascriptInterface
+        public void speak(String text, String langTag) {
+            runOnUiThread(() -> speakWithNativeTts(text, langTag));
+        }
+
+        @JavascriptInterface
+        public void stopSpeak() {
+            runOnUiThread(() -> {
+                if (textToSpeech != null) {
+                    try {
+                        textToSpeech.stop();
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
         @JavascriptInterface
         public String renderPdfBase64ToPng(String base64Pdf) {
             File tempFile = null;
@@ -611,6 +636,99 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void initNativeTts() {
+        try {
+            textToSpeech = new TextToSpeech(this, status -> {
+                if (status == TextToSpeech.SUCCESS && textToSpeech != null) {
+                    ttsReady = true;
+                    configureTtsVoice("hi-IN");
+                    textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        @Override
+                        public void onStart(String utteranceId) {
+                        }
+
+                        @Override
+                        public void onDone(String utteranceId) {
+                            runOnUiThread(() -> {
+                                if (webView != null) {
+                                    webView.evaluateJavascript("window.onAndroidTtsDone && window.onAndroidTtsDone();", null);
+                                }
+                            });
+                        }
+
+                        @Override
+                        public void onError(String utteranceId) {
+                            runOnUiThread(() -> {
+                                if (webView != null) {
+                                    webView.evaluateJavascript("window.onAndroidTtsDone && window.onAndroidTtsDone();", null);
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+        } catch (Exception ignored) {
+            ttsReady = false;
+        }
+    }
+
+    private void configureTtsVoice(String langTag) {
+        if (textToSpeech == null || !ttsReady) return;
+        try {
+            boolean wantHi = langTag == null || langTag.toLowerCase(Locale.ROOT).startsWith("hi");
+            Locale target = wantHi ? new Locale("hi", "IN") : new Locale("en", "IN");
+            textToSpeech.setLanguage(target);
+            textToSpeech.setPitch(1.10f);
+            textToSpeech.setSpeechRate(0.95f);
+            Set<Voice> voices = textToSpeech.getVoices();
+            if (voices != null) {
+                Voice best = null;
+                for (Voice v : voices) {
+                    if (v == null || v.getLocale() == null) continue;
+                    String vLang = v.getLocale().getLanguage();
+                    if (!vLang.equalsIgnoreCase(target.getLanguage())) continue;
+                    String name = v.getName() != null ? v.getName().toLowerCase(Locale.ROOT) : "";
+                    if (name.contains("hid") || name.contains("hie") || name.contains("male") || name.contains("madhur")) {
+                        continue;
+                    }
+                    if (name.contains("hia") || name.contains("hic") || name.contains("female") || name.contains("swara") || name.contains("neerja")) {
+                        best = v;
+                        if (!v.isNetworkConnectionRequired()) break;
+                    } else if (best == null && !v.isNetworkConnectionRequired()) {
+                        best = v;
+                    }
+                }
+                if (best != null) {
+                    textToSpeech.setVoice(best);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void speakWithNativeTts(String text, String langTag) {
+        if (text == null || text.trim().isEmpty()) {
+            if (webView != null) {
+                webView.evaluateJavascript("window.onAndroidTtsDone && window.onAndroidTtsDone();", null);
+            }
+            return;
+        }
+        if (textToSpeech == null || !ttsReady) {
+            if (webView != null) {
+                webView.evaluateJavascript("window.onAndroidTtsDone && window.onAndroidTtsDone();", null);
+            }
+            return;
+        }
+        configureTtsVoice(langTag);
+        try {
+            textToSpeech.speak(text.trim(), TextToSpeech.QUEUE_FLUSH, null, "tpg_tts_" + System.currentTimeMillis());
+        } catch (Exception ignored) {
+            if (webView != null) {
+                webView.evaluateJavascript("window.onAndroidTtsDone && window.onAndroidTtsDone();", null);
+            }
+        }
+    }
+
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -621,6 +739,14 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (textToSpeech != null) {
+            try {
+                textToSpeech.stop();
+                textToSpeech.shutdown();
+            } catch (Exception ignored) {
+            }
+            textToSpeech = null;
+        }
         if (webView != null) {
             webView.destroy();
         }

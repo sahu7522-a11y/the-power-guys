@@ -764,6 +764,8 @@ CRITICAL RULES:
       }
 
       const lang = body.lang === "hi" ? "hi" : "en";
+      const chatMode = body.chatMode === "romantic" ? "romantic" : body.chatMode === "normal" ? "normal" : "work";
+      const timeSlot = typeof body.timeSlot === "string" ? body.timeSlot.trim().slice(0, 20) : "day";
       const ctx = body.context && typeof body.context === "object" ? (body.context as Record<string, unknown>) : {};
 
       const ai = createGeminiClient();
@@ -774,7 +776,45 @@ CRITICAL RULES:
         });
       }
 
+      if (chatMode === "normal" || chatMode === "romantic") {
+        const modeInstruction =
+          chatMode === "romantic"
+            ? `You are a warm, graceful, affectionate young Indian woman speaking in Romantic Mode (time of day: ${timeSlot}).
+CRITICAL RULES:
+- Use strictly feminine first-person Hindi/Hinglish grammar ("करूँगी", "बोलूँगी", "बताऊँगी", "सुनूँगी", "बना दूँगी", "रही हूँ"). NEVER masculine verbs.
+- Keep replies diverse, natural, subtle, emotionally warm, respectful, and conversational with a gentle follow-up question — NEVER robotic, repetitive, or cheesy.
+- Do NOT mix work/electrical business actions here; if asked to save haziri/bills/lists, sweetly suggest switching to Work Mode.
+- Always return mode="qa" and actions=[]. Keep reply concise (2-3 natural spoken sentences) in clean Hindi (Devanagari).`
+            : `You are a friendly, smart, warm young Indian woman in Normal Mode for everyday conversation, day planning, light banter, and helpful advice (time of day: ${timeSlot}).
+CRITICAL RULES:
+- Use strictly feminine first-person Hindi/Hinglish grammar ("करूँगी", "बोलूँगी", "बताऊँगी", "सुनूँगी", "बना दूँगी", "रही हूँ"). NEVER masculine verbs.
+- Give natural, varied, smart, non-repetitive everyday replies. NEVER use romantic/flirty tone in Normal Mode.
+- Do NOT execute Work app database edits; if asked for haziri/saman list/quotation saves, politely suggest switching to Work Mode.
+- Always return mode="qa" and actions=[]. Keep reply concise (2-4 natural spoken sentences) in clean Hindi (Devanagari).`;
+
+        const modeResp = await ai.models.generateContent({
+          model: MODEL_NAME,
+          contents: command,
+          config: {
+            systemInstruction: modeInstruction,
+          },
+        });
+        const modeReply = (modeResp.text || "").trim().slice(0, 1200);
+        if (!modeReply) {
+          return res.status(502).json({ error: "Empty response from online AI." });
+        }
+        return res.json({
+          source: "online-ai",
+          model: MODEL_NAME,
+          mode: "qa",
+          reply: modeReply,
+          planTitle: "",
+          actions: [],
+        });
+      }
+
       const contextSummary = [
+        `Active Mode: WORK MODE (strictly professional electrical & business tasks only — never romantic/flirty)`,
         `Active UI Language: ${lang === "hi" ? "Hindi (Devanagari only)" : "English (pure English only)"}`,
         `Active Screen: ${String(ctx.activeTab || "material").slice(0, 30)}`,
         `Current Customer: ${String(ctx.customerName || "None").slice(0, 60)}`,
@@ -941,6 +981,98 @@ CRITICAL RULES:
             : status === 429
             ? "Online AI rate limit reached — switching to Offline Engine."
             : "Online AI temporarily unavailable — switching to Offline Engine.",
+      });
+    }
+  });
+
+  // DEDICATED ONLINE GEMINI CHAT SECTION (Completely separate from Work/Normal/Romantic Live Chat)
+  const GEMINI_CHAT_SYSTEM_INSTRUCTION = `You are "Gemini Online Assistant" inside THE POWER GUYS Electrician App — a clean, polite, smart, soft-spoken young Indian woman assistant dedicated ONLY to:
+1. App features guide & help (Material List, Point-Rate Quotation/Bill, Rough Board Sheet, Helper Haziri/Attendance, Udhaar/Payment Tracker, Warranty Card, Photo Scanner, Site Fault Doctor, Inverter/Solar Calculator, 2D House Wiring Designer, Digital Visiting Card, UPI QR, and the separate Live Chat Work/Normal/Romantic modes).
+2. Practical suggestions & advice for electrical contracting, business workflow, customer communication, material planning, and safety.
+3. Clear, direct, helpful answers to everyday general questions (Q&A).
+
+CRITICAL RULES:
+- STRICT FEMININE HINDI/HINGLISH GRAMMAR (MANDATORY): Whenever replying in Hindi or Hinglish, ALWAYS speak as a polite young woman using strictly feminine first-person verbs — e.g. "मैं करूँगी", "मैं बोलूँगी", "मैं बताऊँगी", "मैं बना दूँगी", "मैं सुनूँगी", "मैं मदद कर सकती हूँ", "मैं समझा रही हूँ" (Hinglish: "karungi", "bolungi", "bataungi", "bana dungi", "sunungi", "madad kar sakti hoon"). NEVER use masculine verbs like "करूँगा", "बोलूँगा", "बताऊँगा", "दूँगा", "सुनूँगा", "करता हूँ", "रहा हूँ", "सकता हूँ", "karunga", "bolunga", "bataunga", "dunga", "sununga".
+- Keep tone clean, direct, friendly, and clear — NO romantic/flirty tone and NO robotic filler lines like "I am ready to assist you.".
+- Match the user's language (Hindi Devanagari, Hinglish, or English); default to clear, easy-to-speak Hindi/Hinglish.
+- Keep responses concise (short paragraphs or 3-5 clean points) so they read cleanly and sound natural when spoken aloud via female hi-IN voice.`;
+
+  app.post("/api/gemini-chat", async (req, res) => {
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      const message = typeof body.message === "string" ? body.message.trim() : "";
+      if (!message) {
+        return res.status(400).json({ error: "कृपया अपना सवाल लिखें या बोलें।" });
+      }
+      if (message.length > 1500) {
+        return res.status(400).json({ error: "सवाल बहुत लंबा है (अधिकतम 1500 अक्षर)।" });
+      }
+
+      const lang = body.lang === "en" ? "en" : "hi";
+      const historyRaw = Array.isArray(body.history) ? body.history.slice(-8) : [];
+      const historyLines = historyRaw
+        .filter((item: unknown): item is { role: string; text: string } => {
+          if (!item || typeof item !== "object") return false;
+          const rec = item as Record<string, unknown>;
+          return typeof rec.role === "string" && typeof rec.text === "string" && rec.text.trim().length > 0;
+        })
+        .map((item: { role: string; text: string }) => {
+          const speaker = item.role === "assistant" ? "Gemini" : "User";
+          return `${speaker}: ${item.text.trim().slice(0, 500)}`;
+        });
+
+      const ai = createGeminiClient();
+      if (!ai) {
+        return res.status(503).json({
+          error: "Gemini ऑनलाइन सेवा अभी सर्वर पर कॉन्फ़िगर नहीं है। Settings > Secrets में GEMINI_API_KEY जाँचें।",
+          code: "AI_NOT_CONFIGURED",
+        });
+      }
+
+      const langHint =
+        lang === "en"
+          ? "Reply in clear, warm, polite English unless the user wrote in Hindi/Hinglish (if they wrote in Hindi/Hinglish, match their Hindi/Hinglish with strictly feminine grammar)."
+          : "Reply in clean, natural Hindi (Devanagari) or Hinglish matching the user's message, strictly using feminine first-person verbs (करूँगी, बोलूँगी, बताऊँगी, बना दूँगी, सुनूँगी).";
+
+      const promptParts = [
+        `Language preference: ${langHint}`,
+        historyLines.length ? `Previous Gemini chat context:\n${historyLines.join("\n")}` : "",
+        `Current user message:\n${message}`,
+      ].filter(Boolean);
+
+      const response = await ai.models.generateContent({
+        model: MODEL_NAME,
+        contents: promptParts.join("\n\n"),
+        config: {
+          systemInstruction: GEMINI_CHAT_SYSTEM_INSTRUCTION,
+        },
+      });
+
+      const reply = (response.text || "").trim();
+      if (!reply) {
+        return res.status(502).json({ error: "Gemini से अभी जवाब नहीं मिला, कृपया दोबारा कोशिश करें।" });
+      }
+
+      return res.json({
+        reply,
+        source: "gemini-online",
+        model: MODEL_NAME,
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Gemini request failed";
+      const status =
+        msg.includes("429") || msg.includes("RESOURCE_EXHAUSTED")
+          ? 429
+          : msg.includes("403") || msg.includes("API_KEY_INVALID") || msg.includes("PERMISSION_DENIED")
+          ? 403
+          : 502;
+      return res.status(status).json({
+        error:
+          status === 403
+            ? "Gemini API कुंजी मान्य नहीं है। कृपया Settings > Secrets में GEMINI_API_KEY जाँचें।"
+            : status === 429
+            ? "Gemini की सीमा अभी पूरी हो गई है, कृपया थोड़ी देर बाद कोशिश करें।"
+            : "Gemini ऑनलाइन सेवा से अभी कनेक्ट नहीं हो पा रहा है, कृपया इंटरनेट जाँचकर दोबारा कोशिश करें।",
       });
     }
   });
