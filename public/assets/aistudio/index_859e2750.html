@@ -3533,6 +3533,90 @@
     }
     .gemai-send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
+    /* =========================================================================
+       FULL BATTERY SAVER ENGINE (ECO DEFAULT ON + ULTRA OLED TRUE-BLACK MODE)
+       ========================================================================= */
+    body.tpg-battery-eco *,
+    body.tpg-battery-eco *::before,
+    body.tpg-battery-eco *::after {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    body.tpg-battery-eco .mai-fab-dot,
+    body.tpg-battery-eco .fsai-fab-dot,
+    body.tpg-battery-eco .animate-pulse,
+    body.tpg-battery-eco .fsai-ctrl-btn.is-live {
+      animation: none !important;
+    }
+    body.tpg-battery-eco .tpg-header-card,
+    body.tpg-battery-eco .mai-fab,
+    body.tpg-battery-eco .fsai-fab {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28) !important;
+    }
+
+    /* ULTRA AMOLED BATTERY SAVER: True #000000 black surfaces turn off OLED pixels & stop all transitions */
+    body.tpg-battery-ultra,
+    body.tpg-battery-ultra #app-shell,
+    body.tpg-battery-ultra main,
+    body.tpg-battery-ultra .fsai-overlay,
+    body.tpg-battery-ultra .gemai-overlay {
+      background: #000000 !important;
+      background-image: none !important;
+      color: #e5e7eb !important;
+    }
+    body.tpg-battery-ultra *,
+    body.tpg-battery-ultra *::before,
+    body.tpg-battery-ultra *::after {
+      animation: none !important;
+      transition: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+    }
+    body.tpg-battery-ultra #app-shell > header {
+      background: #000000 !important;
+      background-image: none !important;
+    }
+    body.tpg-battery-ultra .tpg-header-card,
+    body.tpg-battery-ultra .fsai-topbar,
+    body.tpg-battery-ultra .gemai-topbar {
+      background: #0a0a0a !important;
+      background-image: none !important;
+      border-color: #262626 !important;
+    }
+    body.tpg-battery-ultra .bg-white,
+    body.tpg-battery-ultra .bg-slate-50,
+    body.tpg-battery-ultra .bg-slate-100,
+    body.tpg-battery-ultra .fsai-composer,
+    body.tpg-battery-ultra .gemai-composer,
+    body.tpg-battery-ultra .fsai-toolbar,
+    body.tpg-battery-ultra .gemai-chips,
+    body.tpg-battery-ultra .gemai-msg-ai,
+    body.tpg-battery-ultra .fsai-msg-ai {
+      background: #0d0d0d !important;
+      background-color: #0d0d0d !important;
+      color: #e5e7eb !important;
+      border-color: #262626 !important;
+    }
+    body.tpg-battery-ultra input,
+    body.tpg-battery-ultra select,
+    body.tpg-battery-ultra textarea {
+      background: #141414 !important;
+      color: #f8fafc !important;
+      border-color: #333333 !important;
+    }
+    body.tpg-battery-ultra .text-slate-900,
+    body.tpg-battery-ultra .text-slate-800,
+    body.tpg-battery-ultra .text-slate-700,
+    body.tpg-battery-ultra .text-gray-900,
+    body.tpg-battery-ultra .text-gray-800 {
+      color: #f1f5f9 !important;
+    }
+    body.tpg-battery-ultra .text-slate-600,
+    body.tpg-battery-ultra .text-slate-500 {
+      color: #cbd5e1 !important;
+    }
+
     @media print {
       .mai-fab, .mai-backdrop, .fsai-fab, .fsai-overlay, .gemai-overlay { display: none !important; }
     }
@@ -3615,6 +3699,18 @@
             >
               <span>✨</span>
               <span>Gemini</span>
+            </button>
+
+            <button
+              type="button"
+              id="hdr-battery-btn"
+              onclick="cycleBatterySaverMode()"
+              title="Battery Saver Mode (Eco / Ultra OLED / Normal)"
+              style="background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.75);color:#a7f3d0;"
+              class="hover:brightness-110 active:scale-95 transition text-[10.5px] sm:text-xs font-black px-2 py-1.5 sm:py-2 rounded-full inline-flex items-center gap-1 whitespace-nowrap"
+            >
+              <span>🔋</span>
+              <span id="hdr-battery-lbl">Eco</span>
             </button>
 
             <button
@@ -20091,14 +20187,40 @@ const KEYS = {
       canvas.addEventListener("touchend", onUp);
     }
 
+    function stopRoom3DLoop() {
+      if (room3dRafId) {
+        try { cancelAnimationFrame(room3dRafId); } catch (e) {}
+        room3dRafId = null;
+      }
+    }
+
     function startRoom3DLoop() {
       if (room3dRafId) return;
-      function tick() {
+      let lastFrameTs = 0;
+      function tick(ts) {
+        if (document.hidden) {
+          room3dRafId = null;
+          return;
+        }
         const panel = document.getElementById("v3panel-room3d");
         const tabV3 = document.getElementById("tab-v3");
         const visible = panel && !panel.classList.contains("hidden") && tabV3 && !tabV3.classList.contains("hidden");
-        if (visible) {
-          if (room3dState.powerOn) room3dState.fanAngle = (room3dState.fanAngle + 0.14) % (Math.PI * 2);
+        if (!visible) {
+          room3dRafId = null;
+          return;
+        }
+        const ultra = typeof isBatteryUltraActive === "function" && isBatteryUltraActive();
+        const eco = typeof isBatteryEcoActive === "function" && isBatteryEcoActive();
+        if (ultra) {
+          drawRoom3DCanvas();
+          room3dRafId = null;
+          return;
+        }
+        const minGap = eco ? 66 : 20;
+        const now = ts || Date.now();
+        if (now - lastFrameTs >= minGap) {
+          lastFrameTs = now;
+          if (room3dState.powerOn) room3dState.fanAngle = (room3dState.fanAngle + (eco ? 0.24 : 0.14)) % (Math.PI * 2);
           drawRoom3DCanvas();
         }
         room3dRafId = typeof requestAnimationFrame === "function" ? requestAnimationFrame(tick) : null;
@@ -26031,15 +26153,38 @@ const KEYS = {
       drawHouseDesigner3D();
     }
 
+    function stopHd3DLoop() {
+      if (hd3dAnimFrame) {
+        try { cancelAnimationFrame(hd3dAnimFrame); } catch (e) {}
+        hd3dAnimFrame = null;
+      }
+    }
+
     function startHd3DLoop() {
-      if (hd3dAnimFrame) cancelAnimationFrame(hd3dAnimFrame);
-      const tick = () => {
-        if (hdActiveSubTab !== "view3d") return;
-        hd3dFanAngle += 0.14;
-        drawHouseDesigner3D();
+      stopHd3DLoop();
+      let lastFrameTs = 0;
+      const tick = (ts) => {
+        if (document.hidden || hdActiveSubTab !== "view3d") {
+          hd3dAnimFrame = null;
+          return;
+        }
+        const ultra = typeof isBatteryUltraActive === "function" && isBatteryUltraActive();
+        const eco = typeof isBatteryEcoActive === "function" && isBatteryEcoActive();
+        if (ultra) {
+          drawHouseDesigner3D();
+          hd3dAnimFrame = null;
+          return;
+        }
+        const minGap = eco ? 66 : 20;
+        const now = ts || Date.now();
+        if (now - lastFrameTs >= minGap) {
+          lastFrameTs = now;
+          hd3dFanAngle += eco ? 0.24 : 0.14;
+          drawHouseDesigner3D();
+        }
         hd3dAnimFrame = requestAnimationFrame(tick);
       };
-      tick();
+      tick(Date.now());
     }
 
     function drawHouseDesigner3D() {
@@ -33496,6 +33641,125 @@ const KEYS = {
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && gemAiOpen) closeGeminiOnlineView();
     });
+
+    // =========================================================================
+    // FULL BATTERY SAVER ENGINE & AUTO-SLEEP MANAGER (ZERO IDLE / BG DRAIN)
+    // Modes: "eco" (default ON - kills GPU blur & infinite animations, throttles 3D)
+    //        "ultra" (true #000000 AMOLED black + 0fps idle 3D + zero transitions)
+    //        "off" (standard animations)
+    // =========================================================================
+    const BATTERY_SAVER_KEY = "tpg_battery_saver_mode_v1";
+    let tpgBatteryMode = "eco";
+
+    function isBatteryEcoActive() {
+      return tpgBatteryMode === "eco" || tpgBatteryMode === "ultra";
+    }
+
+    function isBatteryUltraActive() {
+      return tpgBatteryMode === "ultra";
+    }
+
+    function applyBatterySaverMode(mode, silent) {
+      const normalized = mode === "ultra" ? "ultra" : mode === "off" ? "off" : "eco";
+      tpgBatteryMode = normalized;
+      try { localStorage.setItem(BATTERY_SAVER_KEY, normalized); } catch (e) {}
+
+      if (document.body) {
+        document.body.classList.toggle("tpg-battery-eco", normalized === "eco" || normalized === "ultra");
+        document.body.classList.toggle("tpg-battery-ultra", normalized === "ultra");
+      }
+
+      const btn = document.getElementById("hdr-battery-btn");
+      const lbl = document.getElementById("hdr-battery-lbl");
+      if (btn && lbl) {
+        if (normalized === "ultra") {
+          lbl.textContent = "Ultra";
+          btn.style.background = "rgba(15,23,42,0.92)";
+          btn.style.borderColor = "#34d399";
+          btn.style.color = "#6ee7b7";
+        } else if (normalized === "eco") {
+          lbl.textContent = "Eco";
+          btn.style.background = "rgba(16,185,129,0.22)";
+          btn.style.borderColor = "rgba(52,211,153,0.75)";
+          btn.style.color = "#a7f3d0";
+        } else {
+          lbl.textContent = "Normal";
+          btn.style.background = "rgba(255,255,255,0.12)";
+          btn.style.borderColor = "rgba(255,255,255,0.3)";
+          btn.style.color = "#e2e8f0";
+        }
+      }
+
+      if (normalized === "ultra") {
+        if (typeof stopRoom3DLoop === "function") stopRoom3DLoop();
+        if (typeof stopHd3DLoop === "function") stopHd3DLoop();
+      }
+
+      if (!silent && typeof showToast === "function") {
+        const msg = normalized === "ultra"
+          ? "🔋 Ultra OLED Battery Saver ON (True Black · Minimum Battery)"
+          : normalized === "eco"
+          ? "🔋 Eco Battery Saver ON (Zero Idle GPU Drain)"
+          : "⚡ Standard Visual Mode";
+        showToast(msg, "success");
+      }
+    }
+
+    function cycleBatterySaverMode() {
+      const next = tpgBatteryMode === "eco" ? "ultra" : tpgBatteryMode === "ultra" ? "off" : "eco";
+      applyBatterySaverMode(next, false);
+    }
+
+    function enterAppLowPowerSleep() {
+      try { if (typeof stopRoom3DLoop === "function") stopRoom3DLoop(); } catch (e) {}
+      try { if (typeof stopHd3DLoop === "function") stopHd3DLoop(); } catch (e) {}
+      try { if (typeof stopStockScannerCamera === "function") stopStockScannerCamera(); } catch (e) {}
+      try { if (typeof stopFsAiLiveAndAudio === "function") stopFsAiLiveAndAudio(); } catch (e) {}
+      try { if (typeof gemAiStopSpeech === "function") gemAiStopSpeech(); } catch (e) {}
+      try {
+        if (gemAiRecognition && gemAiListening) {
+          gemAiRecognition.stop();
+          gemAiListening = false;
+        }
+      } catch (e) {}
+    }
+
+    window.onAppBackground = function() {
+      enterAppLowPowerSleep();
+    };
+
+    window.onAppForeground = function() {
+      // Keep idle power near 0%; only resume 3D preview if user is actively viewing it in non-ultra mode
+      if (!isBatteryUltraActive()) {
+        try {
+          const p3d = document.getElementById("v3panel-room3d");
+          const tv3 = document.getElementById("tab-v3");
+          if (p3d && !p3d.classList.contains("hidden") && tv3 && !tv3.classList.contains("hidden")) {
+            if (typeof startRoom3DLoop === "function") startRoom3DLoop();
+          }
+        } catch (e) {}
+        try {
+          if (typeof hdActiveSubTab !== "undefined" && hdActiveSubTab === "view3d") {
+            if (typeof startHd3DLoop === "function") startHd3DLoop();
+          }
+        } catch (e) {}
+      }
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) enterAppLowPowerSleep();
+      else window.onAppForeground();
+    });
+    window.addEventListener("pagehide", enterAppLowPowerSleep);
+
+    (function initBatterySaverEngine() {
+      let saved = "eco";
+      try {
+        const s = localStorage.getItem(BATTERY_SAVER_KEY);
+        if (s === "eco" || s === "ultra" || s === "off") saved = s;
+      } catch (e) {}
+      applyBatterySaverMode(saved, true);
+    })();
 </script>
 </body>
 </html>

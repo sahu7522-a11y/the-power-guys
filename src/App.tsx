@@ -19,7 +19,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 
-const APP_PREVIEW_VERSION = 'v7.0';
+const APP_PREVIEW_VERSION = 'v7.1';
 
 interface ProjectFile {
   path: string;
@@ -258,6 +258,7 @@ export default function App() {
     if (activeView !== 'preview') return;
     let active = true;
     const checkBuildStamp = async () => {
+      if (document.hidden) return;
       try {
         const res = await fetch(`/api/app-build-stamp?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
@@ -275,8 +276,8 @@ export default function App() {
       }
     };
     checkBuildStamp();
-    const timer = window.setInterval(checkBuildStamp, 6000);
-    const onFocus = () => checkBuildStamp();
+    const timer = window.setInterval(checkBuildStamp, 30000);
+    const onFocus = () => { if (!document.hidden) checkBuildStamp(); };
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onFocus);
     return () => {

@@ -3,14 +3,65 @@ plugins {
 }
 
 def envRunNumber = System.getenv('GITHUB_RUN_NUMBER')
-def resolvedVersionCode = (project.findProperty('appVersionCode') ?: (envRunNumber ? (100 + envRunNumber.toInteger()) : 100)).toInteger()
-def resolvedVersionName = (project.findProperty('appVersionName') ?: (envRunNumber ? "1.7.${envRunNumber}" : "1.7.0")).toString()
+def fallbackEpochCode = ((System.currentTimeMillis() / 60000L) - 28400000L).toInteger()
+def resolvedVersionCode = (project.findProperty('appVersionCode') ?: Math.max(100000, fallbackEpochCode)).toInteger()
+def resolvedVersionName = (project.findProperty('appVersionName') ?: (envRunNumber ? "1.8.${envRunNumber}" : "1.8.0")).toString()
+
+// Fixed PKCS12 signing key (SHA-256: 29:F6:3E:88:D1:98:DE:AD:09:A4:20:65:3A:3C:46:12:1E:70:87:1F:FE:CA:E0:95:06:62:33:D7:44:B6:68:01)
+// Embedded directly inside app/build.gradle so CI NEVER generates a random key even if .b64 files are skipped.
+def fixedKeystoreBase64 = '''
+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
+'''
 
 def b64KeystoreFile = file('debug-keystore.b64')
-def resolvedKeystoreFile = file('debug.keystore')
-if (!resolvedKeystoreFile.exists() && b64KeystoreFile.exists()) {
-    resolvedKeystoreFile.bytes = java.util.Base64.decoder.decode(b64KeystoreFile.text.replaceAll('\\s+', ''))
-}
+def activeB64 = (b64KeystoreFile.exists() ? b64KeystoreFile.text : fixedKeystoreBase64).replaceAll('\\s+', '')
+def fixedKeystoreFile = new File(project.buildDir, 'tpg-fixed-update.keystore')
+fixedKeystoreFile.parentFile.mkdirs()
+fixedKeystoreFile.bytes = java.util.Base64.decoder.decode(activeB64)
 
 android {
     namespace 'com.thepowerguys.app'
@@ -25,24 +76,25 @@ android {
     }
 
     signingConfigs {
-        debug {
-            if (resolvedKeystoreFile.exists()) {
-                storeFile resolvedKeystoreFile
-                storeType 'PKCS12'
-                storePassword 'android'
-                keyAlias 'androiddebugkey'
-                keyPassword 'android'
-            }
+        tpgUpdate {
+            storeFile fixedKeystoreFile
+            storeType 'PKCS12'
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = false
         }
     }
 
     buildTypes {
         debug {
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.tpgUpdate
         }
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.tpgUpdate
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

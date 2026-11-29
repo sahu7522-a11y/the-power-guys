@@ -31,30 +31,18 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Prepare consistent version & signing key
+      - name: Compute strictly increasing versionCode
         run: |
           RUN_NUM="${GITHUB_RUN_NUMBER:-1}"
-          APP_VERSION_CODE=$((100 + RUN_NUM))
-          APP_VERSION_NAME="1.7.${RUN_NUM}"
+          NOW_SEC=$(date +%s)
+          APP_VERSION_CODE=$(( (NOW_SEC - 1704067200) / 60 ))
+          if [ "$APP_VERSION_CODE" -lt 100000 ]; then
+            APP_VERSION_CODE=$((100000 + RUN_NUM))
+          fi
+          APP_VERSION_NAME="1.8.${RUN_NUM}"
           echo "APP_VERSION_CODE=${APP_VERSION_CODE}" >> "$GITHUB_ENV"
           echo "APP_VERSION_NAME=${APP_VERSION_NAME}" >> "$GITHUB_ENV"
           echo "Building versionCode=${APP_VERSION_CODE}, versionName=${APP_VERSION_NAME}"
-          if [ -f app/debug-keystore.b64 ]; then
-            tr -d '\r\n ' < app/debug-keystore.b64 | base64 -d > app/debug.keystore
-          else
-            echo "app/debug-keystore.b64 missing, creating fallback debug keystore"
-            keytool -genkeypair -v \
-              -keystore app/debug.keystore \
-              -storetype PKCS12 \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Android Debug,O=ThePowerGuys,C=IN"
-          fi
-          keytool -list -keystore app/debug.keystore -storetype PKCS12 -storepass android
 
       - name: Build Update-Compatible APK
         run: |
@@ -62,6 +50,17 @@ jobs:
             -PappVersionCode=${{ env.APP_VERSION_CODE }} \
             -PappVersionName=${{ env.APP_VERSION_NAME }} \
             --no-daemon --stacktrace
+
+      - name: Verify Fixed Signing Fingerprint
+        run: |
+          EXPECTED_SHA256="29:F6:3E:88:D1:98:DE:AD:09:A4:20:65:3A:3C:46:12:1E:70:87:1F:FE:CA:E0:95:06:62:33:D7:44:B6:68:01"
+          CERT_OUT=$(keytool -printcert -jarfile app/build/outputs/apk/debug/app-debug.apk)
+          echo "$CERT_OUT"
+          if ! echo "$CERT_OUT" | grep -q "$EXPECTED_SHA256"; then
+            echo "ERROR: APK signing SHA-256 mismatch! Expected $EXPECTED_SHA256"
+            exit 1
+          fi
+          echo "Verified consistent APK signing key ($EXPECTED_SHA256)"
           cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk"
 
       - name: Upload Update-Compatible APK Artifact

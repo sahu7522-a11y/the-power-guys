@@ -252,7 +252,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
-        initNativeTts();
+        // Battery Saver: TTS is lazily initialized on first speak() call instead of waking TTS service at app launch.
 
         webView.setWebViewClient(new WebViewClient() {
             @Nullable
@@ -417,7 +417,11 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void handleOnBackPressed() {
                 webView.evaluateJavascript(
-                        "(function(){var m=document.getElementById('modal-backdrop');if(m && !m.classList.contains('hidden')){closeModal();return 'closed';}return 'none';})()",
+                        "(function(){"
+                                + "var g=document.getElementById('gemai-overlay');if(g && g.classList.contains('is-open')){closeGeminiOnlineView();return 'closed';}"
+                                + "var f=document.getElementById('fsai-overlay');if(f && f.classList.contains('is-open')){closeFullScreenAiChat();return 'closed';}"
+                                + "var m=document.getElementById('modal-backdrop');if(m && !m.classList.contains('hidden')){closeModal();return 'closed';}"
+                                + "return 'none';})()",
                         val -> {
                             if ("\"closed\"".equals(val)) {
                                 return;
@@ -636,12 +640,16 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private String pendingTtsText = null;
+    private String pendingTtsLang = "hi-IN";
+
     private void initNativeTts() {
+        if (textToSpeech != null) return;
         try {
             textToSpeech = new TextToSpeech(this, status -> {
                 if (status == TextToSpeech.SUCCESS && textToSpeech != null) {
                     ttsReady = true;
-                    configureTtsVoice("hi-IN");
+                    configureTtsVoice(pendingTtsLang);
                     textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                         @Override
                         public void onStart(String utteranceId) {
@@ -665,6 +673,12 @@ public class MainActivity extends AppCompatActivity {
                             });
                         }
                     });
+                    if (pendingTtsText != null && !pendingTtsText.trim().isEmpty()) {
+                        String toSpeak = pendingTtsText;
+                        String lang = pendingTtsLang;
+                        pendingTtsText = null;
+                        speakWithNativeTts(toSpeak, lang);
+                    }
                 }
             });
         } catch (Exception ignored) {
@@ -713,10 +727,15 @@ public class MainActivity extends AppCompatActivity {
             }
             return;
         }
-        if (textToSpeech == null || !ttsReady) {
-            if (webView != null) {
-                webView.evaluateJavascript("window.onAndroidTtsDone && window.onAndroidTtsDone();", null);
-            }
+        if (textToSpeech == null) {
+            pendingTtsText = text.trim();
+            pendingTtsLang = (langTag == null || langTag.trim().isEmpty()) ? "hi-IN" : langTag.trim();
+            initNativeTts();
+            return;
+        }
+        if (!ttsReady) {
+            pendingTtsText = text.trim();
+            pendingTtsLang = (langTag == null || langTag.trim().isEmpty()) ? "hi-IN" : langTag.trim();
             return;
         }
         configureTtsVoice(langTag);
@@ -725,6 +744,54 @@ public class MainActivity extends AppCompatActivity {
         } catch (Exception ignored) {
             if (webView != null) {
                 webView.evaluateJavascript("window.onAndroidTtsDone && window.onAndroidTtsDone();", null);
+            }
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.resumeTimers();
+            webView.onResume();
+            webView.evaluateJavascript("window.onAppForeground && window.onAppForeground();", null);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (textToSpeech != null) {
+            try {
+                textToSpeech.stop();
+            } catch (Exception ignored) {
+            }
+        }
+        if (webView != null) {
+            webView.evaluateJavascript("window.onAppBackground && window.onAppBackground();", null);
+            webView.onPause();
+            webView.pauseTimers();
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        if (textToSpeech != null) {
+            try {
+                textToSpeech.stop();
+            } catch (Exception ignored) {
+            }
+        }
+        super.onStop();
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (webView != null && level >= TRIM_MEMORY_UI_HIDDEN) {
+            try {
+                webView.clearCache(false);
+            } catch (Exception ignored) {
             }
         }
     }
