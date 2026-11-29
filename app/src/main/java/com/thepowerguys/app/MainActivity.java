@@ -657,6 +657,9 @@ public class MainActivity extends AppCompatActivity {
 
                         @Override
                         public void onDone(String utteranceId) {
+                            if (utteranceId != null && !utteranceId.startsWith("tpg_tts_end_")) {
+                                return;
+                            }
                             runOnUiThread(() -> {
                                 if (webView != null) {
                                     webView.evaluateJavascript("window.onAndroidTtsDone && window.onAndroidTtsDone();", null);
@@ -692,23 +695,40 @@ public class MainActivity extends AppCompatActivity {
             boolean wantHi = langTag == null || langTag.toLowerCase(Locale.ROOT).startsWith("hi");
             Locale target = wantHi ? new Locale("hi", "IN") : new Locale("en", "IN");
             textToSpeech.setLanguage(target);
-            textToSpeech.setPitch(1.10f);
-            textToSpeech.setSpeechRate(0.95f);
+            // Soft, warm, gentle natural female tuning (never robotic or sharp)
+            textToSpeech.setPitch(1.08f);
+            textToSpeech.setSpeechRate(0.93f);
             Set<Voice> voices = textToSpeech.getVoices();
             if (voices != null) {
                 Voice best = null;
+                int bestScore = Integer.MIN_VALUE;
                 for (Voice v : voices) {
                     if (v == null || v.getLocale() == null) continue;
                     String vLang = v.getLocale().getLanguage();
                     if (!vLang.equalsIgnoreCase(target.getLanguage())) continue;
                     String name = v.getName() != null ? v.getName().toLowerCase(Locale.ROOT) : "";
-                    if (name.contains("hid") || name.contains("hie") || name.contains("male") || name.contains("madhur")) {
+                    if (name.contains("hid") || name.contains("hie") || name.contains("hif")
+                            || name.contains("male") || name.contains("madhur")
+                            || name.contains("prabhat") || name.contains("espeak")) {
                         continue;
                     }
-                    if (name.contains("hia") || name.contains("hic") || name.contains("female") || name.contains("swara") || name.contains("neerja")) {
-                        best = v;
-                        if (!v.isNetworkConnectionRequired()) break;
-                    } else if (best == null && !v.isNetworkConnectionRequired()) {
+                    int score = 0;
+                    if ("IN".equalsIgnoreCase(v.getLocale().getCountry())) score += 25;
+                    if (name.contains("hia") || name.contains("hic") || name.contains("swara")
+                            || name.contains("neerja") || name.contains("lekha") || name.contains("aditi")
+                            || name.contains("female")) {
+                        score += 60;
+                    }
+                    if (name.contains("network") || name.contains("wavenet") || name.contains("neural") || name.contains("natural")) {
+                        score += 20;
+                    }
+                    if (!v.isNetworkConnectionRequired()) score += 15;
+                    int q = v.getQuality();
+                    if (q >= Voice.QUALITY_VERY_HIGH) score += 35;
+                    else if (q >= Voice.QUALITY_HIGH) score += 25;
+                    else if (q >= Voice.QUALITY_NORMAL) score += 10;
+                    if (score > bestScore) {
+                        bestScore = score;
                         best = v;
                     }
                 }
@@ -740,7 +760,38 @@ public class MainActivity extends AppCompatActivity {
         }
         configureTtsVoice(langTag);
         try {
-            textToSpeech.speak(text.trim(), TextToSpeech.QUEUE_FLUSH, null, "tpg_tts_" + System.currentTimeMillis());
+            String cleaned = text.trim();
+            String[] rawParts = cleaned.split("(?<=[।.!?\\n])\\s+|(?<=,)\\s+");
+            ArrayList<String> chunks = new ArrayList<>();
+            StringBuilder buf = new StringBuilder();
+            for (String p : rawParts) {
+                String s = p.trim();
+                if (s.isEmpty()) continue;
+                if (buf.length() > 0 && buf.length() + s.length() > 110) {
+                    chunks.add(buf.toString().trim());
+                    buf.setLength(0);
+                }
+                if (buf.length() > 0) buf.append(" ");
+                buf.append(s);
+                if (s.endsWith("।") || s.endsWith(".") || s.endsWith("!") || s.endsWith("?") || buf.length() >= 75) {
+                    chunks.add(buf.toString().trim());
+                    buf.setLength(0);
+                }
+            }
+            if (buf.length() > 0) chunks.add(buf.toString().trim());
+            if (chunks.isEmpty()) chunks.add(cleaned);
+
+            long baseId = System.currentTimeMillis();
+            for (int i = 0; i < chunks.size(); i++) {
+                String chunk = chunks.get(i);
+                int queueMode = (i == 0) ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
+                String uttId = (i == chunks.size() - 1) ? ("tpg_tts_end_" + baseId) : ("tpg_tts_" + baseId + "_" + i);
+                textToSpeech.speak(chunk, queueMode, null, uttId);
+                if (i < chunks.size() - 1) {
+                    long pauseMs = (chunk.endsWith("।") || chunk.endsWith(".") || chunk.endsWith("!") || chunk.endsWith("?")) ? 220L : 110L;
+                    textToSpeech.playSilentUtterance(pauseMs, TextToSpeech.QUEUE_ADD, "tpg_pause_" + baseId + "_" + i);
+                }
+            }
         } catch (Exception ignored) {
             if (webView != null) {
                 webView.evaluateJavascript("window.onAndroidTtsDone && window.onAndroidTtsDone();", null);
