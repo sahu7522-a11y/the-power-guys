@@ -31,13 +31,29 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Prepare consistent version & verify signing key
+      - name: Prepare consistent version & signing key
         run: |
-          APP_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
-          APP_VERSION_NAME="1.7.${GITHUB_RUN_NUMBER}"
-          echo "APP_VERSION_CODE=${APP_VERSION_CODE}" >> $GITHUB_ENV
-          echo "APP_VERSION_NAME=${APP_VERSION_NAME}" >> $GITHUB_ENV
+          RUN_NUM="${GITHUB_RUN_NUMBER:-1}"
+          APP_VERSION_CODE=$((100 + RUN_NUM))
+          APP_VERSION_NAME="1.7.${RUN_NUM}"
+          echo "APP_VERSION_CODE=${APP_VERSION_CODE}" >> "$GITHUB_ENV"
+          echo "APP_VERSION_NAME=${APP_VERSION_NAME}" >> "$GITHUB_ENV"
           echo "Building versionCode=${APP_VERSION_CODE}, versionName=${APP_VERSION_NAME}"
+          if [ -f app/debug-keystore.b64 ]; then
+            tr -d '\r\n ' < app/debug-keystore.b64 | base64 -d > app/debug.keystore
+          else
+            echo "app/debug-keystore.b64 missing, creating fallback debug keystore"
+            keytool -genkeypair -v \
+              -keystore app/debug.keystore \
+              -storetype PKCS12 \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=ThePowerGuys,C=IN"
+          fi
           keytool -list -keystore app/debug.keystore -storetype PKCS12 -storepass android
 
       - name: Build Update-Compatible APK

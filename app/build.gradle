@@ -6,6 +6,12 @@ def envRunNumber = System.getenv('GITHUB_RUN_NUMBER')
 def resolvedVersionCode = (project.findProperty('appVersionCode') ?: (envRunNumber ? (100 + envRunNumber.toInteger()) : 100)).toInteger()
 def resolvedVersionName = (project.findProperty('appVersionName') ?: (envRunNumber ? "1.7.${envRunNumber}" : "1.7.0")).toString()
 
+def b64KeystoreFile = file('debug-keystore.b64')
+def resolvedKeystoreFile = file('debug.keystore')
+if (!resolvedKeystoreFile.exists() && b64KeystoreFile.exists()) {
+    resolvedKeystoreFile.bytes = java.util.Base64.decoder.decode(b64KeystoreFile.text.replaceAll('\\s+', ''))
+}
+
 android {
     namespace 'com.thepowerguys.app'
     compileSdk 34
@@ -20,11 +26,13 @@ android {
 
     signingConfigs {
         debug {
-            storeFile file('debug.keystore')
-            storeType 'PKCS12'
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
+            if (resolvedKeystoreFile.exists()) {
+                storeFile resolvedKeystoreFile
+                storeType 'PKCS12'
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
         }
     }
 
