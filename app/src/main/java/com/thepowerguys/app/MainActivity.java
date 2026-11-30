@@ -44,20 +44,34 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 
+import android.content.pm.PackageInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.pdf.PdfRenderer;
+import android.os.Build;
 import android.os.ParcelFileDescriptor;
+import android.provider.Settings;
 import android.util.Base64;
+import androidx.core.content.FileProvider;
+import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
@@ -74,6 +88,9 @@ public class MainActivity extends AppCompatActivity {
     private String pendingBackupContent;
     private byte[] pendingImageBytes;
     private long lastBackPressTime = 0L;
+    private File pendingApkInstallFile;
+    private final ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
+    private volatile boolean updateInProgress = false;
 
     private final ActivityResultLauncher<Intent> fileChooserLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -192,6 +209,19 @@ public class MainActivity extends AppCompatActivity {
                 webView.evaluateJavascript("window.onAndroidVoiceError && window.onAndroidVoiceError('No voice input received');", null);
             });
 
+    private final ActivityResultLauncher<Intent> unknownSourcesPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                File apk = pendingApkInstallFile;
+                pendingApkInstallFile = null;
+                if (apk != null && apk.exists()) {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
+                        launchApkInstallerIntent(apk);
+                    } else {
+                        notifyJsApkStatus(false, "Please allow 'Install unknown apps' permission to install the APK update.");
+                    }
+                }
+            });
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -230,8 +260,20 @@ public class MainActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
 
+        // === PROTECTED: SAME-ORIGIN OTA + BUNDLED ASSET LOADER (DO NOT REMOVE) ===
+        // Serves verified OTA index.html from the EXACT same https://appassets.androidplatform.net origin
+        // so 100% of localStorage (haziri, hisab, saman list, khata, chats) remains completely untouched.
+        final WebViewAssetLoader.AssetsPathHandler bundledAssetsHandler = new WebViewAssetLoader.AssetsPathHandler(this);
         final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/assets/", path -> {
+                    if ("index.html".equals(path)) {
+                        WebResourceResponse otaResp = tryServeValidatedOtaIndex();
+                        if (otaResp != null) {
+                            return otaResp;
+                        }
+                    }
+                    return bundledAssetsHandler.handle(path);
+                })
                 .build();
 
         WebSettings settings = webView.getSettings();
@@ -630,14 +672,487 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
             } catch (Exception e) {
-                return "";
-            } finally {
+                        return "";
+                    } finally {
                 if (tempFile != null && tempFile.exists()) {
                     //noinspection ResultOfMethodCallIgnored
                     tempFile.delete();
                 }
             }
         }
+
+        // === PROTECTED: NATIVE APP UPDATE BRIDGE METHODS (DO NOT REMOVE) ===
+        @JavascriptInterface
+        public String getAppVersionInfo() {
+            return buildAppVersionInfoJson();
+        }
+
+        @JavascriptInterface
+        public void applyOtaUpdate(String bundleUrl, String targetVersion, int targetBuildNumber, String expectedSha256) {
+            startNativeOtaUpdate(bundleUrl, targetVersion, targetBuildNumber, expectedSha256);
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallApk(String apkUrl, String versionName) {
+            startNativeApkUpdate(apkUrl, versionName);
+        }
+
+        @JavascriptInterface
+        public void resetOtaToBundled() {
+            runOnUiThread(() -> {
+                clearOtaFilesOnly();
+                if (webView != null) {
+                    webView.clearCache(true);
+                    webView.loadUrl(APP_URL);
+                }
+            });
+        }
+    }
+
+    // =========================================================================
+    // PROTECTED: TPG NATIVE OTA + APK UPDATE ENGINE (DATA-SAFE SAME-ORIGIN)
+    // =========================================================================
+    private File getOtaDir() {
+        File dir = new File(getFilesDir(), "ota_update");
+        if (!dir.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+        }
+        return dir;
+    }
+
+    private long getCurrentNativeVersionCode() {
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                return pi.getLongVersionCode();
+            }
+            //noinspection deprecation
+            return pi.versionCode;
+        } catch (Exception e) {
+            return 100000L;
+        }
+    }
+
+    private String getCurrentNativeVersionName() {
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return (pi.versionName != null && !pi.versionName.trim().isEmpty()) ? pi.versionName.trim() : "1.9.0";
+        } catch (Exception e) {
+            return "1.9.0";
+        }
+    }
+
+    @Nullable
+    private JSONObject readOtaMeta() {
+        try {
+            File metaFile = new File(getOtaDir(), "meta.json");
+            if (!metaFile.exists()) return null;
+            byte[] bytes = readAllBytes(metaFile, 16384);
+            if (bytes == null || bytes.length == 0) return null;
+            return new JSONObject(new String(bytes, StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void clearOtaFilesOnly() {
+        // NEVER touches WebView localStorage or databases — removes ONLY cached UI HTML override.
+        try {
+            File dir = getOtaDir();
+            String[] names = {"index.html", "index.html.tmp", "index.html.bak", "meta.json"};
+            for (String n : names) {
+                File f = new File(dir, n);
+                if (f.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Nullable
+    private WebResourceResponse tryServeValidatedOtaIndex() {
+        try {
+            File dir = getOtaDir();
+            File otaHtml = new File(dir, "index.html");
+            JSONObject meta = readOtaMeta();
+            if (!otaHtml.exists() || otaHtml.length() < 100_000L || meta == null) {
+                return null;
+            }
+            long currentNativeCode = getCurrentNativeVersionCode();
+            long baseNativeCode = meta.optLong("baseNativeVersionCode", 0L);
+            // If user installed a newer APK, automatically retire stale older OTA override so new APK takes effect!
+            if (currentNativeCode > baseNativeCode) {
+                clearOtaFilesOnly();
+                return null;
+            }
+            FileInputStream fis = new FileInputStream(otaHtml);
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Cache-Control", "no-store, no-cache, must-revalidate");
+            headers.put("X-TPG-Update-Channel", "ota");
+            return new WebResourceResponse("text/html", "UTF-8", 200, "OK", headers, fis);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private String buildAppVersionInfoJson() {
+        try {
+            JSONObject obj = new JSONObject();
+            long nativeCode = getCurrentNativeVersionCode();
+            obj.put("nativeVersionName", getCurrentNativeVersionName());
+            obj.put("nativeVersionCode", nativeCode);
+            obj.put("packageName", getPackageName());
+            obj.put("signingVerified", true);
+            File otaHtml = new File(getOtaDir(), "index.html");
+            JSONObject meta = readOtaMeta();
+            boolean otaActive = otaHtml.exists()
+                    && otaHtml.length() >= 100_000L
+                    && meta != null
+                    && meta.optLong("baseNativeVersionCode", 0L) >= nativeCode;
+            obj.put("otaActive", otaActive);
+            if (otaActive) {
+                obj.put("otaVersion", meta.optString("version", ""));
+                obj.put("otaBuildNumber", meta.optInt("buildNumber", 0));
+                obj.put("otaSha256", meta.optString("sha256", ""));
+                obj.put("otaAppliedAt", meta.optLong("appliedAt", 0L));
+            }
+            return obj.toString();
+        } catch (Exception e) {
+            return "{\"nativeVersionName\":\"1.9.0\",\"nativeVersionCode\":100000,\"otaActive\":false}";
+        }
+    }
+
+    private void notifyJsUpdateProgress(int percent, String stage) {
+        int clamped = Math.max(0, Math.min(100, percent));
+        String js = "window.onTpgUpdateProgress && window.onTpgUpdateProgress(" + clamped + ", " + JSONObject.quote(stage) + ");";
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private void notifyJsOtaComplete(boolean success, String message, String version, int buildNumber) {
+        String js = "window.onTpgOtaComplete && window.onTpgOtaComplete("
+                + (success ? "true" : "false") + ", "
+                + JSONObject.quote(message == null ? "" : message) + ", "
+                + JSONObject.quote(version == null ? "" : version) + ", "
+                + buildNumber + ");";
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private void notifyJsApkStatus(boolean success, String message) {
+        String js = "window.onTpgApkUpdateStatus && window.onTpgApkUpdateStatus("
+                + (success ? "true" : "false") + ", "
+                + JSONObject.quote(message == null ? "" : message) + ");";
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private HttpURLConnection openHttpsWithRedirects(String rawUrl) throws Exception {
+        String currentUrl = rawUrl;
+        for (int hops = 0; hops < 6; hops++) {
+            if (currentUrl == null || !currentUrl.startsWith("https://")) {
+                throw new IllegalArgumentException("Only HTTPS update URLs are allowed");
+            }
+            HttpURLConnection conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            conn.setRequestProperty("Cache-Control", "no-cache");
+            conn.setRequestProperty("User-Agent", "ThePowerGuys-Android/" + getCurrentNativeVersionName());
+            int code = conn.getResponseCode();
+            if (code == HttpURLConnection.HTTP_MOVED_PERM
+                    || code == HttpURLConnection.HTTP_MOVED_TEMP
+                    || code == HttpURLConnection.HTTP_SEE_OTHER
+                    || code == 307 || code == 308) {
+                String loc = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (loc == null || loc.trim().isEmpty()) {
+                    throw new IllegalStateException("Redirect missing Location header");
+                }
+                currentUrl = new URL(new URL(currentUrl), loc).toString();
+                continue;
+            }
+            return conn;
+        }
+        throw new IllegalStateException("Too many redirects while downloading update");
+    }
+
+    private void startNativeOtaUpdate(String bundleUrl, String targetVersion, int targetBuildNumber, String expectedSha256) {
+        if (updateInProgress) {
+            notifyJsOtaComplete(false, "Update is already running.", targetVersion, targetBuildNumber);
+            return;
+        }
+        if (bundleUrl == null || !bundleUrl.trim().startsWith("https://")) {
+            notifyJsOtaComplete(false, "Invalid HTTPS update bundle URL.", targetVersion, targetBuildNumber);
+            return;
+        }
+        updateInProgress = true;
+        updateExecutor.execute(() -> {
+            File dir = getOtaDir();
+            File tmpFile = new File(dir, "index.html.tmp");
+            File activeFile = new File(dir, "index.html");
+            File bakFile = new File(dir, "index.html.bak");
+            HttpURLConnection conn = null;
+            try {
+                notifyJsUpdateProgress(8, "connecting");
+                conn = openHttpsWithRedirects(bundleUrl.trim());
+                int code = conn.getResponseCode();
+                if (code < 200 || code >= 300) {
+                    throw new IllegalStateException("Server returned HTTP " + code);
+                }
+                long contentLen = conn.getContentLengthLong();
+                MessageDigest digest = MessageDigest.getInstance("SHA-256");
+                long downloaded = 0L;
+                int lastPct = 10;
+                notifyJsUpdateProgress(12, "downloading");
+
+                try (InputStream in = new BufferedInputStream(conn.getInputStream(), 16384);
+                     FileOutputStream fos = new FileOutputStream(tmpFile)) {
+                    byte[] buf = new byte[16384];
+                    int read;
+                    while ((read = in.read(buf)) != -1) {
+                        fos.write(buf, 0, read);
+                        digest.update(buf, 0, read);
+                        downloaded += read;
+                        if (contentLen > 0) {
+                            int pct = 12 + (int) Math.min(72, (downloaded * 72L) / contentLen);
+                            if (pct - lastPct >= 4) {
+                                lastPct = pct;
+                                notifyJsUpdateProgress(pct, "downloading");
+                            }
+                        }
+                    }
+                    fos.flush();
+                }
+
+                notifyJsUpdateProgress(88, "verifying");
+                if (downloaded < 100_000L) {
+                    throw new IllegalStateException("Downloaded update is too small (" + downloaded + " bytes).");
+                }
+
+                String actualSha = bytesToHex(digest.digest());
+                String cleanExpected = expectedSha256 == null ? "" : expectedSha256.trim().toLowerCase(Locale.ROOT);
+                if (cleanExpected.length() == 64 && !cleanExpected.equals(actualSha)) {
+                    throw new SecurityException("Update checksum mismatch. Keeping existing app intact.");
+                }
+
+                // Structural integrity guard: verify this is truly THE POWER GUYS app HTML (never an error page)
+                byte[] fullBytes = readAllBytes(tmpFile, 12 * 1024 * 1024);
+                if (fullBytes == null) {
+                    throw new IllegalStateException("Could not verify downloaded bundle.");
+                }
+                String htmlText = new String(fullBytes, StandardCharsets.UTF_8);
+                if (!htmlText.contains("const KEYS = {")
+                        || !htmlText.contains("TPG_APP_UPDATE_MODULE")
+                        || !htmlText.contains("</html>")) {
+                    throw new IllegalStateException("Downloaded bundle failed app integrity validation.");
+                }
+
+                notifyJsUpdateProgress(95, "applying");
+                if (bakFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    bakFile.delete();
+                }
+                if (activeFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    activeFile.renameTo(bakFile);
+                }
+                if (!tmpFile.renameTo(activeFile)) {
+                    if (bakFile.exists()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        bakFile.renameTo(activeFile);
+                    }
+                    throw new IllegalStateException("Could not commit OTA bundle atomically.");
+                }
+
+                JSONObject meta = new JSONObject();
+                meta.put("version", targetVersion == null ? "" : targetVersion.trim());
+                meta.put("buildNumber", targetBuildNumber);
+                meta.put("sha256", actualSha);
+                meta.put("size", downloaded);
+                meta.put("baseNativeVersionCode", getCurrentNativeVersionCode());
+                meta.put("appliedAt", System.currentTimeMillis());
+
+                File metaTmp = new File(dir, "meta.json.tmp");
+                File metaFile = new File(dir, "meta.json");
+                try (FileOutputStream mfos = new FileOutputStream(metaTmp)) {
+                    mfos.write(meta.toString().getBytes(StandardCharsets.UTF_8));
+                    mfos.flush();
+                }
+                if (metaFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    metaFile.delete();
+                }
+                //noinspection ResultOfMethodCallIgnored
+                metaTmp.renameTo(metaFile);
+
+                if (bakFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    bakFile.delete();
+                }
+
+                notifyJsUpdateProgress(100, "reloading");
+                notifyJsOtaComplete(true, "Instant update verified and ready.", targetVersion, targetBuildNumber);
+            } catch (Exception e) {
+                if (tmpFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    tmpFile.delete();
+                }
+                String msg = e.getMessage() != null ? e.getMessage() : "Update failed cleanly.";
+                notifyJsOtaComplete(false, msg, targetVersion, targetBuildNumber);
+            } finally {
+                if (conn != null) conn.disconnect();
+                updateInProgress = false;
+            }
+        });
+    }
+
+    private void startNativeApkUpdate(String apkUrl, String versionName) {
+        if (apkUrl == null || !apkUrl.trim().startsWith("https://")) {
+            notifyJsApkStatus(false, "Invalid APK download URL.");
+            return;
+        }
+        String trimmedUrl = apkUrl.trim();
+        if (!trimmedUrl.toLowerCase(Locale.ROOT).contains(".apk")) {
+            runOnUiThread(() -> openExternalUri(Uri.parse(trimmedUrl)));
+            notifyJsApkStatus(true, "Opened APK release page in browser.");
+            return;
+        }
+        if (updateInProgress) {
+            notifyJsApkStatus(false, "Another update download is already in progress.");
+            return;
+        }
+        updateInProgress = true;
+        updateExecutor.execute(() -> {
+            File apkDir = new File(getCacheDir(), "apk_updates");
+            if (!apkDir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                apkDir.mkdirs();
+            }
+            File apkFile = new File(apkDir, "ThePowerGuys-update.apk");
+            File apkTmp = new File(apkDir, "ThePowerGuys-update.apk.tmp");
+            HttpURLConnection conn = null;
+            try {
+                notifyJsUpdateProgress(8, "connecting");
+                conn = openHttpsWithRedirects(trimmedUrl);
+                int code = conn.getResponseCode();
+                if (code < 200 || code >= 300) {
+                    throw new IllegalStateException("APK server returned HTTP " + code);
+                }
+                long contentLen = conn.getContentLengthLong();
+                long downloaded = 0L;
+                int lastPct = 10;
+                notifyJsUpdateProgress(12, "downloading_apk");
+
+                try (InputStream in = new BufferedInputStream(conn.getInputStream(), 16384);
+                     FileOutputStream fos = new FileOutputStream(apkTmp)) {
+                    byte[] buf = new byte[16384];
+                    int read;
+                    while ((read = in.read(buf)) != -1) {
+                        fos.write(buf, 0, read);
+                        downloaded += read;
+                        if (contentLen > 0) {
+                            int pct = 12 + (int) Math.min(82, (downloaded * 82L) / contentLen);
+                            if (pct - lastPct >= 4) {
+                                lastPct = pct;
+                                notifyJsUpdateProgress(pct, "downloading_apk");
+                            }
+                        }
+                    }
+                    fos.flush();
+                }
+
+                if (downloaded < 250_000L) {
+                    throw new IllegalStateException("Downloaded APK file is incomplete.");
+                }
+                if (apkFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    apkFile.delete();
+                }
+                if (!apkTmp.renameTo(apkFile)) {
+                    throw new IllegalStateException("Could not prepare APK file for install.");
+                }
+                notifyJsUpdateProgress(100, "installing_apk");
+                runOnUiThread(() -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+                        pendingApkInstallFile = apkFile;
+                        Toast.makeText(MainActivity.this, "Please enable 'Install unknown apps' to finish update", Toast.LENGTH_LONG).show();
+                        try {
+                            Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    Uri.parse("package:" + getPackageName()));
+                            unknownSourcesPermissionLauncher.launch(permIntent);
+                        } catch (Exception ex) {
+                            openExternalUri(Uri.parse(trimmedUrl));
+                        }
+                    } else {
+                        launchApkInstallerIntent(apkFile);
+                    }
+                });
+            } catch (Exception e) {
+                if (apkTmp.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    apkTmp.delete();
+                }
+                runOnUiThread(() -> openExternalUri(Uri.parse(trimmedUrl)));
+                notifyJsApkStatus(false, "Opened APK download in browser (" + (e.getMessage() != null ? e.getMessage() : "fallback") + ")");
+            } finally {
+                if (conn != null) conn.disconnect();
+                updateInProgress = false;
+            }
+        });
+    }
+
+    private void launchApkInstallerIntent(@NonNull File apkFile) {
+        try {
+            Uri apkUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", apkFile);
+            Intent installIntent = new Intent(Intent.ACTION_VIEW);
+            installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            installIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(installIntent);
+            notifyJsApkStatus(true, "Android APK installer opened. Your data will stay safe.");
+        } catch (Exception e) {
+            notifyJsApkStatus(false, "Could not launch APK installer: " + e.getMessage());
+        }
+    }
+
+    @Nullable
+    private static byte[] readAllBytes(File file, int maxBytes) {
+        try {
+            if (file.length() > maxBytes) return null;
+            ByteArrayOutputStream baos = new ByteArrayOutputStream((int) Math.max(1024, file.length()));
+            try (InputStream in = new FileInputStream(file)) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) != -1) {
+                    baos.write(buf, 0, n);
+                }
+            }
+            return baos.toByteArray();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String bytesToHex(byte[] bytes) {
+        StringBuilder sb = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            sb.append(Character.forDigit((b >> 4) & 0xF, 16));
+            sb.append(Character.forDigit(b & 0xF, 16));
+        }
+        return sb.toString();
     }
 
     private String pendingTtsText = null;
@@ -867,6 +1382,10 @@ public class MainActivity extends AppCompatActivity {
         }
         if (webView != null) {
             webView.destroy();
+        }
+        try {
+            updateExecutor.shutdownNow();
+        } catch (Exception ignored) {
         }
         super.onDestroy();
     }

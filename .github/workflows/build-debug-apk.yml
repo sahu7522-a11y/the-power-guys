@@ -11,6 +11,9 @@ on:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-debug-apk:
     name: Build Debug APK
@@ -39,7 +42,7 @@ jobs:
           if [ "$APP_VERSION_CODE" -lt 100000 ]; then
             APP_VERSION_CODE=$((100000 + RUN_NUM))
           fi
-          APP_VERSION_NAME="1.8.${RUN_NUM}"
+          APP_VERSION_NAME="1.9.${RUN_NUM}"
           echo "APP_VERSION_CODE=${APP_VERSION_CODE}" >> "$GITHUB_ENV"
           echo "APP_VERSION_NAME=${APP_VERSION_NAME}" >> "$GITHUB_ENV"
           echo "Building versionCode=${APP_VERSION_CODE}, versionName=${APP_VERSION_NAME}"
@@ -51,7 +54,7 @@ jobs:
             -PappVersionName=${{ env.APP_VERSION_NAME }} \
             --no-daemon --stacktrace
 
-      - name: Verify Fixed Signing Fingerprint
+      - name: Verify Fixed Signing Fingerprint & Generate GitHub Fallback Manifest
         run: |
           EXPECTED_SHA256="29:F6:3E:88:D1:98:DE:AD:09:A4:20:65:3A:3C:46:12:1E:70:87:1F:FE:CA:E0:95:06:62:33:D7:44:B6:68:01"
           CERT_OUT=$(keytool -printcert -jarfile app/build/outputs/apk/debug/app-debug.apk)
@@ -61,7 +64,30 @@ jobs:
             exit 1
           fi
           echo "Verified consistent APK signing key ($EXPECTED_SHA256)"
-          cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk"
+          APK_OUT="app/build/outputs/apk/debug/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK_OUT"
+          cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/ThePowerGuys-latest.apk"
+
+          BUNDLE_SHA=$(sha256sum app/src/main/assets/index.html | awk '{print $1}')
+          BUNDLE_SIZE=$(wc -c < app/src/main/assets/index.html | tr -d ' ')
+          BUILD_NUM=$((19000 + ${GITHUB_RUN_NUMBER:-1}))
+          RELEASE_BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/latest-update"
+          cat > release-update-manifest.json <<EOF
+          {
+            "appVersion": "${{ env.APP_VERSION_NAME }}",
+            "buildNumber": ${BUILD_NUM},
+            "minNativeVersionCode": 100000,
+            "apkVersionName": "${{ env.APP_VERSION_NAME }}",
+            "apkVersionCode": ${{ env.APP_VERSION_CODE }},
+            "apkUrl": "${RELEASE_BASE}/ThePowerGuys-latest.apk",
+            "bundleUrl": "${RELEASE_BASE}/index.html",
+            "bundleSha256": "${BUNDLE_SHA}",
+            "bundleSize": ${BUNDLE_SIZE},
+            "releaseNotesHi": "इन-ऐप इंस्टेंट अपडेट (OTA) + APK अपडेट सपोर्ट और 100% सुरक्षित डेटा।",
+            "releaseNotesEn": "In-app instant OTA update + signed APK update support with 100% preserved localStorage data.",
+            "updatedAt": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          }
+          EOF
 
       - name: Upload Update-Compatible APK Artifact
         uses: actions/upload-artifact@v4
@@ -70,3 +96,28 @@ jobs:
           path: app/build/outputs/apk/debug/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release for Automatic Fallback Updates
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest-update >/dev/null 2>&1; then
+            gh release upload latest-update \
+              "app/build/outputs/apk/debug/ThePowerGuys-latest.apk" \
+              "app/build/outputs/apk/debug/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk" \
+              "release-update-manifest.json#update-manifest.json" \
+              "app/src/main/assets/index.html#index.html" \
+              --clobber
+            gh release edit latest-update \
+              --title "The Power Guys v${{ env.APP_VERSION_NAME }}" \
+              --notes "Auto-published signed APK (versionCode ${{ env.APP_VERSION_CODE }}) and verified OTA bundle for in-app updates."
+          else
+            gh release create latest-update \
+              "app/build/outputs/apk/debug/ThePowerGuys-latest.apk" \
+              "app/build/outputs/apk/debug/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk" \
+              "release-update-manifest.json#update-manifest.json" \
+              "app/src/main/assets/index.html#index.html" \
+              --title "The Power Guys v${{ env.APP_VERSION_NAME }}" \
+              --notes "Auto-published signed APK (versionCode ${{ env.APP_VERSION_CODE }}) and verified OTA bundle for in-app updates."
+          fi

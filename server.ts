@@ -1,4 +1,5 @@
 import "dotenv/config";
+import crypto from "crypto";
 import express from "express";
 import fs from "fs";
 import path from "path";
@@ -802,6 +803,14 @@ CRITICAL RULES:
       }
 
       const lang = body.lang === "hi" ? "hi" : "en";
+      const replyLangRaw = typeof body.replyLang === "string" ? body.replyLang.toLowerCase() : "";
+      const replyLang = ["hi", "hinglish", "en"].includes(replyLangRaw) ? replyLangRaw : (lang === "hi" ? "hi" : "en");
+      const langStyleRule =
+        replyLang === "en"
+          ? "Reply strictly in natural, warm, polite English (no Hindi words)."
+          : replyLang === "hinglish"
+          ? "Reply strictly in natural, conversational Roman Hinglish (Latin script Hindi like 'Main abhi bana dungi, aap bataiye kya plan hai?') using feminine first-person verbs (karungi, bolungi, bataungi, sunungi, bana dungi)."
+          : "Reply strictly in clean, natural Hindi (Devanagari script) using feminine first-person verbs (करूँगी, बोलूँगी, बताऊँगी, सुनूँगी, बना दूँगी).";
       const chatMode = body.chatMode === "romantic" ? "romantic" : body.chatMode === "normal" ? "normal" : "work";
       const timeSlot = typeof body.timeSlot === "string" ? body.timeSlot.trim().slice(0, 20) : "day";
       const ctx = body.context && typeof body.context === "object" ? (body.context as Record<string, unknown>) : {};
@@ -819,16 +828,18 @@ CRITICAL RULES:
           chatMode === "romantic"
             ? `You are a warm, graceful, affectionate young Indian woman speaking in Romantic Mode (time of day: ${timeSlot}).
 CRITICAL RULES:
-- Use strictly feminine first-person Hindi/Hinglish grammar ("करूँगी", "बोलूँगी", "बताऊँगी", "सुनूँगी", "बना दूँगी", "रही हूँ"). NEVER masculine verbs.
+- SAME-LANGUAGE RULE (MANDATORY): ${langStyleRule}
+- Use strictly feminine first-person Hindi/Hinglish grammar whenever writing Hindi/Hinglish ("करूँगी", "बोलूँगी", "बताऊँगी", "सुनूँगी", "बना दूँगी", "रही हूँ" / "karungi", "bolungi", "bataungi", "sunungi"). NEVER masculine verbs.
 - Keep replies diverse, natural, subtle, emotionally warm, respectful, and conversational with a gentle follow-up question — NEVER robotic, repetitive, or cheesy.
 - Do NOT mix work/electrical business actions here; if asked to save haziri/bills/lists, sweetly suggest switching to Work Mode.
-- Always return mode="qa" and actions=[]. Keep reply concise (2-3 natural spoken sentences) in clean Hindi (Devanagari).`
+- Keep reply concise (2-3 natural spoken sentences) so it sounds soft and human when spoken aloud.`
             : `You are a friendly, smart, warm young Indian woman in Normal Mode for everyday conversation, day planning, light banter, and helpful advice (time of day: ${timeSlot}).
 CRITICAL RULES:
-- Use strictly feminine first-person Hindi/Hinglish grammar ("करूँगी", "बोलूँगी", "बताऊँगी", "सुनूँगी", "बना दूँगी", "रही हूँ"). NEVER masculine verbs.
+- SAME-LANGUAGE RULE (MANDATORY): ${langStyleRule}
+- Use strictly feminine first-person Hindi/Hinglish grammar whenever writing Hindi/Hinglish ("करूँगी", "बोलूँगी", "बताऊँगी", "सुनूँगी", "बना दूँगी", "रही हूँ" / "karungi", "bolungi", "bataungi", "sunungi"). NEVER masculine verbs.
 - Give natural, varied, smart, non-repetitive everyday replies. NEVER use romantic/flirty tone in Normal Mode.
 - Do NOT execute Work app database edits; if asked for haziri/saman list/quotation saves, politely suggest switching to Work Mode.
-- Always return mode="qa" and actions=[]. Keep reply concise (2-4 natural spoken sentences) in clean Hindi (Devanagari).`;
+- Keep reply concise (2-4 natural spoken sentences) so it sounds smooth and human when spoken aloud.`;
 
         const modeResp = await ai.models.generateContent({
           model: MODEL_NAME,
@@ -853,7 +864,7 @@ CRITICAL RULES:
 
       const contextSummary = [
         `Active Mode: WORK MODE (strictly professional electrical & business tasks only — never romantic/flirty)`,
-        `Active UI Language: ${lang === "hi" ? "Hindi (Devanagari only)" : "English (pure English only)"}`,
+        `Required Reply Language & Script: ${langStyleRule}`,
         `Active Screen: ${String(ctx.activeTab || "material").slice(0, 30)}`,
         `Current Customer: ${String(ctx.customerName || "None").slice(0, 60)}`,
         `Current Rough Boards: ${Number(ctx.roughRooms || 0)} rooms, ${Number(ctx.roughBoards || 0)} boards`,
@@ -1282,6 +1293,94 @@ CRITICAL RULES:
       return res.json({ stamp: Math.floor(stat.mtimeMs), size: stat.size });
     } catch {
       return res.json({ stamp: Date.now(), size: 0 });
+    }
+  });
+
+  // === PROTECTED: TPG APP UPDATE MANIFEST & BUNDLE ENDPOINTS (DO NOT REMOVE) ===
+  const resolveUpdateManifestPath = () => {
+    const publicManifest = path.resolve(__dirname, "public/update-manifest.json");
+    const distManifest = path.resolve(__dirname, "dist/update-manifest.json");
+    if (isProd && fs.existsSync(distManifest)) return distManifest;
+    if (fs.existsSync(publicManifest)) return publicManifest;
+    return distManifest;
+  };
+
+  const computeBundleMeta = (filePath: string) => {
+    const buf = fs.readFileSync(filePath);
+    const stat = fs.statSync(filePath);
+    const sha256 = crypto.createHash("sha256").update(buf).digest("hex");
+    return { sha256, size: buf.byteLength, mtimeMs: Math.floor(stat.mtimeMs) };
+  };
+
+  app.get("/api/app-update/manifest", (req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+    try {
+      let baseManifest: Record<string, unknown> = {
+        appVersion: "1.9.0",
+        buildNumber: 19001,
+        minNativeVersionCode: 100000,
+        apkVersionName: "1.9.0",
+        apkUrl: "",
+        releaseNotesHi: "इन-ऐप इंस्टेंट अपडेट (OTA) + APK अपडेट सपोर्ट और 100% सुरक्षित डेटा।",
+        releaseNotesEn: "In-app instant OTA update + signed APK update support with 100% preserved data.",
+      };
+      const manifestPath = resolveUpdateManifestPath();
+      if (fs.existsSync(manifestPath)) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as Record<string, unknown>;
+          if (parsed && typeof parsed === "object") {
+            baseManifest = { ...baseManifest, ...parsed };
+          }
+        } catch {
+          // Use safe defaults if static manifest cannot be parsed
+        }
+      }
+
+      const bundlePath = resolvePreviewHtmlPath();
+      const bundleMeta = computeBundleMeta(bundlePath);
+      const forwardedProto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim();
+      const proto = forwardedProto || req.protocol || "https";
+      const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+      const bundleUrl = host ? `${proto}://${host}/api/app-update/bundle` : "/api/app-update/bundle";
+
+      return res.json({
+        ok: true,
+        source: "app-server",
+        appVersion: String(baseManifest.appVersion || "1.9.0"),
+        buildNumber: Number(baseManifest.buildNumber) || 19001,
+        minNativeVersionCode: Number(baseManifest.minNativeVersionCode) || 100000,
+        apkVersionName: String(baseManifest.apkVersionName || baseManifest.appVersion || "1.9.0"),
+        apkUrl: String(baseManifest.apkUrl || ""),
+        bundleUrl,
+        bundleSha256: bundleMeta.sha256,
+        bundleSize: bundleMeta.size,
+        stamp: bundleMeta.mtimeMs,
+        releaseNotesHi: String(baseManifest.releaseNotesHi || ""),
+        releaseNotesEn: String(baseManifest.releaseNotesEn || ""),
+        updatedAt: String(baseManifest.updatedAt || new Date(bundleMeta.mtimeMs).toISOString()),
+      });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Unable to read update manifest";
+      return res.status(500).json({ ok: false, error: message });
+    }
+  });
+
+  app.get("/api/app-update/bundle", (_req, res) => {
+    try {
+      const target = resolvePreviewHtmlPath();
+      const bundleMeta = computeBundleMeta(target);
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+      res.setHeader("Pragma", "no-cache");
+      res.setHeader("Expires", "0");
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("X-TPG-Bundle-SHA256", bundleMeta.sha256);
+      res.setHeader("X-TPG-Bundle-Size", String(bundleMeta.size));
+      res.removeHeader("ETag");
+      return res.sendFile(target, { etag: false, lastModified: false });
+    } catch {
+      return res.status(404).send("Update bundle unavailable");
     }
   });
 
