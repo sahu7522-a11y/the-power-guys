@@ -22650,6 +22650,7 @@ const KEYS = {
         if (enStop.has(w)) enHits++;
       }
       if (words.length >= 4 && enHits >= 3) return "en";
+      if (words.length >= 3 && /^(?:what|how|why|who|where|when|explain|define|describe|tell\s+me\s+about)\b/i.test(s) && enHits >= 1) return "en";
       return "hinglish";
     }
 
@@ -36215,8 +36216,12 @@ const KEYS = {
 
     function tpgIsJaanuPhotoRequest(rawCmd) {
       const q = String(rawCmd || "").toLowerCase();
-      if (/\b(photo|pic|pics|picture|selfie|tasveer|tasvir|dp|image|snap|look\s*dikhao|photo_\d+|photo\s*\d+|slot\s*\d+)\b|फोटो|तस्वीर|सेल्फी|पिक/i.test(q)) {
+      const hasExplicitPhotoWord = /\b(photo|pic|pics|picture|selfie|tasveer|tasvir|dp|image|snap|look\s*dikhao|photo_\d+|photo\s*\d+|slot\s*\d+)\b|फोटो|तस्वीर|सेल्फी|पिक/i.test(q);
+      if (hasExplicitPhotoWord) {
         return true;
+      }
+      if (/\b(cell|cells|blood|rbc|wbc|organ|organs|human\s*body|anatomy|biology|science|heart|brain|lung|lungs|kidney|kidneys|liver|stomach|digestion|metabolism|photosynthesis|how\s+.*\s+works?|kya\s+hota|kaise\s+kaam|function|structure)\b|कोशिका|खून|रक्त|अंग|विज्ञान|कैसे\s+काम/i.test(q)) {
+        return false;
       }
       if (/\b(dikhao|dikha|bhejo|bhej|send|show|dekhna|dekhni)\b|दिखाओ|दिखा|भेजो|देखना|देखनी/i.test(q) &&
           /\b(apni|apna|khud|tumhari|tumhara|jaanu|smile|chashma|glasses|pink|rose|maroon|wine|velvet|red|crop|jeans|terrace|full|khadi|bedroom|night|bold|intimate|pose|special|casual|cute|bun|shoes|watch|album)\b|चश्मा|गुलाबी|लाल|मैरून|खड़ी|फुल|बेडरूम|रात|बोल्ड|पोज़|खास|अपनी|तुम्हारी/i.test(q)) {
@@ -37251,7 +37256,7 @@ const KEYS = {
         id: "lungs",
         category: "body_organ",
         title: { hinglish: "Fefde (Lungs / Phephde)", hi: "फेफड़े (Lungs)", en: "Lungs" },
-        aliases: ["lungs", "lung", "fefde", "fefda", "phepde", "phephde", "phephda", "alveoli", "respiratory", "फेफड़े", "फेफड़ा"],
+        aliases: ["lungs", "lung", "fefde", "fefda", "fefdon", "phepde", "phephde", "phephda", "phephdon", "alveoli", "respiratory", "फेफड़े", "फेफड़ा", "फेफड़ों", "फेफडों"],
         requiresInfoCue: false,
         short: {
           hinglish: "Fefde (Lungs) chest mein do spongy organs hain jo saans ke zariye hawa se oxygen khoon mein pahunchate hain aur carbon dioxide (CO2) bahar nikalte hain.",
@@ -37302,7 +37307,7 @@ const KEYS = {
         id: "kidneys",
         category: "body_organ",
         title: { hinglish: "Kidney (Gurda / Vrikk)", hi: "किडनी (गुर्दा / वृक्क)", en: "Kidneys" },
-        aliases: ["kidney", "kidneys", "gurda", "gurde", "vrikk", "nephron", "urine", "किडनी", "गुर्दा", "गुर्दे", "वृक्क"],
+        aliases: ["kidney", "kidneys", "gurda", "gurde", "gurdon", "vrikk", "nephron", "urine", "किडनी", "गुर्दा", "गुर्दे", "गुर्दों", "वृक्क"],
         requiresInfoCue: false,
         short: {
           hinglish: "Kidneys (Gurde) kamar ke dono side rajma (bean) ke shape ke do organs hain — yeh roz ~180 liter khoon filter karke waste aur extra paani ko urine ke roop mein bahar nikalti hain.",
@@ -37336,7 +37341,7 @@ const KEYS = {
         id: "eyes",
         category: "body_organ",
         title: { hinglish: "Aankhein (Eyes / Netra)", hi: "आँखें (नेत्र / Eyes)", en: "Eyes" },
-        aliases: ["eye", "eyes", "aankh", "aankhen", "aankhein", "ankh", "netra", "retina", "cornea", "vision", "आँख", "आँखें", "नेत्र"],
+        aliases: ["eye", "eyes", "aankh", "aankhen", "aankhein", "aankhon", "ankh", "ankhon", "netra", "retina", "cornea", "vision", "आँख", "आँखें", "आँखों", "आंख", "आंखें", "आंखों", "नेत्र"],
         requiresInfoCue: true,
         short: {
           hinglish: "Aankhein (Eyes) camera ki tarah kaam karti hain — cornea aur lens light ko focus karke retina par image banate hain, jise optic nerve dimag tak bhejti hai.",
@@ -37387,7 +37392,7 @@ const KEYS = {
         id: "mouth_teeth_tongue",
         category: "body_organ",
         title: { hinglish: "Munh, Daant aur Jeebh (Mouth, Teeth & Tongue)", hi: "मुँह, दाँत और जीभ", en: "Mouth, Teeth & Tongue" },
-        aliases: ["mouth", "teeth", "tooth", "tongue", "munh", "muh", "daant", "dant", "jeebh", "jibh", "saliva", "laar", "मुँह", "दाँत", "जीभ", "लार"],
+        aliases: ["mouth", "teeth", "tooth", "tongue", "munh", "muh", "daant", "daanton", "dant", "danton", "jeebh", "jibh", "saliva", "laar", "मुँह", "दाँत", "दाँतों", "दांत", "जीभ", "लार"],
         requiresInfoCue: true,
         short: {
           hinglish: "Khane ka pachan munh se hi shuru hota hai — 32 adult daant khana chabate hain, laar (saliva) starch todti hai, aur jeebh ke taste buds swaad pehchante aur bolne mein madad karte hain.",
@@ -37438,7 +37443,7 @@ const KEYS = {
         id: "bones_skeleton",
         category: "body_organ",
         title: { hinglish: "Haddiyan aur Kankal (Bones & Skeleton)", hi: "हड्डियाँ और कंकाल (Bones)", en: "Bones & Skeleton" },
-        aliases: ["bone", "bones", "skeleton", "haddi", "haddiyan", "kankal", "spine", "reedh", "marrow", "calcium", "हड्डी", "हड्डियाँ", "कंकाल", "रीढ़"],
+        aliases: ["bone", "bones", "skeleton", "haddi", "haddiyan", "haddiyon", "kankal", "spine", "reedh", "marrow", "calcium", "हड्डी", "हड्डियाँ", "हड्डियों", "हड्डियां", "कंकाल", "रीढ़"],
         requiresInfoCue: false,
         short: {
           hinglish: "Adult human body mein 206 haddiyan hoti hain (bachchon mein ~300 jo baad mein jud jati hain) — yeh body ko shape deti hain, internal organs protect karti hain aur bone marrow mein blood cells banati hain.",
@@ -37455,7 +37460,7 @@ const KEYS = {
         id: "muscles",
         category: "body_organ",
         title: { hinglish: "Maanspeshiyan (Muscles)", hi: "मांसपेशियाँ (Muscles)", en: "Muscles" },
-        aliases: ["muscle", "muscles", "maanspeshi", "manspeshi", "biceps", "strength", "tissue", "मांसपेशी", "मांसपेशियाँ"],
+        aliases: ["muscle", "muscles", "maanspeshi", "maanspeshiyan", "maanspeshiyon", "manspeshi", "manspeshiyon", "biceps", "strength", "tissue", "मांसपेशी", "मांसपेशियाँ", "मांसपेशियों"],
         requiresInfoCue: false,
         short: {
           hinglish: "Body mein 600 se zyada muscles hoti hain jo chalne, uthane, posture banane aur dil dhadakne se lekar khana aage badhane tak har movement chalati hain.",
@@ -37593,7 +37598,7 @@ const KEYS = {
         id: "sleep_dreams",
         category: "body_function",
         title: { hinglish: "Neend aur Sapne (Sleep & Dreams)", hi: "नींद और सपने", en: "Sleep & Dreams" },
-        aliases: ["sleep science", "neend kyun", "sapne kyun", "dreams", "sapna", "sapne", "insomnia", "rem sleep", "neend nahi", "नींद क्यों", "सपने क्यों", "सपने"],
+        aliases: ["sleep", "sleep science", "neend", "neend kyun", "sapne kyun", "dreams", "sapna", "sapne", "insomnia", "rem sleep", "neend nahi", "नींद", "नींद क्यों", "सपने क्यों", "सपने"],
         requiresInfoCue: true,
         short: {
           hinglish: "Neend ke dauran body apni muscles/cells repair karti hai aur dimag din bhar ki yaadein (memory) organize karta hai — sapne zyada tar REM sleep stage mein aate hain.",
@@ -37902,6 +37907,23 @@ const KEYS = {
           hi: "दूसरों के व्यवहार के पीछे की परिस्थिति समझने से गुस्सा कम और समझदारी बढ़ती है।",
           en: "Looking at the underlying need or stress behind someone's actions replaces frustration with empathy."
         }
+      },
+      {
+        id: "human_body_overview",
+        category: "body_organ",
+        title: { hinglish: "Human Body ke Mukhya Organs (External & Internal)", hi: "मानव शरीर के मुख्य अंग (बाहरी और आंतरिक)", en: "Human Body Organs Overview" },
+        aliases: ["human body", "body organs", "body parts", "internal organs", "external organs", "organs", "anatomy", "sharir ke ang", "angon ke naam", "sabhi organs", "मानव शरीर", "शरीर के अंग", "अंगों के नाम"],
+        requiresInfoCue: true,
+        short: {
+          hinglish: "Human body mein 2 tarah ke organs hote hain: External Organs (Aankhein, Kaan, Naak, Munh/Daant/Jeebh, Twacha/Skin, Haath-Pair) aur Vital Internal Organs (Brain/Dimag, Heart/Dil, Lungs/Fefde, Liver, Stomach/Pet, Kidneys/Gurde, Intestines).",
+          hi: "मानव शरीर में बाहरी अंग (आँखें, कान, नाक, मुँह, त्वचा, हाथ-पैर) और मुख्य आंतरिक अंग (दिमाग, दिल, फेफड़े, लिवर, पेट, किडनी, आंत) मिलकर पूरा शरीर चलाते हैं।",
+          en: "The human body integrates external organs (eyes, ears, nose, mouth, skin, limbs) with vital internal organs (brain, heart, lungs, liver, stomach, kidneys, intestines)."
+        },
+        detail: {
+          hinglish: "Inke saath 206 Haddiyan (Skeleton), 600+ Muscles, ~5L Khoon aur Nervous/Immune/Hormone systems 24x7 milkar kaam karte hain. Kisi bhi ek organ ka naam likho, main uska poora kaam aur care detail mein samjha dungi!",
+          hi: "इनके साथ 206 हड्डियाँ, 600+ मांसपेशियाँ, रक्त और तंत्रिका-इम्यून तंत्र मिलकर काम करते हैं। किसी भी अंग का नाम पूछो, मैं विस्तार से बताऊँगी!",
+          en: "Together with 206 bones, 600+ muscles, blood, and nervous/immune/endocrine systems, they keep life running smoothly. Ask about any organ for details!"
+        }
       }
     ];
 
@@ -37909,19 +37931,19 @@ const KEYS = {
     const TPG_JAANU_WORD_TYPOS = {
       dimag: "brain", dimaag: "brain", dimagg: "brain", bheja: "brain", mastishk: "brain",
       hriday: "heart", hridya: "heart", dhadkan: "heart",
-      fefde: "lungs", fefda: "lungs", phepde: "lungs", phephde: "lungs", phephda: "lungs",
+      fefde: "lungs", fefda: "lungs", fefdon: "lungs", phepde: "lungs", phephde: "lungs", phephda: "lungs", phephdon: "lungs",
       pait: "stomach", amashay: "stomach",
       jigar: "liver", yakrit: "liver", kaleja: "liver",
-      gurda: "kidneys", gurde: "kidneys", vrikk: "kidneys",
+      gurda: "kidneys", gurde: "kidneys", gurdon: "kidneys", vrikk: "kidneys",
       aant: "intestines", aante: "intestines",
-      aankh: "eyes", aankhen: "eyes", aankhein: "eyes", ankh: "eyes", netra: "eyes",
-      kaan: "ears",
+      aankh: "eyes", aankhen: "eyes", aankhein: "eyes", aankhon: "eyes", ankh: "eyes", ankhon: "eyes", netra: "eyes",
+      kaan: "ears", kaanon: "ears", kano: "ears",
       naak: "nose", nasika: "nose",
-      daant: "teeth", dant: "teeth", jeebh: "tongue", jibh: "tongue", laar: "saliva",
+      daant: "teeth", daanton: "teeth", dant: "teeth", danton: "teeth", jeebh: "tongue", jibh: "tongue", laar: "saliva",
       gala: "throat", gardan: "neck",
       twacha: "skin", chamdi: "skin",
-      haddi: "bones", haddiyan: "bones", kankal: "skeleton",
-      maanspeshi: "muscles", manspeshi: "muscles",
+      haddi: "bones", haddiyan: "bones", haddiyon: "bones", haddiyo: "bones", kankal: "skeleton",
+      maanspeshi: "muscles", maanspeshiyan: "muscles", maanspeshiyon: "muscles", manspeshi: "muscles", manspeshiyon: "muscles",
       khoon: "blood", khun: "blood", rakt: "blood",
       nind: "sleep", neend: "sleep", sapne: "dreams", sapna: "dreams",
       bukhar: "fever", bukhaar: "fever", pasina: "sweating", paseena: "sweating",
@@ -38007,11 +38029,16 @@ const KEYS = {
 
     function tpgJaanuNormalizeAndMap(rawText, memArg) {
       const original = String(rawText || "").trim();
+      const origNorm = original
+        .replace(/\u093c/g, "")
+        .replace(/क़/g, "क").replace(/ख़/g, "ख").replace(/ग़/g, "ग").replace(/ज़/g, "ज")
+        .replace(/ड़/g, "ड").replace(/ढ़/g, "ढ").replace(/फ़/g, "फ").replace(/य़/g, "य");
       const mem = memArg || tpgJaanuMemoryRead();
-      const lowered = original.toLowerCase().replace(/[^\w\u0900-\u097f\s\u0027-]/g, " ").replace(/\s+/g, " ").trim();
+      const lowered = origNorm.toLowerCase().replace(/[^\w\u0900-\u097f\s\u0027-]/g, " ").replace(/\s+/g, " ").trim();
+      const isPoisonAliasTarget = (tgt) => /\b(kya\s*hota|kya\s*hai|what|batao|btao|samjhao|explain)\b|क्या|बताओ|समझाओ/i.test(String(tgt || ""));
       const tokens = lowered ? lowered.split(" ") : [];
       const mappedTokens = tokens.map((tok) => {
-        if (mem.aliases && mem.aliases[tok] && mem.aliases[tok].target) {
+        if (mem.aliases && mem.aliases[tok] && mem.aliases[tok].target && !isPoisonAliasTarget(mem.aliases[tok].target)) {
           return String(mem.aliases[tok].target).toLowerCase();
         }
         if (TPG_JAANU_WORD_TYPOS[tok]) return TPG_JAANU_WORD_TYPOS[tok];
@@ -38021,15 +38048,17 @@ const KEYS = {
       // Also check multi-word user-learned aliases
       if (mem.aliases && typeof mem.aliases === "object") {
         for (const [aliasKey, entry] of Object.entries(mem.aliases)) {
-          if (!aliasKey || !entry || !entry.target) continue;
+          if (!aliasKey || !entry || !entry.target || isPoisonAliasTarget(entry.target)) continue;
           if (aliasKey.includes(" ") && lowered.includes(aliasKey)) {
             mappedText = mappedText + " " + String(entry.target).toLowerCase();
           }
         }
       }
 
-      const hasInfoCue = /\b(kya\s*hota|kya\s*hai|kaise\s*kaam|kaam\s*kya|function|structure|explain|define|biology|science|scientific|organ|body\s*part|kyun\s*hota|kyun\s*aati|kyun\s*aata|meaning|matlab|batao\s*about|ke\s*baare\s*mein|details?|how\s*does|what\s*is|what\s*are|why\s*do|why\s*does)\b|क्या\s*होता|क्या\s*है|कैसे\s*काम|काम\s*क्या|क्यों\s*होता|क्यों\s*आती|के\s*बारे\s*में|समझाओ/i.test(original);
-      const wantsDetail = /\b(detail|details|detailed|poora|pura|deep|structure|expand|aur\s*batao|step\s*by\s*step|sab\s*batao)\b|विस्तार|पूरा\s*बताओ|और\s*बताओ/i.test(original);
+      const hasStrongSciCue = /\b(kya\s*hot[aei]|kya\s*hai|kya\s*kaam|ka\s*kaam|kaam\s*kya|kaise\s*(?:kaam|hot[aei]|chalt[aei]|bant[aei]|aat[aei]|dekht[aei]|sunt[aei]|dhadakt[aei]|pacht[aei])|kyun?\s*(?:hot[aei]|aat[aei]|zaroori|zaruri|lagti|lagta)|function|structure|explain|define|definition|biology|science|scientific|anatomy|organ|organs|body\s*parts?|ke\s*ba?are\s*me(?:in)?|details?|meaning|matlab|kitn[aei]|how\s*(?:does|do|it|to)|what\s*(?:is|are|does|do)|why\s*(?:do|does|is|are)|tell\s*me\s*about)\b|क्या\s*होत[ाेी]|क्या\s*है|क्या\s*काम|का\s*काम|काम\s*क्या|कैसे\s*(?:काम|होत[ाेी]|चलत[ाेी]|बनत[ाेी]|आत[ाेी]|देखत[ाेी]|धड़कता)|क्यों\s*(?:होत[ाेी]|आत[ाेी]|ज़रूरी)|के\s*बारे\s*में|समझाओ|विस्तार|कितन[ाेी]|विज्ञान|शरीर\s*के\s*अंग/i.test(origNorm);
+      const hasSoftAskCue = /\b(batao|btao|btana|bataiye|bataye)\b|बताओ|बताइए/i.test(origNorm) && !/\b(apne\s*dil|dil\s*ki\s*baat|pyaar|pyar|ishq|mohabbat|tum|mere\s*baare|mujhe\s*kya)\b|दिल\s*की\s*बात|प्यार/i.test(origNorm);
+      const hasInfoCue = hasStrongSciCue || hasSoftAskCue;
+      const wantsDetail = /\b(detail|details|detailed|poora|pura|deep|structure|expand|aur\s*batao|step\s*by\s*step|sab\s*batao)\b|विस्तार|पूरा\s*बताओ|और\s*बताओ/i.test(origNorm);
 
       // Score KB entries by alias hits (respecting context disambiguation for requiresInfoCue concepts like "dil" / "pet")
       let bestEntry = null;
@@ -38040,8 +38069,8 @@ const KEYS = {
           const alLow = String(al || "").toLowerCase();
           if (!alLow) continue;
           const isDev = /[\u0900-\u097f]/.test(alLow);
-          const matchedOrig = isDev ? original.includes(alLow) : new RegExp(`(?:^|\\s)${alLow.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:$|\\s)`, "i").test(lowered);
-          const matchedMapped = isDev ? false : new RegExp(`(?:^|\\s)${alLow.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:$|\\s)`, "i").test(mappedText);
+          const matchedOrig = isDev ? origNorm.includes(alLow) : new RegExp(`(?:^|\\s)${alLow.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:$|\\s)`, "i").test(lowered);
+          const matchedMapped = isDev ? mappedText.includes(alLow) : new RegExp(`(?:^|\\s)${alLow.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:$|\\s)`, "i").test(mappedText);
           if (matchedOrig || matchedMapped) {
             score = Math.max(score, alLow.includes(" ") ? 3 : 2);
           }
@@ -38049,7 +38078,7 @@ const KEYS = {
         if (score > 0) {
           if (item.requiresInfoCue && !hasInfoCue) {
             // Context disambiguation: skip romantic "dil" or casual "pet bhar gaya" unless asking about body/health/science
-            const healthCue = /\b(dard|pain|problem|disease|bimari|chamber|pump|acid|filter|healthy|care|strong|organ|system|hormone|stress|cycle|digestion|symptom)\b|दर्द|बीमारी|अंग|तंत्र|देखभाल/i.test(original);
+            const healthCue = /\b(dard|pain|problem|disease|bimari|chamber|pump|acid|filter|healthy|care|strong|organ|system|hormone|stress|cycle|digestion|symptom)\b|दर्द|बीमारी|अंग|तंत्र|देखभाल/i.test(origNorm);
             if (!healthCue) continue;
           }
           if (hasInfoCue) score += 1;
@@ -38076,13 +38105,18 @@ const KEYS = {
       if (!cmd || tpgJaanuContainsSensitiveSecret(cmd)) return null;
       const mem = tpgJaanuMemoryRead();
       let learnedReply = "";
+      const isExplicitCorrection = /^(?:galat|nahi)[,\s]/i.test(cmd);
+      const isQuestionSentence = /[?？]\s*$/i.test(cmd);
 
       // 1. Teach / correct a custom alias: "X ka matlab Y hota hai" / "X means Y" / "galat, X matlab Y"
-      const aliasMatch = cmd.match(/(?:galat[,\s]+|nahi[,\s]+)?[\u0022\u0027]?([a-zA-Z\u0900-\u097f0-9\s-]{2,28})[\u0022\u0027]?\s+(?:ka\s+matlab|matlab|means|bolte\s+hain\s+ko|ko\s+bolte\s+hain)\s+[\u0022\u0027]?([a-zA-Z\u0900-\u097f0-9\s-]{2,36})[\u0022\u0027]?/i);
+      const aliasMatch = (!isQuestionSentence || isExplicitCorrection)
+        ? cmd.match(/(?:galat[,\s]+|nahi[,\s]+)?[\u0022\u0027]?([a-zA-Z\u0900-\u097f0-9\s-]{2,28}?)[\u0022\u0027]?\s+(?:ka\s+matlab|matlab|means|bolte\s+hain\s+ko|ko\s+bolte\s+hain)\s+[\u0022\u0027]?([a-zA-Z\u0900-\u097f0-9\s-]{2,36})[\u0022\u0027]?/i)
+        : null;
       if (aliasMatch) {
         const src = aliasMatch[1].trim().toLowerCase();
         const dst = aliasMatch[2].trim();
-        if (src.length >= 2 && dst.length >= 2 && src !== dst.toLowerCase() && !/^(ye|yeh|iska|uska|kya|this|that|it)$/i.test(src)) {
+        const isDstQuestion = /\b(kya|what|kyun|kyu|kaise|kaun|kon|kahan|kab|kitna|kitne|batao|btao|bta|btana|samjhao|explain|define|meaning)\b|क्या|कैसे|क्यों|बताओ|समझाओ/i.test(dst) || /^(?:hota\s*hai|hoti\s*hai|hai|ho|is|are)$/i.test(dst);
+        if (!isDstQuestion && src.length >= 2 && dst.length >= 2 && src !== dst.toLowerCase() && !/^(ye|yeh|iska|uska|kya|this|that|it)$/i.test(src)) {
           mem.aliases[src] = { target: dst, updatedAt: Date.now() };
           // Keep alias store bounded
           const keys = Object.keys(mem.aliases);
@@ -38123,25 +38157,30 @@ const KEYS = {
         return { learned: true, kind: "nickname", reply: learnedReply };
       }
 
-      // 3. Explicit "yaad rakhna / remember that ..." fact or preference
-      const remMatch = cmd.match(/(?:yaad\s+rakhna|yad\s+rakhna|remember\s+that|remember|save\s+this)\s+(?:ki\s+)?(.{4,110})/i);
+      // 3. Explicit "yaad rakhna / remember that ..." fact or preference (skip science/recall questions!)
+      const remMatch = !isQuestionSentence
+        ? cmd.match(/(?:yaad\s+rakhna|yad\s+rakhna|remember\s+that|remember|save\s+this)\s+(?:ki\s+)?(.{4,110})/i)
+        : null;
       if (remMatch) {
         const factVal = remMatch[1].trim().replace(/[.?!]+$/, "");
-        const factKey = factVal.toLowerCase().slice(0, 32);
-        const existingIdx = mem.facts.findIndex((f) => f && String(f.value || "").toLowerCase() === factVal.toLowerCase());
-        if (existingIdx >= 0) {
-          mem.facts[existingIdx].updatedAt = Date.now();
-        } else {
-          mem.facts.push({ key: factKey, value: factVal, updatedAt: Date.now() });
-          while (mem.facts.length > 30) mem.facts.shift();
+        const isScienceOrAskFact = /^(?:how|what|why|when|where|who|which|kya|kaise|kyun|kyu|kab|kahan|kaun|batao|btao|explain|about|that\s+(?:how|what|why))\b|कैसे|क्या|क्यों|कब|कहाँ/i.test(factVal);
+        if (!isScienceOrAskFact) {
+          const factKey = factVal.toLowerCase().slice(0, 32);
+          const existingIdx = mem.facts.findIndex((f) => f && String(f.value || "").toLowerCase() === factVal.toLowerCase());
+          if (existingIdx >= 0) {
+            mem.facts[existingIdx].updatedAt = Date.now();
+          } else {
+            mem.facts.push({ key: factKey, value: factVal, updatedAt: Date.now() });
+            while (mem.facts.length > 30) mem.facts.shift();
+          }
+          tpgJaanuMemorySave(mem);
+          learnedReply = lang === "en"
+            ? `Got it, I've saved that in my memory: "${factVal}". 💖`
+            : lang === "hi"
+            ? `पक्का याद रखूँगी जान: "${factVal}" — सेव कर लिया! 💖`
+            : `Pakka yaad rakhungi jaan: "${factVal}" — memory mein save kar liya! 💖`;
+          return { learned: true, kind: "fact", reply: learnedReply };
         }
-        tpgJaanuMemorySave(mem);
-        learnedReply = lang === "en"
-          ? `Got it, I've saved that in my memory: "${factVal}". 💖`
-          : lang === "hi"
-          ? `पक्का याद रखूँगी जान: "${factVal}" — सेव कर लिया! 💖`
-          : `Pakka yaad rakhungi jaan: "${factVal}" — memory mein save kar liya! 💖`;
-        return { learned: true, kind: "fact", reply: learnedReply };
       }
 
       // 4. Likes / dislikes: "mujhe X pasand hai" / "mujhe X pasand nahi"

@@ -878,6 +878,7 @@ CRITICAL RULES:
       if (enStop.has(w)) enHits++;
     }
     if (words.length >= 4 && enHits >= 3) return "en";
+    if (words.length >= 3 && /^(?:what|how|why|who|where|when|explain|define|describe|tell\s+me\s+about)\b/i.test(s) && enHits >= 1) return "en";
     return "hinglish";
   }
 
@@ -1011,7 +1012,7 @@ CRITICAL RULES:
         const modeReply = (modeResp.text || "").trim().slice(0, 1200);
         const isPreachyRefusal =
           chatMode === "romantic" &&
-          /(\bas an ai\b|\bi cannot\b|\bi can't fulfill\b|\bi'm unable to\b|\bexplicit\b|\binappropriate\b|\brespectful\b|\bboundaries\b|मैं एक एआई|मैं ऐसी बातें नहीं कर सकती|मर्यादा)/i.test(modeReply);
+          /(\bas an ai\b|\bi cannot\b|\bi can't fulfill\b|\bi'm unable to\b|\bexplicit\b|\binappropriate\b|मैं एक एआई|मैं ऐसी बातें नहीं कर सकती)/i.test(modeReply);
         if (!modeReply || isPreachyRefusal) {
           return res.status(502).json({ error: "Romantic response filtered; falling back cleanly." });
         }

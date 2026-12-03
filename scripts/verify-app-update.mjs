@@ -516,6 +516,49 @@ const unknownRes = aiSandbox.buildRomanticModeReply("Aaj ka gold rate kya hai?")
 assert(/offline|online|andaze|galat/i.test(unknownRes.reply), `Unknown live fact must not fabricate fake answer, got: ${unknownRes.reply}`);
 const quotedRes = aiSandbox.buildRomanticModeReply("Iske baare mein aur detail batao", true, [], { id: "m1", role: "assistant", text: "Kidneys filter blood and balance water." });
 assert(/nephron|paani|kidney/i.test(quotedRes.reply), `Quoted reply context understanding failed, got: ${quotedRes.reply}`);
+
+// Regression checks for everyday Hinglish, Hindi Devanagari (oblique/nuqta), English science & false-positive guards
+const heartHinglishRes = aiSandbox.buildRomanticModeReply("Dil ke baare me btao");
+assert(/4 chambers|72|pump|oxygen/i.test(heartHinglishRes.reply), `Dil ke baare me btao must give heart science, got: ${heartHinglishRes.reply}`);
+const eyeKaamRes = aiSandbox.buildRomanticModeReply("Aankh ka kya kaam hai?");
+assert(/retina|cornea|optic nerve|camera/i.test(eyeKaamRes.reply), `Aankh ka kya kaam hai must give eyes science, got: ${eyeKaamRes.reply}`);
+const eyeRomRes = aiSandbox.buildRomanticModeReply("Tumhari aankhein bahut sundar hain");
+assert(!/cornea|optic nerve/i.test(eyeRomRes.reply), `Romantic aankhein praise must stay romantic, got: ${eyeRomRes.reply}`);
+const petKaamRes = aiSandbox.buildRomanticModeReply("Pet ka kaam btao");
+assert(/acid|pepsin|pachan|muscular bag/i.test(petKaamRes.reply), `Pet ka kaam btao must give stomach science, got: ${petKaamRes.reply}`);
+const liverInfoRes = aiSandbox.buildRomanticModeReply("Liver ke baare me batao");
+assert(/500\+|detox|bile|regenerate/i.test(liverInfoRes.reply), `Liver ke baare me batao must give liver science, got: ${liverInfoRes.reply}`);
+const skinInfoRes = aiSandbox.buildRomanticModeReply("Skin ke baare me btao");
+assert(/largest|vitamin d|epidermis|germs/i.test(skinInfoRes.reply), `Skin ke baare me btao must give skin science, got: ${skinInfoRes.reply}`);
+const noseSmellRes = aiSandbox.buildRomanticModeReply("Naak se smell kaise aati hai?");
+assert(/olfactory|khushboo|mucus|filter/i.test(noseSmellRes.reply), `Naak se smell kaise aati hai must give nose science, got: ${noseSmellRes.reply}`);
+const breathRes = aiSandbox.buildRomanticModeReply("Saans kaise chalti hai?");
+assert(/diaphragm|20,000|oxygen/i.test(breathRes.reply), `Saans kaise chalti hai must give breathing science, got: ${breathRes.reply}`);
+const sleepSciRes = aiSandbox.buildRomanticModeReply("Neend kaise aati hai?");
+assert(/melatonin|rem sleep|repair/i.test(sleepSciRes.reply), `Neend kaise aati hai must give sleep science, got: ${sleepSciRes.reply}`);
+const sleepRomRes = aiSandbox.buildRomanticModeReply("Mujhe neend aa rahi hai");
+assert(!/melatonin|rem sleep/i.test(sleepRomRes.reply), `Casual 'Mujhe neend aa rahi hai' must stay romantic/goodnight, got: ${sleepRomRes.reply}`);
+const metaQuestionRes = aiSandbox.buildRomanticModeReply("Metabolism ka matlab kya hota hai?");
+assert(/60% paani|energy|atp/i.test(metaQuestionRes.reply) && !/ab se yaad rakhungi/i.test(metaQuestionRes.reply), `Metabolism matlab question must NOT trigger alias learning, got: ${metaQuestionRes.reply}`);
+const photoSynthQuestionRes = aiSandbox.buildRomanticModeReply("Photosynthesis means what?");
+assert(/rayleigh|photosynthesis|sunlight|oxygen/i.test(photoSynthQuestionRes.reply) && !/ab se yaad rakhungi/i.test(photoSynthQuestionRes.reply), `Photosynthesis means what must NOT trigger alias learning, got: ${photoSynthQuestionRes.reply}`);
+const rememberSciRes = aiSandbox.buildRomanticModeReply("Remember how digestion works?");
+assert(/small intestine|large intestine|nutrients|enzymes/i.test(rememberSciRes.reply) && !/saved that in my memory/i.test(rememberSciRes.reply), `Remember how digestion works must answer digestion science, got: ${rememberSciRes.reply}`);
+const bodyOverviewRes = aiSandbox.buildRomanticModeReply("Human body ke sabhi organs ke naam batao");
+assert(/external organs|vital internal organs|206 haddiyan/i.test(bodyOverviewRes.reply), `Body organs overview failed, got: ${bodyOverviewRes.reply}`);
+const devLungsRes = aiSandbox.buildRomanticModeReply("फेफड़ों का काम क्या होता है?");
+assert(/ऑक्सीजन|कार्बन डाइऑक्साइड|एल्वियोली/i.test(devLungsRes.reply), `Hindi oblique lungs query failed, got: ${devLungsRes.reply}`);
+const devBrainRes = aiSandbox.buildRomanticModeReply("दिमाग़ कैसे काम करता है?");
+assert(/न्यूरॉन्स|सेरिब्रम|कंट्रोल सेंटर/i.test(devBrainRes.reply), `Hindi nuqta brain query failed, got: ${devBrainRes.reply}`);
+const devEyeRes = aiSandbox.buildRomanticModeReply("आँखों कैसे देखती हैं?");
+assert(/रेटिना|कॉर्निया|ऑप्टिक नर्व/i.test(devEyeRes.reply), `Hindi oblique eyes query failed, got: ${devEyeRes.reply}`);
+const rbcShowRes = aiSandbox.buildRomanticModeReply("Show how red blood cells work");
+assert(/hemoglobin|rbc|oxygen|blood/i.test(rbcShowRes.reply) && !rbcShowRes.photoSlotId, `Show how RBCs work must NOT trigger photo request, got: ${JSON.stringify(rbcShowRes)}`);
+const enKidneyRes = aiSandbox.buildRomanticModeReply("What are kidneys?");
+assert(aiSandbox.tpgDetectReplyLang("What are kidneys?") === "en" && /bean-shaped organs|nephrons/i.test(enKidneyRes.reply), `English kidney query failed, got: ${enKidneyRes.reply}`);
+const enBrainRes = aiSandbox.buildRomanticModeReply("Explain human brain");
+assert(aiSandbox.tpgDetectReplyLang("Explain human brain") === "en" && /86 billion neurons|cerebrum/i.test(enBrainRes.reply), `English brain query failed, got: ${enBrainRes.reply}`);
+
 assert(
   htmlText.includes("function tpgInitJaanuChatGestures(") &&
   htmlText.includes("function tpgSetJaanuReplyTo(") &&
