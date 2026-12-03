@@ -90,6 +90,7 @@ public class MainActivity extends AppCompatActivity {
     private long lastBackPressTime = 0L;
     private File pendingApkInstallFile;
     private final ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService apiExecutor = Executors.newFixedThreadPool(2);
     private volatile boolean updateInProgress = false;
 
     private final ActivityResultLauncher<Intent> fileChooserLauncher =
@@ -707,6 +708,86 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
         }
+
+        @JavascriptInterface
+        public void nativeHttpJson(String reqId, String method, String url, String jsonBody) {
+            performNativeHttpJson(reqId, method, url, jsonBody);
+        }
+    }
+
+    private void performNativeHttpJson(String reqId, String method, String rawUrl, String jsonBody) {
+        apiExecutor.execute(() -> {
+            JSONObject result = new JSONObject();
+            HttpURLConnection conn = null;
+            try {
+                if (rawUrl == null || !(rawUrl.startsWith("https://") || rawUrl.startsWith("http://"))) {
+                    throw new IllegalArgumentException("Invalid API URL");
+                }
+                String safeMethod = "POST".equalsIgnoreCase(method) ? "POST" : "GET";
+                URL urlObj = new URL(rawUrl.trim());
+                conn = (HttpURLConnection) urlObj.openConnection();
+                conn.setInstanceFollowRedirects(false);
+                conn.setRequestMethod(safeMethod);
+                conn.setConnectTimeout(12000);
+                conn.setReadTimeout(22000);
+                conn.setRequestProperty("Accept", "application/json");
+                conn.setRequestProperty("User-Agent", "ThePowerGuys-Android/" + getCurrentNativeVersionName());
+                if ("POST".equals(safeMethod)) {
+                    conn.setDoOutput(true);
+                    conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                    byte[] payload = (jsonBody == null ? "{}" : jsonBody).getBytes(StandardCharsets.UTF_8);
+                    try (OutputStream os = conn.getOutputStream()) {
+                        os.write(payload);
+                        os.flush();
+                    }
+                }
+                int status = conn.getResponseCode();
+                String loc = conn.getHeaderField("Location");
+                boolean authRedirect = (status == 301 || status == 302 || status == 303 || status == 307 || status == 308)
+                        && loc != null
+                        && (loc.contains("__cookie_check") || loc.contains("accounts.google.com") || loc.contains("login"));
+                InputStream stream = (status >= 200 && status < 400) ? conn.getInputStream() : conn.getErrorStream();
+                String bodyStr = "";
+                if (stream != null) {
+                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                    try (InputStream in = new BufferedInputStream(stream)) {
+                        byte[] buf = new byte[8192];
+                        int n;
+                        int total = 0;
+                        while ((n = in.read(buf)) != -1 && total < 262144) {
+                            baos.write(buf, 0, n);
+                            total += n;
+                        }
+                    }
+                    bodyStr = baos.toString("UTF-8");
+                }
+                result.put("ok", status >= 200 && status < 300);
+                result.put("status", status);
+                result.put("body", bodyStr);
+                result.put("authRedirect", authRedirect);
+                result.put("networkError", false);
+            } catch (Exception e) {
+                try {
+                    result.put("ok", false);
+                    result.put("status", 0);
+                    result.put("body", "");
+                    result.put("authRedirect", false);
+                    result.put("networkError", true);
+                    result.put("error", e.getMessage() != null ? e.getMessage() : "Network error");
+                } catch (Exception ignored) {
+                }
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+            final String js = "window.onAndroidHttpResult && window.onAndroidHttpResult("
+                    + JSONObject.quote(reqId == null ? "" : reqId) + ", "
+                    + JSONObject.quote(result.toString()) + ");";
+            runOnUiThread(() -> {
+                if (webView != null) {
+                    webView.evaluateJavascript(js, null);
+                }
+            });
+        });
     }
 
     // =========================================================================
@@ -1385,6 +1466,7 @@ public class MainActivity extends AppCompatActivity {
         }
         try {
             updateExecutor.shutdownNow();
+            apiExecutor.shutdownNow();
         } catch (Exception ignored) {
         }
         super.onDestroy();

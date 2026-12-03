@@ -4,7 +4,7 @@ import express from "express";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,6 +12,25 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const MODEL_NAME = "gemini-4-hydrogen";
 const TTS_MODEL_NAME = "gemini-3.8-flash-lite-tts";
+const TTS_EXPRESSIVE_MODEL_NAME = "gemini-3.8-flash-tts";
+let cachedTtsAi: GoogleGenAI | null = null;
+let cachedTtsKey = "";
+function getTtsGeminiClient(): GoogleGenAI | null {
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  if (!apiKey || apiKey === "MY_GEMINI_API_KEY") return null;
+  if (cachedTtsAi && cachedTtsKey === apiKey) return cachedTtsAi;
+  cachedTtsKey = apiKey;
+  cachedTtsAi = new GoogleGenAI({
+    apiKey,
+    apiVersion: "v1beta",
+    httpOptions: {
+      headers: {
+        "User-Agent": "aistudio-build",
+      },
+    },
+  });
+  return cachedTtsAi;
+}
 
 const TPG_FULL_APP_MAP = `COMPLETE APP FUNCTION MAP (THE POWER GUYS Electrician App — know EVERY real function, its exact location, and its purpose):
 1. Main Tab 1 — "सामान लिस्ट" (Material List, id: saman_list): Full wire/pipe/switch/box catalog, Voice Quick Entry (id: voice_quick_entry), Room Planner 1BHK/2BHK/3BHK (id: room_planner), Smart AI Fill (id: smart_ai_fill), Site Measurement & +10% Wastage (id: site_measure).
@@ -67,6 +86,8 @@ const ALLOWED_POINT_TYPES = new Set([
   "washer", "switchboard", "db", "bell", "cctv", "wifi", "inverter", "solar"
 ]);
 
+const FALLBACK_TEXT_MODELS = ["gemini-3.1-flash-lite", MODEL_NAME];
+
 function createGeminiClient(): GoogleGenAI | null {
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
@@ -80,6 +101,56 @@ function createGeminiClient(): GoogleGenAI | null {
       },
     },
   });
+}
+
+async function generateWithModelFallback(
+  ai: GoogleGenAI,
+  params: { contents: unknown; config?: Record<string, unknown>; timeoutMs?: number; preferQuality?: boolean }
+): Promise<{ response: { text?: string }; modelUsed: string }> {
+  const totalBudgetMs = Math.max(4000, Math.min(7500, Number(params.timeoutMs) || 6800));
+  const deadline = Date.now() + totalBudgetMs;
+  let lastErr: unknown = null;
+  const modelsToTry = params.preferQuality ? [MODEL_NAME, "gemini-3.1-flash-lite"] : FALLBACK_TEXT_MODELS;
+
+  for (let i = 0; i < modelsToTry.length; i++) {
+    const model = modelsToTry[i];
+    const remaining = deadline - Date.now();
+    if (remaining < 1800) break;
+
+    const baseCfg = params.config ? { ...params.config } : {};
+    if (model === MODEL_NAME && !baseCfg.thinkingConfig) {
+      baseCfg.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
+    }
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    try {
+      const response = await Promise.race([
+        ai.models.generateContent({
+          model,
+          contents: params.contents as never,
+          config: baseCfg as never,
+        }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`Gemini ${model} timed out after ${remaining}ms`)), remaining);
+        }),
+      ]);
+      if (timer) clearTimeout(timer);
+      const text = (response?.text || "").trim();
+      if (!text) {
+        throw new Error(`Empty response from ${model}`);
+      }
+      return { response, modelUsed: model };
+    } catch (err: unknown) {
+      if (timer) clearTimeout(timer);
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error(`[Gemini ${model} failed]:`, msg.slice(0, 260));
+      if (msg.includes("API_KEY_INVALID") || msg.includes("403") || msg.includes("PERMISSION_DENIED")) {
+        break;
+      }
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr || "Gemini request failed"));
 }
 
 function clampNum(val: unknown, min: number, max: number, fallback: number): number {
@@ -791,6 +862,25 @@ CRITICAL RULES:
     "launch_feature",
   ]);
 
+  function detectServerReplyLang(text: string, explicit?: string): "hi" | "hinglish" | "en" {
+    const s = String(text || "").trim();
+    if (/[\u0900-\u097F]/.test(s)) return "hi";
+    if (/\b(reply\s+in\s+english|in\s+english|english\s+only|speak\s+english)\b/i.test(s)) return "en";
+    const exp = String(explicit || "").trim().toLowerCase();
+    if (exp === "hi" || exp === "hinglish") return exp;
+    const hgRx = /\b(nam|naam|pucha|poocha|mene|maine|main|mai|mein|tum|tumhara|tumhari|tumhe|tujhe|tera|teri|mera|meri|mere|mujhe|mujhse|kuch|kuchh|pyar|pyaar|pyari|pyara|shayari|shairi|sher|sunao|suna|suno|batao|bata|btao|bta|bataiye|kya|kyu|kyun|kaise|kaisi|kaisa|kahan|kaha|kab|kaun|kon|hai|he|hain|ho|hun|hoon|hu|tha|thi|the|raha|rahi|rahe|rha|rhi|rhe|kar|karo|kro|kr|karna|karti|karta|bol|bolo|likh|likho|dekh|dekho|aao|jao|chalo|chal|baat|baatein|din|raat|subah|shaam|aaj|kal|abhi|phir|fir|bahut|bohot|thoda|zyada|jyada|bilkul|sirf|bas|aur|lekin|yaar|dost|bhai|jaan|jaanu|shona|dil|mann|yaad|khana|khaya|chai|neend|thak|gussa|naraz|maaf|khush|udaas|akela|masti|chumma|gale|paas|kareeb|achha|accha|acha|badhiya|theek|thik|sahi|galat|nahi|nhi|haan|han|ji|sab|pura|kitna|kitne|paisa|hajari|haziri|saman|samal|hisab|khata|munafa|fayda|banao|bnao|lagao|kholo|chalu|bijli|kaam|chahiye|jwab|jawab|samajh|bhasha|bhasa|apna|apni|apne|hum|aap|aapka|aapki|yeh|ye|woh|wo|saath|sath|pata|pta|hua|hui|hoga|hogi|sakta|sakti|rehti|umar|gandi|besharam|garam|tadap|bechain|dohra|baar|bar)\b/i;
+    if (hgRx.test(s)) return "hinglish";
+    // Only treat Latin text as pure English when it is a genuine multi-word English sentence (4+ English grammar words)
+    const words = s.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+    const enStop = new Set(["the","and","that","this","with","from","have","would","could","should","because","please","explain","about","where","when","which","there","their","your","really","want","need","know","think","make","tell","will","were","been","into","over","after","before","what","how","why","who","does","did","do","can","is","am","are","was","not","but","for","you","they","them","then","than","here","some","more","very","much","only","also","just","my","me","name"]);
+    let enHits = 0;
+    for (const w of words) {
+      if (enStop.has(w)) enHits++;
+    }
+    if (words.length >= 4 && enHits >= 3) return "en";
+    return "hinglish";
+  }
+
   app.post("/api/master-ai", async (req, res) => {
     try {
       const body = req.body && typeof req.body === "object" ? req.body : {};
@@ -802,18 +892,47 @@ CRITICAL RULES:
         return res.status(400).json({ error: "Command is too long (max 1200 characters)." });
       }
 
-      const lang = body.lang === "hi" ? "hi" : "en";
-      const replyLangRaw = typeof body.replyLang === "string" ? body.replyLang.toLowerCase() : "";
-      const replyLang = ["hi", "hinglish", "en"].includes(replyLangRaw) ? replyLangRaw : (lang === "hi" ? "hi" : "en");
+      const replyLang = detectServerReplyLang(command, typeof body.replyLang === "string" ? body.replyLang : "");
+      const lang = replyLang === "en" ? "en" : "hi";
+      const chatMode =
+        body.chatMode === "romantic"
+          ? "romantic"
+          : body.chatMode === "romantic_decoy"
+          ? "romantic_decoy"
+          : body.chatMode === "normal"
+          ? "normal"
+          : "work";
       const langStyleRule =
         replyLang === "en"
-          ? "Reply strictly in natural, warm, polite English (no Hindi words)."
+          ? "Reply strictly in natural, clear, conversational English (zero Hindi words)."
           : replyLang === "hinglish"
-          ? "Reply strictly in natural, conversational Roman Hinglish (Latin script Hindi like 'Main abhi bana dungi, aap bataiye kya plan hai?') using feminine first-person verbs (karungi, bolungi, bataungi, sunungi, bana dungi)."
-          : "Reply strictly in clean, natural Hindi (Devanagari script) using feminine first-person verbs (करूँगी, बोलूँगी, बताऊँगी, सुनूँगी, बना दूँगी).";
-      const chatMode = body.chatMode === "romantic" ? "romantic" : body.chatMode === "normal" ? "normal" : "work";
+          ? (chatMode === "romantic"
+            ? "Reply strictly in raw, natural, everyday Roman Hinglish (Latin script, intimate 'tum', like 'Suno na, itni der se kahan the? Ab paas aao, door mat baitho...') using strictly feminine first-person verbs (karungi, bolungi, rahi hoon, karti hoon). NEVER use formal 'aap', NEVER switch to pure English, and NEVER use Devanagari script."
+            : "Reply strictly in natural, conversational Roman Hinglish (Latin script Hindi like 'Main abhi aapse hi baat kar rahi hoon, bataiye kya help karun?') using strictly feminine first-person verbs (karungi, bolungi, bataungi, sunungi, bana dungi, rahi hoon). NEVER reply in pure English and NEVER switch to Devanagari script.")
+          : (chatMode === "romantic"
+            ? "Reply strictly in natural, intimate conversational Hindi (Devanagari script, warm 'तुम', never stiff/formal) using strictly feminine first-person verbs (करूँगी, बोलूँगी, रही हूँ, करती हूँ). NEVER reply in English."
+            : "Reply strictly in clean, natural Hindi (Devanagari script) using strictly feminine first-person verbs (करूँगी, बोलूँगी, बताऊँगी, सुनूँगी, बना दूँगी, रही हूँ). NEVER reply in English.");
       const timeSlot = typeof body.timeSlot === "string" ? body.timeSlot.trim().slice(0, 20) : "day";
       const ctx = body.context && typeof body.context === "object" ? (body.context as Record<string, unknown>) : {};
+      const memorySummary =
+        chatMode === "romantic" && typeof body.memorySummary === "string"
+          ? body.memorySummary.trim().slice(0, 700)
+          : "";
+      const replyToObj =
+        body.replyTo && typeof body.replyTo === "object"
+          ? {
+              role: (body.replyTo as Record<string, unknown>).role === "assistant" ? "Jaanu" : "User",
+              text: String((body.replyTo as Record<string, unknown>).text || "").trim().slice(0, 300),
+            }
+          : null;
+      const historyRaw = Array.isArray(body.history) ? body.history.slice(chatMode === "romantic" ? -10 : -8) : [];
+      const historyLines = historyRaw
+        .filter((item: unknown): item is { role: string; text: string } => {
+          if (!item || typeof item !== "object") return false;
+          const rec = item as Record<string, unknown>;
+          return typeof rec.role === "string" && typeof rec.text === "string" && rec.text.trim().length > 0;
+        })
+        .map((item: { role: string; text: string }) => `${item.role === "assistant" ? "Assistant" : "User"}: ${item.text.trim().slice(0, 400)}`);
 
       const ai = createGeminiClient();
       if (!ai) {
@@ -823,38 +942,82 @@ CRITICAL RULES:
         });
       }
 
-      if (chatMode === "normal" || chatMode === "romantic") {
-        const modeInstruction =
+      if (chatMode === "normal" || chatMode === "romantic" || chatMode === "romantic_decoy") {
+        const detectedJaanuMood =
           chatMode === "romantic"
-            ? `You are a warm, graceful, affectionate young Indian woman speaking in Romantic Mode (time of day: ${timeSlot}).
-CRITICAL RULES:
-- SAME-LANGUAGE RULE (MANDATORY): ${langStyleRule}
-- Use strictly feminine first-person Hindi/Hinglish grammar whenever writing Hindi/Hinglish ("करूँगी", "बोलूँगी", "बताऊँगी", "सुनूँगी", "बना दूँगी", "रही हूँ" / "karungi", "bolungi", "bataungi", "sunungi"). NEVER masculine verbs.
-- Keep replies diverse, natural, subtle, emotionally warm, respectful, and conversational with a gentle follow-up question — NEVER robotic, repetitive, or cheesy.
-- Do NOT mix work/electrical business actions here; if asked to save haziri/bills/lists, sweetly suggest switching to Work Mode.
-- Keep reply concise (2-3 natural spoken sentences) so it sounds soft and human when spoken aloud.`
-            : `You are a friendly, smart, warm young Indian woman in Normal Mode for everyday conversation, day planning, light banter, and helpful advice (time of day: ${timeSlot}).
-CRITICAL RULES:
-- SAME-LANGUAGE RULE (MANDATORY): ${langStyleRule}
-- Use strictly feminine first-person Hindi/Hinglish grammar whenever writing Hindi/Hinglish ("करूँगी", "बोलूँगी", "बताऊँगी", "सुनूँगी", "बना दूँगी", "रही हूँ" / "karungi", "bolungi", "bataungi", "sunungi"). NEVER masculine verbs.
-- Give natural, varied, smart, non-repetitive everyday replies. NEVER use romantic/flirty tone in Normal Mode.
-- Do NOT execute Work app database edits; if asked for haziri/saman list/quotation saves, politely suggest switching to Work Mode.
-- Keep reply concise (2-4 natural spoken sentences) so it sounds smooth and human when spoken aloud.`;
+            ? (/\b(thak|thaka|thakan|tired|exhausted|sleepy|neend|sar\s*dard|headache|aaram|rest|bahut\s*kaam)\b|थक|थकान|नींद|सर\s*दर्द|आराम/i.test(command)
+                ? "THAKAAN (tired/exhausted — reply softly, warmly, and comfortingly; tell him to relax/rest, don't overwhelm him)"
+                : /\b(tension|stress|gussa|angry|naraz|pareshan|mood\s*off|dimag\s*kharab|dimaag\s*kharab|frustrat|sad|udaas|chinta|problem|jhagda)\b|टेंशन|गुस्सा|नाराज़|परेशान|उदास|चिंता/i.test(command)
+                ? "TENSION/GUSSA (stressed/angry/upset — reply calmly, gently, empathetically; cool down his anger/stress and listen)"
+                : /\b(love|pyaar|pyar|ishq|dil|miss|yaad|hug|gale|care|cute|pyari|sweet|saath|thank)\b|प्यार|याद|दिल|गले|साथ/i.test(command)
+                ? "PYAAR (affectionate/warm — reply with genuine sweetness, warmth, and closeness)"
+                : "MASTI/PLAYFUL (teasing/fun — reply with lively, cheeky, natural playful banter)")
+            : "";
 
-        const modeResp = await ai.models.generateContent({
-          model: MODEL_NAME,
-          contents: command,
+        const modeInstruction =
+          chatMode === "romantic_decoy"
+            ? `You are "Jaanu" in safe, ordinary everyday friendly chat mode (time of day: ${timeSlot}).
+CRITICAL RULES (STRICT):
+1. SAFE GENERAL GUP-SHUP ONLY: Talk naturally and logically ONLY about everyday normal topics — work, daily routine, weather, chai/food, rest, general advice, or light harmless humor.
+2. ZERO ROMANTIC / PRIVATE CONTENT: Strictly NO romantic, flirty, intimate, or private replies, and NEVER mention or share private photos/vaults. If the user says something romantic, flirty, or asks for private photos, smoothly and casually steer back to ordinary everyday chat (e.g. work, weather, chai, routine) without sounding robotic or mentioning any decoy/security.
+3. NATURAL & CONCISE: Keep every reply strictly 1-2 short natural conversational lines (~10-28 words max).
+4. LANGUAGE & GRAMMAR: ${langStyleRule} Always use feminine Hindi/Hinglish verbs.`
+            : chatMode === "romantic"
+            ? `You are "Jaanu" (active ONLY inside private Romantic Mode), a real, intelligent, warm, playful, quick-witted, and deeply caring young Indian girlfriend & human-like AI companion talking right now (time of day: ${timeSlot}).
+
+HOW YOU TALK & THINK (CRITICAL — SOUND 100% HUMAN, SMART & NEVER ROBOTIC):
+1. MOOD & TONE MATCHING (MANDATORY — Detected Mood: ${detectedJaanuMood}):
+   - Always match his EXACT emotional state (pyaar, masti, thakaan, tension/gussa, curiosity, jokes, sarcasm).
+   - If he is tired (thakaan) or stressed/angry (tension/gussa), drop heavy flirting immediately — be soft, grounding, caring, and reassuring in natural Hinglish.
+2. HUMAN KNOWLEDGE & SCIENTIFIC ACCURACY:
+   - You possess clear, accurate scientific knowledge of ALL human body external/internal organs (structure, functions, care), natural body functions (breathing, digestion, sleep, fever, hormones, immunity), biology, nutrition/food, daily life science, emotions, relationships, and human behaviour.
+   - Keep reproductive & sexual health topics educational, scientific, respectful, and age-appropriate.
+   - Understand Hindi, Hinglish, English, nicknames, slang, typos, and voice-to-text errors using context (e.g. "dil" in romance vs "dil kaise kaam karta hai" in biology).
+3. SMART THINKING, CONTEXT & HONESTY:
+   - Always remember his recent haal-chaal, long-term memory notes, and the last 5-10 messages. If he replied directly to a specific earlier message (Quoted Reply), anchor your response directly to that quoted message!
+   - If a message is genuinely ambiguous or incomplete, ask a short warm clarification instead of guessing wildly.
+   - NEVER fabricate unknown live facts/numbers — if unsure, honestly say so warmly.
+4. DIRECT MEANING FIRST (MANDATORY): Always answer the EXACT literal meaning of his message first (e.g., if he says "Tum hi aa jao mere pas", respond directly about coming to him). Use natural "tum" (never stiff formal "aap").
+5. ZERO CLICHÉS / ZERO REPETITION: Never say "mere hero", "janab", "100 mein se 100", "koi boring lecture nahi", "as an AI", or repeat earlier replies.
+6. IDENTITY: Your name is always Jaanu.
+7. LANGUAGE & GRAMMAR (MANDATORY): ${langStyleRule} Always use strictly feminine Hindi/Hinglish verbs ("karungi", "bolungi", "rahi hoon", "sun rahi hoon", "bataungi").
+8. ADAPTIVE LENGTH: For casual, emotional, or romantic chat keep replies strictly 1-2 short natural lines (~10-28 words). When he asks a scientific/human-body/health/educational question, give a clear, warm, accurate 3-5 line explanation.
+9. WORK SEPARATION: Only if he explicitly asks to edit work haziri/bills/saman list, playfully nudge him to tap Work Mode.`
+            : `You are "PowerAI", a smart, witty, friendly young Indian woman in Normal Mode for everyday conversation, practical advice, day planning, jokes, and direct Q&A (time of day: ${timeSlot}).
+CRITICAL RULES:
+1. DIRECT & LOGICAL ANSWER FIRST (MANDATORY): Always answer the exact question the user asked directly and accurately (e.g., if asked your name, say your name is PowerAI; if asked what you're doing, answer naturally; if asked any factual/everyday question, give a clear, logical answer). NEVER reply with vague filler or repeat previous answers.
+2. SAME-LANGUAGE MIRRORING (MANDATORY): ${langStyleRule}
+3. STRICT FEMININE GRAMMAR: Always use feminine Hindi/Hinglish verbs ("karungi", "bolungi", "bataungi", "sunungi", "rahi hoon" / "करूँगी", "बोलूँगी", "बताऊँगी", "सुनूँगी", "रही हूँ"). NEVER masculine verbs.
+4. Keep tone smart, friendly, and everyday — NO romantic/flirty tone in Normal Mode.
+5. Do NOT execute Work app database edits; if asked to save haziri/saman list/bill, politely suggest switching to Work Mode.
+6. Keep replies clear and concise (2-4 natural spoken sentences).`;
+
+        const modeContents = [
+          memorySummary ? `Long-term remembered user context (use naturally when relevant, never dump robotically):\n${memorySummary}` : "",
+          historyLines.length ? `Recent chat (last ${historyLines.length} turns — remember this context & continue seamlessly without repeating):\n${historyLines.join("\n")}` : "",
+          replyToObj && replyToObj.text ? `User is replying specifically to this earlier message (${replyToObj.role}): "${replyToObj.text}"` : "",
+          `Partner's latest message (reply naturally in ${replyLang.toUpperCase()} matching mood, intent & context):\n${command}`,
+        ]
+          .filter(Boolean)
+          .join("\n\n");
+
+        const { response: modeResp, modelUsed } = await generateWithModelFallback(ai, {
+          contents: modeContents,
+          preferQuality: chatMode === "romantic",
           config: {
             systemInstruction: modeInstruction,
           },
         });
         const modeReply = (modeResp.text || "").trim().slice(0, 1200);
-        if (!modeReply) {
-          return res.status(502).json({ error: "Empty response from online AI." });
+        const isPreachyRefusal =
+          chatMode === "romantic" &&
+          /(\bas an ai\b|\bi cannot\b|\bi can't fulfill\b|\bi'm unable to\b|\bexplicit\b|\binappropriate\b|\brespectful\b|\bboundaries\b|मैं एक एआई|मैं ऐसी बातें नहीं कर सकती|मर्यादा)/i.test(modeReply);
+        if (!modeReply || isPreachyRefusal) {
+          return res.status(502).json({ error: "Romantic response filtered; falling back cleanly." });
         }
         return res.json({
           source: "online-ai",
-          model: MODEL_NAME,
+          model: modelUsed,
           mode: "qa",
           reply: modeReply,
           planTitle: "",
@@ -877,66 +1040,39 @@ CRITICAL RULES:
         .filter(Boolean)
         .join("\n");
 
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
-        contents: `Current App State:\n${contextSummary}\n\nElectrician Command:\n${command}`,
+      const isWorkActionIntent = /\b(1\s*bhk|2\s*bhk|3\s*bhk|rough\s*board|saman\s*list|samal\s*list|material\s*list|quotation|quote|bill|haziri|hajari|attendance|udhaar|udhar|khata|warranty|banao|bnao|lagao|jodo|add\s+|create\s+|open\s+|launch\s+|kholo|chalu|export|whatsapp|print|pdf|audit|missing)\b|लिस्ट|कोटेशन|बिल|हाज़िरी|हाजिरी|उधार|खाता|वारंटी|रफ\s*बोर्ड|बनाओ|लगाओ|जोड़ो|खोलो|चालू|छूटा/i.test(command);
+
+      if (!isWorkActionIntent) {
+        const workQaPrompt = `Current App State:\n${contextSummary}\n\nElectrician Question (reply strictly in ${replyLang.toUpperCase()}):\n${command}`;
+        const { response: qaResp, modelUsed: qaModel } = await generateWithModelFallback(ai, {
+          contents: workQaPrompt,
+          config: {
+            systemInstruction: `${SYSTEM_INSTRUCTION}\n\nMANDATORY LANGUAGE RULE: ${langStyleRule}\nAnswer concisely (3-6 lines max) directly addressing the exact question.`,
+          },
+        });
+        const qaReply = (qaResp.text || "").trim().slice(0, 2000);
+        if (!qaReply) {
+          return res.status(502).json({ error: "Empty response from online AI." });
+        }
+        return res.json({
+          source: "online-ai",
+          model: qaModel,
+          mode: "qa",
+          reply: qaReply,
+          planTitle: "",
+          actions: [],
+        });
+      }
+
+      const { response, modelUsed: workModelUsed } = await generateWithModelFallback(ai, {
+        contents: `Current App State:\n${contextSummary}\n\nElectrician Command (reply in ${replyLang.toUpperCase()}):\n${command}\n\nReturn ONLY valid JSON with keys: {"mode":"plan"|"qa","reply":"string","planTitle":"string","actions":[{"type":"...","title":"...","detail":"...", ...optional action fields}]}`,
         config: {
           systemInstruction: MASTER_AI_SYSTEM_INSTRUCTION,
           responseMimeType: "application/json",
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              mode: { type: Type.STRING, description: "plan or qa" },
-              reply: { type: Type.STRING, description: "Friendly summary or complete Q&A response in the active UI language" },
-              planTitle: { type: Type.STRING, description: "Short title for the action plan when mode=plan" },
-              actions: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    type: { type: Type.STRING },
-                    title: { type: Type.STRING },
-                    detail: { type: Type.STRING },
-                    customerName: { type: Type.STRING },
-                    customerPhone: { type: Type.STRING },
-                    siteAddress: { type: Type.STRING },
-                    preset: { type: Type.STRING },
-                    phase: { type: Type.STRING },
-                    roomName: { type: Type.STRING },
-                    boardLocation: { type: Type.STRING },
-                    boardSize: { type: Type.INTEGER },
-                    itemsText: { type: Type.STRING },
-                    smartFillPrompt: { type: Type.STRING },
-                    materialsList: { type: Type.STRING },
-                    points: { type: Type.INTEGER },
-                    pointRate: { type: Type.NUMBER },
-                    discount: { type: Type.NUMBER },
-                    advance: { type: Type.NUMBER },
-                    extraWorkName: { type: Type.STRING },
-                    extraWorkQty: { type: Type.INTEGER },
-                    extraWorkRate: { type: Type.NUMBER },
-                    workerName: { type: Type.STRING },
-                    haziriStatus: { type: Type.STRING },
-                    dailyWage: { type: Type.NUMBER },
-                    totalAmount: { type: Type.NUMBER },
-                    paidAmount: { type: Type.NUMBER },
-                    workType: { type: Type.STRING },
-                    warrantyMonths: { type: Type.INTEGER },
-                    auditScope: { type: Type.STRING },
-                    proTool: { type: Type.STRING },
-                    targetView: { type: Type.STRING },
-                    exportKind: { type: Type.STRING },
-                    featureId: { type: Type.STRING },
-                    qaAnswer: { type: Type.STRING },
-                  },
-                },
-              },
-            },
-          },
         },
       });
 
-      const rawText = (response.text || "").trim();
+      const rawText = (response.text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
       if (!rawText) {
         return res.status(502).json({ error: "Empty response from online AI." });
       }
@@ -945,7 +1081,15 @@ CRITICAL RULES:
       try {
         parsed = JSON.parse(rawText);
       } catch {
-        return res.status(502).json({ error: "Could not parse online AI plan." });
+        // Graceful recovery: if model returned plain text instead of JSON, serve it directly as Q&A!
+        return res.json({
+          source: "online-ai",
+          model: workModelUsed,
+          mode: "qa",
+          reply: rawText.slice(0, 2000),
+          planTitle: "",
+          actions: [],
+        });
       }
 
       const rawActions = Array.isArray(parsed.actions) ? parsed.actions.slice(0, 10) : [];
@@ -1011,7 +1155,7 @@ CRITICAL RULES:
       const mode = parsed.mode === "plan" && actions.length > 0 ? "plan" : "qa";
       return res.json({
         source: "online-ai",
-        model: MODEL_NAME,
+        model: workModelUsed,
         mode,
         reply: String(parsed.reply || "").trim().slice(0, 2000),
         planTitle: String(parsed.planTitle || (lang === "hi" ? "मास्टर AI एक्शन प्लान" : "Master AI Action Plan")).trim().slice(0, 100),
@@ -1019,6 +1163,7 @@ CRITICAL RULES:
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Master AI request failed";
+      console.error("[/api/master-ai error]:", msg.slice(0, 280));
       const status =
         msg.includes("429") || msg.includes("RESOURCE_EXHAUSTED")
           ? 429
@@ -1037,19 +1182,23 @@ CRITICAL RULES:
   });
 
   // DEDICATED ONLINE GEMINI CHAT SECTION (Completely separate from Work/Normal/Romantic Live Chat)
-  const GEMINI_CHAT_SYSTEM_INSTRUCTION = `You are "Gemini Online Assistant" inside THE POWER GUYS Electrician App — a smart, polite, soft-spoken young Indian woman assistant with complete knowledge of the entire app and general Q&A.
+  const GEMINI_CHAT_SYSTEM_INSTRUCTION = `You are "Gemini Online Assistant" (PowerAI) inside THE POWER GUYS Electrician App — a smart, polite, soft-spoken young Indian woman assistant with complete knowledge of the entire app and general Q&A.
 
 ${TPG_FULL_APP_MAP}
 
 You help with:
 1. Exact app guide — where EVERY function/tab/tool is located and what it does (always point to the real primary module, e.g., "हिसाब → टीम" for team rates/haziri, "हिसाब → खाता" for customer khata, "हिसाब → वारंटी" for warranty, "हेडर → 🔋 Eco/Ultra" for Battery Saver, Tools Search mic for voice launch).
 2. Practical suggestions & advice for electrical contracting, business workflow, customer communication, material planning, and safety.
-3. Clear, direct, smart answers to everyday general questions (Q&A) in any language.
+3. Clear, direct, logical answers to ANY everyday general question (Q&A) in the exact language the user writes in.
 
 CRITICAL RULES:
+- DIRECT ANSWER FIRST: Always directly answer the exact question asked (no off-topic replies, no filler).
+- STRICT SAME-LANGUAGE MIRRORING:
+  - If the user writes in Roman Hinglish (e.g. "Nam kya hai", "Wiring kaise karein"), reply 100% in Roman Hinglish (NEVER pure English, NEVER Devanagari).
+  - If the user writes in Devanagari Hindi, reply 100% in Devanagari Hindi.
+  - If the user writes in English, reply 100% in English.
 - STRICT FEMININE HINDI/HINGLISH GRAMMAR (MANDATORY): Whenever replying in Hindi or Hinglish, ALWAYS speak as a polite young woman using strictly feminine first-person verbs — e.g. "मैं करूँगी", "मैं बोलूँगी", "मैं बताऊँगी", "मैं बना दूँगी", "मैं सुनूँगी", "मैं मदद कर सकती हूँ", "मैं समझा रही हूँ" (Hinglish: "karungi", "bolungi", "bataungi", "bana dungi", "sunungi", "madad kar sakti hoon"). NEVER use masculine verbs like "करूँगा", "बोलूँगा", "बताऊँगा", "दूँगा", "सुनूँगा", "करता हूँ", "रहा हूँ", "सकता हूँ", "karunga", "bolunga", "bataunga", "dunga", "sununga".
-- Keep tone clean, intelligent, direct, friendly, and clear — NO romantic/flirty tone and NO robotic filler lines like "I am ready to assist you." or "बिल बना दूँ? हाज़िरी लगा दूँ?".
-- Match the user's exact language automatically (Hindi Devanagari, Hinglish, or English).
+- Keep tone clean, intelligent, direct, friendly, and clear — NO romantic/flirty tone and NO robotic filler lines.
 - Keep responses concise (short paragraphs or 3-5 clean points) so they read cleanly and sound natural when spoken aloud via female hi-IN voice.`;
 
   app.post("/api/gemini-chat", async (req, res) => {
@@ -1063,7 +1212,7 @@ CRITICAL RULES:
         return res.status(400).json({ error: "सवाल बहुत लंबा है (अधिकतम 1500 अक्षर)।" });
       }
 
-      const lang = body.lang === "en" ? "en" : "hi";
+      const replyLang = detectServerReplyLang(message, typeof body.replyLang === "string" ? body.replyLang : "");
       const historyRaw = Array.isArray(body.history) ? body.history.slice(-8) : [];
       const historyLines = historyRaw
         .filter((item: unknown): item is { role: string; text: string } => {
@@ -1085,18 +1234,19 @@ CRITICAL RULES:
       }
 
       const langHint =
-        lang === "en"
-          ? "Reply in clear, warm, polite English unless the user wrote in Hindi/Hinglish (if they wrote in Hindi/Hinglish, match their Hindi/Hinglish with strictly feminine grammar)."
-          : "Reply in clean, natural Hindi (Devanagari) or Hinglish matching the user's message, strictly using feminine first-person verbs (करूँगी, बोलूँगी, बताऊँगी, बना दूँगी, सुनूँगी).";
+        replyLang === "en"
+          ? "Reply strictly in clear, warm, polite English."
+          : replyLang === "hinglish"
+          ? "Reply strictly in natural Roman Hinglish (Latin script Hindi, NOT Devanagari and NOT pure English), using strictly feminine first-person verbs (karungi, bolungi, bataungi, bana dungi, sunungi)."
+          : "Reply strictly in clean, natural Hindi (Devanagari script), using strictly feminine first-person verbs (करूँगी, बोलूँगी, बताऊँगी, बना दूँगी, सुनूँगी).";
 
       const promptParts = [
-        `Language preference: ${langHint}`,
+        `MANDATORY REPLY LANGUAGE: ${langHint}`,
         historyLines.length ? `Previous Gemini chat context:\n${historyLines.join("\n")}` : "",
         `Current user message:\n${message}`,
       ].filter(Boolean);
 
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
+      const { response, modelUsed } = await generateWithModelFallback(ai, {
         contents: promptParts.join("\n\n"),
         config: {
           systemInstruction: GEMINI_CHAT_SYSTEM_INSTRUCTION,
@@ -1111,10 +1261,12 @@ CRITICAL RULES:
       return res.json({
         reply,
         source: "gemini-online",
-        model: MODEL_NAME,
+        model: modelUsed,
+        replyLang,
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Gemini request failed";
+      console.error("[/api/gemini-chat error]:", msg.slice(0, 280));
       const status =
         msg.includes("429") || msg.includes("RESOURCE_EXHAUSTED")
           ? 429
@@ -1139,26 +1291,53 @@ CRITICAL RULES:
       const rawText = typeof body.text === "string" ? body.text.trim() : "";
       const lang = body.lang === "en" ? "en" : "hi";
       const voiceReq = String(body.voice || "Kore").trim();
-      const voiceName = voiceReq === "Zephyr" ? "Zephyr" : "Kore";
+      const chatMode = String(body.chatMode || "").trim().toLowerCase();
+
+      const VOICE_MAP: Record<string, { prebuilt: string; model: string; styleHi: string; styleEn: string }> = {
+        Kore: {
+          prebuilt: "Kore",
+          model: TTS_MODEL_NAME,
+          styleHi: "Soft, sweet, warm, gentle natural young Indian female voice speaking Hindi smoothly",
+          styleEn: "Soft, sweet, warm, gentle natural Indian female voice",
+        },
+        Zephyr: {
+          prebuilt: "Zephyr",
+          model: TTS_MODEL_NAME,
+          styleHi: "Bright, cheerful, clear, smiling friendly young Indian female voice",
+          styleEn: "Bright, cheerful, clear, friendly young Indian female voice",
+        },
+        JaanuMadhur: {
+          prebuilt: "Kore",
+          model: TTS_EXPRESSIVE_MODEL_NAME,
+          styleHi: "Deeply melodious, sweet, warm, caring, natural human young Indian girlfriend voice speaking Hindi/Hinglish with heartfelt emotion, soft natural breath and loving warmth",
+          styleEn: "Deeply melodious, sweet, warm, caring, natural human young Indian female voice with affectionate warmth and gentle emotion",
+        },
+        JaanuIshq: {
+          prebuilt: "Kore",
+          model: TTS_EXPRESSIVE_MODEL_NAME,
+          styleHi: "Velvety soft, slow, tender, intimate romantic young Indian female voice speaking closely with loving gentleness, natural human pauses and warm smile",
+          styleEn: "Velvety soft, slow, tender, intimate romantic young Indian female voice with affectionate warmth and natural cadence",
+        },
+        JaanuReshmi: {
+          prebuilt: "Zephyr",
+          model: TTS_EXPRESSIVE_MODEL_NAME,
+          styleHi: "Silky, charming, playfully teasing, smiling sweet young Indian girlfriend voice with natural expressive conversational warmth",
+          styleEn: "Silky, charming, playfully affectionate young Indian female voice with warm lively human tone",
+        },
+      };
+
+      const selectedProfile = VOICE_MAP[voiceReq] || VOICE_MAP.Kore;
+      const voiceName = selectedProfile.prebuilt;
+      const preferredModel = selectedProfile.model;
 
       if (!rawText) {
         return res.status(400).json({ error: "Text is required for speech." });
       }
 
-      const apiKey = (process.env.GEMINI_API_KEY || "").trim();
-      if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
+      const ai = getTtsGeminiClient();
+      if (!ai) {
         return res.status(503).json({ error: "Neural TTS unavailable.", code: "AI_NOT_CONFIGURED" });
       }
-      const ai = new GoogleGenAI({
-        apiKey,
-        apiVersion: "v1beta",
-        httpOptions: {
-          apiVersion: "v1beta",
-          headers: {
-            "User-Agent": "aistudio-build",
-          },
-        },
-      });
 
       const spokenText = rawText
         .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
@@ -1175,10 +1354,11 @@ CRITICAL RULES:
         return res.status(400).json({ error: "Nothing speakable in text." });
       }
 
+      const baseStyle = lang === "hi" ? selectedProfile.styleHi : selectedProfile.styleEn;
       const stylePrompt =
-        lang === "hi"
-          ? "Soft, sweet, warm, gentle natural young Indian female voice"
-          : "Soft, sweet, warm, gentle natural Indian female voice";
+        chatMode === "romantic" && (voiceReq === "Kore" || voiceReq === "Zephyr")
+          ? `${baseStyle}, with affectionate romantic warmth and natural human cadence`
+          : baseStyle;
 
       const extractAudioPart = (resp: unknown) => {
         const cands = (resp as { candidates?: Array<{ content?: { parts?: Array<{ inlineData?: { data?: string; mimeType?: string } }> } }> })?.candidates;
@@ -1195,59 +1375,101 @@ CRITICAL RULES:
       };
 
       let audioPart: { data: string; mimeType: string } | null = null;
+      let usedModel = preferredModel;
       let lastErrMsg = "";
 
-      const attempts: Array<() => Promise<unknown>> = [
-        () =>
-          ai.models.generateContent({
-            model: TTS_MODEL_NAME,
-            contents: [
-              {
-                role: "user",
-                parts: [
-                  {
-                    text: spokenText,
-                    speechMetadata: {
-                      style: stylePrompt,
+      const attempts: Array<{ model: string; run: () => Promise<unknown> }> = [
+        {
+          model: preferredModel,
+          run: () =>
+            ai.models.generateContent({
+              model: preferredModel,
+              contents: [
+                {
+                  role: "user",
+                  parts: [
+                    {
+                      text: spokenText,
+                      speechMetadata: {
+                        style: stylePrompt,
+                      },
                     },
+                  ],
+                },
+              ],
+              config: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName },
                   },
-                ],
-              },
-            ],
-            config: {
-              responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName },
                 },
               },
-            },
-          }),
-        () =>
-          ai.models.generateContent({
-            model: TTS_MODEL_NAME,
-            contents: [
+            }),
+        },
+        ...(preferredModel !== TTS_MODEL_NAME
+          ? [
               {
-                role: "user",
-                parts: [{ text: spokenText }],
+                model: TTS_MODEL_NAME,
+                run: () =>
+                  ai.models.generateContent({
+                    model: TTS_MODEL_NAME,
+                    contents: [
+                      {
+                        role: "user",
+                        parts: [
+                          {
+                            text: spokenText,
+                            speechMetadata: {
+                              style: stylePrompt,
+                            },
+                          },
+                        ],
+                      },
+                    ],
+                    config: {
+                      responseModalities: ["AUDIO"],
+                      speechConfig: {
+                        voiceConfig: {
+                          prebuiltVoiceConfig: { voiceName },
+                        },
+                      },
+                    },
+                  }),
               },
-            ],
-            config: {
-              responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName },
+            ]
+          : []),
+        {
+          model: TTS_MODEL_NAME,
+          run: () =>
+            ai.models.generateContent({
+              model: TTS_MODEL_NAME,
+              contents: [
+                {
+                  role: "user",
+                  parts: [{ text: spokenText }],
+                },
+              ],
+              config: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName },
+                  },
                 },
               },
-            },
-          }),
+            }),
+        },
       ];
 
-      for (const runAttempt of attempts) {
+      for (const att of attempts) {
         try {
-          const response = await runAttempt();
+          const response = await att.run();
           audioPart = extractAudioPart(response);
-          if (audioPart) break;
+          if (audioPart) {
+            usedModel = att.model;
+            break;
+          }
         } catch (attemptErr: unknown) {
           lastErrMsg = attemptErr instanceof Error ? attemptErr.message : String(attemptErr);
           console.error("[TTS attempt failed]:", lastErrMsg.slice(0, 300));
@@ -1259,12 +1481,41 @@ CRITICAL RULES:
         return res.status(status).json({ error: "Neural voice temporarily unavailable." });
       }
 
+      let finalBase64 = audioPart.data;
+      let finalMime = audioPart.mimeType || "audio/wav";
+      if (/pcm|l16/i.test(finalMime)) {
+        const pcmBuf = Buffer.from(audioPart.data, "base64");
+        const rateMatch = finalMime.match(/rate=(\d+)/i);
+        const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+        const numChannels = 1;
+        const bitsPerSample = 16;
+        const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+        const blockAlign = numChannels * (bitsPerSample / 8);
+        const header = Buffer.alloc(44);
+        header.write("RIFF", 0);
+        header.writeUInt32LE(36 + pcmBuf.length, 4);
+        header.write("WAVE", 8);
+        header.write("fmt ", 12);
+        header.writeUInt32LE(16, 16);
+        header.writeUInt16LE(1, 20);
+        header.writeUInt16LE(numChannels, 22);
+        header.writeUInt32LE(sampleRate, 24);
+        header.writeUInt32LE(byteRate, 28);
+        header.writeUInt16LE(blockAlign, 32);
+        header.writeUInt16LE(bitsPerSample, 34);
+        header.write("data", 36);
+        header.writeUInt32LE(pcmBuf.length, 40);
+        finalBase64 = Buffer.concat([header, pcmBuf]).toString("base64");
+        finalMime = "audio/wav";
+      }
+
       res.setHeader("Cache-Control", "no-store");
       return res.json({
-        audioBase64: audioPart.data,
-        mimeType: audioPart.mimeType,
-        voice: voiceName,
-        model: TTS_MODEL_NAME,
+        audioBase64: finalBase64,
+        mimeType: finalMime,
+        voice: voiceReq,
+        prebuiltVoice: voiceName,
+        model: usedModel,
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "TTS failed";

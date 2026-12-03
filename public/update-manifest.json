@@ -1,13 +1,13 @@
 {
-  "appVersion": "1.9.0",
-  "buildNumber": 19001,
+  "appVersion": "1.9.6",
+  "buildNumber": 19007,
   "minNativeVersionCode": 100000,
-  "apkVersionName": "1.9.0",
+  "apkVersionName": "1.9.6",
   "apkUrl": "",
-  "bundleUrl": "/api/app-update/bundle",
-  "bundleSha256": "5c17187679a663389ab900ddbc26f3d02d354d44ac2bb8edc5c86aa436ca152e",
-  "bundleSize": 2478028,
-  "releaseNotesHi": "इन-ऐप इंस्टेंट अपडेट (OTA) + APK अपडेट सपोर्ट, 100% सुरक्षित डेटा (हाज़िरी, हिसाब, सामान लिस्ट और चैट हिस्ट्री), और बेहतर वॉइस व AI मोड्स।",
-  "releaseNotesEn": "In-app instant OTA updates + signed APK update support, 100% preserved localStorage data (haziri, hisab, material list, chats), plus upgraded voice & AI modes.",
-  "updatedAt": "2026-11-30T13:04:12.375Z"
+  "bundlePath": "/api/app-update/bundle",
+  "bundleSha256": "87eb7958e391359b048accb02cb5e50ef419f0041b7c245898a9771c73d61b18",
+  "bundleSize": 2814048,
+  "releaseNotesHi": "अचानक इंग्लिश रिप्लाई बंद (Hinglish-first), बार-बार दोहराने वाला बग फिक्स (200+ फ्रेश वेरिएशन), 1000+ बल्क ऑफलाइन फोटो एल्बम, और ऑनलाइन-टू-ऑफलाइन ऑटो-लर्निंग ब्रेन जोड़ा गया — पूरा डेटा 100% सुरक्षित।",
+  "releaseNotesEn": "Fixed random English replies with Hinglish-first detection, eliminated repetitive chat loops, expanded Jaanu Offline Photo Album to 1,000+ bulk-uploadable slots, and added an Online-to-Offline Auto-Learning Brain with 100% preserved data.",
+  "updatedAt": "2026-12-01T19:50:07.668Z"
 }

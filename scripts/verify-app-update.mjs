@@ -168,14 +168,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.1", "1.9.0") === 1, "semver 1.9.1 > 1.9.0 failed");
+assert(sandbox.tpgCompareSemver("1.9.7", "1.9.6") === 1, "semver 1.9.7 > 1.9.6 failed");
 assert(sandbox.tpgCompareSemver("1.10.0", "1.9.9") === 1, "semver 1.10.0 > 1.9.9 failed");
-assert(sandbox.tpgCompareSemver("1.9.0", "1.9.0") === 0, "semver 1.9.0 === 1.9.0 failed");
+assert(sandbox.tpgCompareSemver("1.9.6", "1.9.6") === 0, "semver 1.9.6 === 1.9.6 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.0", buildNumber: 19001, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.6", buildNumber: 19007, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.1", buildNumber: 19002, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.7", buildNumber: 19008, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
@@ -184,7 +184,7 @@ assert(apkRes.updateAvailable === true && apkRes.installKind === "apk", "Higher 
 const preCounts = sandbox.tpgSnapshotBusinessDataCounts();
 assert(preCounts.team === 1 && preCounts.haziri === 1 && preCounts.customers === 1 && preCounts.materialItems === 1 && preCounts.chats === 3, "Business snapshot counts mismatch");
 
-sandbox.tpgWriteUpdateMeta({ lastCheckedAt: Date.now(), dismissedVersion: "1.9.1#19002", githubRepo: "thepowerguys/app" });
+sandbox.tpgWriteUpdateMeta({ lastCheckedAt: Date.now(), dismissedVersion: "1.9.7#19008", githubRepo: "thepowerguys/app" });
 sandbox.dismissAppUpdateBanner();
 sandbox.resetAppOtaToBundled();
 
@@ -193,4 +193,434 @@ assert(JSON.stringify(preCounts) === JSON.stringify(postCounts), "Business & cha
 assert(JSON.parse(store.get("tpg_pro_team"))[0].dailyRate === 500, "Team dailyRate lost!");
 assert(JSON.parse(store.get("tpg_v6_fsai_history_romantic_v1"))[0].text === "Hi jaan", "Romantic chat history lost!");
 
-console.log(`APP_UPDATE_VERIFIED_OK | v${manifest.appVersion} (build ${manifest.buildNumber}) | sha256=${liveSha.slice(0, 16)}... | size=${assetsBuf.byteLength} bytes`);
+// 6. Full inline <script> syntax validation + MainActivity.java brace balance & native HTTP bridge check
+const scriptBlocks = [...htmlText.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
+assert(scriptBlocks.length > 0, "No <script> blocks found in index.html");
+for (let i = 0; i < scriptBlocks.length; i++) {
+  if (!scriptBlocks[i].trim()) continue;
+  try {
+    new vm.Script(scriptBlocks[i], { filename: `index.html#script-${i}` });
+  } catch (err) {
+    fail(`Inline script #${i} syntax error: ${err.message}`);
+  }
+}
+
+assert(javaText.includes("public void nativeHttpJson("), "MainActivity.java missing nativeHttpJson bridge");
+assert(javaText.includes("window.onAndroidHttpResult"), "MainActivity.java missing onAndroidHttpResult callback");
+let braceDepth = 0;
+let inStr = false;
+let inChr = false;
+let inLineComment = false;
+let inBlockComment = false;
+for (let i = 0; i < javaText.length; i++) {
+  const ch = javaText[i];
+  const next = javaText[i + 1];
+  if (inLineComment) { if (ch === "\n") inLineComment = false; continue; }
+  if (inBlockComment) { if (ch === "*" && next === "/") { inBlockComment = false; i++; } continue; }
+  if (inStr) { if (ch === "\\") { i++; continue; } if (ch === '"') inStr = false; continue; }
+  if (inChr) { if (ch === "\\") { i++; continue; } if (ch === "'") inChr = false; continue; }
+  if (ch === "/" && next === "/") { inLineComment = true; i++; continue; }
+  if (ch === "/" && next === "*") { inBlockComment = true; i++; continue; }
+  if (ch === '"') { inStr = true; continue; }
+  if (ch === "'") { inChr = true; continue; }
+  if (ch === "{") braceDepth++;
+  else if (ch === "}") braceDepth--;
+}
+assert(braceDepth === 0, `MainActivity.java unbalanced braces (depth=${braceDepth})`);
+
+// Ensure Secret Code 0376 never leaks in visible HTML OR dynamic status templates!
+const htmlWithoutScripts = htmlText.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+assert(!htmlWithoutScripts.includes("0376"), "Secret Code 0376 must NEVER appear in visible HTML markup!");
+assert(!htmlText.includes("(${mc})") && !htmlText.includes("${lockCodeTag}"), "Active secret code digits must NEVER be rendered into header or lock modal!");
+assert(htmlText.includes('id="fsai-conn-toggle"'), "Missing Online/Offline switch #fsai-conn-toggle");
+assert(htmlText.includes('id="fsai-rom-panic-btn"'), "Missing one-tap instant Safe Exit button #fsai-rom-panic-btn");
+assert(htmlText.includes('id="fsai-rom-lock-modal"'), "Missing Romantic secret lock modal #fsai-rom-lock-modal");
+assert(htmlText.includes('id="fsai-romlock-cur-pin"'), "Missing verified current-code input for secret code change");
+assert(htmlText.includes('id="fsai-jaanu-photos-modal"'), "Missing Jaanu 8-photo offline album modal");
+assert(htmlText.includes(".fsai-overlay.mode-romantic"), "Missing dark midnight-rose Romantic Mode theme CSS");
+assert(htmlText.includes('id="gemai-overlay"'), "Missing isolated Gemini Chat overlay");
+assert(htmlText.includes("instantExitRomanticToSafeMode("), "Missing one-tap instantExitRomanticToSafeMode function");
+
+// 7. Behavioral VM tests for Hinglish, Jaanu Romantic persona, immutable 0376 lock, 8-photo offline registry, and Offline switch
+function extractFn(src, fnName) {
+  const fnIdx = src.indexOf(`function ${fnName}(`);
+  assert(fnIdx >= 0, `Could not find function ${fnName} in index.html`);
+  const idx = (fnIdx >= 6 && src.slice(fnIdx - 6, fnIdx) === "async ") ? fnIdx - 6 : fnIdx;
+  const braceStart = src.indexOf("{", fnIdx);
+  let d = 0, s = false, q = "", lc = false, bc = false, esc = false;
+  for (let i = braceStart; i < src.length; i++) {
+    const ch = src[i], nx = src[i + 1];
+    if (lc) { if (ch === "\n") lc = false; continue; }
+    if (bc) { if (ch === "*" && nx === "/") { bc = false; i++; } continue; }
+    if (s) {
+      if (esc) { esc = false; continue; }
+      if (ch === "\\") { esc = true; continue; }
+      if (ch === q) s = false;
+      continue;
+    }
+    if (ch === "/" && nx === "/") { lc = true; i++; continue; }
+    if (ch === "/" && nx === "*") { bc = true; i++; continue; }
+    if (ch === '"' || ch === "'" || ch === "`") { s = true; q = ch; continue; }
+    if (ch === "{") d++;
+    else if (ch === "}") {
+      d--;
+      if (d === 0) return src.slice(idx, i + 1);
+    }
+  }
+  fail(`Unclosed function ${fnName}`);
+}
+
+function extractBalancedDecl(src, prefix, openChar = "[", closeChar = "]") {
+  const idx = src.indexOf(prefix);
+  assert(idx >= 0, `Could not find declaration ${prefix} in index.html`);
+  const openIdx = src.indexOf(openChar, idx);
+  let d = 0, s = false, q = "", esc = false;
+  for (let i = openIdx; i < src.length; i++) {
+    const ch = src[i];
+    if (s) {
+      if (esc) { esc = false; continue; }
+      if (ch === "\\") { esc = true; continue; }
+      if (ch === q) s = false;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") { s = true; q = ch; continue; }
+    if (ch === openChar) d++;
+    else if (ch === closeChar) {
+      d--;
+      if (d === 0) return src.slice(idx, i + 1) + ";";
+    }
+  }
+  fail(`Unclosed declaration ${prefix}`);
+}
+
+const mainScript = scriptBlocks.reduce((a, b) => (b.length > a.length ? b : a), "");
+const romCodeRefLine = mainScript.match(/const TPG_ROMANTIC_MASTER_CODE_REF[\s\S]*?;/);
+const romLockLine = mainScript.match(/const TPG_ROMANTIC_MASTER_DIGEST[\s\S]*?;/);
+const romDecoyRefLine = mainScript.match(/const TPG_ROMANTIC_DECOY_PIN_REF[\s\S]*?;/);
+assert(romCodeRefLine && romLockLine && romDecoyRefLine, "Missing TPG_ROMANTIC_MASTER_DIGEST or DECOY constants");
+
+const lockStore = new Map();
+const aiSandbox = {
+  console, Date, Math, JSON, Object, Number, String, Boolean, Array, RegExp, Uint8Array, ArrayBuffer, Promise,
+  btoa: (s) => Buffer.from(s, "binary").toString("base64"),
+  atob: (s) => Buffer.from(s, "base64").toString("binary"),
+  currentLang: "en",
+  fsAiOfflineOnly: false,
+  KEYS: { romanticLock: "tpg_romantic_lock_v1", jaanuPhotos: "tpg_jaanu_photos_v1", v6FsAiHistoryRomantic: "tpg_v6_fsai_history_romantic_v1" },
+  localStorage: {
+    getItem: (k) => (lockStore.has(k) ? lockStore.get(k) : null),
+    setItem: (k, v) => lockStore.set(k, String(v)),
+    removeItem: (k) => lockStore.delete(k)
+  },
+  window: { location: { origin: "https://example.run.app", hostname: "example.run.app", protocol: "https:" } },
+  fetch: () => Promise.resolve({}),
+  navigator: { onLine: true },
+  GEM_AI_DEFAULT_CLOUD_BASE: "https://example.run.app",
+  tpgGetApiBaseUrl: () => "https://example.run.app",
+  getFsAiTimeSlot: () => "evening",
+  tpgLookupLearnedKnowledge: () => "",
+  pickVariedReply: (_k, arr) => (Array.isArray(arr) && arr.length ? arr[0] : ""),
+  composeVariedMessage: (_k, a, b, c) => [a?.[0], b?.[0], c?.[0]].filter(Boolean).join(" "),
+  ensureFeminineHindiSpeech: (s) => s,
+  tpgJaanuPhotoDataCache: {},
+  tpgJaanuBundledStatus: {},
+  tpgJaanuLastShownSlotId: ""
+};
+vm.createContext(aiSandbox);
+const aiSnippets = [
+  extractFn(mainScript, "tpgDetectReplyLang"),
+  extractFn(mainScript, "isHinglishOrHindiText"),
+  extractFn(mainScript, "tpgRomanticCodeDigest"),
+  romCodeRefLine[0],
+  romLockLine[0],
+  extractFn(mainScript, "tpgReadRomanticLockStore"),
+  extractFn(mainScript, "tpgGetActiveRomanticDigest"),
+  extractFn(mainScript, "tpgVerifyRomanticMasterCode"),
+  extractFn(mainScript, "tpgVerifyRomanticUnlockCode"),
+  romDecoyRefLine[0],
+  extractFn(mainScript, "tpgIsRomanticDecoyCode"),
+  extractFn(mainScript, "tpgSaveRomanticCustomCode"),
+  extractFn(mainScript, "tpgClearRomanticCustomCode"),
+  'const TPG_JAANU_AUTOLOCK_KEY = "tpg_jaanu_autolock_sec_v1";',
+  "const TPG_JAANU_AUTOLOCK_ALLOWED = [0, 30, 60, 120, 300, 600];",
+  extractFn(mainScript, "tpgGetJaanuAutoLockSec"),
+  extractFn(mainScript, "tpgArrayBufferToBase64"),
+  extractFn(mainScript, "tpgBase64ToArrayBuffer"),
+  extractFn(mainScript, "tpgBuildJaanuBackupPayload"),
+  extractFn(mainScript, "tpgRestoreJaanuBackupPayload"),
+  extractBalancedDecl(mainScript, "const TPG_JAANU_PHOTO_REGISTRY ="),
+  extractFn(mainScript, "tpgReadJaanuPhotoMeta"),
+  extractFn(mainScript, "tpgGetJaanuPhotoSlot"),
+  extractFn(mainScript, "tpgGetAllJaanuPhotoSlots"),
+  extractFn(mainScript, "tpgIsJaanuPhotoRequest"),
+  extractFn(mainScript, "tpgSearchJaanuPhoto"),
+  extractFn(mainScript, "tpgBuildJaanuPhotoReply"),
+  extractFn(mainScript, "hasLiveApiServer"),
+  extractBalancedDecl(mainScript, "const TPG_JAANU_LINES_BANK =", "{", "}"),
+  extractFn(mainScript, "buildRomanticDecoyReply"),
+  'const TPG_JAANU_SMART_MEMORY_KEY = "tpg_jaanu_smart_memory_v1";',
+  extractBalancedDecl(mainScript, "const TPG_JAANU_HUMAN_KB =", "[", "]"),
+  extractBalancedDecl(mainScript, "const TPG_JAANU_WORD_TYPOS =", "{", "}"),
+  extractFn(mainScript, "tpgJaanuEmptySmartMemory"),
+  extractFn(mainScript, "tpgJaanuContainsSensitiveSecret"),
+  extractFn(mainScript, "tpgJaanuMemoryRead"),
+  extractFn(mainScript, "tpgJaanuMemorySave"),
+  extractFn(mainScript, "tpgJaanuDedupPush"),
+  extractFn(mainScript, "tpgJaanuNormalizeAndMap"),
+  extractFn(mainScript, "tpgJaanuLearnFromMessage"),
+  extractFn(mainScript, "tpgJaanuRecallMemory"),
+  extractFn(mainScript, "tpgJaanuGetMemoryContextSummary"),
+  extractFn(mainScript, "tpgJaanuSmartThink"),
+  extractFn(mainScript, "buildRomanticModeReply")
+].join("\n\n");
+vm.runInContext(aiSnippets, aiSandbox);
+
+// Hinglish detection must work even when app UI language is English
+assert(aiSandbox.tpgDetectReplyLang("Nam pucha mene") === "hinglish", "Nam pucha mene must detect as hinglish");
+assert(aiSandbox.tpgDetectReplyLang("Kuch pyari shayari sunao") === "hinglish", "Kuch pyari shayari sunao must detect as hinglish");
+assert(aiSandbox.tpgDetectReplyLang("Kya kar rahi ho") === "hinglish", "Kya kar rahi ho must detect as hinglish");
+assert(aiSandbox.tpgDetectReplyLang("तुम्हारा नाम क्या है") === "hi", "Devanagari must detect as hi");
+assert(aiSandbox.tpgDetectReplyLang("What is your name?") === "en", "English must detect as en");
+
+// Direct lively Jaanu Romantic replies in Hinglish
+const nameRes = aiSandbox.buildRomanticModeReply("Nam pucha mene");
+const nameReply = typeof nameRes === "string" ? nameRes : String(nameRes?.reply || "");
+assert(nameReply.includes("Jaanu") && !/Evening glow|cozier/i.test(nameReply), `Name reply must directly answer Jaanu in Hinglish, got: ${nameReply}`);
+const shayariRes = aiSandbox.buildRomanticModeReply("Kuch pyari shayari sunao");
+const shayariReply = typeof shayariRes === "string" ? shayariRes : String(shayariRes?.reply || "");
+assert(!/Say things that sweet|cup of tea/i.test(shayariReply) && /[\n—,-]/.test(shayariReply), `Shayari reply must be Hinglish shayari, got: ${shayariReply}`);
+const doingRes = aiSandbox.buildRomanticModeReply("Kya kar rahi ho");
+const doingReply = typeof doingRes === "string" ? doingRes : String(doingRes?.reply || "");
+assert(/gaane|message|intezaar|masti|hero/i.test(doingReply), `Kya kar rahi ho reply must answer directly in Hinglish, got: ${doingReply}`);
+
+// Mood & Tone Detection + 5-10 message Context Continuity inside Jaanu Mode
+const thakaanRes = aiSandbox.buildRomanticModeReply("Aaj bahut thak gaya hoon yaar, sar dard ho raha hai");
+assert(/aaram|relax|paani|sehat|let/i.test(thakaanRes.reply), `Thakaan mood must reply softly & comfortingly, got: ${thakaanRes.reply}`);
+const gussaRes = aiSandbox.buildRomanticModeReply("Aaj bahut gussa aa raha hai, dimaag kharab ho gaya");
+assert(/shaant|saans|paani|saath|tension/i.test(gussaRes.reply), `Tension/Gussa mood must reply calmly & reassuringly, got: ${gussaRes.reply}`);
+const ctxHistory = [
+  { role: "user", text: "Aaj bahut thak gaya hoon yaar" },
+  { role: "assistant", text: "Arey jaan, paani piyo aur aaram karo." },
+  { role: "user", text: "Kaam bahut zyada tha" },
+  { role: "assistant", text: "Thoda relax karo, main paas hoon." }
+];
+const ctxFollowUp = aiSandbox.buildRomanticModeReply("Thoda better", true, ctxHistory);
+assert(/aaram|sukoon|paani|leto|thakan|bhaagdaud/i.test(ctxFollowUp.reply), `Short follow-up must continue recent thakaan context, got: ${ctxFollowUp.reply}`);
+const ctxGreet = aiSandbox.buildRomanticModeReply("Hi", true, ctxHistory);
+assert(/thake|aaram|thakan|sir/i.test(ctxGreet.reply), `Ongoing chat greeting must recall recent haal-chaal instead of restarting, got: ${ctxGreet.reply}`);
+
+// Direct-meaning concise (1-2 line) reply matching for invite messages like "Tum hi aa jao mere pas"
+const comeRes = aiSandbox.buildRomanticModeReply("Tum hi aa jao mere pas");
+assert(
+  /aa\s*jaungi|aa\s*paati|aa\s*gayi|aane\s*ka|paas/i.test(comeRes.reply) &&
+  !/godi|kamar|siharan/i.test(comeRes.reply) &&
+  comeRes.reply.length <= 180,
+  `Invite message "Tum hi aa jao mere pas" must get a direct, concise 1-2 line reply, got: ${comeRes.reply}`
+);
+const comeTiredRes = aiSandbox.buildRomanticModeReply("Tum hi aa jao mere pas", true, ctxHistory);
+assert(
+  /thakan|aaram|bagal|gale|sar/i.test(comeTiredRes.reply) &&
+  comeTiredRes.reply.length <= 180,
+  `Invite message with thakaan context must reply warmly & concisely in context, got: ${comeTiredRes.reply}`
+);
+
+// Custom Shayari / Lines Bank (4 mood categories) + Anti-Repetition Filter across 8 consecutive replies
+const careShayari = aiSandbox.buildRomanticModeReply("Thakan ho rahi hai koi care wali shayari sunao");
+assert(/thakan|sukoon|aaram|paani|saans|tension|bojh|pareshani|himmat/i.test(careShayari.reply), `Care shayari must come from care bank, got: ${careShayari.reply}`);
+const nokjhokLine = aiSandbox.buildRomanticModeReply("Thodi nok jhok wali line sunao");
+assert(/gussa|nakhre|ladna|bhaav|nok-jhok|ziddi|sorry|taang/i.test(nokjhokLine.reply), `Nok-jhok request must come from nokjhok bank, got: ${nokjhokLine.reply}`);
+const rollingHist = [];
+const seenReplies = new Set();
+for (let k = 0; k < 8; k++) {
+  const r = aiSandbox.buildRomanticModeReply("Kuch pyari shayari sunao", true, rollingHist);
+  assert(!seenReplies.has(r.reply), `Anti-repetition filter failed on turn ${k + 1}: repeated "${r.reply}"`);
+  seenReplies.add(r.reply);
+  rollingHist.push({ role: "user", text: "Kuch pyari shayari sunao" });
+  rollingHist.push({ role: "assistant", text: r.reply });
+}
+
+// Masked Secret Code 0376 + Verified Secret Code Change (old code required; new code takes over; zero plaintext storage!)
+assert(aiSandbox.tpgVerifyRomanticUnlockCode("1234") === false, "Wrong code must not unlock Romantic mode");
+assert(aiSandbox.tpgVerifyRomanticUnlockCode("0376") === true, "Default secret code 0376 must unlock Romantic mode");
+const badChange = aiSandbox.tpgSaveRomanticCustomCode("1111", "9876", "9876");
+assert(badChange.ok === false && badChange.reason === "wrong_current", "Wrong current code MUST be blocked from changing secret code");
+assert(aiSandbox.tpgVerifyRomanticUnlockCode("9876") === false, "Rejected new code must NOT become active");
+const goodChange = aiSandbox.tpgSaveRomanticCustomCode("0376", "9876", "9876");
+assert(goodChange.ok === true, "Verified current code MUST allow updating secret code");
+assert(!String(lockStore.get("tpg_romantic_lock_v1") || "").includes("9876"), "New secret code must NEVER be stored in plaintext!");
+assert(aiSandbox.tpgVerifyRomanticUnlockCode("0376") === false, "Old code must stop unlocking after successful change");
+assert(aiSandbox.tpgVerifyRomanticUnlockCode("9876") === true, "Updated secret code must unlock Romantic mode");
+const secondBadChange = aiSandbox.tpgSaveRomanticCustomCode("0376", "4444", "4444");
+assert(secondBadChange.ok === false, "Old code must NOT be able to change secret code again");
+const secondGoodChange = aiSandbox.tpgSaveRomanticCustomCode("9876", "0376", "0376");
+assert(secondGoodChange.ok === true && aiSandbox.tpgVerifyRomanticUnlockCode("0376") === true, "Current updated code must allow changing again");
+
+// Decoy PIN ('0000'), Auto-Lock Timer & Local Backup Export/Import checks
+assert(aiSandbox.tpgIsRomanticDecoyCode("0000") === true, "Decoy PIN 0000 must be recognized");
+assert(aiSandbox.tpgVerifyRomanticUnlockCode("0000") === false, "Decoy PIN 0000 must NEVER unlock real Jaanu Mode");
+const decoySaveBlock = aiSandbox.tpgSaveRomanticCustomCode("0376", "0000", "0000");
+assert(decoySaveBlock.ok === false && decoySaveBlock.reason === "reserved_decoy", "Setting real PIN to 0000 must be blocked");
+assert(aiSandbox.tpgGetJaanuAutoLockSec() === 120, "Default auto-lock timer must be 120s");
+lockStore.set("tpg_v6_fsai_history_romantic_v1", JSON.stringify([{ role: "user", text: "Hi jaan" }]));
+lockStore.set("tpg_jaanu_autolock_sec_v1", "60");
+const backupObj = await aiSandbox.tpgBuildJaanuBackupPayload();
+assert(backupObj.format === "tpg_jaanu_backup_v1" && backupObj.autoLockSec === 60 && backupObj.chatHistory.length === 1, "Backup export payload mismatch");
+assert(!JSON.stringify(backupObj).includes("0376"), "Backup payload must NEVER contain plaintext secret PIN!");
+lockStore.delete("tpg_v6_fsai_history_romantic_v1");
+lockStore.delete("tpg_jaanu_autolock_sec_v1");
+const badRestore = await aiSandbox.tpgRestoreJaanuBackupPayload('{"format":"bad"}');
+assert(badRestore.ok === false, "Invalid backup format must be rejected");
+const okRestore = await aiSandbox.tpgRestoreJaanuBackupPayload(JSON.stringify(backupObj));
+assert(okRestore.ok === true && okRestore.restoredChats === 1 && aiSandbox.tpgGetJaanuAutoLockSec() === 60, "Backup import must restore chat history and auto-lock timer");
+assert(htmlText.includes('id="fsai-jaanu-autolock-select"') && htmlText.includes('id="fsai-jaanu-export-btn"') && htmlText.includes('id="fsai-jaanu-import-btn"'), "Missing Auto-Lock Timer or Local Backup controls in Jaanu Settings");
+assert(htmlText.includes("function tpgTriggerJaanuAutoLock(") && htmlText.includes("function tpgRunRomanticDecoyBehavior("), "Missing Auto-Lock or Decoy handler functions");
+assert(htmlText.includes("fsAiRomanticDecoyActive") && htmlText.includes("fsAiRomanticDecoyMessages"), "Missing Decoy Dummy Jaanu Chat state isolation");
+const decoyRomDeflect = aiSandbox.buildRomanticDecoyReply("Tum hi aa jao mere pas, ek kiss do", "hinglish", []);
+assert(
+  /filmy|normal|kaam|chai|mausam|plan/i.test(decoyRomDeflect.reply) &&
+  !/kiss|godi|baahon|jaan|💋|😈|🔥/i.test(decoyRomDeflect.reply),
+  `Decoy chat must deflect romantic prompts into safe general talk, got: ${decoyRomDeflect.reply}`
+);
+const decoyPhotoDeflect = aiSandbox.buildRomanticDecoyReply("Apni private photo dikhao", "hinglish", []);
+assert(
+  /koi\s*photos\s*nahi|yahan\s*nahi/i.test(decoyPhotoDeflect.reply),
+  `Decoy chat must hide private photo vault on photo requests, got: ${decoyPhotoDeflect.reply}`
+);
+const decoyWeather = aiSandbox.buildRomanticDecoyReply("Aaj garmi bahut hai mausam kaisa hai", "hinglish", []);
+assert(/mausam|paani|chai|sehat/i.test(decoyWeather.reply), `Decoy chat must chat naturally about weather, got: ${decoyWeather.reply}`);
+
+// Advanced Jaanu Companion: Human Knowledge, Smart Word Mapping, Memory & Learning, Smart Thinking & Gestures
+const brainRes = aiSandbox.buildRomanticModeReply("Dimag kaise kaam karta hai?");
+assert(/neurons|control\s*center|cerebrum/i.test(brainRes.reply), `Brain knowledge reply failed, got: ${brainRes.reply}`);
+const lungsTypoRes = aiSandbox.buildRomanticModeReply("phepde kya kaam karte hain?");
+assert(/oxygen|carbon\s*dioxide|alveoli|fefde/i.test(lungsTypoRes.reply), `Smart word mapping for typo 'phepde' -> lungs failed, got: ${lungsTypoRes.reply}`);
+const heartSciRes = aiSandbox.buildRomanticModeReply("Dil ka function kya hota hai?");
+assert(/chamber|72|pump|oxygen/i.test(heartSciRes.reply), `Heart scientific disambiguation failed, got: ${heartSciRes.reply}`);
+const heartRomRes = aiSandbox.buildRomanticModeReply("Mera dil tumpe aa gaya hai");
+assert(!/4\s*chambers|72\s*baar/i.test(heartRomRes.reply), `Romantic 'dil' must NOT trigger biology textbook answer, got: ${heartRomRes.reply}`);
+const periodRes = aiSandbox.buildRomanticModeReply("Periods kyun hote hain explain karo");
+assert(/28|ovulation|biological|uterus/i.test(periodRes.reply), `Educational reproductive health reply failed, got: ${periodRes.reply}`);
+const learnNameRes = aiSandbox.buildRomanticModeReply("Mera naam Rahul hai");
+assert(/Rahul/i.test(learnNameRes.reply), `Smart memory name learning failed, got: ${learnNameRes.reply}`);
+const learnLikeRes = aiSandbox.buildRomanticModeReply("Mujhe masala chai pasand hai");
+assert(/masala chai/i.test(learnLikeRes.reply), `Smart memory like learning failed, got: ${learnLikeRes.reply}`);
+const learnAliasRes = aiSandbox.buildRomanticModeReply("hawa thaili ka matlab lungs hota hai");
+assert(/hawa thaili/i.test(learnAliasRes.reply), `Custom alias learning failed, got: ${learnAliasRes.reply}`);
+const secretBlock = aiSandbox.tpgJaanuLearnFromMessage("yaad rakhna mera atm pin 9988 hai", "hinglish");
+assert(secretBlock === null, "Privacy guard must block storing PIN/OTP/passwords in smart memory");
+const recallRes = aiSandbox.buildRomanticModeReply("Tumhe mere baare mein kya yaad hai?");
+assert(/Rahul/i.test(recallRes.reply) && /masala chai/i.test(recallRes.reply), `Smart memory recall failed, got: ${recallRes.reply}`);
+const clarifyRes = aiSandbox.buildRomanticModeReply("iska kya?");
+assert(/clear|baare\s*mein|hint|kis\s*cheez/i.test(clarifyRes.reply), `Ambiguity clarification failed, got: ${clarifyRes.reply}`);
+const unknownRes = aiSandbox.buildRomanticModeReply("Aaj ka gold rate kya hai?");
+assert(/offline|online|andaze|galat/i.test(unknownRes.reply), `Unknown live fact must not fabricate fake answer, got: ${unknownRes.reply}`);
+const quotedRes = aiSandbox.buildRomanticModeReply("Iske baare mein aur detail batao", true, [], { id: "m1", role: "assistant", text: "Kidneys filter blood and balance water." });
+assert(/nephron|paani|kidney/i.test(quotedRes.reply), `Quoted reply context understanding failed, got: ${quotedRes.reply}`);
+assert(
+  htmlText.includes("function tpgInitJaanuChatGestures(") &&
+  htmlText.includes("function tpgSetJaanuReplyTo(") &&
+  htmlText.includes("function tpgJumpToOriginalMsg(") &&
+  htmlText.includes("function tpgOpenJaanuMsgActionSheet(") &&
+  htmlText.includes("function tpgJaanuBulkDelete("),
+  "Missing Jaanu Chat Gestures & Multi-Select functions"
+);
+
+// Expandable 8-Photo Offline Registry verification
+const allSlots = aiSandbox.tpgGetAllJaanuPhotoSlots();
+assert(allSlots.length === 8, `Expected 8 photo slots, got ${allSlots.length}`);
+assert(allSlots[0].fileName === "1000117005.png" && allSlots[0].tags.includes("chashma") && allSlots[0].tags.includes("day-look"), "photo_1 filename/tags mismatch");
+assert(allSlots[1].fileName === "1000117015.png" && allSlots[1].tags.includes("terrace") && allSlots[1].tags.includes("full-length"), "photo_2 filename/tags mismatch");
+assert(allSlots[2].fileName === "watermarked_img_18342395431305337447.png" && allSlots[2].tags.includes("velvet") && allSlots[2].tags.includes("wine"), "photo_3 filename/tags mismatch");
+const p4to8Tags = new Set(allSlots.slice(3).flatMap((s) => s.tags));
+for (const reqTag of ["pink", "red", "bedroom", "casual", "bold", "night", "intimate", "pose", "special"]) {
+  assert(p4to8Tags.has(reqTag), `Slots photo_4..photo_8 missing required tag: ${reqTag}`);
+}
+assert(aiSandbox.tpgSearchJaanuPhoto("wine velvet evening photo dikhao").matchedSlot.id === "photo_3", "wine velvet query should match photo_3");
+assert(aiSandbox.tpgSearchJaanuPhoto("terrace wali full photo bhejo").matchedSlot.id === "photo_2", "terrace full photo query should match photo_2");
+assert(aiSandbox.tpgSearchJaanuPhoto("pink chashma day-look smile photo").matchedSlot.id === "photo_1", "pink chashma day-look smile query should match photo_1");
+assert(aiSandbox.tpgSearchJaanuPhoto("bedroom night intimate photo dikhao").matchedSlot.id === "photo_6", "bedroom night intimate query should match photo_6");
+
+// Unattached photo -> playful Hinglish reply (zero error) with Settings-only vault guidance (NO direct chat album button!)
+const unattachedRes = aiSandbox.buildRomanticModeReply("Wine velvet wali photo dikhao");
+assert(
+  unattachedRes.mode === "qa" &&
+  (!unattachedRes.buttons || !unattachedRes.buttons.some((b) => b.kind === "open_jaanu_photos")) &&
+  /Settings|Private Photo Vault|वॉल्ट/i.test(unattachedRes.reply) &&
+  !/error|failed|404/i.test(unattachedRes.reply),
+  `Unattached photo must guide to Settings vault without exposing chat album button, got: ${JSON.stringify(unattachedRes)}`
+);
+
+// Jaanu Settings-only access, mandatory PIN prompt, top Save button & privacy checks on HTML bundle
+assert(!htmlText.includes('id="fsai-rom-photos-btn"'), "Chat topbar must NOT include direct #fsai-rom-photos-btn shortcut");
+assert(!htmlText.includes("अपनी फोटो दिखाओ"), "Chat quick chips must NOT include direct अपनी फोटो दिखाओ shortcut");
+assert(!htmlText.includes('b.kind === "open_jaanu_photos"'), "Chat bubble renderer must NOT expose open_jaanu_photos shortcut");
+assert(!htmlText.includes('id="tpg-settings-photo-vault-btn"'), "Main Business Settings modal must NOT include Private Photo Vault button");
+assert(htmlText.includes('id="fsai-jaanu-settings-vault-btn"') && htmlText.includes('openRomanticLockModal("vault_pin")'), "Jaanu Settings modal must expose Private Photo Vault button with mandatory PIN prompt");
+assert(htmlText.includes('id="fsai-jreg-top-save-btn"') && htmlText.includes('id="fsai-jreg-save-status"'), "Photo Vault modal must include Top Save button and Save Status bar");
+assert(htmlText.includes('id="fsai-rom-lux-header"') && htmlText.includes('id="fsai-rom-tick-btn"') && htmlText.includes('id="fsai-rom-safe-btn"') && htmlText.includes('id="fsai-rom-menu-btn"'), "Missing luxury Jaanu 1-row header controls");
+assert(htmlText.includes('id="fsai-jaanu-menu-modal"') && htmlText.includes('id="fsai-jmenu-theme-grid"') && htmlText.includes('id="fsai-settings-theme-grid"'), "Missing labeled Jaanu Menu or Theme Picker grids");
+for (const themeId of ["midnight_rose_gold", "royal_velvet_wine", "neon_twilight", "ruby_passion", "starlight_silk"]) {
+  assert(htmlText.includes(themeId), `Missing offline Jaanu chat theme: ${themeId}`);
+}
+
+// Binary record measurement & read-back verification (gallery-independent storage)
+const binSandbox = {
+  ArrayBuffer, Uint8Array, Blob, Object, Number, String, Boolean, Date, Promise, Error,
+  tpgJaanuPhotoDataCache: {},
+  tpgJaanuPhotoObjectUrls: {},
+  tpgJaanuPhotoVerifiedSizes: {},
+  URL: { createObjectURL: () => "blob:mock-verified", revokeObjectURL: () => {} },
+  navigator: {}
+};
+const mockIdbStore = new Map();
+binSandbox.tpgOpenJaanuPhotoDb = async () => ({
+  transaction: (_name, _mode) => {
+    const tx = {
+      oncomplete: null, onerror: null, onabort: null,
+      objectStore: () => ({
+        put: (val, key) => {
+          mockIdbStore.set(key, val);
+          setTimeout(() => tx.oncomplete && tx.oncomplete(), 0);
+        },
+        get: (key) => {
+          const req = { result: mockIdbStore.get(key), onsuccess: null, onerror: null };
+          setTimeout(() => req.onsuccess && req.onsuccess(), 0);
+          return req;
+        }
+      })
+    };
+    return tx;
+  }
+});
+vm.createContext(binSandbox);
+vm.runInContext([
+  extractFn(mainScript, "tpgRevokeJaanuObjectUrl"),
+  extractFn(mainScript, "tpgMeasureStoredPhotoRecord"),
+  extractFn(mainScript, "tpgCacheStoredPhotoRecord"),
+  extractFn(mainScript, "tpgVerifyJaanuPhotoInDb"),
+  extractFn(mainScript, "tpgSaveJaanuPhotoBinary")
+].join("\n\n"), binSandbox);
+
+const sampleBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46]).buffer;
+const saveOk = await binSandbox.tpgSaveJaanuPhotoBinary("photo_9", { buffer: sampleBytes, mimeType: "image/jpeg", fileName: "test.jpg" });
+assert(saveOk.ok === true && saveOk.byteLength === 8, `Expected verified 8-byte binary save, got: ${JSON.stringify(saveOk)}`);
+const verifyOk = await binSandbox.tpgVerifyJaanuPhotoInDb("photo_9");
+assert(verifyOk.ok === true && verifyOk.byteLength === 8 && verifyOk.kind === "binary", "Read-back verification must confirm non-zero binary record");
+const saveZero = await binSandbox.tpgSaveJaanuPhotoBinary("photo_10", { buffer: new ArrayBuffer(0), mimeType: "image/jpeg", fileName: "empty.jpg" });
+assert(saveZero.ok === false, "Zero-byte photo must fail verification and NOT be marked saved");
+const verifyMissing = await binSandbox.tpgVerifyJaanuPhotoInDb("photo_missing");
+assert(verifyMissing.ok === false, "Missing record must fail read-back verification");
+
+// Attached photo -> returns photoSlotId + lively Jaanu reply
+aiSandbox.tpgJaanuPhotoDataCache["photo_3"] = "blob:verified-offline-photo";
+const attachedRes = aiSandbox.buildRomanticModeReply("Wine velvet wali photo dikhao");
+assert(attachedRes.photoSlotId === "photo_3" && /Jaanu|wine|velvet/i.test(attachedRes.reply), "Attached photo query must return photo_3 and Jaanu reply");
+
+// Offline-only switch must block live API server completely
+aiSandbox.fsAiOfflineOnly = false;
+assert(aiSandbox.hasLiveApiServer() === true, "Online mode should allow live API server");
+aiSandbox.fsAiOfflineOnly = true;
+assert(aiSandbox.hasLiveApiServer() === false, "Offline-only mode MUST return hasLiveApiServer() === false");
+
+console.log(`ALL_VERIFIED_OK | v${manifest.appVersion} (build ${manifest.buildNumber}) | sha256=${liveSha.slice(0, 16)}... | size=${assetsBuf.byteLength} bytes`);
+
