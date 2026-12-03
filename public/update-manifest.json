@@ -5,8 +5,8 @@
   "apkVersionName": "1.9.6",
   "apkUrl": "",
   "bundlePath": "/api/app-update/bundle",
-  "bundleSha256": "87eb7958e391359b048accb02cb5e50ef419f0041b7c245898a9771c73d61b18",
-  "bundleSize": 2814048,
+  "bundleSha256": "377fdaa8a01c647599b746c512b58435505d97df9eca66d8223d2cfe600183dc",
+  "bundleSize": 2825821,
   "releaseNotesHi": "अचानक इंग्लिश रिप्लाई बंद (Hinglish-first), बार-बार दोहराने वाला बग फिक्स (200+ फ्रेश वेरिएशन), 1000+ बल्क ऑफलाइन फोटो एल्बम, और ऑनलाइन-टू-ऑफलाइन ऑटो-लर्निंग ब्रेन जोड़ा गया — पूरा डेटा 100% सुरक्षित।",
   "releaseNotesEn": "Fixed random English replies with Hinglish-first detection, eliminated repetitive chat loops, expanded Jaanu Offline Photo Album to 1,000+ bulk-uploadable slots, and added an Online-to-Offline Auto-Learning Brain with 100% preserved data.",
   "updatedAt": "2026-12-01T19:50:07.668Z"

@@ -3442,6 +3442,22 @@
       background: var(--j-bg);
       color: #fdf2f8;
     }
+    .fsai-overlay.mode-romantic[data-jaanu-theme="gulabi_ishq_rose"] {
+      --j-bg: linear-gradient(168deg, #180312 0%, #300824 48%, #4a0937 100%);
+      --j-glow-1: rgba(255, 45, 135, 0.32);
+      --j-glow-2: rgba(251, 113, 133, 0.28);
+      --j-glow-3: rgba(254, 205, 211, 0.16);
+      --j-header-bg: linear-gradient(135deg, rgba(35, 6, 26, 0.96) 0%, rgba(78, 12, 58, 0.96) 55%, rgba(108, 14, 80, 0.96) 100%);
+      --j-gold: #ffe4e6;
+      --j-gold-soft: rgba(254, 205, 211, 0.6);
+      --j-pink: #ff2d87;
+      --j-pink-soft: rgba(255, 45, 135, 0.52);
+      --j-pink-glow: rgba(255, 45, 135, 0.68);
+      --j-card-bg: linear-gradient(155deg, rgba(48, 8, 36, 0.95) 0%, rgba(72, 12, 54, 0.95) 100%);
+      --j-user-bg: linear-gradient(135deg, #db2777 0%, #ff2d87 100%);
+      --j-chip-bg: linear-gradient(145deg, rgba(56, 10, 42, 0.92), rgba(86, 16, 64, 0.9));
+      --j-composer-bg: linear-gradient(180deg, rgba(32, 6, 24, 0.94), rgba(20, 3, 16, 0.99));
+    }
     .fsai-overlay.mode-romantic[data-jaanu-theme="royal_velvet_wine"] {
       --j-bg: linear-gradient(168deg, #120308 0%, #2a0715 48%, #3c091e 100%);
       --j-glow-1: rgba(225, 29, 72, 0.28);
@@ -3649,6 +3665,17 @@
       border-color: rgba(255, 255, 255, 0.24);
       background: rgba(24, 10, 30, 0.84);
       color: #fbcfe8;
+    }
+    .fsai-rom-orb.is-live-active {
+      border-color: #f43f5e;
+      background: radial-gradient(circle at 35% 30%, rgba(244, 63, 94, 0.5), rgba(76, 5, 25, 0.95));
+      color: #fff1f2;
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      animation: fsaiRomLivePulse 1.3s ease-in-out infinite alternate;
+    }
+    @keyframes fsaiRomLivePulse {
+      0% { transform: scale(0.96); box-shadow: 0 0 8px rgba(244, 63, 94, 0.45); }
+      100% { transform: scale(1.06); box-shadow: 0 0 20px rgba(244, 63, 94, 0.9); }
     }
 
     /* Quick Chips — Gold-rimmed dark glass pills */
@@ -8105,6 +8132,8 @@
           <div class="fsai-rom-lux-sub">Your Personal AI Companion ♡</div>
         </div>
         <div class="fsai-rom-lux-actions">
+          <button type="button" id="fsai-rom-live-btn" onclick="toggleFsAiLiveTalk()" class="fsai-rom-orb is-live" title="जानू लाइव बातचीत (Hands-free Voice Talk)" aria-label="Jaanu Live Bat Chit">🎙️</button>
+          <button type="button" id="fsai-rom-voice-btn" onclick="cycleFsAiFemaleVoice()" class="fsai-rom-orb is-voice" title="जानू की आवाज़ बदलें" aria-label="Switch Jaanu Voice">💖</button>
           <button type="button" id="fsai-rom-tick-btn" onclick="toggleFsAiOfflineOnly()" class="fsai-rom-orb is-tick-online" title="Online / Offline Status" aria-label="Toggle Online or Offline">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 13l4 4L19 7"/>
@@ -8357,19 +8386,19 @@
           <span id="fsai-jmenu-tts-badge" class="fsai-jmenu-badge is-green">🔊 ON</span>
         </button>
 
-        <button type="button" id="fsai-jmenu-live-item" onclick="toggleFsAiLiveTalk(); refreshJaanuMenuUI();" class="fsai-jmenu-item">
+        <button type="button" id="fsai-jmenu-live-item" onclick="closeJaanuMenu(); toggleFsAiLiveTalk();" class="fsai-jmenu-item">
           <div class="fsai-jmenu-item-left">
             <span class="fsai-jmenu-icon">🎙️</span>
             <div>
-              <div class="fsai-jmenu-title">Live Voice Talk (लाइव बातचीत)</div>
-              <div class="fsai-jmenu-sub">हैंड्स-फ़्री बोलकर बात करें</div>
+              <div class="fsai-jmenu-title">Jaanu Live Bat Chit (लाइव बातचीत)</div>
+              <div class="fsai-jmenu-sub">सिर्फ जानू मोड के लिए हैंड्स-फ़्री बोलकर बात</div>
             </div>
           </div>
           <span id="fsai-jmenu-live-badge" class="fsai-jmenu-badge">🎙️ Start</span>
         </button>
       </div>
 
-      <div class="fsai-jmenu-section-lbl">🎨 Jaanu Chat Themes (5 Luxury Themes)</div>
+      <div class="fsai-jmenu-section-lbl">🎨 Jaanu Chat Themes (6 Romantic Themes)</div>
       <div id="fsai-jmenu-theme-grid" class="fsai-jtheme-grid"></div>
 
       <div class="fsai-jmenu-section-lbl">🔐 Privacy, Settings &amp; Chat</div>
@@ -33824,7 +33853,7 @@ const KEYS = {
     let fsAiListening = false;
     let fsAiLiveMode = false;
     let fsAiTtsOn = true;
-    let fsAiVoiceStyle = "Kore"; // "Kore" = Soft Sweet Female, "Zephyr" = Bright Friendly Female
+    let fsAiVoiceStyle = "JaanuMadhur"; // "JaanuMadhur" = Real Melodious Human Voice, "JaanuIshq" = Tender Romantic, "Kore" = Soft Sweet, "Zephyr" = Bright Friendly
     let fsAiChatMode = "work";   // "work" | "normal" | "romantic"
     let fsAiOfflineOnly = false; // User-controlled Online / Offline switch across Work, Normal, Romantic
     let fsAiRomanticUnlocked = false; // Session-only unlock state — Romantic Mode ALWAYS starts locked!
@@ -34428,7 +34457,7 @@ const KEYS = {
       try { closeJaanuPhotosModal(true); } catch (e) {}
       try { closeJaanuPhotoLightbox(); } catch (e) {}
       try { toggleFsAiModeMenu(false); } catch (e) {}
-      try { stopFsAiSpeechOnly(); } catch (e) {}
+      try { stopFsAiLiveAndAudio(); } catch (e) {}
       const ov = document.getElementById("fsai-overlay");
       if (ov) {
         ov.classList.remove("mode-romantic");
@@ -34443,14 +34472,15 @@ const KEYS = {
       renderFsAiUI({ restoreScroll: true });
     }
 
-    // 5 OFFLINE LUXURY JAANU CHAT THEMES & LABELED MENU CONTROLLER
+    // 6 OFFLINE LUXURY ROMANTIC JAANU CHAT THEMES & LABELED MENU CONTROLLER
     const TPG_JAANU_THEME_KEY = "tpg_jaanu_theme_v1";
     const TPG_JAANU_THEMES = [
-      { id: "midnight_rose_gold", name: "Midnight Rose Gold", swatch: "linear-gradient(135deg,#170820,#ff4fa3 60%,#f5c97a)" },
-      { id: "royal_velvet_wine", name: "Royal Velvet Wine", swatch: "linear-gradient(135deg,#2a0715,#e11d48 60%,#fbd38d)" },
-      { id: "neon_twilight", name: "Neon Twilight", swatch: "linear-gradient(135deg,#170d36,#c084fc 55%,#f472b6)" },
-      { id: "ruby_passion", name: "Ruby Passion", swatch: "linear-gradient(135deg,#26060b,#f43f5e 60%,#fcd34d)" },
-      { id: "starlight_silk", name: "Starlight Silk", swatch: "linear-gradient(135deg,#0e1630,#f9a8d4 58%,#fde68a)" }
+      { id: "gulabi_ishq_rose", name: "गुलाबी इश्क़ · Blush Rose", swatch: "linear-gradient(135deg,#240616,#ff2d87 55%,#ffccd5)" },
+      { id: "midnight_rose_gold", name: "चांदनी रात · Rose Gold", swatch: "linear-gradient(135deg,#170820,#ff4fa3 60%,#f5c97a)" },
+      { id: "royal_velvet_wine", name: "रॉयल मखमली · Velvet Wine", swatch: "linear-gradient(135deg,#2a0715,#e11d48 60%,#fbd38d)" },
+      { id: "ruby_passion", name: "लाल गुलाब · Ruby Dilbar", swatch: "linear-gradient(135deg,#26060b,#f43f5e 60%,#fcd34d)" },
+      { id: "neon_twilight", name: "रंगीन शाम · Lavender Dream", swatch: "linear-gradient(135deg,#170d36,#c084fc 55%,#f472b6)" },
+      { id: "starlight_silk", name: "रेशमी रात · Moonlight Silk", swatch: "linear-gradient(135deg,#0e1630,#f9a8d4 58%,#fde68a)" }
     ];
 
     function tpgGetJaanuTheme() {
@@ -34458,7 +34488,7 @@ const KEYS = {
         const saved = localStorage.getItem(TPG_JAANU_THEME_KEY);
         if (saved && TPG_JAANU_THEMES.some((t) => t.id === saved)) return saved;
       } catch (e) {}
-      return "midnight_rose_gold";
+      return "gulabi_ishq_rose";
     }
 
     function tpgApplyJaanuTheme(themeId, persistNow) {
@@ -34513,8 +34543,15 @@ const KEYS = {
       }
       const vIcon = document.getElementById("fsai-jmenu-voice-icon");
       const vBadge = document.getElementById("fsai-jmenu-voice-badge");
-      if (vIcon) vIcon.textContent = fsAiVoiceStyle === "Kore" ? "🎀" : "🌸";
-      if (vBadge) vBadge.textContent = fsAiVoiceStyle === "Kore" ? (hi ? "🎀 मीठी" : "🎀 Soft") : (hi ? "🌸 प्यारी" : "🌸 Clear");
+      if (vIcon) {
+        vIcon.textContent = (fsAiVoiceStyle === "JaanuMadhur" || fsAiVoiceStyle === "JaanuIshq") ? "💖" : (fsAiVoiceStyle === "Zephyr" ? "🌸" : "🎀");
+      }
+      if (vBadge) {
+        if (fsAiVoiceStyle === "JaanuMadhur") vBadge.textContent = "💖 मधुर जानू (Real)";
+        else if (fsAiVoiceStyle === "JaanuIshq") vBadge.textContent = "🌹 इश्क़ जानू";
+        else if (fsAiVoiceStyle === "Zephyr") vBadge.textContent = hi ? "🌸 प्यारी" : "🌸 Clear";
+        else vBadge.textContent = hi ? "🎀 मीठी" : "🎀 Soft";
+      }
       const tIcon = document.getElementById("fsai-jmenu-tts-icon");
       const tBadge = document.getElementById("fsai-jmenu-tts-badge");
       if (tIcon) tIcon.textContent = fsAiTtsOn ? "🔊" : "🔇";
@@ -34575,9 +34612,9 @@ const KEYS = {
     let fsAiMessages = fsAiMessagesByMode.work;
 
     try {
-      const savedPrefs = getStore(KEYS.v6FsAiPrefs, { tts: true, voice: "Kore", mode: "work", offlineOnly: false });
+      const savedPrefs = getStore(KEYS.v6FsAiPrefs, { tts: true, voice: "JaanuMadhur", mode: "work", offlineOnly: false });
       if (typeof savedPrefs?.tts === "boolean") fsAiTtsOn = savedPrefs.tts;
-      if (savedPrefs?.voice === "Kore" || savedPrefs?.voice === "Zephyr") fsAiVoiceStyle = savedPrefs.voice;
+      if (["Kore", "Zephyr", "JaanuMadhur", "JaanuIshq"].includes(savedPrefs?.voice)) fsAiVoiceStyle = savedPrefs.voice;
       if (typeof savedPrefs?.offlineOnly === "boolean") fsAiOfflineOnly = savedPrefs.offlineOnly;
       // SECURITY: Never auto-open Romantic Mode on cold start before Secret Code verification!
       if (savedPrefs?.mode === "work" || savedPrefs?.mode === "normal") fsAiChatMode = savedPrefs.mode;
@@ -39362,15 +39399,30 @@ const KEYS = {
       if (token !== fsAiSpeechToken) return;
       const useHiVoice = isHi || /[\u0900-\u097F]/.test(clean) || isHinglishOrHindiText(clean);
       const targetLang = useHiVoice ? "hi-IN" : "en-IN";
-      // Soft, warm, sweet female pacing (rate 0.92-0.95, pitch 1.07-1.10)
-      const softRate = fsAiVoiceStyle === "Kore" ? 0.92 : 0.95;
-      const softPitch = fsAiVoiceStyle === "Kore" ? 1.09 : 1.06;
+      // Soft, warm, sweet female pacing calibrated per voice style
+      let softRate = 0.93;
+      let softPitch = 1.08;
+      if (fsAiVoiceStyle === "JaanuMadhur") {
+        softRate = 0.90;
+        softPitch = 1.08;
+      } else if (fsAiVoiceStyle === "JaanuIshq") {
+        softRate = 0.88;
+        softPitch = 1.05;
+      } else if (fsAiVoiceStyle === "Zephyr") {
+        softRate = 0.95;
+        softPitch = 1.06;
+      } else {
+        softRate = 0.92;
+        softPitch = 1.09;
+      }
 
       const speakViaAndroidBridge = () => {
         if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function") {
           try {
             fsAiSpeaking = true;
-            updateFsAiLiveBanner(currentLang === "hi" ? "🎀 मैं बोल रही हूँ (सॉफ्ट आवाज़)..." : "🎀 Speaking (Soft hi-IN Female Voice)...");
+            updateFsAiLiveBanner(fsAiChatMode === "romantic"
+              ? "💖 जानू बोल रही है..."
+              : (currentLang === "hi" ? "🎀 मैं बोल रही हूँ (सॉफ्ट आवाज़)..." : "🎀 Speaking (Soft hi-IN Female Voice)..."));
             fsAiAndroidTtsDoneCb = () => {
               if (token !== fsAiSpeechToken) return;
               if (typeof onDone === "function") onDone();
@@ -39405,7 +39457,9 @@ const KEYS = {
           setTimer: (t) => { fsAiChunkTimer = t; },
           onStart: () => {
             fsAiSpeaking = true;
-            updateFsAiLiveBanner(currentLang === "hi" ? "🎀 मैं बोल रही हूँ (सॉफ्ट आवाज़)..." : "🎀 Speaking (Soft hi-IN Female Voice)...");
+            updateFsAiLiveBanner(fsAiChatMode === "romantic"
+              ? "💖 जानू बोल रही है..."
+              : (currentLang === "hi" ? "🎀 मैं बोल रही हूँ (सॉफ्ट आवाज़)..." : "🎀 Speaking (Soft hi-IN Female Voice)..."));
           },
           onDone: () => {
             if (token !== fsAiSpeechToken) return;
@@ -39441,24 +39495,130 @@ const KEYS = {
       stopFsAiSpeechOnly();
       const myToken = fsAiSpeechToken;
       const isHi = currentLang === "hi" || /[\u0900-\u097F]/.test(clean) || isHinglishOrHindiText(clean);
+      const isRom = fsAiChatMode === "romantic";
 
-      // Instant, zero-delay, 100% reliable female hi-IN / en-IN voice in BOTH Online & Offline modes
-      // (Works identically across Work, Normal, and Romantic modes — zero /api/tts stall, zero raw-PCM/autoplay silence!)
+      // If online, fetch real natural expressive neural voice from /api/tts
+      if (!fsAiOfflineOnly && hasLiveApiServer()) {
+        try {
+          if (fsAiTtsAbort) { try { fsAiTtsAbort.abort(); } catch (e) {} }
+          fsAiTtsAbort = new AbortController();
+          const base = getFsAiEndpointBase();
+          const ep = (base ? base.replace(/\/+$/, "") : "") + "/api/tts";
+          fsAiSpeaking = true;
+          updateFsAiLiveBanner(isRom
+            ? "💖 जानू बोल रही है (मधुर आवाज़)..."
+            : (isHi ? "🎀 मैं बोल रही हूँ..." : "🎀 Speaking..."));
+
+          const resp = await fetch(ep, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: clean,
+              lang: isHi ? "hi" : "en",
+              voice: fsAiVoiceStyle,
+              chatMode: fsAiChatMode
+            }),
+            signal: fsAiTtsAbort.signal
+          });
+
+          if (myToken !== fsAiSpeechToken) return;
+
+          if (resp.ok) {
+            const data = await resp.json();
+            if (myToken !== fsAiSpeechToken) return;
+            if (data && data.audioBase64) {
+              const mime = data.mimeType || "audio/wav";
+              unlockFsAiAudioElement();
+              if (fsAiAudioUrl) {
+                try { URL.revokeObjectURL(fsAiAudioUrl); } catch (e) {}
+                fsAiAudioUrl = "";
+              }
+              const byteCharacters = atob(data.audioBase64);
+              const byteNumbers = new Array(byteCharacters.length);
+              for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+              }
+              const byteArray = new Uint8Array(byteNumbers);
+              const blob = new Blob([byteArray], { type: mime });
+              fsAiAudioUrl = URL.createObjectURL(blob);
+              if (!fsAiAudioEl) {
+                fsAiAudioEl = new Audio();
+                fsAiAudioEl.preload = "auto";
+              }
+              fsAiAudioEl.src = fsAiAudioUrl;
+              fsAiAudioEl.onended = () => {
+                if (myToken !== fsAiSpeechToken) return;
+                fsAiSpeaking = false;
+                updateFsAiLiveBanner();
+                if (typeof onDone === "function") onDone();
+              };
+              fsAiAudioEl.onerror = () => {
+                if (myToken !== fsAiSpeechToken) return;
+                speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
+              };
+              try {
+                const playPromise = fsAiAudioEl.play();
+                if (playPromise !== undefined) {
+                  playPromise.catch(() => {
+                    if (myToken !== fsAiSpeechToken) return;
+                    speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
+                  });
+                }
+              } catch (e) {
+                speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
+              }
+              return;
+            }
+          }
+        } catch (e) {
+          if (myToken !== fsAiSpeechToken) return;
+        }
+      }
+
+      // Instant, zero-delay 100% reliable browser & Android WebView speech fallback
       speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
     }
 
     function cycleFsAiFemaleVoice() {
       unlockFsAiAudioElement();
-      fsAiVoiceStyle = fsAiVoiceStyle === "Kore" ? "Zephyr" : "Kore";
+      const isRom = fsAiChatMode === "romantic";
+      if (isRom) {
+        if (fsAiVoiceStyle === "JaanuMadhur") fsAiVoiceStyle = "JaanuIshq";
+        else if (fsAiVoiceStyle === "JaanuIshq") fsAiVoiceStyle = "Kore";
+        else if (fsAiVoiceStyle === "Kore") fsAiVoiceStyle = "Zephyr";
+        else fsAiVoiceStyle = "JaanuMadhur";
+      } else {
+        if (fsAiVoiceStyle === "Kore") fsAiVoiceStyle = "Zephyr";
+        else fsAiVoiceStyle = "Kore";
+      }
       persistFsAiPrefs();
       updateFsAiLiveBanner();
+      if (typeof refreshJaanuMenuUI === "function") refreshJaanuMenuUI();
       const hi = currentLang === "hi";
-      const sample = fsAiVoiceStyle === "Kore"
-        ? (hi ? "नमस्ते जी, अब मैं अपनी सबसे मीठी और सॉफ्ट आवाज़ में बोलूँगी।" : "Namaste ji, ab main apni sabse meethi aur soft aawaz mein bolungi.")
-        : (hi ? "नमस्ते जी, अब मैं साफ़ और चुलबुली प्यारी आवाज़ में बात करूँगी।" : "Namaste ji, ab main saaf aur pyari aawaz mein baat karungi.");
-      showToast(fsAiVoiceStyle === "Kore"
-        ? (hi ? "🎀 सॉफ्ट मीठी आवाज़ चुनी गई" : "🎀 Soft Sweet Female Voice selected")
-        : (hi ? "🌸 क्लियर प्यारी आवाज़ चुनी गई" : "🌸 Bright Friendly Female Voice selected"));
+      let sample = "";
+      let toastMsg = "";
+      if (fsAiVoiceStyle === "JaanuMadhur") {
+        sample = hi
+          ? "हाँ मेरे जान... अब मैं अपनी सबसे मधुर और असली इंसानी आवाज़ में बात करूँगी। कहो, क्या हाल है आपका? 💖"
+          : "Haan mere jaan... ab main apni sabse madhur aur real insani aawaz mein baat karungi. Kaho, kya chal raha hai dil mein? 💖";
+        toastMsg = "💖 मधुर जानू आवाज़ चुनी गई (Real Romantic Voice)";
+      } else if (fsAiVoiceStyle === "JaanuIshq") {
+        sample = hi
+          ? "जानू... मैं हमेशा आपके करीब हूँ। अब मेरी आवाज़ में सिर्फ आपका प्यार घुला होगा। 🌹"
+          : "Jaanu... main hamesha aapke kareeb hoon. Ab meri aawaz mein sirf aapka pyaar ghula hoga. 🌹";
+        toastMsg = "🌹 इश्क़ जानू आवाज़ चुनी गई (Tender Romantic Voice)";
+      } else if (fsAiVoiceStyle === "Zephyr") {
+        sample = isRom
+          ? (hi ? "हाँ जी जानू, अब मैं अपनी प्यारी और चुलबुली आवाज़ में बोलूँगी!" : "Haan ji jaanu, ab main apni pyari aur chulbuli aawaz mein bolungi!")
+          : (hi ? "नमस्ते जी, अब मैं साफ़ और चुलबुली प्यारी आवाज़ में बात करूँगी।" : "Namaste ji, ab main saaf aur pyari aawaz mein baat karungi.");
+        toastMsg = hi ? "🌸 प्यारी आवाज़ चुनी गई" : "🌸 Bright Friendly Female Voice selected";
+      } else {
+        sample = isRom
+          ? (hi ? "हाँ जान, अब मैं अपनी मीठी और सॉफ्ट आवाज़ में बोलूँगी।" : "Haan jaan, ab main apni meethi aur soft aawaz mein bolungi.")
+          : (hi ? "नमस्ते जी, अब मैं अपनी सबसे मीठी और सॉफ्ट आवाज़ में बोलूँगी।" : "Namaste ji, ab main apni sabse meethi aur soft aawaz mein bolungi.");
+        toastMsg = hi ? "🎀 मीठी आवाज़ चुनी गई" : "🎀 Soft Sweet Female Voice selected";
+      }
+      showToast(toastMsg);
       if (fsAiTtsOn) speakFsAiText(sample);
     }
 
@@ -39477,6 +39637,8 @@ const KEYS = {
       const liveBtn = document.getElementById("fsai-live-btn");
       const ttsBtn = document.getElementById("fsai-tts-btn");
       const voiceBtn = document.getElementById("fsai-voice-btn");
+      const romLiveBtn = document.getElementById("fsai-rom-live-btn");
+      const romVoiceBtn = document.getElementById("fsai-rom-voice-btn");
       if (micBtn) micBtn.classList.toggle("is-listening", fsAiListening);
       const isRom = fsAiChatMode === "romantic";
       if (liveBtn) {
@@ -39487,6 +39649,13 @@ const KEYS = {
               ? (currentLang === "hi" ? "🔴 लाइव चालू" : "🔴 Live ON")
               : (currentLang === "hi" ? "🎙️ लाइव बात" : "🎙️ Live"));
       }
+      if (romLiveBtn) {
+        romLiveBtn.classList.toggle("is-live-active", fsAiLiveMode);
+        romLiveBtn.innerHTML = fsAiLiveMode ? "🔴" : "🎙️";
+      }
+      if (romVoiceBtn) {
+        romVoiceBtn.innerHTML = (fsAiVoiceStyle === "JaanuMadhur" || fsAiVoiceStyle === "JaanuIshq") ? "💖" : (fsAiVoiceStyle === "Zephyr" ? "🌸" : "🎀");
+      }
       if (ttsBtn) {
         ttsBtn.classList.toggle("is-on", fsAiTtsOn);
         ttsBtn.textContent = fsAiTtsOn ? "🔊" : "🔇";
@@ -39494,7 +39663,7 @@ const KEYS = {
       if (voiceBtn) {
         voiceBtn.classList.toggle("is-on", fsAiTtsOn);
         voiceBtn.textContent = isRom
-          ? (fsAiVoiceStyle === "Kore" ? "🎀" : "🌸")
+          ? ((fsAiVoiceStyle === "JaanuMadhur" || fsAiVoiceStyle === "JaanuIshq") ? "💖" : (fsAiVoiceStyle === "Zephyr" ? "🌸" : "🎀"))
           : (fsAiVoiceStyle === "Kore"
               ? (currentLang === "hi" ? "🎀 मीठी" : "🎀 Soft")
               : (currentLang === "hi" ? "🌸 प्यारी" : "🌸 Clear"));
@@ -39502,13 +39671,23 @@ const KEYS = {
       const show = fsAiListening || fsAiSpeaking || fsAiLiveMode;
       if (banner) banner.classList.toggle("is-visible", show);
       if (txt && show) {
-        txt.textContent = customLabel || (
-          fsAiListening
-            ? (currentLang === "hi" ? "🎙️ सुन रही हूँ... बोलिए (लाइव मोड)" : "🎙️ Listening... speak now")
-            : fsAiSpeaking
-            ? (currentLang === "hi" ? "🎀 मैं बोल रही हूँ..." : "🎀 Speaking...")
-            : (currentLang === "hi" ? "🎙️ लाइव बातचीत चालू है — कभी भी बोलिए" : "🎙️ Live Talk active — ready to listen")
-        );
+        if (isRom) {
+          txt.textContent = customLabel || (
+            fsAiListening
+              ? "🎙️ जानू सुन रही है... बोलिए ना 💖"
+              : fsAiSpeaking
+              ? "🎀 जानू बोल रही है... 💕"
+              : "🎙️ जानू लाइव बातचीत चालू है — कुछ भी कहो जान"
+          );
+        } else {
+          txt.textContent = customLabel || (
+            fsAiListening
+              ? (currentLang === "hi" ? "🎙️ सुन रही हूँ... बोलिए (लाइव मोड)" : "🎙️ Listening... speak now")
+              : fsAiSpeaking
+              ? (currentLang === "hi" ? "🎀 मैं बोल रही हूँ..." : "🎀 Speaking...")
+              : (currentLang === "hi" ? "🎙️ लाइव बातचीत चालू है — कभी भी बोलिए" : "🎙️ Live Talk active — ready to listen")
+          );
+        }
       }
       if (isRom && typeof refreshJaanuMenuUI === "function") {
         refreshJaanuMenuUI();
@@ -39554,16 +39733,23 @@ const KEYS = {
       fsAiTtsOn = true;
       persistFsAiPrefs();
       updateFsAiLiveBanner();
-      const greet = currentLang === "hi"
-        ? "नमस्ते जी! लाइव बात चालू हो गई है। बताइए आज क्या काम करना है — सामान लिस्ट बनाऊँगी, बिल तैयार करूँगी, हाज़िरी लगाऊँगी या छूटा सामान चेक करूँगी?"
-        : "Hello! Live Talk is ready. Tell me what you need — I will prepare your material list, bill, attendance, or check for any missing items.";
+      const isRom = fsAiChatMode === "romantic";
+      const greet = isRom
+        ? (currentLang === "hi"
+            ? "हाँ जान! जानू लाइव बातचीत चालू है... मैं सिर्फ आपको सुन रही हूँ, दिल खोलकर बात करो ना 💖"
+            : "Haan jaan! Jaanu Live Talk chalu hai... main sirf tumhein sun rahi hoon, dil kholkar baat karo na 💖")
+        : (currentLang === "hi"
+            ? "नमस्ते जी! लाइव बात चालू हो गई है। बताइए आज क्या काम करना है — सामान लिस्ट बनाऊँगी, बिल तैयार करूँगी, हाज़िरी लगाऊँगी या छूटा सामान चेक करूँगी?"
+            : "Hello! Live Talk is ready. Tell me what you need — I will prepare your material list, bill, attendance, or check for any missing items.");
       speakFsAiText(greet, () => {
         if (fsAiLiveMode && fsAiOpen) startFsAiVoiceOnce();
       });
     }
 
+    let fsAiAndroidLiveRetries = 0;
     function onFsAiVoiceTranscript(text) {
       fsAiListening = false;
+      fsAiAndroidLiveRetries = 0;
       updateFsAiLiveBanner();
       const clean = String(text || "").trim();
       if (!clean) {
@@ -39575,8 +39761,21 @@ const KEYS = {
       submitFsAiMessage(clean);
     }
 
-    function onFsAiVoiceError() {
+    function onFsAiVoiceError(msg) {
       fsAiListening = false;
+      const errTxt = String(msg || "");
+      const isSilence = /no\s*match|timeout|no\s*speech|didn.?t\s*understand|सुनाई/i.test(errTxt);
+      if (fsAiLiveMode && fsAiOpen && isSilence && fsAiAndroidLiveRetries < 3) {
+        fsAiAndroidLiveRetries++;
+        updateFsAiLiveBanner();
+        setTimeout(() => {
+          if (fsAiLiveMode && fsAiOpen && !fsAiSpeaking && !fsAiListening) {
+            startFsAiVoiceOnce();
+          }
+        }, 650);
+        return;
+      }
+      fsAiAndroidLiveRetries = 0;
       fsAiLiveMode = false;
       updateFsAiLiveBanner();
     }
@@ -39589,10 +39788,11 @@ const KEYS = {
       }
       stopFsAiSpeechOnly();
       const isHi = currentLang === "hi";
+      const isRom = fsAiChatMode === "romantic";
       if (window.AndroidBridge && typeof window.AndroidBridge.startVoiceInput === "function") {
         voiceTargetMode = "fsai";
         fsAiListening = true;
-        updateFsAiLiveBanner(isHi ? "🎙️ सुन रही हूँ... बोलिए" : "🎙️ Listening... speak now");
+        updateFsAiLiveBanner(isRom ? "🎙️ जानू सुन रही है... बोलिए ना 💖" : (isHi ? "🎙️ सुन रही हूँ... बोलिए" : "🎙️ Listening... speak now"));
         try {
           window.AndroidBridge.startVoiceInput(isHi ? "hi-IN" : "en-IN");
         } catch (e) {
@@ -39611,7 +39811,7 @@ const KEYS = {
           fsAiWebRec.interimResults = true;
           fsAiWebRec.maxAlternatives = 1;
           fsAiListening = true;
-          updateFsAiLiveBanner(isHi ? "🎙️ सुन रही हूँ... बोलिए" : "🎙️ Listening... speak now");
+          updateFsAiLiveBanner(isRom ? "🎙️ जानू सुन रही है... बोलिए ना 💖" : (isHi ? "🎙️ सुन रही हूँ... बोलिए" : "🎙️ Listening... speak now"));
           let finalTxt = "";
           fsAiWebRec.onresult = function(ev) {
             let interim = "";
@@ -39628,18 +39828,38 @@ const KEYS = {
             fsAiWebRec = null;
             fsAiListening = false;
             updateFsAiLiveBanner();
-            if (spoken) submitFsAiMessage(spoken);
-            else if (fsAiLiveMode && fsAiOpen) {
-              fsAiLiveMode = false;
-              updateFsAiLiveBanner();
+            if (spoken) {
+              submitFsAiMessage(spoken);
+            } else if (fsAiLiveMode && fsAiOpen) {
+              // Keep live voice listening alive across brief natural pauses
+              setTimeout(() => {
+                if (fsAiLiveMode && fsAiOpen && !fsAiSpeaking && !fsAiListening) {
+                  startFsAiVoiceOnce();
+                }
+              }, 400);
             }
           };
-          fsAiWebRec.onerror = function() {
+          fsAiWebRec.onerror = function(ev) {
             fsAiWebRec = null;
             fsAiListening = false;
-            fsAiLiveMode = false;
+            const errType = ev && ev.error ? String(ev.error) : "";
+            // If silence or no-speech occurred, keep listening seamlessly without killing Live Mode
+            if (fsAiLiveMode && fsAiOpen && (errType === "no-speech" || !errType)) {
+              updateFsAiLiveBanner();
+              setTimeout(() => {
+                if (fsAiLiveMode && fsAiOpen && !fsAiSpeaking && !fsAiListening) {
+                  startFsAiVoiceOnce();
+                }
+              }, 500);
+              return;
+            }
+            if (fsAiLiveMode && fsAiOpen) {
+              fsAiLiveMode = false;
+            }
             updateFsAiLiveBanner();
-            showToast(isHi ? "माइक उपलब्ध नहीं है — नीचे टाइप करें" : "Microphone unavailable — please type below", "error");
+            if (errType !== "no-speech") {
+              showToast(isHi ? "माइक उपलब्ध नहीं है — नीचे टाइप करें" : "Microphone unavailable — please type below", "error");
+            }
           };
           fsAiWebRec.start();
         } catch (e) {
@@ -39683,9 +39903,10 @@ const KEYS = {
       fsAiMessages = fsAiMessagesByMode[mode];
       toggleFsAiModeMenu(false);
       persistFsAiPrefs();
-      stopFsAiSpeechOnly();
+      stopFsAiLiveAndAudio();
       refreshFsAiMissingBadge();
       renderFsAiUI({ restoreScroll: true });
+      updateFsAiLiveBanner();
       const hi = currentLang === "hi";
       const toastMap = {
         work: hi ? "⚡ Work Mode चालू — इलेक्ट्रिकल काम, लिस्ट, हाज़िरी व बिल" : "⚡ Work Mode active — Electrical, List, Haziri & Bills",
