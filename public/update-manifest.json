@@ -1,13 +1,13 @@
 {
-  "appVersion": "1.9.7",
-  "buildNumber": 19008,
+  "appVersion": "1.9.8",
+  "buildNumber": 19009,
   "minNativeVersionCode": 100000,
-  "apkVersionName": "1.9.7",
+  "apkVersionName": "1.9.8",
   "apkUrl": "",
   "bundlePath": "/api/app-update/bundle",
-  "bundleSha256": "c38a58a3225abb714c926e16c02818195c2846b51e8d6afd798db00763229570",
-  "bundleSize": 2836112,
-  "releaseNotesHi": "Work, Normal और Jaanu मोड में ऑनलाइन शुद्ध हिंदी आवाज़ व लाइव बातचीत फिक्स, और जानू हेडर साफ़ (लाइव व आवाज़ बटन मेनू में सुरक्षित) — पूरा डेटा 100% सुरक्षित।",
-  "releaseNotesEn": "Fixed online Shuddh Hindi voice & Live Talk across Work, Normal, and Jaanu modes, and kept Live Talk & Voice controls cleanly inside the Jaanu menu with 100% preserved data.",
-  "updatedAt": "2026-12-04T02:14:37.032Z"
+  "bundleSha256": "acfcd21b0b4070e7abc918f2f5a485f06185f5e7285a8c225e99eccdfde85327",
+  "bundleSize": 2837372,
+  "releaseNotesHi": "ऑनलाइन शुद्ध हिंदी आवाज़ और लाइव बातचीत का टाइमआउट व ऑडियो अनलॉक बग पूरी तरह ठीक — Work, Normal और Jaanu मोड में तेज़ व मीठी आवाज़, और सारा पुराना डेटा 100% सुरक्षित।",
+  "releaseNotesEn": "Fixed online Shuddh Hindi neural TTS timeout cascade and audio unlock race across Work, Normal, and Jaanu modes with fast crisp playback and 100% preserved data.",
+  "updatedAt": "2026-12-04T02:35:13.424Z"
 }

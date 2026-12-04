@@ -1348,6 +1348,17 @@ CRITICAL RULES:
         .replace(/\bkW\b/g, lang === "hi" ? "किलोवाट" : "kilowatt")
         .replace(/\bkVA\b/gi, lang === "hi" ? "के वी ए" : "K V A")
         .replace(/\bVA\b/g, lang === "hi" ? "वी ए" : "V A")
+        .replace(/\bJaanu\b/gi, lang === "hi" ? "जानू" : "Jaanu")
+        .replace(/\bPowerAI\b/gi, lang === "hi" ? "पावर ए आई" : "PowerAI")
+        .replace(/\bWork\s*Mode\b/gi, lang === "hi" ? "वर्क मोड" : "Work Mode")
+        .replace(/\bNormal\s*Mode\b/gi, lang === "hi" ? "नॉर्मल मोड" : "Normal Mode")
+        .replace(/\bMaterial\s*List\b/gi, lang === "hi" ? "मटेरियल लिस्ट" : "Material List")
+        .replace(/\bSaman\s*List\b/gi, lang === "hi" ? "सामान लिस्ट" : "Saman List")
+        .replace(/\bRough\s*Board\b/gi, lang === "hi" ? "रफ़ बोर्ड" : "Rough Board")
+        .replace(/\bQuotation\b/gi, lang === "hi" ? "कोटेशन" : "Quotation")
+        .replace(/\bHaziri\b/gi, lang === "hi" ? "हाज़िरी" : "Haziri")
+        .replace(/\bOnline\b/gi, lang === "hi" ? "ऑनलाइन" : "Online")
+        .replace(/\bOffline\b/gi, lang === "hi" ? "ऑफ़लाइन" : "Offline")
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, 620);
@@ -1356,10 +1367,11 @@ CRITICAL RULES:
         return res.status(400).json({ error: "Nothing speakable in text." });
       }
 
-      // Ensure spoken language is pure Shuddh Hindi (Devanagari) even for Hinglish or mixed English words
+      // Ensure spoken language is pure Shuddh Hindi (Devanagari) when input is predominantly Roman Hinglish/English
       if (lang === "hi") {
+        const devChars = (spokenText.match(/[\u0900-\u097F]/g) || []).length;
         const latinChars = (spokenText.match(/[A-Za-z]/g) || []).length;
-        if (latinChars >= 4) {
+        if (latinChars >= 8 && devChars < latinChars) {
           const textAi = createGeminiClient();
           if (textAi) {
             try {
@@ -1368,7 +1380,7 @@ CRITICAL RULES:
                   model: "gemini-3.1-flash-lite",
                   contents: `Convert the following text into natural, pure Shuddh Hindi (Devanagari script only) for spoken female voice output. Keep the exact same meaning, emotion, numbers, and strictly feminine first-person verbs (करूँगी, बोलूँगी, रही हूँ, करती हूँ). Transliterate necessary technical/app terms smoothly into Devanagari (e.g. वायर, स्विच, एम सी बी, बिल, लिस्ट). Output ONLY the spoken Devanagari Hindi sentence(s):\n\n${spokenText}`,
                 }),
-                new Promise<never>((_, reject) => setTimeout(() => reject(new Error("TTS Hindi rewrite timeout")), 2600)),
+                new Promise<never>((_, reject) => setTimeout(() => reject(new Error("TTS Hindi rewrite timeout")), 2000)),
               ]);
               const rewritten = (rewriteResp?.text || "").trim().replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_`#]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 620);
               if (rewritten && /[\u0900-\u097F]/.test(rewritten)) {
@@ -1420,7 +1432,7 @@ CRITICAL RULES:
       const attempts: Array<{ model: string; timeoutMs: number; run: () => Promise<unknown> }> = [
         {
           model: preferredModel,
-          timeoutMs: preferredModel === TTS_MODEL_NAME ? 5200 : 4800,
+          timeoutMs: 11000,
           run: () =>
             ai.models.generateContent({
               model: preferredModel,
@@ -1451,7 +1463,7 @@ CRITICAL RULES:
           ? [
               {
                 model: TTS_MODEL_NAME,
-                timeoutMs: 4200,
+                timeoutMs: 9000,
                 run: () =>
                   ai.models.generateContent({
                     model: TTS_MODEL_NAME,
@@ -1482,7 +1494,7 @@ CRITICAL RULES:
           : []),
         {
           model: TTS_MODEL_NAME,
-          timeoutMs: 4200,
+          timeoutMs: 9000,
           run: () =>
             ai.models.generateContent({
               model: TTS_MODEL_NAME,

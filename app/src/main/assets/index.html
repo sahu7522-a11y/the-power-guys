@@ -39168,6 +39168,18 @@ const KEYS = {
         .replace(/\bAC\b/g, "ए सी")
         .replace(/\bWork\s*Mode\b/gi, "वर्क मोड")
         .replace(/\bNormal\s*Mode\b/gi, "नॉर्मल मोड")
+        .replace(/\bMaterial\s*List\b/gi, "मटेरियल लिस्ट")
+        .replace(/\bSaman\s*List\b/gi, "सामान लिस्ट")
+        .replace(/\bRough\s*Board\b/gi, "रफ़ बोर्ड")
+        .replace(/\bQuotation\b/gi, "कोटेशन")
+        .replace(/\bHaziri\b/gi, "हाज़िरी")
+        .replace(/\bInverter\b/gi, "इन्वर्टर")
+        .replace(/\bBattery\b/gi, "बैटरी")
+        .replace(/\bVoltage\b/gi, "वोल्टेज")
+        .replace(/\bSwitch\b/gi, "स्विच")
+        .replace(/\bWire\b/gi, "वायर")
+        .replace(/\bJaanu\b/gi, "जानू")
+        .replace(/\bPowerAI\b/gi, "पावर ए आई")
         .replace(/\bOnline\b/gi, "ऑनलाइन")
         .replace(/\bOffline\b/gi, "ऑफ़लाइन")
         .replace(/→|=>|->/g, ", ")
@@ -39195,6 +39207,7 @@ const KEYS = {
     let fsAiAudioCtx = null;
     let fsAiAudioSource = null;
     let fsAiAudioUnlocked = false;
+    let fsAiAudioUnlockPending = false;
     let fsAiAudioWatchdog = null;
     try {
       if (typeof window.speechSynthesis !== "undefined" && window.speechSynthesis.getVoices) {
@@ -39222,6 +39235,13 @@ const KEYS = {
           if (fsAiAudioCtx.state === "suspended") {
             fsAiAudioCtx.resume().catch(() => {});
           }
+          try {
+            const buf = fsAiAudioCtx.createBuffer(1, 1, 22050);
+            const s = fsAiAudioCtx.createBufferSource();
+            s.buffer = buf;
+            s.connect(fsAiAudioCtx.destination);
+            s.start(0);
+          } catch (e) {}
         }
       } catch (e) {}
       try {
@@ -39229,20 +39249,23 @@ const KEYS = {
           fsAiAudioEl = new Audio();
           fsAiAudioEl.preload = "auto";
         }
-        if (!fsAiAudioUnlocked && fsAiAudioEl.paused) {
+        if (!fsAiAudioUnlocked && !fsAiAudioUnlockPending && fsAiAudioEl.paused) {
+          fsAiAudioUnlockPending = true;
           fsAiAudioEl.muted = true;
           fsAiAudioEl.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==";
           const p = fsAiAudioEl.play();
           if (p && typeof p.then === "function") {
             p.then(() => {
               fsAiAudioUnlocked = true;
-              try { fsAiAudioEl.pause(); fsAiAudioEl.currentTime = 0; } catch (e) {}
+              fsAiAudioUnlockPending = false;
               fsAiAudioEl.muted = false;
             }).catch(() => {
+              fsAiAudioUnlockPending = false;
               fsAiAudioEl.muted = false;
             });
           } else {
             fsAiAudioUnlocked = true;
+            fsAiAudioUnlockPending = false;
             fsAiAudioEl.muted = false;
           }
         }
@@ -39272,10 +39295,11 @@ const KEYS = {
         } catch (e) {}
         fsAiAudioSource = null;
       }
-      if (fsAiAudioEl) {
+      if (fsAiAudioEl && !fsAiAudioUnlockPending) {
         try {
           fsAiAudioEl.onended = null;
           fsAiAudioEl.onerror = null;
+          fsAiAudioEl.onloadedmetadata = null;
           fsAiAudioEl.pause();
           fsAiAudioEl.currentTime = 0;
         } catch (e) {}
@@ -39607,9 +39631,10 @@ const KEYS = {
           fsAiTtsAbort = new AbortController();
           ttsTimeoutTimer = setTimeout(() => {
             try { if (fsAiTtsAbort) fsAiTtsAbort.abort(); } catch (e) {}
-          }, 9500);
+          }, 16000);
           const base = getFsAiEndpointBase();
           const ep = (base ? base.replace(/\/+$/, "") : "") + "/api/tts";
+          const reqVoice = isRom ? fsAiVoiceStyle : (fsAiVoiceStyle === "Zephyr" ? "Zephyr" : "Kore");
           fsAiSpeaking = true;
           updateFsAiLiveBanner(isRom
             ? "💖 जानू शुद्ध हिंदी में बोल रही है..."
@@ -39621,7 +39646,7 @@ const KEYS = {
             body: JSON.stringify({
               text: clean,
               lang: "hi",
-              voice: fsAiVoiceStyle,
+              voice: reqVoice,
               chatMode: fsAiChatMode
             }),
             signal: fsAiTtsAbort.signal
@@ -39705,8 +39730,16 @@ const KEYS = {
               }
               fsAiAudioEl.muted = false;
               fsAiAudioEl.src = fsAiAudioUrl;
-              const estAudioMs = Math.min(45000, Math.max(6000, Math.round(byteArray.length / 44) + 2000));
+              const estAudioMs = Math.min(55000, Math.max(8000, Math.round(byteArray.length / 40) + 3000));
               fsAiAudioWatchdog = setTimeout(finishAudio, estAudioMs);
+              fsAiAudioEl.onloadedmetadata = () => {
+                if (finished || myToken !== fsAiSpeechToken) return;
+                const d = Number(fsAiAudioEl.duration);
+                if (Number.isFinite(d) && d > 0) {
+                  if (fsAiAudioWatchdog) clearTimeout(fsAiAudioWatchdog);
+                  fsAiAudioWatchdog = setTimeout(finishAudio, Math.min(60000, Math.ceil(d * 1000) + 2500));
+                }
+              };
               fsAiAudioEl.onended = finishAudio;
               fsAiAudioEl.onerror = () => {
                 if (fsAiAudioWatchdog) { clearTimeout(fsAiAudioWatchdog); fsAiAudioWatchdog = null; }
@@ -39794,8 +39827,6 @@ const KEYS = {
       const liveBtn = document.getElementById("fsai-live-btn");
       const ttsBtn = document.getElementById("fsai-tts-btn");
       const voiceBtn = document.getElementById("fsai-voice-btn");
-      const romLiveBtn = document.getElementById("fsai-rom-live-btn");
-      const romVoiceBtn = document.getElementById("fsai-rom-voice-btn");
       if (micBtn) micBtn.classList.toggle("is-listening", fsAiListening);
       const isRom = fsAiChatMode === "romantic";
       if (liveBtn) {
@@ -39805,13 +39836,6 @@ const KEYS = {
           : (fsAiLiveMode
               ? (currentLang === "hi" ? "🔴 लाइव चालू" : "🔴 Live ON")
               : (currentLang === "hi" ? "🎙️ लाइव बात" : "🎙️ Live"));
-      }
-      if (romLiveBtn) {
-        romLiveBtn.classList.toggle("is-live-active", fsAiLiveMode);
-        romLiveBtn.innerHTML = fsAiLiveMode ? "🔴" : "🎙️";
-      }
-      if (romVoiceBtn) {
-        romVoiceBtn.innerHTML = (fsAiVoiceStyle === "JaanuMadhur" || fsAiVoiceStyle === "JaanuIshq") ? "💖" : (fsAiVoiceStyle === "Zephyr" ? "🌸" : "🎀");
       }
       if (ttsBtn) {
         ttsBtn.classList.toggle("is-on", fsAiTtsOn);
@@ -42531,8 +42555,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.7",
-      buildNumber: 19008,
+      appVersion: "1.9.8",
+      buildNumber: 19009,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "",

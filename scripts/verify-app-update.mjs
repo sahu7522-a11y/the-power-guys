@@ -168,14 +168,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.8", "1.9.7") === 1, "semver 1.9.8 > 1.9.7 failed");
+assert(sandbox.tpgCompareSemver("1.9.9", "1.9.8") === 1, "semver 1.9.9 > 1.9.8 failed");
 assert(sandbox.tpgCompareSemver("1.10.0", "1.9.9") === 1, "semver 1.10.0 > 1.9.9 failed");
-assert(sandbox.tpgCompareSemver("1.9.7", "1.9.7") === 0, "semver 1.9.7 === 1.9.7 failed");
+assert(sandbox.tpgCompareSemver("1.9.8", "1.9.8") === 0, "semver 1.9.8 === 1.9.8 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.7", buildNumber: 19008, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.8", buildNumber: 19009, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.8", buildNumber: 19009, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.9", buildNumber: 19010, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
