@@ -1298,31 +1298,31 @@ CRITICAL RULES:
         Kore: {
           prebuilt: "Kore",
           model: TTS_MODEL_NAME,
-          styleHi: "Soft, sweet, warm, gentle natural young Indian female voice speaking Hindi smoothly",
+          styleHi: "Pure, soft, sweet, warm, natural young Indian female voice speaking clear Shuddh Hindi (शुद्ध हिंदी) smoothly with authentic Indian pronunciation — never use a Western/English accent",
           styleEn: "Soft, sweet, warm, gentle natural Indian female voice",
         },
         Zephyr: {
           prebuilt: "Zephyr",
           model: TTS_MODEL_NAME,
-          styleHi: "Bright, cheerful, clear, smiling friendly young Indian female voice",
+          styleHi: "Bright, cheerful, clear, smiling friendly young Indian female voice speaking pure Shuddh Hindi (शुद्ध हिंदी) with natural Indian pronunciation",
           styleEn: "Bright, cheerful, clear, friendly young Indian female voice",
         },
         JaanuMadhur: {
           prebuilt: "Kore",
           model: TTS_EXPRESSIVE_MODEL_NAME,
-          styleHi: "Deeply melodious, sweet, warm, caring, natural human young Indian girlfriend voice speaking Hindi/Hinglish with heartfelt emotion, soft natural breath and loving warmth",
+          styleHi: "Deeply melodious, sweet, warm, caring, natural human young Indian female voice speaking pure Shuddh Hindi (शुद्ध हिंदी) with heartfelt emotion, soft natural breath and loving warmth",
           styleEn: "Deeply melodious, sweet, warm, caring, natural human young Indian female voice with affectionate warmth and gentle emotion",
         },
         JaanuIshq: {
           prebuilt: "Kore",
           model: TTS_EXPRESSIVE_MODEL_NAME,
-          styleHi: "Velvety soft, slow, tender, intimate romantic young Indian female voice speaking closely with loving gentleness, natural human pauses and warm smile",
+          styleHi: "Velvety soft, slow, tender, intimate romantic young Indian female voice speaking pure Shuddh Hindi (शुद्ध हिंदी) closely with loving gentleness, natural human pauses and warm smile",
           styleEn: "Velvety soft, slow, tender, intimate romantic young Indian female voice with affectionate warmth and natural cadence",
         },
         JaanuReshmi: {
           prebuilt: "Zephyr",
           model: TTS_EXPRESSIVE_MODEL_NAME,
-          styleHi: "Silky, charming, playfully teasing, smiling sweet young Indian girlfriend voice with natural expressive conversational warmth",
+          styleHi: "Silky, charming, playfully teasing, smiling sweet young Indian female voice speaking pure Shuddh Hindi (शुद्ध हिंदी) with natural expressive conversational warmth",
           styleEn: "Silky, charming, playfully affectionate young Indian female voice with warm lively human tone",
         },
       };
@@ -1340,12 +1340,13 @@ CRITICAL RULES:
         return res.status(503).json({ error: "Neural TTS unavailable.", code: "AI_NOT_CONFIGURED" });
       }
 
-      const spokenText = rawText
+      let spokenText = rawText
         .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
         .replace(/[*_`#•·|━]/g, " ")
         .replace(/₹\s*([\d,]+)/g, lang === "hi" ? "$1 रुपये" : "$1 rupees")
         .replace(/\bsq\.?\s*mm\b/gi, lang === "hi" ? "स्क्वायर एम एम" : "square millimeter")
         .replace(/\bkW\b/g, lang === "hi" ? "किलोवाट" : "kilowatt")
+        .replace(/\bkVA\b/gi, lang === "hi" ? "के वी ए" : "K V A")
         .replace(/\bVA\b/g, lang === "hi" ? "वी ए" : "V A")
         .replace(/\s+/g, " ")
         .trim()
@@ -1353,6 +1354,31 @@ CRITICAL RULES:
 
       if (!spokenText) {
         return res.status(400).json({ error: "Nothing speakable in text." });
+      }
+
+      // Ensure spoken language is pure Shuddh Hindi (Devanagari) even for Hinglish or mixed English words
+      if (lang === "hi") {
+        const latinChars = (spokenText.match(/[A-Za-z]/g) || []).length;
+        if (latinChars >= 4) {
+          const textAi = createGeminiClient();
+          if (textAi) {
+            try {
+              const rewriteResp = await Promise.race([
+                textAi.models.generateContent({
+                  model: "gemini-3.1-flash-lite",
+                  contents: `Convert the following text into natural, pure Shuddh Hindi (Devanagari script only) for spoken female voice output. Keep the exact same meaning, emotion, numbers, and strictly feminine first-person verbs (करूँगी, बोलूँगी, रही हूँ, करती हूँ). Transliterate necessary technical/app terms smoothly into Devanagari (e.g. वायर, स्विच, एम सी बी, बिल, लिस्ट). Output ONLY the spoken Devanagari Hindi sentence(s):\n\n${spokenText}`,
+                }),
+                new Promise<never>((_, reject) => setTimeout(() => reject(new Error("TTS Hindi rewrite timeout")), 2600)),
+              ]);
+              const rewritten = (rewriteResp?.text || "").trim().replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}*_`#]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 620);
+              if (rewritten && /[\u0900-\u097F]/.test(rewritten)) {
+                spokenText = rewritten;
+              }
+            } catch {
+              // Keep original spokenText if rewrite times out
+            }
+          }
+        }
       }
 
       const baseStyle = lang === "hi" ? selectedProfile.styleHi : selectedProfile.styleEn;
@@ -1375,13 +1401,26 @@ CRITICAL RULES:
         return null;
       };
 
+      const runWithTimeout = <T,>(promise: Promise<T>, timeoutMs: number): Promise<T> => {
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        return Promise.race([
+          promise.finally(() => {
+            if (timer) clearTimeout(timer);
+          }),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(new Error(`TTS request timed out after ${timeoutMs}ms`)), timeoutMs);
+          }),
+        ]);
+      };
+
       let audioPart: { data: string; mimeType: string } | null = null;
       let usedModel = preferredModel;
       let lastErrMsg = "";
 
-      const attempts: Array<{ model: string; run: () => Promise<unknown> }> = [
+      const attempts: Array<{ model: string; timeoutMs: number; run: () => Promise<unknown> }> = [
         {
           model: preferredModel,
+          timeoutMs: preferredModel === TTS_MODEL_NAME ? 5200 : 4800,
           run: () =>
             ai.models.generateContent({
               model: preferredModel,
@@ -1412,6 +1451,7 @@ CRITICAL RULES:
           ? [
               {
                 model: TTS_MODEL_NAME,
+                timeoutMs: 4200,
                 run: () =>
                   ai.models.generateContent({
                     model: TTS_MODEL_NAME,
@@ -1442,6 +1482,7 @@ CRITICAL RULES:
           : []),
         {
           model: TTS_MODEL_NAME,
+          timeoutMs: 4200,
           run: () =>
             ai.models.generateContent({
               model: TTS_MODEL_NAME,
@@ -1465,7 +1506,7 @@ CRITICAL RULES:
 
       for (const att of attempts) {
         try {
-          const response = await att.run();
+          const response = await runWithTimeout(att.run(), att.timeoutMs);
           audioPart = extractAudioPart(response);
           if (audioPart) {
             usedModel = att.model;

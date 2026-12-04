@@ -8132,8 +8132,6 @@
           <div class="fsai-rom-lux-sub">Your Personal AI Companion ♡</div>
         </div>
         <div class="fsai-rom-lux-actions">
-          <button type="button" id="fsai-rom-live-btn" onclick="toggleFsAiLiveTalk()" class="fsai-rom-orb is-live" title="जानू लाइव बातचीत (Hands-free Voice Talk)" aria-label="Jaanu Live Bat Chit">🎙️</button>
-          <button type="button" id="fsai-rom-voice-btn" onclick="cycleFsAiFemaleVoice()" class="fsai-rom-orb is-voice" title="जानू की आवाज़ बदलें" aria-label="Switch Jaanu Voice">💖</button>
           <button type="button" id="fsai-rom-tick-btn" onclick="toggleFsAiOfflineOnly()" class="fsai-rom-orb is-tick-online" title="Online / Offline Status" aria-label="Toggle Online or Offline">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 13l4 4L19 7"/>
@@ -39158,10 +39156,20 @@ const KEYS = {
         .replace(/(\d+(?:\.\d+)?)\s*%/g, "$1 प्रतिशत")
         .replace(/(\d+)\s*BHK\b/gi, "$1 बी एच के")
         .replace(/\bsq\.?\s*mm\b/gi, "स्क्वायर एम एम")
+        .replace(/\bkVA\b/gi, "के वी ए")
+        .replace(/\bkW\b/gi, "किलोवाट")
+        .replace(/\bVA\b/gi, "वी ए")
+        .replace(/\bHz\b/gi, "हर्ट्ज़")
         .replace(/\bMCB\b/g, "एम सी बी")
         .replace(/\bRCCB\b/g, "आर सी सी बी")
+        .replace(/\bLED\b/g, "एल ई डी")
+        .replace(/\bUPS\b/g, "यू पी एस")
         .replace(/\bDB\b/g, "डी बी")
         .replace(/\bAC\b/g, "ए सी")
+        .replace(/\bWork\s*Mode\b/gi, "वर्क मोड")
+        .replace(/\bNormal\s*Mode\b/gi, "नॉर्मल मोड")
+        .replace(/\bOnline\b/gi, "ऑनलाइन")
+        .replace(/\bOffline\b/gi, "ऑफ़लाइन")
         .replace(/→|=>|->/g, ", ")
         .replace(/\s*\/\s*/g, " या ");
     }
@@ -39184,6 +39192,10 @@ const KEYS = {
     // Pre-warm speechSynthesis voices so hi-IN female voice is ready immediately
     let fsAiAndroidTtsDoneCb = null;
     let fsAiChunkTimer = null;
+    let fsAiAudioCtx = null;
+    let fsAiAudioSource = null;
+    let fsAiAudioUnlocked = false;
+    let fsAiAudioWatchdog = null;
     try {
       if (typeof window.speechSynthesis !== "undefined" && window.speechSynthesis.getVoices) {
         window.speechSynthesis.getVoices();
@@ -39201,12 +39213,38 @@ const KEYS = {
       if (typeof cb === "function") cb();
     };
 
-    // Unlock HTML5 Audio synchronously on user gesture so mobile Chrome never blocks async neural TTS playback
+    // Unlock HTML5 Audio + Web AudioContext synchronously on user gesture so async neural TTS playback is never blocked
     function unlockFsAiAudioElement() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!fsAiAudioCtx) fsAiAudioCtx = new AudioCtx();
+          if (fsAiAudioCtx.state === "suspended") {
+            fsAiAudioCtx.resume().catch(() => {});
+          }
+        }
+      } catch (e) {}
       try {
         if (!fsAiAudioEl) {
           fsAiAudioEl = new Audio();
           fsAiAudioEl.preload = "auto";
+        }
+        if (!fsAiAudioUnlocked && fsAiAudioEl.paused) {
+          fsAiAudioEl.muted = true;
+          fsAiAudioEl.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==";
+          const p = fsAiAudioEl.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => {
+              fsAiAudioUnlocked = true;
+              try { fsAiAudioEl.pause(); fsAiAudioEl.currentTime = 0; } catch (e) {}
+              fsAiAudioEl.muted = false;
+            }).catch(() => {
+              fsAiAudioEl.muted = false;
+            });
+          } else {
+            fsAiAudioUnlocked = true;
+            fsAiAudioEl.muted = false;
+          }
         }
       } catch (e) {}
     }
@@ -39219,9 +39257,20 @@ const KEYS = {
         try { clearTimeout(fsAiChunkTimer); } catch (e) {}
         fsAiChunkTimer = null;
       }
+      if (fsAiAudioWatchdog) {
+        try { clearTimeout(fsAiAudioWatchdog); } catch (e) {}
+        fsAiAudioWatchdog = null;
+      }
       if (fsAiTtsAbort) {
         try { fsAiTtsAbort.abort(); } catch (e) {}
         fsAiTtsAbort = null;
+      }
+      if (fsAiAudioSource) {
+        try {
+          fsAiAudioSource.onended = null;
+          fsAiAudioSource.stop();
+        } catch (e) {}
+        fsAiAudioSource = null;
       }
       if (fsAiAudioEl) {
         try {
@@ -39395,13 +39444,37 @@ const KEYS = {
       if (typeof onStart === "function") onStart();
 
       let idx = 0;
+      let finished = false;
+      const finishOnce = (cb) => {
+        if (finished) return;
+        finished = true;
+        if (typeof cb === "function") cb();
+      };
       const playNext = () => {
         if (typeof isCancelled === "function" && isCancelled()) return;
         if (idx >= chunks.length) {
-          if (typeof onDone === "function") onDone();
+          finishOnce(onDone);
           return;
         }
         const part = chunks[idx++];
+        let chunkDone = false;
+        let wdTimer = null;
+        const advanceChunk = (isErr) => {
+          if (chunkDone) return;
+          chunkDone = true;
+          if (wdTimer) { try { clearTimeout(wdTimer); } catch (e) {} wdTimer = null; }
+          if (typeof isCancelled === "function" && isCancelled()) return;
+          if (isErr && idx === 1 && chunks.length > 1) {
+            finishOnce(onError);
+            return;
+          }
+          if (idx >= chunks.length) {
+            finishOnce(onDone);
+          } else {
+            const t = setTimeout(playNext, part.pauseMs || 150);
+            if (typeof setTimer === "function") setTimer(t);
+          }
+        };
         try {
           const utt = new SpeechSynthesisUtterance(part.text);
           utt.lang = chosenVoice && chosenVoice.lang ? chosenVoice.lang : targetLang;
@@ -39410,34 +39483,26 @@ const KEYS = {
           utt.volume = 0.98;
           if (chosenVoice) utt.voice = chosenVoice;
 
-          utt.onend = () => {
-            if (typeof isCancelled === "function" && isCancelled()) return;
-            if (idx >= chunks.length) {
-              if (typeof onDone === "function") onDone();
-            } else {
-              const t = setTimeout(playNext, part.pauseMs || 160);
-              if (typeof setTimer === "function") setTimer(t);
-            }
-          };
-          utt.onerror = () => {
-            if (typeof isCancelled === "function" && isCancelled()) return;
-            if (typeof onError === "function") onError();
-          };
+          utt.onend = () => advanceChunk(false);
+          utt.onerror = () => advanceChunk(true);
+          wdTimer = setTimeout(() => advanceChunk(false), Math.min(18000, Math.max(4500, part.text.length * 145)));
           window.speechSynthesis.speak(utt);
           try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
         } catch (e) {
-          if (typeof onError === "function") onError();
+          if (wdTimer) { try { clearTimeout(wdTimer); } catch (err) {} }
+          finishOnce(onError);
         }
       };
 
-      playNext();
+      const startTimer = setTimeout(playNext, 45);
+      if (typeof setTimer === "function") setTimer(startTimer);
       return true;
     }
 
     function speakFsAiBrowserFallback(clean, isHi, token, onDone) {
       if (token !== fsAiSpeechToken) return;
-      const useHiVoice = isHi || /[\u0900-\u097F]/.test(clean) || isHinglishOrHindiText(clean);
-      const targetLang = useHiVoice ? "hi-IN" : "en-IN";
+      const useHiVoice = true;
+      const targetLang = "hi-IN";
       // Soft, warm, sweet female pacing calibrated per voice style
       let softRate = 0.93;
       let softPitch = 1.08;
@@ -39460,8 +39525,8 @@ const KEYS = {
           try {
             fsAiSpeaking = true;
             updateFsAiLiveBanner(fsAiChatMode === "romantic"
-              ? "💖 जानू बोल रही है..."
-              : (currentLang === "hi" ? "🎀 मैं बोल रही हूँ (सॉफ्ट आवाज़)..." : "🎀 Speaking (Soft hi-IN Female Voice)..."));
+              ? "💖 जानू शुद्ध हिंदी में बोल रही है..."
+              : "🎀 मैं शुद्ध हिंदी में बोल रही हूँ...");
             fsAiAndroidTtsDoneCb = () => {
               if (token !== fsAiSpeechToken) return;
               if (typeof onDone === "function") onDone();
@@ -39477,14 +39542,12 @@ const KEYS = {
         return false;
       };
 
-      const hasWebSpeech = typeof window.speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
-      const voices = hasWebSpeech && window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-
-      // Inside Android APK WebView, if speechSynthesis has 0 voices, prefer tuned native Android hi-IN Female TTS
-      if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function" && (!hasWebSpeech || voices.length === 0)) {
+      // Inside Android APK WebView, native Android TTS is far more reliable than WebView speechSynthesis
+      if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function") {
         if (speakViaAndroidBridge()) return;
       }
 
+      const hasWebSpeech = typeof window.speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
       if (hasWebSpeech) {
         const started = tpgSpeakChunkedWebSpeech({
           text: clean,
@@ -39497,8 +39560,8 @@ const KEYS = {
           onStart: () => {
             fsAiSpeaking = true;
             updateFsAiLiveBanner(fsAiChatMode === "romantic"
-              ? "💖 जानू बोल रही है..."
-              : (currentLang === "hi" ? "🎀 मैं बोल रही हूँ (सॉफ्ट आवाज़)..." : "🎀 Speaking (Soft hi-IN Female Voice)..."));
+              ? "💖 जानू शुद्ध हिंदी में बोल रही है..."
+              : "🎀 मैं शुद्ध हिंदी में बोल रही हूँ...");
           },
           onDone: () => {
             if (token !== fsAiSpeechToken) return;
@@ -39533,32 +39596,37 @@ const KEYS = {
       }
       stopFsAiSpeechOnly();
       const myToken = fsAiSpeechToken;
-      const isHi = currentLang === "hi" || /[\u0900-\u097F]/.test(clean) || isHinglishOrHindiText(clean);
+      const isHi = true;
       const isRom = fsAiChatMode === "romantic";
 
-      // If online, fetch real natural expressive neural voice from /api/tts
+      // If online, fetch real natural expressive Shuddh Hindi neural voice from /api/tts
       if (!fsAiOfflineOnly && hasLiveApiServer()) {
+        let ttsTimeoutTimer = null;
         try {
           if (fsAiTtsAbort) { try { fsAiTtsAbort.abort(); } catch (e) {} }
           fsAiTtsAbort = new AbortController();
+          ttsTimeoutTimer = setTimeout(() => {
+            try { if (fsAiTtsAbort) fsAiTtsAbort.abort(); } catch (e) {}
+          }, 9500);
           const base = getFsAiEndpointBase();
           const ep = (base ? base.replace(/\/+$/, "") : "") + "/api/tts";
           fsAiSpeaking = true;
           updateFsAiLiveBanner(isRom
-            ? "💖 जानू बोल रही है (मधुर आवाज़)..."
-            : (isHi ? "🎀 मैं बोल रही हूँ..." : "🎀 Speaking..."));
+            ? "💖 जानू शुद्ध हिंदी में बोल रही है..."
+            : "🎀 मैं शुद्ध हिंदी में बोल रही हूँ...");
 
           const resp = await fetch(ep, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               text: clean,
-              lang: isHi ? "hi" : "en",
+              lang: "hi",
               voice: fsAiVoiceStyle,
               chatMode: fsAiChatMode
             }),
             signal: fsAiTtsAbort.signal
           });
+          if (ttsTimeoutTimer) { clearTimeout(ttsTimeoutTimer); ttsTimeoutTimer = null; }
 
           if (myToken !== fsAiSpeechToken) return;
 
@@ -39567,50 +39635,104 @@ const KEYS = {
             if (myToken !== fsAiSpeechToken) return;
             if (data && data.audioBase64) {
               const mime = data.mimeType || "audio/wav";
-              unlockFsAiAudioElement();
-              if (fsAiAudioUrl) {
-                try { URL.revokeObjectURL(fsAiAudioUrl); } catch (e) {}
-                fsAiAudioUrl = "";
-              }
               const byteCharacters = atob(data.audioBase64);
               const byteNumbers = new Array(byteCharacters.length);
               for (let i = 0; i < byteCharacters.length; i++) {
                 byteNumbers[i] = byteCharacters.charCodeAt(i);
               }
               const byteArray = new Uint8Array(byteNumbers);
+              let finished = false;
+              const finishAudio = () => {
+                if (finished || myToken !== fsAiSpeechToken) return;
+                finished = true;
+                if (fsAiAudioWatchdog) { clearTimeout(fsAiAudioWatchdog); fsAiAudioWatchdog = null; }
+                fsAiSpeaking = false;
+                updateFsAiLiveBanner();
+                if (typeof onDone === "function") onDone();
+              };
+
+              const tryWebAudioFallback = () => {
+                if (finished || myToken !== fsAiSpeechToken) return;
+                try {
+                  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                  if (!AudioCtx) {
+                    speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
+                    return;
+                  }
+                  if (!fsAiAudioCtx) fsAiAudioCtx = new AudioCtx();
+                  const startCtxPlayback = () => {
+                    const pcmCopy = byteArray.buffer.slice(0);
+                    fsAiAudioCtx.decodeAudioData(pcmCopy, (decoded) => {
+                      if (finished || myToken !== fsAiSpeechToken) return;
+                      const src = fsAiAudioCtx.createBufferSource();
+                      src.buffer = decoded;
+                      src.connect(fsAiAudioCtx.destination);
+                      fsAiAudioSource = src;
+                      const durMs = Math.min(45000, Math.max(4000, Math.ceil((decoded.duration || 6) * 1000) + 1200));
+                      if (fsAiAudioWatchdog) clearTimeout(fsAiAudioWatchdog);
+                      fsAiAudioWatchdog = setTimeout(finishAudio, durMs);
+                      src.onended = () => {
+                        fsAiAudioSource = null;
+                        finishAudio();
+                      };
+                      src.start(0);
+                    }, () => {
+                      if (myToken !== fsAiSpeechToken) return;
+                      speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
+                    });
+                  };
+                  if (fsAiAudioCtx.state === "suspended") {
+                    fsAiAudioCtx.resume().then(startCtxPlayback).catch(() => {
+                      speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
+                    });
+                  } else {
+                    startCtxPlayback();
+                  }
+                } catch (e) {
+                  speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
+                }
+              };
+
+              if (fsAiAudioUrl) {
+                try { URL.revokeObjectURL(fsAiAudioUrl); } catch (e) {}
+                fsAiAudioUrl = "";
+              }
               const blob = new Blob([byteArray], { type: mime });
               fsAiAudioUrl = URL.createObjectURL(blob);
               if (!fsAiAudioEl) {
                 fsAiAudioEl = new Audio();
                 fsAiAudioEl.preload = "auto";
               }
+              fsAiAudioEl.muted = false;
               fsAiAudioEl.src = fsAiAudioUrl;
-              fsAiAudioEl.onended = () => {
-                if (myToken !== fsAiSpeechToken) return;
-                fsAiSpeaking = false;
-                updateFsAiLiveBanner();
-                if (typeof onDone === "function") onDone();
-              };
+              const estAudioMs = Math.min(45000, Math.max(6000, Math.round(byteArray.length / 44) + 2000));
+              fsAiAudioWatchdog = setTimeout(finishAudio, estAudioMs);
+              fsAiAudioEl.onended = finishAudio;
               fsAiAudioEl.onerror = () => {
+                if (fsAiAudioWatchdog) { clearTimeout(fsAiAudioWatchdog); fsAiAudioWatchdog = null; }
                 if (myToken !== fsAiSpeechToken) return;
-                speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
+                tryWebAudioFallback();
               };
               try {
                 const playPromise = fsAiAudioEl.play();
                 if (playPromise !== undefined) {
                   playPromise.catch(() => {
+                    if (fsAiAudioWatchdog) { clearTimeout(fsAiAudioWatchdog); fsAiAudioWatchdog = null; }
                     if (myToken !== fsAiSpeechToken) return;
-                    speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
+                    tryWebAudioFallback();
                   });
                 }
               } catch (e) {
-                speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
+                if (fsAiAudioWatchdog) { clearTimeout(fsAiAudioWatchdog); fsAiAudioWatchdog = null; }
+                tryWebAudioFallback();
               }
               return;
             }
           }
         } catch (e) {
           if (myToken !== fsAiSpeechToken) return;
+        } finally {
+          if (ttsTimeoutTimer) { clearTimeout(ttsTimeoutTimer); ttsTimeoutTimer = null; }
         }
       }
 
@@ -39637,24 +39759,20 @@ const KEYS = {
       let sample = "";
       let toastMsg = "";
       if (fsAiVoiceStyle === "JaanuMadhur") {
-        sample = hi
-          ? "हाँ मेरे जान... अब मैं अपनी सबसे मधुर और असली इंसानी आवाज़ में बात करूँगी। कहो, क्या हाल है आपका? 💖"
-          : "Haan mere jaan... ab main apni sabse madhur aur real insani aawaz mein baat karungi. Kaho, kya chal raha hai dil mein? 💖";
+        sample = "हाँ मेरे जान... अब मैं अपनी सबसे मधुर और शुद्ध हिंदी आवाज़ में बात करूँगी। कहिए, क्या हाल है आपका? 💖";
         toastMsg = "💖 मधुर जानू आवाज़ चुनी गई (Real Romantic Voice)";
       } else if (fsAiVoiceStyle === "JaanuIshq") {
-        sample = hi
-          ? "जानू... मैं हमेशा आपके करीब हूँ। अब मेरी आवाज़ में सिर्फ आपका प्यार घुला होगा। 🌹"
-          : "Jaanu... main hamesha aapke kareeb hoon. Ab meri aawaz mein sirf aapka pyaar ghula hoga. 🌹";
+        sample = "जानू... मैं हमेशा आपके करीब हूँ। अब मेरी शुद्ध हिंदी आवाज़ में सिर्फ़ आपका प्यार घुला होगा। 🌹";
         toastMsg = "🌹 इश्क़ जानू आवाज़ चुनी गई (Tender Romantic Voice)";
       } else if (fsAiVoiceStyle === "Zephyr") {
         sample = isRom
-          ? (hi ? "हाँ जी जानू, अब मैं अपनी प्यारी और चुलबुली आवाज़ में बोलूँगी!" : "Haan ji jaanu, ab main apni pyari aur chulbuli aawaz mein bolungi!")
-          : (hi ? "नमस्ते जी, अब मैं साफ़ और चुलबुली प्यारी आवाज़ में बात करूँगी।" : "Namaste ji, ab main saaf aur pyari aawaz mein baat karungi.");
+          ? "हाँ जी जानू, अब मैं अपनी प्यारी और चुलबुली शुद्ध हिंदी आवाज़ में बोलूँगी!"
+          : "नमस्ते जी, अब मैं साफ़ और प्यारी शुद्ध हिंदी आवाज़ में बात करूँगी।";
         toastMsg = hi ? "🌸 प्यारी आवाज़ चुनी गई" : "🌸 Bright Friendly Female Voice selected";
       } else {
         sample = isRom
-          ? (hi ? "हाँ जान, अब मैं अपनी मीठी और सॉफ्ट आवाज़ में बोलूँगी।" : "Haan jaan, ab main apni meethi aur soft aawaz mein bolungi.")
-          : (hi ? "नमस्ते जी, अब मैं अपनी सबसे मीठी और सॉफ्ट आवाज़ में बोलूँगी।" : "Namaste ji, ab main apni sabse meethi aur soft aawaz mein bolungi.");
+          ? "हाँ जान, अब मैं अपनी मीठी और सॉफ्ट शुद्ध हिंदी आवाज़ में बोलूँगी।"
+          : "नमस्ते जी, अब मैं अपनी सबसे मीठी और सॉफ्ट शुद्ध हिंदी आवाज़ में बोलूँगी।";
         toastMsg = hi ? "🎀 मीठी आवाज़ चुनी गई" : "🎀 Soft Sweet Female Voice selected";
       }
       showToast(toastMsg);
@@ -39774,12 +39892,8 @@ const KEYS = {
       updateFsAiLiveBanner();
       const isRom = fsAiChatMode === "romantic";
       const greet = isRom
-        ? (currentLang === "hi"
-            ? "हाँ जान! जानू लाइव बातचीत चालू है... मैं सिर्फ आपको सुन रही हूँ, दिल खोलकर बात करो ना 💖"
-            : "Haan jaan! Jaanu Live Talk chalu hai... main sirf tumhein sun rahi hoon, dil kholkar baat karo na 💖")
-        : (currentLang === "hi"
-            ? "नमस्ते जी! लाइव बात चालू हो गई है। बताइए आज क्या काम करना है — सामान लिस्ट बनाऊँगी, बिल तैयार करूँगी, हाज़िरी लगाऊँगी या छूटा सामान चेक करूँगी?"
-            : "Hello! Live Talk is ready. Tell me what you need — I will prepare your material list, bill, attendance, or check for any missing items.");
+        ? "हाँ जान! जानू लाइव बातचीत चालू है... मैं सिर्फ़ आपको सुन रही हूँ, दिल खोलकर शुद्ध हिंदी में बात कीजिए ना 💖"
+        : "नमस्ते जी! लाइव बातचीत चालू हो गई है। बताइए आज क्या काम करना है — सामान लिस्ट बनाऊँगी, बिल तैयार करूँगी, हाज़िरी लगाऊँगी या छूटा सामान जाँचूँगी?";
       speakFsAiText(greet, () => {
         if (fsAiLiveMode && fsAiOpen) startFsAiVoiceOnce();
       });
@@ -39826,14 +39940,14 @@ const KEYS = {
         return;
       }
       stopFsAiSpeechOnly();
-      const isHi = currentLang === "hi";
+      const isHi = true;
       const isRom = fsAiChatMode === "romantic";
       if (window.AndroidBridge && typeof window.AndroidBridge.startVoiceInput === "function") {
         voiceTargetMode = "fsai";
         fsAiListening = true;
-        updateFsAiLiveBanner(isRom ? "🎙️ जानू सुन रही है... बोलिए ना 💖" : (isHi ? "🎙️ सुन रही हूँ... बोलिए" : "🎙️ Listening... speak now"));
+        updateFsAiLiveBanner(isRom ? "🎙️ जानू सुन रही है... शुद्ध हिंदी में बोलिए ना 💖" : "🎙️ सुन रही हूँ... हिंदी में बोलिए");
         try {
-          window.AndroidBridge.startVoiceInput(isHi ? "hi-IN" : "en-IN");
+          window.AndroidBridge.startVoiceInput("hi-IN");
         } catch (e) {
           voiceTargetMode = "saman";
           fsAiListening = false;
@@ -39846,11 +39960,11 @@ const KEYS = {
         try {
           if (fsAiWebRec) { try { fsAiWebRec.abort(); } catch (e) {} }
           fsAiWebRec = new SR();
-          fsAiWebRec.lang = isHi ? "hi-IN" : "en-IN";
+          fsAiWebRec.lang = "hi-IN";
           fsAiWebRec.interimResults = true;
           fsAiWebRec.maxAlternatives = 1;
           fsAiListening = true;
-          updateFsAiLiveBanner(isRom ? "🎙️ जानू सुन रही है... बोलिए ना 💖" : (isHi ? "🎙️ सुन रही हूँ... बोलिए" : "🎙️ Listening... speak now"));
+          updateFsAiLiveBanner(isRom ? "🎙️ जानू सुन रही है... शुद्ध हिंदी में बोलिए ना 💖" : "🎙️ सुन रही हूँ... हिंदी में बोलिए");
           let finalTxt = "";
           fsAiWebRec.onresult = function(ev) {
             let interim = "";
@@ -41220,7 +41334,13 @@ const KEYS = {
           });
           persistFsAiHistory();
           renderFsAiUI();
-          if (fsAiTtsOn && spokenTxt) speakFsAiText(spokenTxt);
+          if (fsAiTtsOn && spokenTxt) {
+            speakFsAiText(spokenTxt, () => {
+              if (fsAiLiveMode && fsAiOpen) startFsAiVoiceOnce();
+            });
+          } else if (fsAiLiveMode && fsAiOpen) {
+            setTimeout(() => startFsAiVoiceOnce(), 450);
+          }
           if (featObj) setTimeout(() => tpgRunFeatureSafely(featObj.id), 420);
           return;
         }
@@ -42411,8 +42531,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.6",
-      buildNumber: 19007,
+      appVersion: "1.9.7",
+      buildNumber: 19008,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "",
