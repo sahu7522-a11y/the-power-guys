@@ -168,14 +168,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.9", "1.9.8") === 1, "semver 1.9.9 > 1.9.8 failed");
-assert(sandbox.tpgCompareSemver("1.10.0", "1.9.9") === 1, "semver 1.10.0 > 1.9.9 failed");
-assert(sandbox.tpgCompareSemver("1.9.8", "1.9.8") === 0, "semver 1.9.8 === 1.9.8 failed");
+assert(sandbox.tpgCompareSemver("1.9.11", "1.9.10") === 1, "semver 1.9.11 > 1.9.10 failed");
+assert(sandbox.tpgCompareSemver("1.10.0", "1.9.10") === 1, "semver 1.10.0 > 1.9.10 failed");
+assert(sandbox.tpgCompareSemver("1.9.10", "1.9.10") === 0, "semver 1.9.10 === 1.9.10 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.8", buildNumber: 19009, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.10", buildNumber: 19011, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.9", buildNumber: 19010, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.11", buildNumber: 19012, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
@@ -670,6 +670,25 @@ assert(aiSandbox.hasLiveApiServer() === false, "Offline-only mode MUST return ha
 assert(htmlText.includes("fsAiAudioCtx") && htmlText.includes("fsAiAudioWatchdog"), "Missing Web Audio fallback / playback watchdog in speakFsAiText");
 assert(htmlText.includes('lang: "hi"') && htmlText.includes('startVoiceInput("hi-IN")') && htmlText.includes('fsAiWebRec.lang = "hi-IN"'), "Speech input/output must enforce Shuddh Hindi (hi / hi-IN)");
 assert(serverText.includes("runWithTimeout") && serverText.includes("शुद्ध हिंदी"), "server.ts /api/tts must enforce Shuddh Hindi style and bounded TTS timeouts");
+
+// Saman List single-page Quotation-style PDF check
+assert(htmlText.includes("SAMAN LIST • ${selected.length} ITEMS") && htmlText.includes('document.body.classList.remove("print-bill", "print-v3")'), "Missing single-page Quotation-style Saman List PDF layout or print-v3 cleanup");
+
+// SLD 1-Phase & 3-Phase complete components + auto-order/manual port wiring checks
+assert(
+  htmlText.includes("SLD_PALETTE_1PH") &&
+  htmlText.includes("SLD_PALETTE_3PH") &&
+  htmlText.includes("DP_ISO") &&
+  htmlText.includes("DP_MCB") &&
+  htmlText.includes("TP_ISO") &&
+  htmlText.includes("TPN_ISO") &&
+  htmlText.includes("TP_MCB") &&
+  htmlText.includes("TPN_MCB") &&
+  htmlText.includes("function autoArrangeAndWireSld(") &&
+  htmlText.includes("function onSldPortDown(") &&
+  htmlText.includes("function addSldNodesToSamanList("),
+  "Missing SLD 1-Phase/3-Phase component list or auto/manual wiring functions"
+);
 
 console.log(`ALL_VERIFIED_OK | v${manifest.appVersion} (build ${manifest.buildNumber}) | sha256=${liveSha.slice(0, 16)}... | size=${assetsBuf.byteLength} bytes`);
 

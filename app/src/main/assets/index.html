@@ -1861,6 +1861,8 @@
         margin: 0 !important;
         padding: 0 !important;
         width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
         overflow: visible !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -1868,7 +1870,11 @@
 
       #app-shell,
       #toast-container,
-      #modal-backdrop {
+      #modal-backdrop,
+      #fsai-rom-lock-modal,
+      #fsai-jaanu-menu-modal,
+      #fsai-jaanu-photos-modal,
+      #fsai-photo-lightbox {
         display: none !important;
       }
 
@@ -1877,17 +1883,29 @@
         width: 100% !important;
         overflow: visible !important;
       }
+      body.print-material #print-bill-doc,
+      body.print-material #print-v3-doc {
+        display: none !important;
+      }
 
       body.print-bill #print-bill-doc {
         display: block !important;
         width: 100% !important;
         overflow: visible !important;
       }
+      body.print-bill #print-material-doc,
+      body.print-bill #print-v3-doc {
+        display: none !important;
+      }
 
       body.print-v3 #print-v3-doc {
         display: block !important;
         width: 100% !important;
         overflow: visible !important;
+      }
+      body.print-v3 #print-material-doc,
+      body.print-v3 #print-bill-doc {
+        display: none !important;
       }
 
       .overflow-x-auto,
@@ -6967,9 +6985,10 @@
                 <span data-i18n="sld_title">Single Line Diagram (SLD) Designer</span>
               </h2>
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="loadSldTemplate('1ph')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-600 text-white">1-Ph Layout</button>
-                <button type="button" onclick="loadSldTemplate('3ph')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-700 text-white">3-Ph Layout</button>
-                <button type="button" onclick="clearSldCanvas()" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Clear</button>
+                <button type="button" onclick="loadSldTemplate('1ph')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-600 text-white active:scale-95 transition">⚡ 1-Ph Layout</button>
+                <button type="button" onclick="loadSldTemplate('3ph')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-indigo-700 text-white active:scale-95 transition">⚡ 3-Ph Layout</button>
+                <button type="button" onclick="autoArrangeAndWireSld()" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white active:scale-95 transition">✨ Auto Fix &amp; Wire</button>
+                <button type="button" onclick="clearSldCanvas()" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 active:scale-95 transition">Clear</button>
               </div>
             </div>
 
@@ -6981,42 +7000,48 @@
               <input id="sld-site" type="text" placeholder="Site / Location" class="px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl" />
             </div>
 
-            <div class="space-y-1.5">
-              <div class="text-[11px] font-extrabold text-slate-600 uppercase">Tap to Add Component (Then Drag on Canvas):</div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="addSldNode('XFMR')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-amber-100 border">Transformer</button>
-                <button type="button" onclick="addSldNode('METER')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-amber-100 border">Energy Meter</button>
-                <button type="button" onclick="addSldNode('MAIN')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-amber-100 border">Main Switch</button>
-                <button type="button" onclick="addSldNode('RCCB')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-amber-100 border">RCCB/ELCB</button>
-                <button type="button" onclick="addSldNode('MCB')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-amber-100 border">MCB</button>
-                <button type="button" onclick="addSldNode('DB')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-amber-100 border">DB Box</button>
-                <button type="button" onclick="addSldNode('INV')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-amber-100 border">Inverter</button>
-                <button type="button" onclick="addSldNode('MOTOR')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-amber-100 border">Motor/Pump</button>
-                <button type="button" onclick="addSldNode('LOAD')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-amber-100 border">Load/AC</button>
+            <!-- 1-PHASE & 3-PHASE COMPLETE COMPONENT PALETTE -->
+            <div class="space-y-2 bg-slate-50/90 border border-slate-200 rounded-xl p-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-[11px] font-extrabold text-slate-700 uppercase">समान चुनें (Tap to Add — सही क्रम में जुड़ेगा):</div>
+                <div class="inline-flex rounded-lg bg-slate-200 p-0.5 gap-0.5">
+                  <button type="button" id="sld-pal-tab-1ph" onclick="setSldPalettePhase('1ph')" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-[#0f2957] text-amber-300 transition">1-Phase (230V)</button>
+                  <button type="button" id="sld-pal-tab-3ph" onclick="setSldPalettePhase('3ph')" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold text-slate-700 transition">3-Phase (415V)</button>
+                </div>
               </div>
+              <div id="sld-component-palette" class="flex flex-wrap gap-1.5"></div>
             </div>
 
+            <!-- AUTO-ORDER + MANUAL WIRE CONTROLS -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="btn-sld-wire-mode" onclick="toggleSldWireMode()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-200 text-slate-800">🔌 Wire Mode: OFF</button>
-                <select id="sld-wire-color" class="px-2 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300">
-                  <option value="#dc2626">Phase (Red)</option>
-                  <option value="#d97706">3-Ph Bus (Gold)</option>
-                  <option value="#2563eb">Inverter (Blue)</option>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="btn-sld-auto-order" onclick="toggleSldAutoOrder()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-600 text-white active:scale-95 transition">⚡ Auto-Order: ON</button>
+                <button type="button" id="btn-sld-wire-mode" onclick="toggleSldWireMode()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-200 text-slate-800 active:scale-95 transition">🔌 Wire Mode: OFF</button>
+                <select id="sld-wire-color" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-white border border-slate-300">
+                  <option value="#dc2626">Phase / R (Red)</option>
+                  <option value="#d97706">3-Ph / Y (Gold)</option>
+                  <option value="#2563eb">Inverter / B (Blue)</option>
+                  <option value="#1e293b">Neutral (Black)</option>
                   <option value="#16a34a">Earth (Green)</option>
                 </select>
               </div>
-              <div id="sld-hint" class="text-[11px] font-semibold text-slate-500">Drag nodes to move • Tap node to edit</div>
+              <div id="sld-hint" class="text-[11px] font-semibold text-slate-600">बॉक्स खींचकर खिसकाएँ • नीचे का ● खींचकर वायर जोड़ें या ✨ Auto Fix दबाएँ</div>
             </div>
 
             <div class="sld-canvas-wrap rounded-2xl border-2 border-[#0f2957]/30 overflow-hidden relative">
-              <svg id="sld-svg" viewBox="0 0 600 420" class="w-full h-[340px] sm:h-[400px] block"></svg>
+              <svg id="sld-svg" viewBox="0 0 600 440" style="touch-action:none;user-select:none;-webkit-user-select:none;" class="w-full h-[380px] sm:h-[440px] block"></svg>
             </div>
 
-            <div id="sld-inspector" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-2.5 flex flex-wrap items-center gap-2">
-              <input id="sld-edit-label" type="text" oninput="updateSelectedSldNode()" placeholder="Label" class="flex-1 min-w-[110px] px-2.5 py-1.5 text-xs font-bold bg-white border border-amber-300 rounded-lg" />
-              <input id="sld-edit-rating" type="text" oninput="updateSelectedSldNode()" placeholder="Rating (e.g. 32A DP)" class="flex-1 min-w-[110px] px-2.5 py-1.5 text-xs font-bold bg-white border border-amber-300 rounded-lg" />
-              <button type="button" onclick="deleteSelectedSldNode()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-extrabold">Delete Node</button>
+            <div id="sld-inspector" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="sld-edit-label" type="text" oninput="updateSelectedSldNode()" placeholder="Label" class="flex-1 min-w-[110px] px-2.5 py-1.5 text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+                <input id="sld-edit-rating" type="text" oninput="updateSelectedSldNode()" placeholder="Rating (e.g. 40A DP)" class="flex-1 min-w-[110px] px-2.5 py-1.5 text-xs font-bold bg-white border border-amber-300 rounded-lg" />
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="startWireFromSelectedSldNode()" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-extrabold active:scale-95 transition">🔗 वायर जोड़ें (Connect)</button>
+                <button type="button" onclick="disconnectSelectedSldNodeWires()" class="px-2.5 py-1.5 rounded-lg bg-amber-200 text-amber-950 text-[11px] font-extrabold active:scale-95 transition">✂️ वायर हटाएँ (Unwire)</button>
+                <button type="button" onclick="deleteSelectedSldNode()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold active:scale-95 transition ml-auto">🗑️ Delete</button>
+              </div>
             </div>
 
             <div class="grid grid-cols-3 gap-2">
@@ -7024,6 +7049,10 @@
               <button type="button" onclick="exportSldPng()" class="py-2.5 px-2 rounded-full tpg-btn-blue text-xs font-extrabold">Export PNG</button>
               <button type="button" onclick="printSldPdf()" class="py-2.5 px-2 rounded-full tpg-btn-green text-xs font-extrabold">Print PDF</button>
             </div>
+            <button type="button" onclick="addSldNodesToSamanList()" class="w-full py-2.5 px-3 rounded-full bg-[#0f2957] text-[#ffd21f] border border-amber-400/50 text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+              <span>📋</span>
+              <span>डायग्राम के सभी सामान को Saman List में जोड़ें (Add All to Materials)</span>
+            </button>
           </div>
 
           <div class="tpg-card p-4 space-y-2.5">
@@ -13679,6 +13708,127 @@ const KEYS = {
       const totalQty = selected.reduce((sum, i) => sum + (Number(i.qty) || 0), 0);
       const hi = currentLang === "hi";
 
+      if (forPrint) {
+        const isCompact = selected.length > 12;
+        const isUltraCompact = selected.length > 20;
+        const cellPad = isUltraCompact ? "3px 5px" : isCompact ? "4.5px 6px" : "6px 8px";
+        const tableFont = isUltraCompact ? "10px" : isCompact ? "10.5px" : "11.5px";
+        const printRowsHtml = selected.length
+          ? selected.map((it, idx) => {
+              const zebraBg = idx % 2 === 1 ? "background-color:#eef5ff;" : "background-color:#ffffff;";
+              const brandLabel = it.brand || meta.defaultBrand || "—";
+              return `
+                <tr style="${zebraBg}break-inside:avoid;page-break-inside:avoid;">
+                  <td style="border:1px solid #cbd5e1;padding:${cellPad};text-align:center;font-weight:700;color:#0c234b;">${idx + 1}</td>
+                  <td style="border:1px solid #cbd5e1;padding:${cellPad};font-weight:600;color:#0f172a;">${esc(displayItemName(it))}</td>
+                  <td style="border:1px solid #cbd5e1;padding:${cellPad};color:#334155;">${esc(brandLabel)}</td>
+                  <td style="border:1px solid #cbd5e1;padding:${cellPad};text-align:right;font-weight:800;color:#1e3a8a;">${esc(it.qty)}</td>
+                  <td style="border:1px solid #cbd5e1;padding:${cellPad};text-align:center;font-weight:700;color:#071226;white-space:nowrap;">${esc(displayUnit(it.unit))}</td>
+                  <td style="border:1px solid #cbd5e1;padding:${cellPad};text-align:center;">
+                    <span style="display:inline-block;width:12px;height:12px;border:1.4px solid #123168;border-radius:3px;vertical-align:middle;"></span>
+                  </td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr style="background-color:#ffffff;break-inside:avoid;page-break-inside:avoid;"><td colspan="6" style="border:1px solid #cbd5e1;padding:14px;text-align:center;color:#64748b;">${hi ? "अभी कोई सामान नहीं चुना गया है" : "No items selected yet."}</td></tr>`;
+
+        return `
+          <div class="font-sans text-[#0f172a] bg-white" style="width:100%;overflow:visible;">
+            <!-- CLEAN NAVY & GOLD LETTERHEAD (MATCHES QUOTATION PDF) -->
+            <div class="print-no-break" style="border-radius:12px;overflow:hidden;margin-bottom:${isCompact ? "8px" : "10px"};background:linear-gradient(135deg,#071226 0%,#0c234b 55%,#123168 100%);border-bottom:4px solid #f59e0b;break-inside:avoid;page-break-inside:avoid;">
+              <div style="padding:${isCompact ? "9px 14px" : "12px 16px"};display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                  ${s.logoImg
+                    ? `<img src="${esc(s.logoImg)}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:2px solid #f59e0b;flex-shrink:0;background:#ffffff;" />`
+                    : `<div style="width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:900;font-size:18px;background:linear-gradient(135deg,#fde68a 0%,#f59e0b 100%);color:#071226;">⚡</div>`}
+                  <div style="min-width:0;">
+                    <div class="print-brand-heading" style="font-size:${isCompact ? "18px" : "20px"};font-weight:900;text-transform:uppercase;line-height:1.15;color:#fde68a;">${esc(s.businessName)}</div>
+                    <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-top:2px;color:#f59e0b;">${esc(s.tagline)}</div>
+                    <div style="font-size:10px;margin-top:2px;color:#e2e8f0;">${esc(s.address)}</div>
+                  </div>
+                </div>
+                <div style="text-align:right;flex-shrink:0;">
+                  <div style="display:inline-block;padding:4px 10px;border-radius:7px;font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;background:linear-gradient(135deg,#fde68a 0%,#f59e0b 100%);color:#071226;">
+                    ${hi ? `सामान लिस्ट • ${selected.length} आइटम` : `SAMAN LIST • ${selected.length} ITEMS`}
+                  </div>
+                  <div style="font-size:11.5px;font-weight:800;color:#ffffff;">Mob: ${esc(phoneStr)}</div>
+                  <div style="font-size:10.5px;margin-top:2px;color:#fde68a;">${hi ? "तारीख" : "Date"}: <strong style="color:#ffffff;">${formatDateIN(meta.custDate)}</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CUSTOMER INFO CARD -->
+            <div class="print-no-break" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:11px;margin-bottom:${isCompact ? "8px" : "10px"};border-radius:8px;padding:7px 10px;background-color:#f0f6ff;border:1px solid #bfdbfe;border-left:4px solid #123168;break-inside:avoid;page-break-inside:avoid;">
+              <div><strong style="color:#0c234b;">${hi ? "ग्राहक" : "Customer"}:</strong> ${esc(meta.custName || "Valued Customer")}</div>
+              <div><strong style="color:#0c234b;">${hi ? "मोबाइल" : "Phone"}:</strong> ${esc(meta.custPhone || "—")}</div>
+              <div style="${meta.defaultBrand ? "" : "grid-column:span 2;"}"><strong style="color:#0c234b;">${hi ? "साइट पता" : "Site Address"}:</strong> ${esc(meta.custSite || "Surajpur (C.G.)")}</div>
+              ${meta.defaultBrand ? `<div><strong style="color:#0c234b;">${hi ? "ब्रांड" : "Brand"}:</strong> ${esc(meta.defaultBrand)}</div>` : ""}
+            </div>
+
+            <!-- COMPACT SINGLE-PAGE SAMAN TABLE -->
+            <div class="print-table-wrap" style="width:100%;overflow:visible;margin-bottom:${isCompact ? "8px" : "12px"};">
+              <table class="print-doc-table" style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:${tableFont};word-wrap:break-word;overflow-wrap:break-word;">
+                <colgroup>
+                  <col style="width:7%;" />
+                  <col style="width:44%;" />
+                  <col style="width:22%;" />
+                  <col style="width:11%;" />
+                  <col style="width:10%;" />
+                  <col style="width:6%;" />
+                </colgroup>
+                <thead>
+                  <tr style="background:linear-gradient(90deg,#071226 0%,#123168 100%);color:#fde68a;">
+                    <th style="border:1px solid #0c234b;padding:${cellPad};text-align:center;font-weight:800;color:#fde68a;">${hi ? "क्र." : "Sr."}</th>
+                    <th style="border:1px solid #0c234b;padding:${cellPad};text-align:left;font-weight:800;color:#ffffff;">${hi ? "सामान का विवरण" : "Material / Item Name"}</th>
+                    <th style="border:1px solid #0c234b;padding:${cellPad};text-align:left;font-weight:800;color:#fde68a;">${hi ? "ब्रांड / नोट" : "Brand / Note"}</th>
+                    <th style="border:1px solid #0c234b;padding:${cellPad};text-align:right;font-weight:800;color:#ffffff;">${hi ? "मात्रा" : "Qty"}</th>
+                    <th style="border:1px solid #0c234b;padding:${cellPad};text-align:center;font-weight:800;color:#fde68a;">${hi ? "इकाई" : "Unit"}</th>
+                    <th style="border:1px solid #0c234b;padding:${cellPad};text-align:center;font-weight:800;color:#ffffff;">✓</th>
+                  </tr>
+                </thead>
+                <tbody>${printRowsHtml}</tbody>
+              </table>
+            </div>
+
+            <!-- SIDE-BY-SIDE NOTE & SUMMARY CARD -->
+            <div class="print-no-break" style="display:flex;justify-content:space-between;align-items:stretch;gap:12px;margin-bottom:${isCompact ? "8px" : "12px"};break-inside:avoid;page-break-inside:avoid;">
+              <div style="flex:1;min-width:0;background-color:#f0fdf4;border:1.5px solid #16a34a;border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;justify-content:center;">
+                <div style="font-size:10px;font-weight:900;text-transform:uppercase;color:#166534;margin-bottom:2px;">${hi ? "नोट / दुकान सत्यापन" : "NOTE / SHOP VERIFICATION"}</div>
+                <div style="font-size:10.5px;font-weight:700;color:#0f172a;line-height:1.35;">${esc(meta.extraNote || (hi ? "दुकान पर सामान की साइज, ब्रांड व मात्रा अवश्य जांच लें।" : "Please verify item sizes, brand & quantities at the shop."))}</div>
+                ${meta.extraNote ? `<div style="font-size:9.5px;color:#15803d;margin-top:2px;">${hi ? "दुकान पर सामान की साइज व मात्रा अवश्य जांच लें।" : "Please verify item sizes & quantities at the shop."}</div>` : ""}
+              </div>
+
+              <div class="print-summary-box" style="width:230px;flex-shrink:0;border-radius:10px;overflow:hidden;font-size:11px;border:1.5px solid #0c234b;break-inside:avoid;page-break-inside:avoid;">
+                <div style="padding:4px 10px;display:flex;justify-content:space-between;background-color:#f8fafc;border-bottom:1px solid #cbd5e1;">
+                  <span style="font-weight:600;color:#334155;">${hi ? "कुल आइटम" : "Total Items"}:</span>
+                  <strong style="color:#0f172a;">${selected.length}</strong>
+                </div>
+                <div style="padding:5px 10px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:900;background:linear-gradient(90deg,#071226 0%,#123168 100%);color:#fde68a;">
+                  <span>${hi ? "कुल मात्रा" : "Total Qty"}:</span>
+                  <span style="color:#ffffff;">${totalQty}</span>
+                </div>
+                <div style="padding:4.5px 10px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:900;background:linear-gradient(90deg,#fef3c7 0%,#fde68a 100%);color:#071226;border-top:1.5px solid #f59e0b;">
+                  <span>${hi ? "लिस्ट तारीख" : "List Date"}:</span>
+                  <span style="color:#991b1b;">${formatDateIN(meta.custDate)}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- COMPACT SEAL & SIGNATURE FOOTER -->
+            <div class="print-footer-seal print-no-break" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding-top:${isCompact ? "6px" : "10px"};font-size:11px;border-top:2px solid #0c234b;break-inside:avoid;page-break-inside:avoid;">
+              <div style="min-width:165px;max-width:255px;">
+                <div style="border-top:1px dashed #94a3b8;padding-top:4px;margin-top:14px;margin-bottom:5px;width:155px;text-align:center;font-size:9.5px;color:#475569;font-weight:700;">
+                  ${hi ? "ग्राहक / दुकानदार हस्ताक्षर" : "Customer / Shop Signature"}
+                </div>
+                <div style="font-weight:800;color:#0c234b;font-size:11px;">${hi ? `${esc(s.businessName)} चुनने के लिए धन्यवाद!` : `Thank you for choosing ${esc(s.businessName)}!`}</div>
+                <div style="font-size:10px;font-weight:600;color:#b45309;">${hi ? "गुणवत्ता और सुरक्षा की गारंटी" : "Quality & Safety Guaranteed"}</div>
+              </div>
+              ${buildSealAndSignHTML(s)}
+            </div>
+          </div>
+        `;
+      }
+
       const bizName = (s.businessName || "THE POWER GUYS").trim().toUpperCase();
       const bizWords = bizName.split(/\s+/);
       let styledBizHtml = esc(bizName);
@@ -13902,7 +14052,7 @@ const KEYS = {
       const selected = materialItems.filter(i => Number(i.qty) > 0);
       if (!selected.length) return showToast(currentLang === "hi" ? "कम से कम 1 सामान चुनें" : "Select at least 1 item", "error");
       document.getElementById("print-material-doc").innerHTML = buildMaterialPrintHTML(true);
-      document.body.classList.remove("print-bill");
+      document.body.classList.remove("print-bill", "print-v3");
       document.body.classList.add("print-material");
       window.print();
     }
@@ -18755,25 +18905,141 @@ const KEYS = {
       `, `Earthing_Test_${r.site}`);
     }
 
-    /* ---------------- V3.7 SLD DESIGNER ---------------- */
+    /* ---------------- V3.7 SLD DESIGNER (1-PHASE & 3-PHASE SMART AUTO + MANUAL) ---------------- */
     const SLD_TYPES = {
-      XFMR:  { label: "Transformer", rating: "11kV/415V", bg: "#fef3c7", stroke: "#d97706" },
-      METER: { label: "Energy Meter", rating: "1-Ph kWh", bg: "#e0f2fe", stroke: "#0284c7" },
-      MAIN:  { label: "Main Switch", rating: "63A DP", bg: "#fee2e2", stroke: "#dc2626" },
-      RCCB:  { label: "RCCB / ELCB", rating: "40A 30mA", bg: "#ede9fe", stroke: "#7c3aed" },
-      MCB:   { label: "MCB", rating: "16A C-Curve", bg: "#dbeafe", stroke: "#1d4ed8" },
-      DB:    { label: "Main DB", rating: "8-Way SPN", bg: "#0f2957", stroke: "#f59e0b", dark: true },
-      INV:   { label: "Inverter", rating: "1100VA 12V", bg: "#dcfce7", stroke: "#16a34a" },
-      MOTOR: { label: "Motor/Pump", rating: "1.5 HP", bg: "#ffedd5", stroke: "#ea580c" },
-      LOAD:  { label: "Load / AC", rating: "1.5T AC", bg: "#f1f5f9", stroke: "#334155" }
+      // Stage 1: Supply Source
+      POLE:          { label: "Pole / Supply",   rating: "230V 1-Ph",      bg: "#fef3c7", stroke: "#d97706", stage: 1, phase: "1ph", samanName: "Service Wire / Pole Clamp", samanHi: "सर्विस वायर / पोल क्लैंप" },
+      XFMR:          { label: "Transformer",     rating: "11kV/415V 3-Ph", bg: "#fef3c7", stroke: "#d97706", stage: 1, phase: "3ph", samanName: "Transformer Connection Kit", samanHi: "ट्रांसफार्मर कनेक्शन किट" },
+      GEN:           { label: "DG Generator",    rating: "415V 3-Ph",      bg: "#fef9c3", stroke: "#ca8a04", stage: 1, phase: "3ph", samanName: "DG Supply Cable & Lugs", samanHi: "जनरेटर केबल व लग्स" },
+
+      // Stage 2: Metering & Cutout
+      METER:         { label: "Energy Meter",    rating: "230V 1-Ph kWh",  bg: "#e0f2fe", stroke: "#0284c7", stage: 2, phase: "1ph", samanName: "1-Phase Energy Meter Box", samanHi: "सिंगल फेज एनर्जी मीटर बॉक्स" },
+      METER_1P:      { label: "1-Ph Meter",      rating: "230V 1-Ph kWh",  bg: "#e0f2fe", stroke: "#0284c7", stage: 2, phase: "1ph", samanName: "1-Phase Energy Meter Box", samanHi: "सिंगल फेज एनर्जी मीटर बॉक्स" },
+      METER_3P:      { label: "3-Ph Meter",      rating: "415V 3-Ph CT",   bg: "#bae6fd", stroke: "#0369a1", stage: 2, phase: "3ph", samanName: "3-Phase Energy Meter Box", samanHi: "थ्री फेज एनर्जी मीटर बॉक्स" },
+      CUTOUT:        { label: "Kit-Kat Fuse",    rating: "32A / 63A",      bg: "#fff7ed", stroke: "#ea580c", stage: 2, phase: "both", samanName: "Kit-Kat Fuse / Cutout 32A-63A", samanHi: "किट-कैट फ्यूज / कटआउट" },
+
+      // Stage 3: Main Incoming Switch / Isolator / Breaker
+      MAIN:          { label: "DP Isolator",     rating: "40A / 63A DP",   bg: "#fee2e2", stroke: "#dc2626", stage: 3, phase: "1ph", samanName: "DP Isolator Switch 40A/63A", samanHi: "डीपी आइसोलेटर (DP Isolator)" },
+      DP_ISO:        { label: "DP Isolator",     rating: "40A / 63A DP",   bg: "#fee2e2", stroke: "#dc2626", stage: 3, phase: "1ph", samanName: "DP Isolator Switch 40A/63A", samanHi: "डीपी आइसोलेटर (DP Isolator)" },
+      DP_MCB:        { label: "DP MCB",          rating: "32A / 40A DP",   bg: "#fecaca", stroke: "#b91c1c", stage: 3, phase: "1ph", samanName: "DP MCB 32A/40A C-Curve", samanHi: "डीपी एमसीबी (DP MCB)" },
+      MCCB:          { label: "Main MCCB",       rating: "100A 4-Pole",    bg: "#fee2e2", stroke: "#991b1b", stage: 3, phase: "3ph", samanName: "Main MCCB 100A 3P/4P", samanHi: "मेन एमसीसीबी (MCCB 100A)" },
+      TP_ISO:        { label: "TP Isolator",     rating: "63A / 100A 3P",  bg: "#ffe4e6", stroke: "#be123c", stage: 3, phase: "3ph", samanName: "TP Isolator 63A/100A (3-Pole)", samanHi: "टीपी आइसोलेटर (TP Isolator)" },
+      TPN_ISO:       { label: "TPN Isolator",    rating: "63A / 100A 4P",  bg: "#fecdd3", stroke: "#9f1239", stage: 3, phase: "3ph", samanName: "TPN Isolator 63A/100A (4-Pole)", samanHi: "टीपीएन आइसोलेटर (TPN Isolator)" },
+      TP_MCB:        { label: "TP MCB",          rating: "32A / 63A 3P",   bg: "#dbeafe", stroke: "#1d4ed8", stage: 3, phase: "3ph", samanName: "TP MCB 32A/63A (3-Pole)", samanHi: "टीपी एमसीबी (TP MCB)" },
+      TPN_MCB:       { label: "TPN MCB",         rating: "32A / 63A 4P",   bg: "#bfdbfe", stroke: "#1e40af", stage: 3, phase: "3ph", samanName: "TPN MCB 32A/63A (4-Pole)", samanHi: "टीपीएन एमसीबी (TPN MCB)" },
+
+      // Stage 4: Changeover / Phase Selector / Voltage & Surge Protection
+      CHANGEOVER_1P: { label: "DP Changeover",   rating: "32A / 63A 2P",   bg: "#ffedd5", stroke: "#c2410c", stage: 4, phase: "1ph", samanName: "DP Changeover Switch 32A/63A", samanHi: "डीपी चेंजओवर स्विच" },
+      CHANGEOVER_3P: { label: "3-Ph Changeover", rating: "63A 4P / ATS",   bg: "#ffedd5", stroke: "#c2410c", stage: 4, phase: "3ph", samanName: "3-Phase Changeover / ATS 63A 4P", samanHi: "थ्री फेज चेंजओवर / ATS (4P)" },
+      PHASE_SEL:     { label: "Phase Selector",  rating: "R-Y-B 40A/63A",  bg: "#fef3c7", stroke: "#b45309", stage: 4, phase: "3ph", samanName: "Rotary Phase Selector Switch (R-Y-B)", samanHi: "फेज सेलेक्टर स्विच (R-Y-B)" },
+      STAB:          { label: "Voltage Guard",   rating: "40A / Stabilizer",bg: "#ecfeff", stroke: "#0891b2", stage: 4, phase: "1ph", samanName: "Mainline Voltage Protector / Stabilizer", samanHi: "वोल्टेज प्रोटेक्टर / स्टेबलाइजर" },
+      SPD_2P:        { label: "2P SPD Surge",    rating: "Type-2 275V",    bg: "#f0fdfa", stroke: "#0d9488", stage: 4, phase: "1ph", samanName: "2-Pole SPD Surge Protector", samanHi: "2P एसपीडी सर्ज प्रोटेक्टर" },
+      SPD_4P:        { label: "4P SPD Surge",    rating: "Type-2 440V",    bg: "#f0fdfa", stroke: "#0f766e", stage: 4, phase: "3ph", samanName: "4-Pole SPD Surge Protector", samanHi: "4P एसपीडी सर्ज प्रोटेक्टर" },
+
+      // Stage 5: RCCB / ELCB / RCBO Safety
+      RCCB:          { label: "2P RCCB/ELCB",    rating: "40A 30mA",       bg: "#ede9fe", stroke: "#7c3aed", stage: 5, phase: "1ph", samanName: "2-Pole RCCB / ELCB 40A 30mA", samanHi: "2P आरसीसीबी / ईएलसीबी (40A 30mA)" },
+      RCCB_2P:       { label: "2P RCCB/ELCB",    rating: "40A 30mA",       bg: "#ede9fe", stroke: "#7c3aed", stage: 5, phase: "1ph", samanName: "2-Pole RCCB / ELCB 40A 30mA", samanHi: "2P आरसीसीबी / ईएलसीबी (40A 30mA)" },
+      RCBO_2P:       { label: "2P RCBO",         rating: "32A 30mA",       bg: "#f3e8ff", stroke: "#9333ea", stage: 5, phase: "1ph", samanName: "2-Pole RCBO 32A 30mA", samanHi: "2P आरसीबीओ (RCBO 32A)" },
+      RCCB_4P:       { label: "4P RCCB/ELCB",    rating: "63A 30/100mA",   bg: "#ddd6fe", stroke: "#6d28d9", stage: 5, phase: "3ph", samanName: "4-Pole RCCB / ELCB 63A 30mA", samanHi: "4P आरसीसीबी / ईएलसीबी (63A)" },
+
+      // Stage 6: Busbar & Main Distribution Boards
+      BUSBAR:        { label: "Busbar Chamber",  rating: "100A 4-Bar RYBN",bg: "#1e293b", stroke: "#f59e0b", stage: 6, phase: "3ph", dark: true, samanName: "4-Bar Copper Busbar Chamber 100A", samanHi: "बसबार चैंबर (4-Bar RYBN)" },
+      DB:            { label: "SPN DB Box",      rating: "8-Way SPN",      bg: "#0f2957", stroke: "#f59e0b", stage: 6, phase: "1ph", dark: true, samanName: "8-Way SPN Double Door DB Box", samanHi: "8-वे एसपीएन डीबी बॉक्स (SPN DB)" },
+      SPN_DB:        { label: "SPN DB Box",      rating: "8/12-Way SPN",   bg: "#0f2957", stroke: "#f59e0b", stage: 6, phase: "1ph", dark: true, samanName: "8/12-Way SPN Double Door DB Box", samanHi: "एसपीएन डीबी बॉक्स (SPN DB)" },
+      TPN_DB:        { label: "TPN / VTPN DB",   rating: "8-Way TPN",      bg: "#0f2957", stroke: "#fbbf24", stage: 6, phase: "3ph", dark: true, samanName: "8-Way TPN / VTPN Double Door DB Box", samanHi: "टीपीएन / वीटीपीएन डीबी बॉक्स (TPN DB)" },
+
+      // Stage 7: Outgoing MCBs, Inverter & Starters
+      MCB:           { label: "SP MCB",          rating: "16A C-Curve",    bg: "#dbeafe", stroke: "#1d4ed8", stage: 7, phase: "both", samanName: "SP MCB 6A/10A/16A C-Curve", samanHi: "एसपी एमसीबी (SP MCB 16A)" },
+      SP_MCB:        { label: "SP MCB",          rating: "6A-16A C-Curve", bg: "#dbeafe", stroke: "#1d4ed8", stage: 7, phase: "both", samanName: "SP MCB 6A/10A/16A C-Curve", samanHi: "एसपी एमसीबी (SP MCB)" },
+      AC_MCB:        { label: "AC/Geyser MCB",   rating: "20A / 25A SP",   bg: "#e0e7ff", stroke: "#4338ca", stage: 7, phase: "both", samanName: "20A/25A SP MCB + Metal Clad Socket", samanHi: "एसी/गीजर एमसीबी (20A/25A)" },
+      INV:           { label: "Inverter+Batt",   rating: "1100VA + 150Ah", bg: "#dcfce7", stroke: "#16a34a", stage: 7, phase: "both", samanName: "Inverter Wiring + 16A Socket & 1.5mm Wire", samanHi: "इन्वर्टर वायरिंग व कनेक्शन सेट" },
+      STARTER_1P:    { label: "1-Ph Starter",    rating: "Submersible Box",bg: "#ffedd5", stroke: "#ea580c", stage: 7, phase: "1ph", samanName: "1-Phase Submersible Control Starter", samanHi: "सिंगल फेज समर्सिबल स्टार्टर" },
+      STARTER_3P:    { label: "DOL / Star-Delta",rating: "3-Ph Starter",   bg: "#fed7aa", stroke: "#c2410c", stage: 7, phase: "3ph", samanName: "3-Phase DOL / Star-Delta Starter", samanHi: "थ्री फेज DOL / स्टार-डेल्टा स्टार्टर" },
+
+      // Stage 8: Final Loads & Earthing
+      LOAD:          { label: "Room / Lights",   rating: "6A-16A Circuits",bg: "#f1f5f9", stroke: "#334155", stage: 8, phase: "both", samanName: "Modular Switch Board & Light/Fan Points", samanHi: "रूम स्विच बोर्ड व लाइट/फैन लोड" },
+      AC_LOAD:       { label: "AC / Heavy Load", rating: "1.5T AC / 2kW",  bg: "#f8fafc", stroke: "#475569", stage: 8, phase: "both", samanName: "25A Power Socket / AC Starter Box", samanHi: "एसी / हैवी लोड पावर सॉकेट" },
+      MOTOR:         { label: "Motor / Pump",    rating: "1.5 - 5 HP",     bg: "#ffedd5", stroke: "#ea580c", stage: 8, phase: "both", samanName: "3-Core Submersible Flat Cable", samanHi: "मोटर / समर्सिबल केबल व फिटिंग" },
+      EARTH:         { label: "Earthing Pit",    rating: "Copper/GI ≤2Ω",  bg: "#ecfdf5", stroke: "#059669", stage: 8, phase: "both", isEarth: true, samanName: "Copper/GI Earthing Electrode + Chemical Kit", samanHi: "अर्थिंग पिट (कॉपर/जीआई रॉड व केमिकल)" }
     };
 
+    const SLD_PALETTE_1PH = [
+      "POLE", "METER_1P", "CUTOUT", "DP_ISO", "DP_MCB",
+      "CHANGEOVER_1P", "STAB", "SPD_2P", "RCCB_2P", "RCBO_2P",
+      "SPN_DB", "SP_MCB", "AC_MCB", "INV", "STARTER_1P",
+      "LOAD", "AC_LOAD", "MOTOR", "EARTH"
+    ];
+
+    const SLD_PALETTE_3PH = [
+      "XFMR", "GEN", "METER_3P", "CUTOUT", "MCCB",
+      "TP_ISO", "TPN_ISO", "TP_MCB", "TPN_MCB",
+      "CHANGEOVER_3P", "PHASE_SEL", "SPD_4P", "RCCB_4P",
+      "BUSBAR", "TPN_DB", "SP_MCB", "AC_MCB", "STARTER_3P",
+      "INV", "MOTOR", "AC_LOAD", "LOAD", "EARTH"
+    ];
+
     let sldState = { id: null, phase: "1ph", nodes: [], wires: [] };
+    let sldPalettePhase = "1ph";
+    let sldAutoOrder = true;
     let sldSelectedId = null;
     let sldWireMode = false;
     let sldWireFromId = null;
     let sldDragNodeId = null;
     let sldDragOffset = { x: 0, y: 0 };
+    let sldPortDragFromId = null;
+    let sldPortDragPt = null;
+    let sldCanvasHeight = 440;
+
+    function getSldCanvasHeight() {
+      let maxY = 390;
+      (sldState.nodes || []).forEach(n => {
+        if ((Number(n.y) || 0) + 56 > maxY) maxY = Number(n.y) + 56;
+      });
+      return Math.max(440, Math.min(920, Math.ceil(maxY / 20) * 20));
+    }
+
+    function renderSldPalette() {
+      const box = document.getElementById("sld-component-palette");
+      const t1 = document.getElementById("sld-pal-tab-1ph");
+      const t3 = document.getElementById("sld-pal-tab-3ph");
+      if (t1 && t3) {
+        t1.className = sldPalettePhase === "1ph"
+          ? "px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-[#0f2957] text-amber-300 transition"
+          : "px-2.5 py-1 rounded-md text-[11px] font-extrabold text-slate-700 transition";
+        t3.className = sldPalettePhase === "3ph"
+          ? "px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-[#0f2957] text-amber-300 transition"
+          : "px-2.5 py-1 rounded-md text-[11px] font-extrabold text-slate-700 transition";
+      }
+      if (!box) return;
+      const list = sldPalettePhase === "3ph" ? SLD_PALETTE_3PH : SLD_PALETTE_1PH;
+      box.innerHTML = list.map(type => {
+        const def = SLD_TYPES[type];
+        if (!def) return "";
+        const styleBg = def.dark
+          ? "background:#0f2957;color:#fde68a;border-color:#f59e0b;"
+          : `background:${def.bg};color:#0f172a;border-color:${def.stroke};`;
+        return `<button type="button" onclick="addSldNode('${type}')" style="${styleBg}" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold border shadow-2xs active:scale-95 transition">+ ${esc(def.label)}</button>`;
+      }).join("");
+    }
+
+    function setSldPalettePhase(phase) {
+      sldPalettePhase = phase === "3ph" ? "3ph" : "1ph";
+      renderSldPalette();
+    }
+
+    function toggleSldAutoOrder() {
+      sldAutoOrder = !sldAutoOrder;
+      const btn = document.getElementById("btn-sld-auto-order");
+      if (btn) {
+        btn.textContent = sldAutoOrder ? "⚡ Auto-Order: ON" : "✋ Auto-Order: OFF";
+        btn.className = sldAutoOrder
+          ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-600 text-white active:scale-95 transition"
+          : "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 active:scale-95 transition";
+      }
+      showToast(sldAutoOrder
+        ? "Auto-Order ON — नया सामान अपने आप सही क्रम व वायर में जुड़ेगा"
+        : "Manual Mode ON — अब आप खुद से कहीं भी रखकर वायर जोड़ सकते हैं");
+    }
 
     function populateSldCustomerDropdown() {
       const sel = document.getElementById("sld-customer");
@@ -18784,53 +19050,173 @@ const KEYS = {
       if (cur) sel.value = cur;
     }
 
+    function autoArrangeAndWireSld(silent = false) {
+      if (!sldState.nodes.length) {
+        renderSldCanvas();
+        return;
+      }
+      // Group nodes by electrical hierarchy stage (1 -> 8)
+      const stageMap = new Map();
+      const earthNodes = [];
+      sldState.nodes.forEach((n, idx) => {
+        const def = SLD_TYPES[n.type] || SLD_TYPES.MCB;
+        if (def.isEarth || n.type === "EARTH") {
+          earthNodes.push(n);
+          return;
+        }
+        const st = Number(def.stage) || 7;
+        if (!stageMap.has(st)) stageMap.set(st, []);
+        stageMap.get(st).push({ node: n, origIdx: idx });
+      });
+
+      const sortedStages = Array.from(stageMap.keys()).sort((a, b) => a - b);
+      let currentRowY = 46;
+      const rowStepY = 82;
+      const stageNodesOrdered = [];
+
+      sortedStages.forEach(st => {
+        const arr = stageMap.get(st).map(x => x.node);
+        // Split into neat horizontal chunks of max 4 nodes so zero boxes ever overlap
+        const maxPerRow = 4;
+        for (let start = 0; start < arr.length; start += maxPerRow) {
+          const chunk = arr.slice(start, start + maxPerRow);
+          const count = chunk.length;
+          chunk.forEach((node, i) => {
+            if (count === 1) node.x = 300;
+            else if (count === 2) node.x = i === 0 ? 190 : 410;
+            else if (count === 3) node.x = [115, 300, 485][i];
+            else node.x = Math.round(78 + (i * (444 / (count - 1))));
+            node.y = currentRowY;
+          });
+          currentRowY += rowStepY;
+        }
+        stageNodesOrdered.push({ stage: st, nodes: arr });
+      });
+
+      // Place Earth nodes neatly on the right side near DB/Load level or final row
+      if (earthNodes.length) {
+        const dbAnchor = sldState.nodes.find(n => ["SPN_DB", "TPN_DB", "DB", "BUSBAR"].includes(n.type));
+        if (dbAnchor && earthNodes.length === 1 && sldState.nodes.filter(n => Math.abs(n.y - dbAnchor.y) < 30).length === 1) {
+          earthNodes[0].x = 515;
+          earthNodes[0].y = dbAnchor.y;
+        } else {
+          earthNodes.forEach((en, i) => {
+            en.x = earthNodes.length === 1 ? 300 : Math.round(180 + i * 240);
+            en.y = currentRowY;
+          });
+          currentRowY += rowStepY;
+        }
+      }
+
+      // Build clean automatic electrical wires in exact sequence (sahi kram)
+      const is3Ph = sldState.phase === "3ph" || sldState.nodes.some(n => (SLD_TYPES[n.type]?.phase === "3ph"));
+      const rybColors = ["#dc2626", "#d97706", "#2563eb"];
+      const newWires = [];
+      const wireKeys = new Set();
+      const pushWire = (fromId, toId, color) => {
+        if (!fromId || !toId || fromId === toId) return;
+        const k = fromId + "->" + toId;
+        if (wireKeys.has(k)) return;
+        wireKeys.add(k);
+        newWires.push({ from: fromId, to: toId, color });
+      };
+
+      const pickWireColor = (targetNode, branchIdx, stageNum) => {
+        if (targetNode.type === "EARTH") return "#16a34a";
+        if (targetNode.type === "INV") return "#2563eb";
+        if (is3Ph) {
+          if (stageNum <= 6) return "#d97706";
+          return rybColors[branchIdx % 3];
+        }
+        return "#dc2626";
+      };
+
+      for (let sIdx = 1; sIdx < stageNodesOrdered.length; sIdx++) {
+        const prev = stageNodesOrdered[sIdx - 1];
+        const curr = stageNodesOrdered[sIdx];
+        if (prev.nodes.length === 1) {
+          const src = prev.nodes[0];
+          curr.nodes.forEach((dst, bi) => {
+            pushWire(src.id, dst.id, pickWireColor(dst, bi, curr.stage));
+          });
+        } else if (curr.nodes.length === 1) {
+          const dst = curr.nodes[0];
+          prev.nodes.forEach((src, bi) => {
+            pushWire(src.id, dst.id, pickWireColor(dst, bi, curr.stage));
+          });
+        } else {
+          // Semantic match for multi-branch -> multi-load (e.g. Starter->Motor, AC MCB->AC Load)
+          curr.nodes.forEach((dst, bi) => {
+            let bestSrc = null;
+            if (dst.type === "MOTOR") bestSrc = prev.nodes.find(p => p.type === "STARTER_1P" || p.type === "STARTER_3P");
+            else if (dst.type === "AC_LOAD") bestSrc = prev.nodes.find(p => p.type === "AC_MCB");
+            else if (dst.type === "LOAD") bestSrc = prev.nodes.find(p => p.type === "SP_MCB" || p.type === "MCB" || p.type === "INV");
+            if (!bestSrc) {
+              // Closest X-coordinate in previous stage
+              bestSrc = prev.nodes.reduce((a, b) => (Math.abs(a.x - dst.x) <= Math.abs(b.x - dst.x) ? a : b));
+            }
+            pushWire(bestSrc.id, dst.id, pickWireColor(dst, bi, curr.stage));
+          });
+        }
+      }
+
+      // Connect Earth Pit(s) in Green to DB Box / Busbar / RCCB / last main switch
+      if (earthNodes.length) {
+        const earthAnchor =
+          sldState.nodes.find(n => ["SPN_DB", "TPN_DB", "DB", "BUSBAR"].includes(n.type)) ||
+          sldState.nodes.find(n => ["RCCB_2P", "RCCB_4P", "RCCB", "RCBO_2P"].includes(n.type)) ||
+          sldState.nodes.find(n => !SLD_TYPES[n.type]?.isEarth);
+        if (earthAnchor) {
+          earthNodes.forEach(en => pushWire(earthAnchor.id, en.id, "#16a34a"));
+        }
+      }
+
+      sldState.wires = newWires;
+      renderSldCanvas();
+      if (!silent) showToast("✨ सभी सामान सही क्रम में सेट और वायर जुड़ गए!");
+    }
+
     function loadSldTemplate(mode) {
       sldSelectedId = null;
       sldWireFromId = null;
+      sldPortDragFromId = null;
+      sldPortDragPt = null;
       sldState.id = null;
-      sldState.phase = mode;
-      if (mode === "3ph") {
+      sldState.phase = mode === "3ph" ? "3ph" : "1ph";
+      sldPalettePhase = sldState.phase;
+      renderSldPalette();
+
+      if (sldState.phase === "3ph") {
         sldState.nodes = [
-          { id: "n1", type: "XFMR", x: 300, y: 45, label: "Transformer", rating: "11kV/415V 3-Ph" },
-          { id: "n2", type: "MAIN", x: 300, y: 125, label: "Main MCCB", rating: "100A 4-Pole" },
-          { id: "n3", type: "RCCB", x: 300, y: 205, label: "4-Pole RCCB", rating: "63A 30mA" },
-          { id: "n4", type: "DB", x: 300, y: 285, label: "TPN DB Box", rating: "8-Way TPN" },
-          { id: "n5", type: "MOTOR", x: 110, y: 370, label: "R-Ph Motor", rating: "3 HP 3-Ph" },
-          { id: "n6", type: "LOAD", x: 300, y: 370, label: "Y-Ph AC Load", rating: "2×1.5T AC" },
-          { id: "n7", type: "LOAD", x: 490, y: 370, label: "B-Ph Lights", rating: "16A Circuits" }
-        ];
-        sldState.wires = [
-          { from: "n1", to: "n2", color: "#d97706" },
-          { from: "n2", to: "n3", color: "#d97706" },
-          { from: "n3", to: "n4", color: "#d97706" },
-          { from: "n4", to: "n5", color: "#dc2626" },
-          { from: "n4", to: "n6", color: "#d97706" },
-          { from: "n4", to: "n7", color: "#2563eb" }
+          { id: "n1", type: "XFMR",      x: 300, y: 46,  label: "Transformer",     rating: "11kV/415V 3-Ph" },
+          { id: "n2", type: "METER_3P",  x: 300, y: 128, label: "3-Ph Meter",      rating: "415V 3-Ph CT" },
+          { id: "n3", type: "TPN_ISO",   x: 190, y: 210, label: "TPN Isolator",    rating: "63A / 100A 4P" },
+          { id: "n4", type: "TPN_MCB",   x: 410, y: 210, label: "TPN MCB",         rating: "63A 4-Pole" },
+          { id: "n5", type: "RCCB_4P",   x: 300, y: 292, label: "4P RCCB/ELCB",    rating: "63A 30mA" },
+          { id: "n6", type: "TPN_DB",    x: 300, y: 374, label: "TPN / VTPN DB",   rating: "8-Way TPN" },
+          { id: "n7", type: "STARTER_3P",x: 115, y: 456, label: "DOL / Star-Delta",rating: "3-Ph Starter" },
+          { id: "n8", type: "AC_MCB",    x: 300, y: 456, label: "Y-Ph AC MCB",     rating: "25A C-Curve" },
+          { id: "n9", type: "SP_MCB",    x: 485, y: 456, label: "B-Ph Lights MCB", rating: "16A C-Curve" },
+          { id: "n10",type: "EARTH",     x: 515, y: 374, label: "Double Earthing", rating: "Copper ≤1Ω" }
         ];
         const nm = document.getElementById("sld-name");
         if (nm) nm.value = "Three Phase (415V) Distribution SLD";
       } else {
         sldState.nodes = [
-          { id: "n1", type: "METER", x: 300, y: 45, label: "Energy Meter", rating: "230V 1-Ph" },
-          { id: "n2", type: "MAIN", x: 300, y: 125, label: "Main Isolator", rating: "40A DP" },
-          { id: "n3", type: "RCCB", x: 300, y: 205, label: "RCCB", rating: "40A 30mA" },
-          { id: "n4", type: "DB", x: 300, y: 285, label: "Home SPN DB", rating: "8-Way" },
-          { id: "n5", type: "MCB", x: 120, y: 370, label: "AC / Geyser", rating: "20A C-Curve" },
-          { id: "n6", type: "INV", x: 300, y: 370, label: "Inverter", rating: "1100VA + 150Ah" },
-          { id: "n7", type: "MOTOR", x: 480, y: 370, label: "Submersible", rating: "1.5 HP Box" }
-        ];
-        sldState.wires = [
-          { from: "n1", to: "n2", color: "#dc2626" },
-          { from: "n2", to: "n3", color: "#dc2626" },
-          { from: "n3", to: "n4", color: "#dc2626" },
-          { from: "n4", to: "n5", color: "#dc2626" },
-          { from: "n4", to: "n6", color: "#2563eb" },
-          { from: "n4", to: "n7", color: "#dc2626" }
+          { id: "n1", type: "METER_1P",   x: 300, y: 46,  label: "1-Ph Meter",      rating: "230V 1-Ph kWh" },
+          { id: "n2", type: "DP_ISO",     x: 190, y: 128, label: "DP Isolator",     rating: "40A DP" },
+          { id: "n3", type: "DP_MCB",     x: 410, y: 128, label: "DP MCB",          rating: "32A DP" },
+          { id: "n4", type: "RCCB_2P",    x: 300, y: 210, label: "2P RCCB/ELCB",    rating: "40A 30mA" },
+          { id: "n5", type: "SPN_DB",     x: 300, y: 292, label: "SPN DB Box",      rating: "8-Way SPN" },
+          { id: "n6", type: "AC_MCB",     x: 115, y: 374, label: "AC / Geyser MCB", rating: "20A C-Curve" },
+          { id: "n7", type: "INV",        x: 300, y: 374, label: "Inverter+Batt",   rating: "1100VA + 150Ah" },
+          { id: "n8", type: "STARTER_1P", x: 485, y: 374, label: "1-Ph Starter",    rating: "1.5 HP Pump" },
+          { id: "n9", type: "EARTH",      x: 515, y: 292, label: "Earthing Pit",    rating: "Copper/GI ≤2Ω" }
         ];
         const nm = document.getElementById("sld-name");
         if (nm) nm.value = "Single Phase (230V) Home SLD";
       }
-      renderSldCanvas();
+      autoArrangeAndWireSld(true);
     }
 
     function clearSldCanvas() {
@@ -18838,38 +19224,108 @@ const KEYS = {
       sldState.wires = [];
       sldSelectedId = null;
       sldWireFromId = null;
+      sldPortDragFromId = null;
+      sldPortDragPt = null;
       renderSldCanvas();
     }
 
+    function findFreeSldSpot(stage) {
+      const targetY = 46 + (Math.max(1, Number(stage) || 5) - 1) * 82;
+      const candXs = [300, 175, 425, 95, 505, 240, 360];
+      for (let rowOffset = 0; rowOffset <= 3; rowOffset++) {
+        const y = targetY + rowOffset * 76;
+        for (const x of candXs) {
+          const hit = sldState.nodes.some(n => Math.abs(n.x - x) < 118 && Math.abs(n.y - y) < 56);
+          if (!hit) return { x, y };
+        }
+      }
+      return { x: 300, y: getSldCanvasHeight() - 28 };
+    }
+
     function addSldNode(type) {
-      const def = SLD_TYPES[type] || SLD_TYPES.MCB;
-      const idx = sldState.nodes.length;
+      const def = SLD_TYPES[type] || SLD_TYPES.SP_MCB;
+      if (!sldState.nodes.length && (def.phase === "1ph" || def.phase === "3ph")) {
+        sldState.phase = def.phase;
+      }
+      const spot = findFreeSldSpot(def.stage);
       const node = {
-        id: "n" + Date.now() + "_" + idx,
+        id: "n" + Date.now() + "_" + Math.floor(Math.random() * 999),
         type,
-        x: 110 + ((idx * 95) % 400),
-        y: 80 + Math.floor(idx / 4) * 85,
+        x: spot.x,
+        y: spot.y,
         label: def.label,
         rating: def.rating
       };
       sldState.nodes.push(node);
       sldSelectedId = node.id;
-      renderSldCanvas();
+      if (sldAutoOrder) {
+        autoArrangeAndWireSld(true);
+      } else {
+        renderSldCanvas();
+      }
     }
 
-    function toggleSldWireMode() {
-      sldWireMode = !sldWireMode;
+    function updateSldHint() {
+      const hint = document.getElementById("sld-hint");
+      if (!hint) return;
+      if (sldWireMode) {
+        hint.textContent = sldWireFromId
+          ? "अब दूसरे बॉक्स पर टैप करें (वायर जुड़ जाएगा) • कैंसल के लिए उसी बॉक्स पर टैप करें"
+          : "वायर जोड़ने के लिए पहले बॉक्स पर टैप करें, फिर दूसरे पर • वायर हटाने के लिए वायर पर टैप करें";
+      } else {
+        hint.textContent = "बॉक्स खींचकर खिसकाएँ • नीचे का ● खींचकर वायर जोड़ें या ✨ Auto Fix दबाएँ";
+      }
+    }
+
+    function toggleSldWireMode(forceState) {
+      sldWireMode = typeof forceState === "boolean" ? forceState : !sldWireMode;
       sldWireFromId = null;
       const btn = document.getElementById("btn-sld-wire-mode");
-      const hint = document.getElementById("sld-hint");
       if (btn) {
         btn.textContent = sldWireMode ? "🔌 Wire Mode: ON" : "🔌 Wire Mode: OFF";
         btn.className = sldWireMode
-          ? "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white"
-          : "px-3 py-1.5 rounded-lg text-xs font-extrabold bg-slate-200 text-slate-800";
+          ? "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white active:scale-95 transition"
+          : "px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-200 text-slate-800 active:scale-95 transition";
       }
-      if (hint) hint.textContent = sldWireMode ? "Tap Source node, then tap Target node to draw wire" : "Drag nodes to move • Tap node to edit";
+      updateSldHint();
       renderSldCanvas();
+    }
+
+    function connectSldWireBetween(fromId, toId) {
+      if (!fromId || !toId || fromId === toId) return false;
+      const a = sldState.nodes.find(n => n.id === fromId);
+      const b = sldState.nodes.find(n => n.id === toId);
+      if (!a || !b) return false;
+      // Avoid duplicate wire in same direction
+      const exists = sldState.wires.some(w => (w.from === fromId && w.to === toId) || (w.from === toId && w.to === fromId));
+      if (exists) {
+        showToast("यह वायर पहले से जुड़ा हुआ है");
+        return false;
+      }
+      let color = document.getElementById("sld-wire-color")?.value || "#dc2626";
+      if (a.type === "EARTH" || b.type === "EARTH") color = "#16a34a";
+      else if (a.type === "INV" || b.type === "INV") color = "#2563eb";
+      sldState.wires.push({ from: fromId, to: toId, color });
+      renderSldCanvas();
+      showToast("🔌 वायर जुड़ गया!");
+      return true;
+    }
+
+    function startWireFromSelectedSldNode() {
+      if (!sldSelectedId) return;
+      toggleSldWireMode(true);
+      sldWireFromId = sldSelectedId;
+      updateSldHint();
+      renderSldCanvas();
+      showToast("अब जिस बॉक्स से जोड़ना है उस पर टैप करें");
+    }
+
+    function disconnectSelectedSldNodeWires() {
+      if (!sldSelectedId) return;
+      const before = sldState.wires.length;
+      sldState.wires = sldState.wires.filter(w => w.from !== sldSelectedId && w.to !== sldSelectedId);
+      renderSldCanvas();
+      showToast(before === sldState.wires.length ? "इस बॉक्स से कोई वायर नहीं जुड़ा है" : "✂️ इस बॉक्स के वायर हटा दिए गए");
     }
 
     function getSldSvgCoords(evt) {
@@ -18877,27 +19333,50 @@ const KEYS = {
       const rect = svg.getBoundingClientRect();
       const cx = evt.clientX ?? evt.touches?.[0]?.clientX ?? 0;
       const cy = evt.clientY ?? evt.touches?.[0]?.clientY ?? 0;
+      const h = sldCanvasHeight || 440;
       return {
-        x: Math.max(55, Math.min(545, ((cx - rect.left) / rect.width) * 600)),
-        y: Math.max(28, Math.min(392, ((cy - rect.top) / rect.height) * 420))
+        x: Math.max(60, Math.min(540, ((cx - rect.left) / Math.max(1, rect.width)) * 600)),
+        y: Math.max(28, Math.min(h - 28, ((cy - rect.top) / Math.max(1, rect.height)) * h))
       };
+    }
+
+    function onSldPortDown(evt, nodeId) {
+      evt.stopPropagation();
+      evt.preventDefault();
+      sldSelectedId = nodeId;
+      // Direct port drag-to-connect (works even when Wire Mode is OFF!)
+      if (sldWireFromId && sldWireFromId !== nodeId) {
+        connectSldWireBetween(sldWireFromId, nodeId);
+        sldWireFromId = null;
+        updateSldHint();
+        return;
+      }
+      sldPortDragFromId = nodeId;
+      sldPortDragPt = getSldSvgCoords(evt);
+      const svg = document.getElementById("sld-svg");
+      if (svg && evt.pointerId !== undefined && svg.setPointerCapture) {
+        try { svg.setPointerCapture(evt.pointerId); } catch (e) {}
+      }
+      renderSldCanvas();
     }
 
     function onSldNodeDown(evt, nodeId) {
       evt.stopPropagation();
+      evt.preventDefault();
       if (sldWireMode) {
         if (!sldWireFromId) {
           sldWireFromId = nodeId;
+          sldSelectedId = nodeId;
+          updateSldHint();
           renderSldCanvas();
         } else if (sldWireFromId === nodeId) {
           sldWireFromId = null;
+          updateSldHint();
           renderSldCanvas();
         } else {
-          const color = document.getElementById("sld-wire-color")?.value || "#dc2626";
-          sldState.wires.push({ from: sldWireFromId, to: nodeId, color });
+          connectSldWireBetween(sldWireFromId, nodeId);
           sldWireFromId = null;
-          renderSldCanvas();
-          showToast("Wire connected!");
+          updateSldHint();
         }
         return;
       }
@@ -18906,6 +19385,10 @@ const KEYS = {
       const pt = getSldSvgCoords(evt);
       const node = sldState.nodes.find(n => n.id === nodeId);
       if (node) sldDragOffset = { x: node.x - pt.x, y: node.y - pt.y };
+      const svg = document.getElementById("sld-svg");
+      if (svg && evt.pointerId !== undefined && svg.setPointerCapture) {
+        try { svg.setPointerCapture(evt.pointerId); } catch (e) {}
+      }
       renderSldCanvas();
     }
 
@@ -18914,56 +19397,154 @@ const KEYS = {
       if (!svg || svg.dataset.bound) return;
       svg.dataset.bound = "1";
       svg.addEventListener("pointermove", (evt) => {
+        if (sldPortDragFromId) {
+          evt.preventDefault();
+          sldPortDragPt = getSldSvgCoords(evt);
+          renderSldCanvas();
+          return;
+        }
         if (!sldDragNodeId) return;
+        evt.preventDefault();
         const pt = getSldSvgCoords(evt);
         const node = sldState.nodes.find(n => n.id === sldDragNodeId);
         if (!node) return;
-        node.x = Math.max(58, Math.min(542, Math.round((pt.x + sldDragOffset.x) / 5) * 5));
-        node.y = Math.max(28, Math.min(392, Math.round((pt.y + sldDragOffset.y) / 5) * 5));
+        let nx = Math.max(62, Math.min(538, Math.round((pt.x + sldDragOffset.x) / 10) * 10));
+        let ny = Math.max(30, Math.min(sldCanvasHeight - 30, Math.round((pt.y + sldDragOffset.y) / 10) * 10));
+        // Gentle magnetic snap to center (300) or sibling/parent X/Y alignment within 8px
+        if (Math.abs(nx - 300) <= 8) nx = 300;
+        for (const other of sldState.nodes) {
+          if (other.id === node.id) continue;
+          if (Math.abs(nx - other.x) <= 8) nx = other.x;
+          if (Math.abs(ny - other.y) <= 8) ny = other.y;
+        }
+        node.x = nx;
+        node.y = ny;
         renderSldCanvas();
       });
-      window.addEventListener("pointerup", () => { sldDragNodeId = null; });
+
+      const finishPointer = (evt) => {
+        if (sldPortDragFromId) {
+          const pt = getSldSvgCoords(evt);
+          const target = sldState.nodes.find(n =>
+            n.id !== sldPortDragFromId &&
+            Math.abs(pt.x - n.x) <= 66 &&
+            Math.abs(pt.y - n.y) <= 36
+          );
+          const fromId = sldPortDragFromId;
+          sldPortDragFromId = null;
+          sldPortDragPt = null;
+          if (target) {
+            connectSldWireBetween(fromId, target.id);
+          } else {
+            // If user just tapped a port without dragging, enter tap-to-connect from that node
+            sldWireFromId = fromId;
+            if (!sldWireMode) toggleSldWireMode(true);
+            else { updateSldHint(); renderSldCanvas(); }
+          }
+        }
+        if (sldDragNodeId) {
+          sldDragNodeId = null;
+          renderSldCanvas();
+        }
+      };
+      svg.addEventListener("pointerup", finishPointer);
+      svg.addEventListener("pointercancel", () => {
+        sldDragNodeId = null;
+        sldPortDragFromId = null;
+        sldPortDragPt = null;
+        renderSldCanvas();
+      });
+      window.addEventListener("pointerup", () => {
+        if (sldDragNodeId) sldDragNodeId = null;
+      });
     }
 
-    function buildSldSvgInner() {
+    function buildSldSvgInner(forExport = false) {
       const wireSvg = sldState.wires.map((w, idx) => {
         const a = sldState.nodes.find(n => n.id === w.from);
         const b = sldState.nodes.find(n => n.id === w.to);
         if (!a || !b) return "";
-        const midY = (a.y + b.y) / 2;
-        const d = `M ${a.x} ${a.y} L ${a.x} ${midY} L ${b.x} ${midY} L ${b.x} ${b.y}`;
-        return `<path d="${d}" fill="none" stroke="${w.color || "#dc2626"}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="cursor:pointer;" onclick="removeSldWire(${idx})" />`;
-      }).join("");
-
-      const nodeSvg = sldState.nodes.map(n => {
-        const def = SLD_TYPES[n.type] || SLD_TYPES.MCB;
-        const isSel = n.id === sldSelectedId || n.id === sldWireFromId;
-        const textFill = def.dark ? "#ffd21f" : "#0f172a";
-        const subFill = def.dark ? "#dbeafe" : "#475569";
+        let d = "";
+        if (Math.abs(a.y - b.y) < 36) {
+          // Same horizontal row: connect side-to-side cleanly
+          const leftFirst = a.x <= b.x;
+          const x1 = leftFirst ? a.x + 58 : a.x - 58;
+          const x2 = leftFirst ? b.x - 58 : b.x + 58;
+          d = `M ${x1} ${a.y} L ${x2} ${b.y}`;
+        } else {
+          // Vertical electrical flow: connect bottom OUT port to top IN port
+          const topFirst = a.y <= b.y;
+          const sNode = topFirst ? a : b;
+          const tNode = topFirst ? b : a;
+          const y1 = sNode.y + 24;
+          const y2 = tNode.y - 24;
+          const midY = Math.round((y1 + y2) / 2);
+          d = `M ${sNode.x} ${y1} L ${sNode.x} ${midY} L ${tNode.x} ${midY} L ${tNode.x} ${y2}`;
+        }
+        const col = w.color || "#dc2626";
+        const isEarth = col === "#16a34a";
         return `
-          <g transform="translate(${n.x - 54}, ${n.y - 24})" style="cursor:grab;" onpointerdown="onSldNodeDown(event, '${n.id}')">
-            <rect width="108" height="48" rx="10" fill="${def.bg}" stroke="${isSel ? "#0ea5e9" : def.stroke}" stroke-width="${isSel ? 3.5 : 2}" />
-            <text x="54" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="${textFill}" font-family="Poppins,sans-serif">${esc(n.label)}</text>
-            <text x="54" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="${subFill}" font-family="Poppins,sans-serif">${esc(n.rating)}</text>
+          <g style="cursor:pointer;" onclick="removeSldWire(${idx})">
+            <path d="${d}" fill="none" stroke="transparent" stroke-width="14" />
+            <path d="${d}" fill="none" stroke="${col}" stroke-width="3.2" ${isEarth ? 'stroke-dasharray="6 3"' : ""} stroke-linecap="round" stroke-linejoin="round" />
           </g>
         `;
       }).join("");
 
-      return wireSvg + nodeSvg;
+      let liveWireSvg = "";
+      if (!forExport && sldPortDragFromId && sldPortDragPt) {
+        const src = sldState.nodes.find(n => n.id === sldPortDragFromId);
+        if (src) {
+          const col = document.getElementById("sld-wire-color")?.value || "#2563eb";
+          liveWireSvg = `<path d="M ${src.x} ${src.y + 24} L ${sldPortDragPt.x} ${sldPortDragPt.y}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" />`;
+        }
+      }
+
+      const nodeSvg = sldState.nodes.map(n => {
+        const def = SLD_TYPES[n.type] || SLD_TYPES.SP_MCB;
+        const isWireSrc = n.id === sldWireFromId || n.id === sldPortDragFromId;
+        const isSel = n.id === sldSelectedId || isWireSrc;
+        const textFill = def.dark ? "#ffd21f" : "#0f172a";
+        const subFill = def.dark ? "#dbeafe" : "#475569";
+        const strokeCol = isWireSrc ? "#16a34a" : (isSel ? "#0ea5e9" : def.stroke);
+        const portsHtml = forExport ? "" : `
+          <circle cx="58" cy="0" r="4.2" fill="#ffffff" stroke="${def.stroke}" stroke-width="2" />
+          <circle cx="58" cy="0" r="13" fill="transparent" style="cursor:crosshair;" onpointerdown="onSldPortDown(event, '${n.id}')" />
+          <circle cx="58" cy="48" r="5" fill="#f59e0b" stroke="#0f2957" stroke-width="1.6" />
+          <circle cx="58" cy="48" r="14" fill="transparent" style="cursor:crosshair;" onpointerdown="onSldPortDown(event, '${n.id}')" />
+        `;
+        return `
+          <g transform="translate(${n.x - 58}, ${n.y - 24})" style="cursor:${sldWireMode ? "pointer" : "grab"};" onpointerdown="onSldNodeDown(event, '${n.id}')">
+            <rect width="116" height="48" rx="10" fill="${def.bg}" stroke="${strokeCol}" stroke-width="${isSel ? 3.5 : 2}" />
+            <text x="58" y="20" text-anchor="middle" font-size="10.8" font-weight="800" fill="${textFill}" font-family="Poppins,sans-serif">${esc(n.label)}</text>
+            <text x="58" y="35" text-anchor="middle" font-size="9.2" font-weight="700" fill="${subFill}" font-family="Poppins,sans-serif">${esc(n.rating)}</text>
+            ${portsHtml}
+          </g>
+        `;
+      }).join("");
+
+      return wireSvg + liveWireSvg + nodeSvg;
     }
 
     function removeSldWire(idx) {
-      if (!sldWireMode) return;
+      if (!sldWireMode) {
+        showToast("वायर हटाने के लिए पहले 🔌 Wire Mode ON करें या बॉक्स चुनकर ✂️ Unwire दबाएँ");
+        return;
+      }
       sldState.wires.splice(idx, 1);
       renderSldCanvas();
-      showToast("Wire removed");
+      showToast("वायर हटा दिया गया");
     }
 
     function renderSldCanvas() {
       initSldPointerEvents();
+      renderSldPalette();
       const svg = document.getElementById("sld-svg");
       if (!svg) return;
-      svg.innerHTML = buildSldSvgInner();
+      sldCanvasHeight = getSldCanvasHeight();
+      svg.setAttribute("viewBox", `0 0 600 ${sldCanvasHeight}`);
+      svg.style.height = Math.max(380, Math.min(680, Math.round(sldCanvasHeight * 0.86))) + "px";
+      svg.innerHTML = buildSldSvgInner(false);
 
       const insp = document.getElementById("sld-inspector");
       const node = sldState.nodes.find(n => n.id === sldSelectedId);
@@ -18992,8 +19573,47 @@ const KEYS = {
       if (!sldSelectedId) return;
       sldState.nodes = sldState.nodes.filter(n => n.id !== sldSelectedId);
       sldState.wires = sldState.wires.filter(w => w.from !== sldSelectedId && w.to !== sldSelectedId);
+      if (sldWireFromId === sldSelectedId) sldWireFromId = null;
       sldSelectedId = null;
       renderSldCanvas();
+    }
+
+    function addSldNodesToSamanList() {
+      if (!sldState.nodes.length) {
+        return showToast("पहले डायग्राम में कम से कम 1 सामान जोड़ें", "error");
+      }
+      const counts = new Map();
+      sldState.nodes.forEach(n => {
+        const def = SLD_TYPES[n.type] || {};
+        const nameEn = (def.samanName || `${n.label}${n.rating ? " (" + n.rating + ")" : ""}`).trim();
+        const nameHi = (def.samanHi || nameEn).trim();
+        const key = nameEn.toLowerCase();
+        if (!counts.has(key)) counts.set(key, { name: nameEn, nameHi, qty: 0 });
+        counts.get(key).qty += 1;
+      });
+      let addedCount = 0;
+      counts.forEach(entry => {
+        const existing = materialItems.find(m => String(m.name || "").toLowerCase() === entry.name.toLowerCase());
+        if (existing) {
+          existing.qty = (Number(existing.qty) || 0) + entry.qty;
+        } else {
+          materialItems.push({
+            id: "sld_mat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            cat: "MCB & DB",
+            name: entry.name,
+            nameHi: entry.nameHi,
+            unit: "Pcs",
+            qty: entry.qty,
+            brand: "",
+            custom: true
+          });
+        }
+        addedCount += entry.qty;
+      });
+      setStore(KEYS.materialItems, materialItems);
+      if (typeof renderMaterials === "function") renderMaterials();
+      if (typeof renderMaterialLivePreview === "function") renderMaterialLivePreview();
+      showToast(`✅ ${addedCount} सामान Saman List में जोड़ दिए गए!`);
     }
 
     function saveCurrentSld() {
@@ -19040,7 +19660,7 @@ const KEYS = {
           </div>
           <div class="flex gap-1.5 shrink-0">
             <button type="button" onclick="loadSavedSld(${d.id})" class="px-2.5 py-1 rounded-lg bg-[#0f2957] text-amber-300 font-bold">Load</button>
-            <button type="button" onclick="deleteSavedSld(${d.id})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold">✕</button>
+            <button type="button" onclick="deleteSavedSld(${d.id})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold">✕</button>
           </div>
         </div>
       `).join("");
@@ -19050,6 +19670,7 @@ const KEYS = {
       const d = getStore(KEYS.sldDiagrams, []).find(x => x.id === id);
       if (!d) return;
       sldState = { id: d.id, phase: d.phase || "1ph", nodes: JSON.parse(JSON.stringify(d.nodes)), wires: JSON.parse(JSON.stringify(d.wires)) };
+      sldPalettePhase = sldState.phase;
       document.getElementById("sld-name").value = d.name || "";
       document.getElementById("sld-customer").value = d.customer || "";
       document.getElementById("sld-site").value = d.site || "";
@@ -19067,12 +19688,14 @@ const KEYS = {
       const title = (document.getElementById("sld-name")?.value || "THE_POWER_GUYS_SLD").trim();
       const cust = document.getElementById("sld-customer")?.value || "";
       const site = document.getElementById("sld-site")?.value || "";
-      const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 600 450">
-        <rect width="600" height="450" fill="#ffffff"/>
+      const h = getSldCanvasHeight();
+      const totalH = h + 40;
+      const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${totalH * 2}" viewBox="0 0 600 ${totalH}">
+        <rect width="600" height="${totalH}" fill="#ffffff"/>
         <rect x="0" y="0" width="600" height="36" fill="#0f2957"/>
         <text x="14" y="22" fill="#ffd21f" font-size="13" font-weight="900" font-family="Arial,sans-serif">THE POWER GUYS — ${esc(title)}</text>
         <text x="586" y="22" text-anchor="end" fill="#dbeafe" font-size="10" font-weight="700" font-family="Arial,sans-serif">${esc(cust)} ${esc(site)} • ${todayISO()}</text>
-        <g transform="translate(0, 32)">${buildSldSvgInner()}</g>
+        <g transform="translate(0, 36)">${buildSldSvgInner(true)}</g>
       </svg>`;
       const img = new Image();
       const blob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
@@ -19080,11 +19703,11 @@ const KEYS = {
       img.onload = () => {
         const canvas = document.createElement("canvas");
         canvas.width = 1200;
-        canvas.height = 900;
+        canvas.height = totalH * 2;
         const ctx = canvas.getContext("2d");
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, 1200, 900);
-        ctx.drawImage(img, 0, 0, 1200, 900);
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         URL.revokeObjectURL(url);
         const pngUrl = canvas.toDataURL("image/png");
         const safeName = title.replace(/[^a-zA-Z0-9_-]+/g, "_") + ".png";
@@ -19106,12 +19729,13 @@ const KEYS = {
       const title = (document.getElementById("sld-name")?.value || "Electrical SLD").trim();
       const cust = document.getElementById("sld-customer")?.value || "-";
       const site = document.getElementById("sld-site")?.value || "-";
+      const h = getSldCanvasHeight();
       const rows = sldState.nodes.map((n, i) => `<tr><td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${i + 1}</td><td style="border:1px solid #cbd5e1;padding:5px;font-weight:700;">${esc(n.type)}</td><td style="border:1px solid #cbd5e1;padding:5px;">${esc(n.label)}</td><td style="border:1px solid #cbd5e1;padding:5px;">${esc(n.rating)}</td></tr>`).join("");
       printV3Document(`
         <h2 style="text-align:center;font-size:15px;font-weight:900;background:#fef3c7;border:1.5px solid #f59e0b;border-radius:8px;padding:6px;margin-bottom:8px;">SINGLE LINE DIAGRAM (SLD) — ${esc(title)}</h2>
         <div style="font-size:12px;margin-bottom:8px;"><b>Customer:</b> ${esc(cust)} &nbsp;|&nbsp; <b>Site:</b> ${esc(site)} &nbsp;|&nbsp; <b>Phase:</b> ${sldState.phase === "3ph" ? "Three Phase (415V)" : "Single Phase (230V)"}</div>
         <div style="border:1.5px solid #0f2957;border-radius:10px;padding:6px;background:#f8fafc;">
-          <svg viewBox="0 0 600 420" style="width:100%;height:auto;display:block;">${buildSldSvgInner()}</svg>
+          <svg viewBox="0 0 600 ${h}" style="width:100%;height:auto;display:block;">${buildSldSvgInner(true)}</svg>
         </div>
         <h3 style="font-size:12px;font-weight:800;margin:10px 0 5px;">Component Schedule</h3>
         <table style="width:100%;border-collapse:collapse;font-size:11px;">
@@ -42555,8 +43179,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.8",
-      buildNumber: 19009,
+      appVersion: "1.9.10",
+      buildNumber: 19011,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "",

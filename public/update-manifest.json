@@ -1,13 +1,13 @@
 {
-  "appVersion": "1.9.8",
-  "buildNumber": 19009,
+  "appVersion": "1.9.10",
+  "buildNumber": 19011,
   "minNativeVersionCode": 100000,
-  "apkVersionName": "1.9.8",
+  "apkVersionName": "1.9.10",
   "apkUrl": "",
   "bundlePath": "/api/app-update/bundle",
-  "bundleSha256": "acfcd21b0b4070e7abc918f2f5a485f06185f5e7285a8c225e99eccdfde85327",
-  "bundleSize": 2837372,
-  "releaseNotesHi": "ऑनलाइन शुद्ध हिंदी आवाज़ और लाइव बातचीत का टाइमआउट व ऑडियो अनलॉक बग पूरी तरह ठीक — Work, Normal और Jaanu मोड में तेज़ व मीठी आवाज़, और सारा पुराना डेटा 100% सुरक्षित।",
-  "releaseNotesEn": "Fixed online Shuddh Hindi neural TTS timeout cascade and audio unlock race across Work, Normal, and Jaanu modes with fast crisp playback and 100% preserved data.",
-  "updatedAt": "2026-12-04T02:35:13.424Z"
+  "bundleSha256": "7e6eff8fe9f98e47cb8e76b167f06ad0e367446ac61442bd7902ff6d0cde33e0",
+  "bundleSize": 2879983,
+  "releaseNotesHi": "SLD डायग्राम में 1-Phase (DP Isolator, DP MCB, 2P RCCB, RCBO, SPD, SPN DB) और 3-Phase (MCCB, TP/TPN Isolator, TP/TPN MCB, 4P RCCB, Busbar, TPN DB) के सभी सामान जोड़े गए, स्मूद ड्रैग व ऑटो/मैनुअल वायरिंग फिक्स की गई और Saman List में 1-टैप ऐड जोड़ा गया — पुराना डेटा 100% सुरक्षित।",
+  "releaseNotesEn": "Upgraded SLD Designer with full 1-Phase & 3-Phase component palettes, zero-overlap drag, automatic electrical-order & direct port-to-port wiring, and 1-tap Add to Saman List with 100% preserved data.",
+  "updatedAt": "2026-12-06T07:04:07.464Z"
 }
