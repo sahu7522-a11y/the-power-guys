@@ -51,9 +51,7 @@ import android.graphics.Color;
 import android.graphics.pdf.PdfRenderer;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
-import android.provider.Settings;
 import android.util.Base64;
-import androidx.core.content.FileProvider;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -88,7 +86,6 @@ public class MainActivity extends AppCompatActivity {
     private String pendingBackupContent;
     private byte[] pendingImageBytes;
     private long lastBackPressTime = 0L;
-    private File pendingApkInstallFile;
     private final ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService apiExecutor = Executors.newFixedThreadPool(2);
     private volatile boolean updateInProgress = false;
@@ -208,19 +205,6 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
                 webView.evaluateJavascript("window.onAndroidVoiceError && window.onAndroidVoiceError('No voice input received');", null);
-            });
-
-    private final ActivityResultLauncher<Intent> unknownSourcesPermissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                File apk = pendingApkInstallFile;
-                pendingApkInstallFile = null;
-                if (apk != null && apk.exists()) {
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
-                        launchApkInstallerIntent(apk);
-                    } else {
-                        notifyJsApkStatus(false, "Please allow 'Install unknown apps' permission to install the APK update.");
-                    }
-                }
             });
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -720,8 +704,8 @@ public class MainActivity extends AppCompatActivity {
             JSONObject result = new JSONObject();
             HttpURLConnection conn = null;
             try {
-                if (rawUrl == null || !(rawUrl.startsWith("https://") || rawUrl.startsWith("http://"))) {
-                    throw new IllegalArgumentException("Invalid API URL");
+                if (rawUrl == null || !rawUrl.trim().startsWith("https://")) {
+                    throw new IllegalArgumentException("Only HTTPS API URLs are allowed");
                 }
                 String safeMethod = "POST".equalsIgnoreCase(method) ? "POST" : "GET";
                 URL urlObj = new URL(rawUrl.trim());
@@ -1102,111 +1086,12 @@ public class MainActivity extends AppCompatActivity {
 
     private void startNativeApkUpdate(String apkUrl, String versionName) {
         if (apkUrl == null || !apkUrl.trim().startsWith("https://")) {
-            notifyJsApkStatus(false, "Invalid APK download URL.");
+            notifyJsApkStatus(false, "Invalid HTTPS update URL.");
             return;
         }
         String trimmedUrl = apkUrl.trim();
-        if (!trimmedUrl.toLowerCase(Locale.ROOT).contains(".apk")) {
-            runOnUiThread(() -> openExternalUri(Uri.parse(trimmedUrl)));
-            notifyJsApkStatus(true, "Opened APK release page in browser.");
-            return;
-        }
-        if (updateInProgress) {
-            notifyJsApkStatus(false, "Another update download is already in progress.");
-            return;
-        }
-        updateInProgress = true;
-        updateExecutor.execute(() -> {
-            File apkDir = new File(getCacheDir(), "apk_updates");
-            if (!apkDir.exists()) {
-                //noinspection ResultOfMethodCallIgnored
-                apkDir.mkdirs();
-            }
-            File apkFile = new File(apkDir, "ThePowerGuys-update.apk");
-            File apkTmp = new File(apkDir, "ThePowerGuys-update.apk.tmp");
-            HttpURLConnection conn = null;
-            try {
-                notifyJsUpdateProgress(8, "connecting");
-                conn = openHttpsWithRedirects(trimmedUrl);
-                int code = conn.getResponseCode();
-                if (code < 200 || code >= 300) {
-                    throw new IllegalStateException("APK server returned HTTP " + code);
-                }
-                long contentLen = conn.getContentLengthLong();
-                long downloaded = 0L;
-                int lastPct = 10;
-                notifyJsUpdateProgress(12, "downloading_apk");
-
-                try (InputStream in = new BufferedInputStream(conn.getInputStream(), 16384);
-                     FileOutputStream fos = new FileOutputStream(apkTmp)) {
-                    byte[] buf = new byte[16384];
-                    int read;
-                    while ((read = in.read(buf)) != -1) {
-                        fos.write(buf, 0, read);
-                        downloaded += read;
-                        if (contentLen > 0) {
-                            int pct = 12 + (int) Math.min(82, (downloaded * 82L) / contentLen);
-                            if (pct - lastPct >= 4) {
-                                lastPct = pct;
-                                notifyJsUpdateProgress(pct, "downloading_apk");
-                            }
-                        }
-                    }
-                    fos.flush();
-                }
-
-                if (downloaded < 250_000L) {
-                    throw new IllegalStateException("Downloaded APK file is incomplete.");
-                }
-                if (apkFile.exists()) {
-                    //noinspection ResultOfMethodCallIgnored
-                    apkFile.delete();
-                }
-                if (!apkTmp.renameTo(apkFile)) {
-                    throw new IllegalStateException("Could not prepare APK file for install.");
-                }
-                notifyJsUpdateProgress(100, "installing_apk");
-                runOnUiThread(() -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
-                        pendingApkInstallFile = apkFile;
-                        Toast.makeText(MainActivity.this, "Please enable 'Install unknown apps' to finish update", Toast.LENGTH_LONG).show();
-                        try {
-                            Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                    Uri.parse("package:" + getPackageName()));
-                            unknownSourcesPermissionLauncher.launch(permIntent);
-                        } catch (Exception ex) {
-                            openExternalUri(Uri.parse(trimmedUrl));
-                        }
-                    } else {
-                        launchApkInstallerIntent(apkFile);
-                    }
-                });
-            } catch (Exception e) {
-                if (apkTmp.exists()) {
-                    //noinspection ResultOfMethodCallIgnored
-                    apkTmp.delete();
-                }
-                runOnUiThread(() -> openExternalUri(Uri.parse(trimmedUrl)));
-                notifyJsApkStatus(false, "Opened APK download in browser (" + (e.getMessage() != null ? e.getMessage() : "fallback") + ")");
-            } finally {
-                if (conn != null) conn.disconnect();
-                updateInProgress = false;
-            }
-        });
-    }
-
-    private void launchApkInstallerIntent(@NonNull File apkFile) {
-        try {
-            Uri apkUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", apkFile);
-            Intent installIntent = new Intent(Intent.ACTION_VIEW);
-            installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
-            installIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(installIntent);
-            notifyJsApkStatus(true, "Android APK installer opened. Your data will stay safe.");
-        } catch (Exception e) {
-            notifyJsApkStatus(false, "Could not launch APK installer: " + e.getMessage());
-        }
+        runOnUiThread(() -> openExternalUri(Uri.parse(trimmedUrl)));
+        notifyJsApkStatus(true, "Opened official update link in browser. Your app data stays safe.");
     }
 
     @Nullable

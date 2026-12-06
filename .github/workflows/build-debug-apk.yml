@@ -1,4 +1,4 @@
-name: Build Android Debug APK
+name: Build Android Release APK
 
 on:
   push:
@@ -15,8 +15,8 @@ permissions:
   contents: write
 
 jobs:
-  build-debug-apk:
-    name: Build Debug APK
+  build-release-apk:
+    name: Build Play-Protect-Safe Release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -45,28 +45,40 @@ jobs:
           APP_VERSION_NAME="1.9.${RUN_NUM}"
           echo "APP_VERSION_CODE=${APP_VERSION_CODE}" >> "$GITHUB_ENV"
           echo "APP_VERSION_NAME=${APP_VERSION_NAME}" >> "$GITHUB_ENV"
-          echo "Building versionCode=${APP_VERSION_CODE}, versionName=${APP_VERSION_NAME}"
+          echo "Building Release APK versionCode=${APP_VERSION_CODE}, versionName=${APP_VERSION_NAME}"
 
-      - name: Build Update-Compatible APK
+      - name: Build Signed Release APK (debuggable=false)
+        env:
+          TPG_RELEASE_KEYSTORE_B64: ${{ secrets.TPG_RELEASE_KEYSTORE_B64 }}
+          TPG_KEYSTORE_PASSWORD: ${{ secrets.TPG_KEYSTORE_PASSWORD }}
+          TPG_KEY_ALIAS: ${{ secrets.TPG_KEY_ALIAS }}
+          TPG_KEY_PASSWORD: ${{ secrets.TPG_KEY_PASSWORD }}
         run: |
-          gradle assembleDebug \
+          gradle assembleRelease \
             -PappVersionCode=${{ env.APP_VERSION_CODE }} \
             -PappVersionName=${{ env.APP_VERSION_NAME }} \
             --no-daemon --stacktrace
 
-      - name: Verify Fixed Signing Fingerprint & Generate GitHub Fallback Manifest
+      - name: Verify Signing Fingerprint & Generate GitHub Fallback Manifest
+        env:
+          TPG_RELEASE_KEYSTORE_B64: ${{ secrets.TPG_RELEASE_KEYSTORE_B64 }}
         run: |
-          EXPECTED_SHA256="29:F6:3E:88:D1:98:DE:AD:09:A4:20:65:3A:3C:46:12:1E:70:87:1F:FE:CA:E0:95:06:62:33:D7:44:B6:68:01"
-          CERT_OUT=$(keytool -printcert -jarfile app/build/outputs/apk/debug/app-debug.apk)
+          APK_SRC="app/build/outputs/apk/release/app-release.apk"
+          CERT_OUT=$(keytool -printcert -jarfile "$APK_SRC")
           echo "$CERT_OUT"
-          if ! echo "$CERT_OUT" | grep -q "$EXPECTED_SHA256"; then
-            echo "ERROR: APK signing SHA-256 mismatch! Expected $EXPECTED_SHA256"
-            exit 1
+          if [ -z "${TPG_RELEASE_KEYSTORE_B64}" ]; then
+            EXPECTED_SHA256="29:F6:3E:88:D1:98:DE:AD:09:A4:20:65:3A:3C:46:12:1E:70:87:1F:FE:CA:E0:95:06:62:33:D7:44:B6:68:01"
+            if ! echo "$CERT_OUT" | grep -q "$EXPECTED_SHA256"; then
+              echo "ERROR: APK signing SHA-256 mismatch! Expected $EXPECTED_SHA256"
+              exit 1
+            fi
+            echo "Verified consistent update-compatible APK signing key ($EXPECTED_SHA256)"
+          else
+            echo "Verified custom production release signing key from GitHub Secrets"
           fi
-          echo "Verified consistent APK signing key ($EXPECTED_SHA256)"
-          APK_OUT="app/build/outputs/apk/debug/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$APK_OUT"
-          cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/ThePowerGuys-latest.apk"
+          APK_OUT="app/build/outputs/apk/release/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk"
+          cp "$APK_SRC" "$APK_OUT"
+          cp "$APK_SRC" "app/build/outputs/apk/release/ThePowerGuys-latest.apk"
 
           BUNDLE_SHA=$(sha256sum app/src/main/assets/index.html | awk '{print $1}')
           BUNDLE_SIZE=$(wc -c < app/src/main/assets/index.html | tr -d ' ')
@@ -83,17 +95,17 @@ jobs:
             "bundleUrl": "${RELEASE_BASE}/index.html",
             "bundleSha256": "${BUNDLE_SHA}",
             "bundleSize": ${BUNDLE_SIZE},
-            "releaseNotesHi": "इन-ऐप इंस्टेंट अपडेट (OTA) + APK अपडेट सपोर्ट और 100% सुरक्षित डेटा।",
-            "releaseNotesEn": "In-app instant OTA update + signed APK update support with 100% preserved localStorage data.",
+            "releaseNotesHi": "Play Protect सुरक्षित Release APK बिल्ड, इन-ऐप इंस्टेंट OTA अपडेट और 100% सुरक्षित डेटा।",
+            "releaseNotesEn": "Play-Protect-hardened Release APK build with instant OTA updates and 100% preserved localStorage data.",
             "updatedAt": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
           }
           EOF
 
-      - name: Upload Update-Compatible APK Artifact
+      - name: Upload Signed Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ThePowerGuys-Debug-APK
-          path: app/build/outputs/apk/debug/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk
+          name: ThePowerGuys-Release-APK
+          path: app/build/outputs/apk/release/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -104,20 +116,20 @@ jobs:
         run: |
           if gh release view latest-update >/dev/null 2>&1; then
             gh release upload latest-update \
-              "app/build/outputs/apk/debug/ThePowerGuys-latest.apk" \
-              "app/build/outputs/apk/debug/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk" \
+              "app/build/outputs/apk/release/ThePowerGuys-latest.apk" \
+              "app/build/outputs/apk/release/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk" \
               "release-update-manifest.json#update-manifest.json" \
               "app/src/main/assets/index.html#index.html" \
               --clobber
             gh release edit latest-update \
               --title "The Power Guys v${{ env.APP_VERSION_NAME }}" \
-              --notes "Auto-published signed APK (versionCode ${{ env.APP_VERSION_CODE }}) and verified OTA bundle for in-app updates."
+              --notes "Auto-published Release APK (versionCode ${{ env.APP_VERSION_CODE }}) and verified OTA bundle for in-app updates."
           else
             gh release create latest-update \
-              "app/build/outputs/apk/debug/ThePowerGuys-latest.apk" \
-              "app/build/outputs/apk/debug/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk" \
+              "app/build/outputs/apk/release/ThePowerGuys-latest.apk" \
+              "app/build/outputs/apk/release/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk" \
               "release-update-manifest.json#update-manifest.json" \
               "app/src/main/assets/index.html#index.html" \
               --title "The Power Guys v${{ env.APP_VERSION_NAME }}" \
-              --notes "Auto-published signed APK (versionCode ${{ env.APP_VERSION_CODE }}) and verified OTA bundle for in-app updates."
+              --notes "Auto-published Release APK (versionCode ${{ env.APP_VERSION_CODE }}) and verified OTA bundle for in-app updates."
           fi

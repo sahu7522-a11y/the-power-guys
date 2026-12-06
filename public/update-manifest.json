@@ -1,13 +1,13 @@
 {
-  "appVersion": "1.9.10",
-  "buildNumber": 19011,
+  "appVersion": "1.9.11",
+  "buildNumber": 19012,
   "minNativeVersionCode": 100000,
-  "apkVersionName": "1.9.10",
+  "apkVersionName": "1.9.11",
   "apkUrl": "",
   "bundlePath": "/api/app-update/bundle",
-  "bundleSha256": "7e6eff8fe9f98e47cb8e76b167f06ad0e367446ac61442bd7902ff6d0cde33e0",
+  "bundleSha256": "92116329b566f1dcb6a627ff7137f7b23743867923c233279bc081a0d549a90f",
   "bundleSize": 2879983,
-  "releaseNotesHi": "SLD डायग्राम में 1-Phase (DP Isolator, DP MCB, 2P RCCB, RCBO, SPD, SPN DB) और 3-Phase (MCCB, TP/TPN Isolator, TP/TPN MCB, 4P RCCB, Busbar, TPN DB) के सभी सामान जोड़े गए, स्मूद ड्रैग व ऑटो/मैनुअल वायरिंग फिक्स की गई और Saman List में 1-टैप ऐड जोड़ा गया — पुराना डेटा 100% सुरक्षित।",
-  "releaseNotesEn": "Upgraded SLD Designer with full 1-Phase & 3-Phase component palettes, zero-overlap drag, automatic electrical-order & direct port-to-port wiring, and 1-tap Add to Saman List with 100% preserved data.",
-  "updatedAt": "2026-12-06T07:04:07.464Z"
+  "releaseNotesHi": "Google Play Protect सुरक्षा सुधार: REQUEST_INSTALL_PACKAGES, अनावश्यक स्टोरेज परमिशन और Debug बिल्ड हटाकर सुरक्षित Release APK बनाया गया — पूरा पुराना डेटा 100% सुरक्षित।",
+  "releaseNotesEn": "Hardened Android APK for Google Play Protect: removed REQUEST_INSTALL_PACKAGES, in-app APK installer dropper flow, unused storage permissions, and switched CI to signed Release APK (debuggable=false) with 100% preserved data.",
+  "updatedAt": "2026-12-06T07:15:16.409Z"
 }

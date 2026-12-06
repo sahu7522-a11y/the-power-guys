@@ -24,7 +24,6 @@ const manifestPath = path.join(ROOT, "public/update-manifest.json");
 const mainActivityPath = path.join(ROOT, "app/src/main/java/com/thepowerguys/app/MainActivity.java");
 const manifestXmlPath = path.join(ROOT, "app/src/main/AndroidManifest.xml");
 const buildGradlePath = path.join(ROOT, "app/build.gradle");
-const filePathsXmlPath = path.join(ROOT, "app/src/main/res/xml/file_paths.xml");
 const serverPath = path.join(ROOT, "server.ts");
 const workflowPath = path.join(ROOT, ".github/workflows/build-debug-apk.yml");
 
@@ -66,7 +65,7 @@ assert(Number.isInteger(manifest.buildNumber) && manifest.buildNumber >= 19001, 
 assert(manifest.bundleSha256 === liveSha, `manifest.bundleSha256 mismatch (expected ${liveSha}, got ${manifest.bundleSha256})`);
 assert(manifest.bundleSize === assetsBuf.byteLength, `manifest.bundleSize mismatch (expected ${assetsBuf.byteLength}, got ${manifest.bundleSize})`);
 
-// 4. Verify Android native same-origin OTA + FileProvider APK installer
+// 4. Verify Android native same-origin OTA + Play Protect security hardening
 const javaText = fs.readFileSync(mainActivityPath, "utf8");
 const requiredJavaMarkers = [
   "SAME-ORIGIN OTA + BUNDLED ASSET LOADER",
@@ -76,23 +75,30 @@ const requiredJavaMarkers = [
   "public void downloadAndInstallApk(",
   "public void resetOtaToBundled()",
   "currentNativeCode > baseNativeCode",
-  "FileProvider.getUriForFile",
   "TPG_APP_UPDATE_MODULE"
 ];
 for (const marker of requiredJavaMarkers) {
   assert(javaText.includes(marker), `Missing protected MainActivity.java marker: ${marker}`);
 }
+// Play Protect anti-dropper hardening checks
+assert(!javaText.includes("ACTION_MANAGE_UNKNOWN_APP_SOURCES"), "MainActivity.java must NOT invoke ACTION_MANAGE_UNKNOWN_APP_SOURCES (triggers Play Protect)");
+assert(!javaText.includes("application/vnd.android.package-archive"), "MainActivity.java must NOT launch APK package-archive dropper intents (triggers Play Protect)");
+assert(!javaText.includes("FileProvider.getUriForFile"), "MainActivity.java must NOT expose FileProvider APK installs");
 
 const xmlText = fs.readFileSync(manifestXmlPath, "utf8");
-assert(xmlText.includes("android.permission.REQUEST_INSTALL_PACKAGES"), "AndroidManifest.xml missing REQUEST_INSTALL_PACKAGES");
-assert(xmlText.includes("androidx.core.content.FileProvider"), "AndroidManifest.xml missing FileProvider");
-assert(fs.existsSync(filePathsXmlPath), "app/src/main/res/xml/file_paths.xml missing");
+assert(!xmlText.includes("android.permission.REQUEST_INSTALL_PACKAGES"), "AndroidManifest.xml must NOT declare REQUEST_INSTALL_PACKAGES (triggers Play Protect Harmful app warning)");
+assert(!xmlText.includes("android.permission.READ_MEDIA_IMAGES"), "AndroidManifest.xml must NOT declare unused READ_MEDIA_IMAGES permission");
+assert(!xmlText.includes("android.permission.READ_EXTERNAL_STORAGE"), "AndroidManifest.xml must NOT declare unused READ_EXTERNAL_STORAGE permission");
+assert(xmlText.includes('android:allowBackup="false"'), 'AndroidManifest.xml must enforce android:allowBackup="false"');
+assert(xmlText.includes('android:usesCleartextTraffic="false"'), 'AndroidManifest.xml must enforce android:usesCleartextTraffic="false"');
 
 const gradleText = fs.readFileSync(buildGradlePath, "utf8");
 assert(
   gradleText.includes("29:F6:3E:88:D1:98:DE:AD:09:A4:20:65:3A:3C:46:12:1E:70:87:1F:FE:CA:E0:95:06:62:33:D7:44:B6:68:01"),
   "app/build.gradle lost fixed PKCS12 signing key fingerprint!"
 );
+assert(gradleText.includes("debuggable false"), "app/build.gradle release build must explicitly set debuggable false");
+assert(gradleText.includes("enableV3Signing = true"), "app/build.gradle must enable APK Signature Scheme v3");
 
 const serverText = fs.readFileSync(serverPath, "utf8");
 assert(serverText.includes('app.get("/api/app-update/manifest"'), "server.ts missing /api/app-update/manifest");
@@ -100,6 +106,7 @@ assert(serverText.includes('app.get("/api/app-update/bundle"'), "server.ts missi
 
 const wfText = fs.readFileSync(workflowPath, "utf8");
 assert(wfText.includes("release-update-manifest.json"), "CI workflow missing GitHub fallback manifest generation");
+assert(wfText.includes("gradle assembleRelease") && !wfText.includes("gradle assembleDebug"), "CI workflow must build Release APK (assembleRelease) instead of Debug APK");
 
 // 5. Behavioral runtime test inside isolated Node VM (update logic + 100% localStorage preservation)
 const modStart = htmlText.indexOf("/* =========================================================================\n       === PROTECTED: TPG_APP_UPDATE_MODULE START");
@@ -168,14 +175,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.11", "1.9.10") === 1, "semver 1.9.11 > 1.9.10 failed");
-assert(sandbox.tpgCompareSemver("1.10.0", "1.9.10") === 1, "semver 1.10.0 > 1.9.10 failed");
-assert(sandbox.tpgCompareSemver("1.9.10", "1.9.10") === 0, "semver 1.9.10 === 1.9.10 failed");
+assert(sandbox.tpgCompareSemver("1.9.12", "1.9.11") === 1, "semver 1.9.12 > 1.9.11 failed");
+assert(sandbox.tpgCompareSemver("1.10.0", "1.9.11") === 1, "semver 1.10.0 > 1.9.11 failed");
+assert(sandbox.tpgCompareSemver("1.9.11", "1.9.11") === 0, "semver 1.9.11 === 1.9.11 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.10", buildNumber: 19011, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.11", buildNumber: 19012, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.11", buildNumber: 19012, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.12", buildNumber: 19013, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
