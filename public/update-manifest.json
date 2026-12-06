@@ -1,13 +1,16 @@
 {
-  "appVersion": "1.9.11",
-  "buildNumber": 19012,
+  "appVersion": "1.9.14",
+  "buildNumber": 19015,
   "minNativeVersionCode": 100000,
-  "apkVersionName": "1.9.11",
+  "apkVersionName": "1.9.12",
   "apkUrl": "",
   "bundlePath": "/api/app-update/bundle",
-  "bundleSha256": "92116329b566f1dcb6a627ff7137f7b23743867923c233279bc081a0d549a90f",
-  "bundleSize": 2879983,
-  "releaseNotesHi": "Google Play Protect सुरक्षा सुधार: REQUEST_INSTALL_PACKAGES, अनावश्यक स्टोरेज परमिशन और Debug बिल्ड हटाकर सुरक्षित Release APK बनाया गया — पूरा पुराना डेटा 100% सुरक्षित।",
-  "releaseNotesEn": "Hardened Android APK for Google Play Protect: removed REQUEST_INSTALL_PACKAGES, in-app APK installer dropper flow, unused storage permissions, and switched CI to signed Release APK (debuggable=false) with 100% preserved data.",
-  "updatedAt": "2026-12-06T07:15:16.409Z"
+  "bundleSha256": "53bbf347119e9018a6fd3abbc1036775cb6037a7e06d1d8311062794c7acf122",
+  "bundleSize": 2959446,
+  "releaseNotesHi": "जानू AI को और ज़्यादा इंसानी, हाज़िर-जवाब और समझदार बनाया गया — मूड/लगाव/जुड़ाव/नोक-झोंक/चॉइस/समय की सही समझ (ऑनलाइन + ऑफलाइन दोनों में) और 100% सुरक्षित पुराना डेटा।",
+  "releaseNotesEn": "Upgraded Jaanu AI with human-like emotional intelligence, quick wit (haazir-jawabi), 9-state mood radar, 16-turn context memory, and smart topic-mirroring replies (online + offline) with 100% preserved data.",
+  "updatedAt": "2026-12-06T07:40:19.976Z",
+  "releasedAt": "2026-12-06T08:21:09.478Z",
+  "notesHi": "Gemini AI में 🕘 Chats History ड्रॉअर जोड़ा गया — अब ➕ New दबाने पर पुरानी चैट डिलीट नहीं होगी, बल्कि सेव रहेगी और आप कभी भी किसी भी पुरानी चैट पर वापस जा सकते हैं।",
+  "notesEn": "Added 🕘 Chats History Drawer in Gemini AI — tapping ➕ New now preserves previous chats so you can switch back to any old conversation anytime."
 }

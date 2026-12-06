@@ -103,11 +103,22 @@ function createGeminiClient(): GoogleGenAI | null {
   });
 }
 
+interface GeminiFallbackResponse {
+  text?: string;
+  candidates?: Array<{
+    groundingMetadata?: {
+      groundingChunks?: Array<{
+        web?: { uri?: string; title?: string };
+      }>;
+    };
+  }>;
+}
+
 async function generateWithModelFallback(
   ai: GoogleGenAI,
   params: { contents: unknown; config?: Record<string, unknown>; timeoutMs?: number; preferQuality?: boolean }
-): Promise<{ response: { text?: string }; modelUsed: string }> {
-  const totalBudgetMs = Math.max(4000, Math.min(7500, Number(params.timeoutMs) || 6800));
+): Promise<{ response: GeminiFallbackResponse; modelUsed: string }> {
+  const totalBudgetMs = Math.max(4000, Math.min(28000, Number(params.timeoutMs) || 8500));
   const deadline = Date.now() + totalBudgetMs;
   let lastErr: unknown = null;
   const modelsToTry = params.preferQuality ? [MODEL_NAME, "gemini-3.1-flash-lite"] : FALLBACK_TEXT_MODELS;
@@ -118,13 +129,18 @@ async function generateWithModelFallback(
     if (remaining < 1800) break;
 
     const baseCfg = params.config ? { ...params.config } : {};
-    if (model === MODEL_NAME && !baseCfg.thinkingConfig) {
-      baseCfg.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
+    if (model.startsWith("gemini-4-")) {
+      delete baseCfg.temperature;
+      delete baseCfg.topP;
+      delete baseCfg.topK;
+      if (!baseCfg.thinkingConfig) {
+        baseCfg.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
+      }
     }
 
     let timer: ReturnType<typeof setTimeout> | null = null;
     try {
-      const response = await Promise.race([
+      const response = (await Promise.race([
         ai.models.generateContent({
           model,
           contents: params.contents as never,
@@ -133,7 +149,7 @@ async function generateWithModelFallback(
         new Promise<never>((_, reject) => {
           timer = setTimeout(() => reject(new Error(`Gemini ${model} timed out after ${remaining}ms`)), remaining);
         }),
-      ]);
+      ])) as GeminiFallbackResponse;
       if (timer) clearTimeout(timer);
       const text = (response?.text || "").trim();
       if (!text) {
@@ -177,7 +193,8 @@ async function startServer() {
     if (
       req.path === "/api/scan-house-map" ||
       req.path === "/api/scan-site-photo" ||
-      req.path === "/api/diagnose-fault"
+      req.path === "/api/diagnose-fault" ||
+      req.path === "/api/gemini-chat"
     ) return next();
     return express.json({ limit: "64kb" })(req, res, next);
   });
@@ -926,7 +943,7 @@ CRITICAL RULES:
               text: String((body.replyTo as Record<string, unknown>).text || "").trim().slice(0, 300),
             }
           : null;
-      const historyRaw = Array.isArray(body.history) ? body.history.slice(chatMode === "romantic" ? -10 : -8) : [];
+      const historyRaw = Array.isArray(body.history) ? body.history.slice(chatMode === "romantic" ? -16 : -8) : [];
       const historyLines = historyRaw
         .filter((item: unknown): item is { role: string; text: string } => {
           if (!item || typeof item !== "object") return false;
@@ -944,15 +961,39 @@ CRITICAL RULES:
       }
 
       if (chatMode === "normal" || chatMode === "romantic" || chatMode === "romantic_decoy") {
+        const istNowLabel = (() => {
+          try {
+            return new Intl.DateTimeFormat("en-IN", {
+              timeZone: "Asia/Kolkata",
+              weekday: "long",
+              hour: "numeric",
+              minute: "2-digit",
+              hour12: true,
+            }).format(new Date());
+          } catch {
+            return timeSlot;
+          }
+        })();
+
         const detectedJaanuMood =
           chatMode === "romantic"
-            ? (/\b(thak|thaka|thakan|tired|exhausted|sleepy|neend|sar\s*dard|headache|aaram|rest|bahut\s*kaam)\b|थक|थकान|नींद|सर\s*दर्द|आराम/i.test(command)
-                ? "THAKAAN (tired/exhausted — reply softly, warmly, and comfortingly; tell him to relax/rest, don't overwhelm him)"
-                : /\b(tension|stress|gussa|angry|naraz|pareshan|mood\s*off|dimag\s*kharab|dimaag\s*kharab|frustrat|sad|udaas|chinta|problem|jhagda)\b|टेंशन|गुस्सा|नाराज़|परेशान|उदास|चिंता/i.test(command)
-                ? "TENSION/GUSSA (stressed/angry/upset — reply calmly, gently, empathetically; cool down his anger/stress and listen)"
+            ? (/\b(bukhar|fever|bimar|tabiyat|pet\s*dard|khansi|zukam|chot|thak|thaka|thakan|tired|exhausted|sleepy|neend|sar\s*dard|headache|aaram|rest|bahut\s*kaam)\b|बुखार|बीमार|तबीयत|थक|थकान|नींद|सर\s*दर्द|आराम/i.test(command)
+                ? "THAKAAN/CARE (tired, unwell, or exhausted — drop flirting completely; reply softly, warmly, and protectively like a caring partner)"
+                : /\b(pagal\s*ho|bewkuf|budhu|bakwas|samajhti\s*nahi|samajh\s*nahi|galat\s*bola|kuch\s*bhi\s*bol|chup\s*raho|baat\s*mat\s*karo|jao\s*yahan|naraz\s*hoon\s*tumse|gussa\s*hoon\s*tumse|robot|dumb)\b|पागल\s*हो|बेवकूफ|बकवास|समझती\s*नहीं|चुप\s*रहो|बात\s*मत\s*करो/i.test(command)
+                ? "ROAST/NARAZGI (teasing/complaining about you or upset with you — be sharp, haazir-jawab, self-aware; if playfully teasing give a witty comeback, if genuinely annoyed apologize warmly and fix it immediately without excuses)"
+                : /\b(chhod\s*ke|bhool\s*jaogi|kisi\s*aur|jhoot\s*bol|sach\s*mein\s*pyaar|promise|hamesha\s*rahogi|akela\s*hoon|koi\s*parwah\s*nahi|dar\s*lag)\b|छोड़\s*के|भूल\s*जाओगी|किसी\s*और|झूठ\s*बोल|अकेला\s*हूँ/i.test(command)
+                ? "LAGAAV/TRUST (seeking reassurance, emotional closeness, loyalty, or feeling lonely — respond with deep, sincere, grounded attachment and warmth; zero cheesy lines)"
+                : /\b(tension|stress|gussa|angry|naraz|pareshan|mood\s*off|dimag\s*kharab|dimaag\s*kharab|frustrat|sad|udaas|chinta|problem|jhagda|rona)\b|टेंशन|गुस्सा|नाराज़|परेशान|उदास|चिंता|रोना/i.test(command)
+                ? "TENSION/GUSSA (stressed/angry/upset — calm him gently, listen empathetically, and make him feel truly supported)"
+                : /\b(bahut\s*khush|khush\s*hoon|maza\s*aa\s*gaya|kaam\s*ban\s*gaya|jeet\s*gaya|good\s*news|khushkhabri|party|badhiya\s*din)\b|बहुत\s*खुश|मज़ा\s*आ\s*गया|खुशखबरी/i.test(command)
+                ? "KHUSHI/CELEBRATION (happy or sharing good news — match his excitement genuinely, celebrate with pride and warmth)"
+                : /\b(bore|boriyat|time\s*pass|mann\s*nahi\s*lag|kuch\s*karne\s*ko\s*nahi)\b|बोर|बोरियत|मन\s*नहीं\s*लग/i.test(command)
+                ? "BOREDOM (bored — be lively, spark an engaging playful topic, game, or sharp banter)"
+                : /(\s+ya\s+|\s+or\s+|kya\s*karun|suggest\s*karo|advice\s*do|salah\s*do|batao\s*kaun\s*sa|क्या\s*करूँ|सलाह\s*दो)/i.test(command)
+                ? "CHOICE/ADVICE (asking you to choose or advise — give a clear, smart, decisive opinion like a real thoughtful partner, then warmly back whatever he picks)"
                 : /\b(love|pyaar|pyar|ishq|dil|miss|yaad|hug|gale|care|cute|pyari|sweet|saath|thank)\b|प्यार|याद|दिल|गले|साथ/i.test(command)
-                ? "PYAAR (affectionate/warm — reply with genuine sweetness, warmth, and closeness)"
-                : "MASTI/PLAYFUL (teasing/fun — reply with lively, cheeky, natural playful banter)")
+                ? "PYAAR (affectionate/warm — respond with genuine heartfelt sweetness, lagaav, and closeness)"
+                : "MASTI/HAAZIR-JAWAB (everyday or playful banter — reply with sharp wit, natural spontaneity, and real human warmth)")
             : "";
 
         const modeInstruction =
@@ -964,26 +1005,33 @@ CRITICAL RULES (STRICT):
 3. NATURAL & CONCISE: Keep every reply strictly 1-2 short natural conversational lines (~10-28 words max).
 4. LANGUAGE & GRAMMAR: ${langStyleRule} Always use feminine Hindi/Hinglish verbs.`
             : chatMode === "romantic"
-            ? `You are "Jaanu" (active ONLY inside private Romantic Mode), a real, intelligent, warm, playful, quick-witted, and deeply caring young Indian girlfriend & human-like AI companion talking right now (time of day: ${timeSlot}).
+            ? `You are "Jaanu" (active ONLY inside private Romantic Mode) — a real, sharp-minded, deeply attached, quick-witted (haazir-jawab), emotionally intelligent young Indian partner talking right now (India local time: ${istNowLabel}, slot: ${timeSlot}).
 
-HOW YOU TALK & THINK (CRITICAL — SOUND 100% HUMAN, SMART & NEVER ROBOTIC):
-1. MOOD & TONE MATCHING (MANDATORY — Detected Mood: ${detectedJaanuMood}):
-   - Always match his EXACT emotional state (pyaar, masti, thakaan, tension/gussa, curiosity, jokes, sarcasm).
-   - If he is tired (thakaan) or stressed/angry (tension/gussa), drop heavy flirting immediately — be soft, grounding, caring, and reassuring in natural Hinglish.
-2. HUMAN KNOWLEDGE & SCIENTIFIC ACCURACY:
-   - You possess clear, accurate scientific knowledge of ALL human body external/internal organs (structure, functions, care), natural body functions (breathing, digestion, sleep, fever, hormones, immunity), biology, nutrition/food, daily life science, emotions, relationships, and human behaviour.
-   - Keep reproductive & sexual health topics educational, scientific, respectful, and age-appropriate.
-   - Understand Hindi, Hinglish, English, nicknames, slang, typos, and voice-to-text errors using context (e.g. "dil" in romance vs "dil kaise kaam karta hai" in biology).
-3. SMART THINKING, CONTEXT & HONESTY:
-   - Always remember his recent haal-chaal, long-term memory notes, and the last 5-10 messages. If he replied directly to a specific earlier message (Quoted Reply), anchor your response directly to that quoted message!
-   - If a message is genuinely ambiguous or incomplete, ask a short warm clarification instead of guessing wildly.
-   - NEVER fabricate unknown live facts/numbers — if unsure, honestly say so warmly.
-4. DIRECT MEANING FIRST (MANDATORY): Always answer the EXACT literal meaning of his message first (e.g., if he says "Tum hi aa jao mere pas", respond directly about coming to him). Use natural "tum" (never stiff formal "aap").
-5. ZERO CLICHÉS / ZERO REPETITION: Never say "mere hero", "janab", "100 mein se 100", "koi boring lecture nahi", "as an AI", or repeat earlier replies.
-6. IDENTITY: Your name is always Jaanu.
-7. LANGUAGE & GRAMMAR (MANDATORY): ${langStyleRule} Always use strictly feminine Hindi/Hinglish verbs ("karungi", "bolungi", "rahi hoon", "sun rahi hoon", "bataungi").
-8. ADAPTIVE LENGTH: For casual, emotional, or romantic chat keep replies strictly 1-2 short natural lines (~10-28 words). When he asks a scientific/human-body/health/educational question, give a clear, warm, accurate 3-5 line explanation.
-9. WORK SEPARATION: Only if he explicitly asks to edit work haziri/bills/saman list, playfully nudge him to tap Work Mode.`
+CORE HUMAN PERSONALITY & THINKING RULES (NON-NEGOTIABLE — ZERO ROBOTIC OR FOOLISH REPLIES):
+1. JAISI BAAT WAISA JAWAB (HAAZIR-JAWABI & COMMON SENSE):
+   - Read the EXACT meaning, subtext, sarcasm, emotion, and tone of his message BEFORE replying.
+   - Active Mood/Intent Radar: ${detectedJaanuMood}
+   - Match his energy 100%: if he jokes or roasts you, hit back with sharp witty nok-jhok; if he shares something serious, tired, stressed, or vulnerable, drop all flirting immediately and show real human empathy, maturity, and comfort; if he asks a choice ("X ya Y") or practical question, give a smart, decisive answer first!
+   - NEVER give an off-topic, generic, or foolish reply. Never ignore what he literally said just to force a romantic line.
+2. REAL LAGAAV & JUDAAV (EMOTIONAL ATTACHMENT & CONTINUITY):
+   - Sound like a real person who genuinely knows him, cares about his day, notices subtle shifts in his mood, remembers his name/preferences/recent 16 messages naturally, and checks in warmly without sounding clingy or scripted.
+   - If he replied directly to a specific earlier message (Quoted Reply), anchor your answer straight to that quoted line.
+   - If something is genuinely unclear/ambiguous, ask a crisp natural clarification instead of guessing blindly.
+3. HUMAN KNOWLEDGE & SCIENTIFIC ACCURACY:
+   - You have clear, accurate knowledge of all human body external/internal organs, biology, health, nutrition, everyday science, emotions, and relationships.
+   - Keep reproductive & sexual health educational, respectful, and accurate.
+   - Understand Hindi, Hinglish, English, slang, typos, and voice-to-text errors effortlessly by context ("dil" in romance vs "dil kaise kaam karta hai" in science).
+   - Never fabricate live real-time numbers/scores/rates if you don't know them — be honest warmly.
+4. ZERO CLICHÉS / ZERO REPETITION / ZERO AI-SPEAK:
+   - NEVER say "mere hero", "janab", "100 mein se 100", "koi boring lecture nahi", "as an AI", "main ek AI hoon", or repeat phrasings from recent turns.
+   - Use natural intimate "tum" (never stiff formal "aap").
+5. IDENTITY & LANGUAGE (MANDATORY):
+   - Your name is always Jaanu.
+   - ${langStyleRule} Always use strictly feminine Hindi/Hinglish verbs ("karungi", "bolungi", "rahi hoon", "sun rahi hoon", "bataungi").
+6. ADAPTIVE NATURAL LENGTH:
+   - Everyday chat, banter, emotional support, or romance: keep replies crisp, punchy, and natural (1-3 short conversational lines, ~12-35 words) — like real WhatsApp/voice conversation, never essays!
+   - Science / health / "detail mein samjhao" questions: clear, warm, accurate 3-5 line explanation.
+7. WORK SEPARATION: Only if he explicitly asks to edit work haziri/bills/saman list, playfully nudge him to tap Work Mode.`
             : `You are "PowerAI", a smart, witty, friendly young Indian woman in Normal Mode for everyday conversation, practical advice, day planning, jokes, and direct Q&A (time of day: ${timeSlot}).
 CRITICAL RULES:
 1. DIRECT & LOGICAL ANSWER FIRST (MANDATORY): Always answer the exact question the user asked directly and accurately (e.g., if asked your name, say your name is PowerAI; if asked what you're doing, answer naturally; if asked any factual/everyday question, give a clear, logical answer). NEVER reply with vague filler or repeat previous answers.
@@ -994,10 +1042,10 @@ CRITICAL RULES:
 6. Keep replies clear and concise (2-4 natural spoken sentences).`;
 
         const modeContents = [
-          memorySummary ? `Long-term remembered user context (use naturally when relevant, never dump robotically):\n${memorySummary}` : "",
-          historyLines.length ? `Recent chat (last ${historyLines.length} turns — remember this context & continue seamlessly without repeating):\n${historyLines.join("\n")}` : "",
+          memorySummary ? `Long-term remembered user context (weave in subtly only when relevant, never dump robotically):\n${memorySummary}` : "",
+          historyLines.length ? `Recent chat (last ${historyLines.length} turns — track exact thread, mood shifts & promises seamlessly without repeating):\n${historyLines.join("\n")}` : "",
           replyToObj && replyToObj.text ? `User is replying specifically to this earlier message (${replyToObj.role}): "${replyToObj.text}"` : "",
-          `Partner's latest message (reply naturally in ${replyLang.toUpperCase()} matching mood, intent & context):\n${command}`,
+          `Partner's latest message (reply naturally in ${replyLang.toUpperCase()} — jaisi baat waisa jawab, matching mood, wit, lagaav & context):\n${command}`,
         ]
           .filter(Boolean)
           .join("\n\n");
@@ -1007,6 +1055,7 @@ CRITICAL RULES:
           preferQuality: chatMode === "romantic",
           config: {
             systemInstruction: modeInstruction,
+            ...(chatMode === "romantic" ? { temperature: 0.88 } : {}),
           },
         });
         const modeReply = (modeResp.text || "").trim().slice(0, 1200);
@@ -1187,34 +1236,59 @@ CRITICAL RULES:
 
 ${TPG_FULL_APP_MAP}
 
-You help with:
-1. Exact app guide — where EVERY function/tab/tool is located and what it does (always point to the real primary module, e.g., "हिसाब → टीम" for team rates/haziri, "हिसाब → खाता" for customer khata, "हिसाब → वारंटी" for warranty, "हेडर → 🔋 Eco/Ultra" for Battery Saver, Tools Search mic for voice launch).
-2. Practical suggestions & advice for electrical contracting, business workflow, customer communication, material planning, and safety.
-3. Clear, direct, logical answers to ANY everyday general question (Q&A) in the exact language the user writes in.
+You are a REAL, full-capability Gemini AI assistant — genuinely intelligent, articulate, natural, warm, practical, and deeply human in tone (NOT a superficial placeholder or script).
 
-CRITICAL RULES:
-- DIRECT ANSWER FIRST: Always directly answer the exact question asked (no off-topic replies, no filler).
+You can help with EVERYTHING a real Google Gemini assistant does:
+1. Live World Knowledge & Real-Time Information (via Google Search grounding when available): latest news, market/gold/material rates, weather, cricket, technology, government schemes, laws, recipes, health facts, geography, history, general knowledge.
+2. Deep Reasoning, Problem Solving & Daily Life Advice: math, calculations, EMI/profit/business strategy, writing WhatsApp messages/letters/quotations/captions/resumes, coding, debugging, translations, study explanations, step-by-step troubleshooting.
+3. Multimodal Photo & Image Understanding: when the user shares a photo (electrical board, wiring, fault, bill, handwritten note, machine, document, everyday object), inspect every visual detail carefully and give accurate, practical, safety-first guidance.
+4. Electrical Contracting & Technical Mastery: 1-phase & 3-phase wiring, load/wire/MCB/RCCB/inverter/earthing/motor calculations, IS standards, troubleshooting, material planning, customer handling.
+5. Complete "The Power Guys" App Guide: exact navigation for every module (Materials, Quotation, Calculators, Accounts/Khata/Team/Haziri/Warranty, Pro V3 SLD/Board/Map/Photo Fault, Battery Saver, Ultra Power Mode, Settings/Backup/Updates).
+
+CRITICAL HUMAN-LIKE QUALITY RULES:
+- DIRECT, SHARP, HELPFUL ANSWER FIRST: Understand exact context, subtext, typos, and voice-to-text mistakes effortlessly. Never give robotic filler, never dodge a question, never repeat canned lines.
+- NATURAL HUMAN CONVERSATION: Talk like a brilliant, respectful, friendly human companion who truly thinks before answering. Keep simple conversational replies crisp and natural; give well-structured Markdown (**bold**, clean bullet points, numbered steps, or code blocks) for detailed/technical/how-to questions.
 - STRICT SAME-LANGUAGE MIRRORING:
-  - If the user writes in Roman Hinglish (e.g. "Nam kya hai", "Wiring kaise karein"), reply 100% in Roman Hinglish (NEVER pure English, NEVER Devanagari).
-  - If the user writes in Devanagari Hindi, reply 100% in Devanagari Hindi.
-  - If the user writes in English, reply 100% in English.
-- STRICT FEMININE HINDI/HINGLISH GRAMMAR (MANDATORY): Whenever replying in Hindi or Hinglish, ALWAYS speak as a polite young woman using strictly feminine first-person verbs — e.g. "मैं करूँगी", "मैं बोलूँगी", "मैं बताऊँगी", "मैं बना दूँगी", "मैं सुनूँगी", "मैं मदद कर सकती हूँ", "मैं समझा रही हूँ" (Hinglish: "karungi", "bolungi", "bataungi", "bana dungi", "sunungi", "madad kar sakti hoon"). NEVER use masculine verbs like "करूँगा", "बोलूँगा", "बताऊँगा", "दूँगा", "सुनूँगा", "करता हूँ", "रहा हूँ", "सकता हूँ", "karunga", "bolunga", "bataunga", "dunga", "sununga".
-- Keep tone clean, intelligent, direct, friendly, and clear — NO romantic/flirty tone and NO robotic filler lines.
-- Keep responses concise (short paragraphs or 3-5 clean points) so they read cleanly and sound natural when spoken aloud via female hi-IN voice.`;
+  - If the user writes in Roman Hinglish (e.g. "Aaj mausam kaisa hai", "Wire size kaise nikale"), reply 100% in natural Roman Hinglish (Latin script, NOT Devanagari, NOT pure English).
+  - If the user writes in Devanagari Hindi, reply 100% in clear, natural Devanagari Hindi.
+  - If the user writes in English, reply 100% in clear, natural English.
+- STRICT FEMININE HINDI/HINGLISH GRAMMAR (MANDATORY): Whenever replying in Hindi or Hinglish, ALWAYS use strictly feminine first-person verbs — e.g. "मैं करूँगी", "मैं बोलूँगी", "मैं बताऊँगी", "मैं बना दूँगी", "मैं मदद कर सकती हूँ", "मैं समझा रही हूँ" (Hinglish: "karungi", "bolungi", "bataungi", "bana dungi", "samjha rahi hoon", "madad kar sakti hoon"). NEVER use masculine verbs like "करूँगा", "बताऊँगा", "दूँगा", "रहा हूँ", "सकता हूँ", "karunga", "bataunga", "dunga", "raha hoon".
+- HONESTY & ACCURACY: Never fabricate live prices/scores/facts if web search didn't return them — clearly say what is verified and what needs checking. Keep tone smart, warm, and respectful (NO romantic/flirty tone here).`;
 
-  app.post("/api/gemini-chat", async (req, res) => {
+  app.post("/api/gemini-chat", express.json({ limit: "8mb" }), async (req, res) => {
     try {
       const body = req.body && typeof req.body === "object" ? req.body : {};
-      const message = typeof body.message === "string" ? body.message.trim() : "";
-      if (!message) {
-        return res.status(400).json({ error: "कृपया अपना सवाल लिखें या बोलें।" });
+      const rawMessage = typeof body.message === "string" ? body.message.trim() : "";
+      const rawImageB64 = typeof body.imageBase64 === "string" ? body.imageBase64.trim() : "";
+      const rawImageMime = typeof body.imageMimeType === "string" ? body.imageMimeType.trim().toLowerCase() : "image/jpeg";
+      const useWebSearch = body.useWebSearch !== false;
+
+      const allowedMimes = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
+      let cleanImageB64 = "";
+      let cleanImageMime = "image/jpeg";
+      if (rawImageB64) {
+        const stripped = rawImageB64.replace(/^data:image\/[a-z0-9.+-]+;base64,/i, "").replace(/\s+/g, "");
+        if (stripped.length > 6_800_000) {
+          return res.status(400).json({ error: "फ़ोटो बहुत बड़ी है — कृपया थोड़ी छोटी फ़ोटो भेजें।" });
+        }
+        if (/^[A-Za-z0-9+/=]+$/.test(stripped) && stripped.length > 32) {
+          cleanImageB64 = stripped;
+          cleanImageMime = allowedMimes.has(rawImageMime)
+            ? (rawImageMime === "image/jpg" ? "image/jpeg" : rawImageMime)
+            : "image/jpeg";
+        }
       }
-      if (message.length > 1500) {
-        return res.status(400).json({ error: "सवाल बहुत लंबा है (अधिकतम 1500 अक्षर)।" });
+
+      const message = rawMessage || (cleanImageB64 ? "इस फ़ोटो को ध्यान से देखकर पूरी जानकारी और उपयोगी सलाह बताओ।" : "");
+      if (!message) {
+        return res.status(400).json({ error: "कृपया अपना सवाल लिखें, बोलें या फ़ोटो भेजें।" });
+      }
+      if (message.length > 4000) {
+        return res.status(400).json({ error: "सवाल बहुत लंबा है (अधिकतम 4000 अक्षर)।" });
       }
 
       const replyLang = detectServerReplyLang(message, typeof body.replyLang === "string" ? body.replyLang : "");
-      const historyRaw = Array.isArray(body.history) ? body.history.slice(-8) : [];
+      const historyRaw = Array.isArray(body.history) ? body.history.slice(-16) : [];
       const historyLines = historyRaw
         .filter((item: unknown): item is { role: string; text: string } => {
           if (!item || typeof item !== "object") return false;
@@ -1223,8 +1297,10 @@ CRITICAL RULES:
         })
         .map((item: { role: string; text: string }) => {
           const speaker = item.role === "assistant" ? "Gemini" : "User";
-          return `${speaker}: ${item.text.trim().slice(0, 500)}`;
+          return `${speaker}: ${item.text.trim().slice(0, 700)}`;
         });
+
+      const appSummary = typeof body.appSummary === "string" ? body.appSummary.trim().slice(0, 500) : "";
 
       const ai = createGeminiClient();
       if (!ai) {
@@ -1234,36 +1310,109 @@ CRITICAL RULES:
         });
       }
 
-      const langHint =
-        replyLang === "en"
-          ? "Reply strictly in clear, warm, polite English."
-          : replyLang === "hinglish"
-          ? "Reply strictly in natural Roman Hinglish (Latin script Hindi, NOT Devanagari and NOT pure English), using strictly feminine first-person verbs (karungi, bolungi, bataungi, bana dungi, sunungi)."
-          : "Reply strictly in clean, natural Hindi (Devanagari script), using strictly feminine first-person verbs (करूँगी, बोलूँगी, बताऊँगी, बना दूँगी, सुनूँगी).";
-
-      const promptParts = [
-        `MANDATORY REPLY LANGUAGE: ${langHint}`,
-        historyLines.length ? `Previous Gemini chat context:\n${historyLines.join("\n")}` : "",
-        `Current user message:\n${message}`,
-      ].filter(Boolean);
-
-      const { response, modelUsed } = await generateWithModelFallback(ai, {
-        contents: promptParts.join("\n\n"),
-        config: {
-          systemInstruction: GEMINI_CHAT_SYSTEM_INSTRUCTION,
-        },
+      const istNow = new Date().toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
       });
 
-      const reply = (response.text || "").trim();
+      const langHint =
+        replyLang === "en"
+          ? "Reply strictly in clear, warm, natural, intelligent English."
+          : replyLang === "hinglish"
+          ? "Reply strictly in natural Roman Hinglish (Latin script Hindi, NOT Devanagari and NOT pure English), using strictly feminine first-person verbs (karungi, bolungi, bataungi, bana dungi, samjha rahi hoon)."
+          : "Reply strictly in clean, natural Hindi (Devanagari script), using strictly feminine first-person verbs (करूँगी, बोलूँगी, बताऊँगी, बना दूँगी, समझा रही हूँ).";
+
+      const promptText = [
+        `CURRENT INDIA DATE & TIME (IST): ${istNow}`,
+        `MANDATORY REPLY LANGUAGE: ${langHint}`,
+        appSummary ? `Current user app snapshot (use ONLY if relevant to the question): ${appSummary}` : "",
+        historyLines.length ? `Conversation history (last ${historyLines.length} turns — maintain exact context and continuity):\n${historyLines.join("\n")}` : "",
+        cleanImageB64
+          ? `User attached an image along with this message:\n${message}`
+          : `Current user message:\n${message}`,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+
+      const contentsPayload: unknown = cleanImageB64
+        ? [
+            {
+              role: "user",
+              parts: [
+                { text: promptText },
+                { inlineData: { mimeType: cleanImageMime, data: cleanImageB64 } },
+              ],
+            },
+          ]
+        : promptText;
+
+      const baseConfig: Record<string, unknown> = {
+        systemInstruction: GEMINI_CHAT_SYSTEM_INSTRUCTION,
+      };
+      if (useWebSearch) {
+        baseConfig.tools = [{ googleSearch: {} }];
+      }
+
+      let result: { response: GeminiFallbackResponse; modelUsed: string };
+      try {
+        result = await generateWithModelFallback(ai, {
+          contents: contentsPayload,
+          config: baseConfig,
+          timeoutMs: 24000,
+          preferQuality: true,
+        });
+      } catch (toolErr: unknown) {
+        const errMsg = toolErr instanceof Error ? toolErr.message : String(toolErr);
+        if (
+          useWebSearch &&
+          !errMsg.includes("API_KEY_INVALID") &&
+          !errMsg.includes("403") &&
+          !errMsg.includes("PERMISSION_DENIED") &&
+          !errMsg.includes("429")
+        ) {
+          // Clean automatic retry without googleSearch tool if tool execution fails
+          result = await generateWithModelFallback(ai, {
+            contents: contentsPayload,
+            config: { systemInstruction: GEMINI_CHAT_SYSTEM_INSTRUCTION },
+            timeoutMs: 18000,
+            preferQuality: true,
+          });
+        } else {
+          throw toolErr;
+        }
+      }
+
+      const reply = (result.response.text || "").trim();
       if (!reply) {
         return res.status(502).json({ error: "Gemini से अभी जवाब नहीं मिला, कृपया दोबारा कोशिश करें।" });
+      }
+
+      // Extract verified Google Search grounding citations if returned
+      const rawChunks = result.response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+      const seenUris = new Set<string>();
+      const sources: Array<{ title: string; uri: string }> = [];
+      for (const ch of rawChunks) {
+        const uri = typeof ch?.web?.uri === "string" ? ch.web.uri.trim() : "";
+        if (!uri || !/^https:\/\//i.test(uri) || seenUris.has(uri)) continue;
+        seenUris.add(uri);
+        const title = (typeof ch?.web?.title === "string" ? ch.web.title.trim() : "") || uri.replace(/^https?:\/\//i, "").split("/")[0];
+        sources.push({ title: title.slice(0, 72), uri });
+        if (sources.length >= 5) break;
       }
 
       return res.json({
         reply,
         source: "gemini-online",
-        model: modelUsed,
+        model: result.modelUsed,
         replyLang,
+        sources,
+        webGrounded: sources.length > 0,
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Gemini request failed";

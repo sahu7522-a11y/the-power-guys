@@ -175,14 +175,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.12", "1.9.11") === 1, "semver 1.9.12 > 1.9.11 failed");
-assert(sandbox.tpgCompareSemver("1.10.0", "1.9.11") === 1, "semver 1.10.0 > 1.9.11 failed");
-assert(sandbox.tpgCompareSemver("1.9.11", "1.9.11") === 0, "semver 1.9.11 === 1.9.11 failed");
+assert(sandbox.tpgCompareSemver("1.9.15", "1.9.14") === 1, "semver 1.9.15 > 1.9.14 failed");
+assert(sandbox.tpgCompareSemver("1.10.0", "1.9.14") === 1, "semver 1.10.0 > 1.9.14 failed");
+assert(sandbox.tpgCompareSemver("1.9.14", "1.9.14") === 0, "semver 1.9.14 === 1.9.14 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.11", buildNumber: 19012, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.14", buildNumber: 19015, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.12", buildNumber: 19013, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.15", buildNumber: 19016, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
@@ -695,6 +695,67 @@ assert(
   htmlText.includes("function onSldPortDown(") &&
   htmlText.includes("function addSldNodesToSamanList("),
   "Missing SLD 1-Phase/3-Phase component list or auto/manual wiring functions"
+);
+
+// Jaanu Haazir-Jawabi & Human Emotional Intelligence checks (online + offline)
+const roastWitRes = aiSandbox.buildRomanticModeReply("Tum pagal ho kya?");
+assert(/pagal|haazir-jawab|chidhane|kaan/i.test(roastWitRes.reply), `Roast witty comeback failed, got: ${roastWitRes.reply}`);
+const complaintRes = aiSandbox.buildRomanticModeReply("Tum kuch samajhti nahi ho galat bola");
+assert(/sorry|galti|chook|dobara/i.test(complaintRes.reply), `Complaint accountability failed, got: ${complaintRes.reply}`);
+const lagaavRes = aiSandbox.buildRomanticModeReply("Tum mujhe chhod ke jaogi kya?");
+assert(/saath|waada|akela|kisi aur|nahi/i.test(lagaavRes.reply), `Lagaav/trust reassurance failed, got: ${lagaavRes.reply}`);
+const happyRes = aiSandbox.buildRomanticModeReply("Aaj bahut khush hoon kaam ban gaya");
+assert(/khush|party|mehnat|sukoon/i.test(happyRes.reply), `Khushi celebration failed, got: ${happyRes.reply}`);
+const feverRes = aiSandbox.buildRomanticModeReply("Mujhe bukhar lag raha hai tabiyat kharab hai");
+assert(/paani|aaram|doctor|dawai/i.test(feverRes.reply), `Health care reply failed, got: ${feverRes.reply}`);
+const choiceRes = aiSandbox.buildRomanticModeReply("Chai ya coffee kya piyu?");
+assert(/chai/i.test(choiceRes.reply) && /coffee/i.test(choiceRes.reply), `Choice parser failed, got: ${choiceRes.reply}`);
+const umarRes = aiSandbox.buildRomanticModeReply("Tumhari umar kitni hai?");
+assert(/umar|samajhdaar|andaaz/i.test(umarRes.reply) && !/khana-peena/i.test(umarRes.reply), `Umar question must NOT return khana reply, got: ${umarRes.reply}`);
+const mirrorRes = aiSandbox.buildRomanticModeReply("Aaj bike ka tyre puncture ho gaya raste mein");
+assert(/bike|tyre|puncture|raste/i.test(mirrorRes.reply), `Smart topic-mirroring fallback failed, got: ${mirrorRes.reply}`);
+assert(serverText.includes("JAISI BAAT WAISA JAWAB") && serverText.includes("temperature: 0.88"), "server.ts missing haazir-jawab online Jaanu persona upgrade");
+
+// Original Gemini AI full upgrade checks (Google Search grounding, photo vision, Markdown, Android voice, gemini-4 param guard)
+assert(
+  serverText.includes('tools = [{ googleSearch: {} }]') &&
+  serverText.includes('express.json({ limit: "8mb" })') &&
+  serverText.includes('delete baseCfg.temperature'),
+  "server.ts missing Original Gemini Google Search grounding, 8MB vision upload, or gemini-4 sampling param guard"
+);
+assert(
+  htmlText.includes("function gemAiFormatMarkdown(") &&
+  htmlText.includes('id="gemai-photo-input"') &&
+  htmlText.includes('id="gemai-web-btn"') &&
+  htmlText.includes("function onGemAiVoiceTranscript(") &&
+  htmlText.includes("Math.min(30000"),
+  "index.html missing Original Gemini Markdown, photo upload, web toggle, Android voice hook, or raised 30s timeout cap"
+);
+
+// Icon-only Ultra Power Mode switch + light auto-dismiss toast + isolated workspace checks
+const ultraBtnMatch = htmlText.match(/<button[^>]*id="hdr-ultra-power-btn"[^>]*>[\s\S]*?<\/button>/);
+assert(ultraBtnMatch, "Missing icon-only Ultra Power Mode button (#hdr-ultra-power-btn) in header");
+const ultraBtnVisibleText = ultraBtnMatch[0].replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").trim();
+assert(ultraBtnVisibleText === "", `Ultra Power Mode switch must be ICON-ONLY with zero visible text, found: "${ultraBtnVisibleText}"`);
+assert(
+  htmlText.includes('id="ultra-power-overlay"') &&
+  htmlText.includes('id="tpg-ultra-toast"') &&
+  htmlText.includes("function toggleUltraPowerMode(") &&
+  htmlText.includes("function showUltraPowerToast(") &&
+  htmlText.includes('const ULTRA_POWER_KEY = "tpg_ultra_power_mode_v1"'),
+  "Missing Ultra Power Mode isolated workspace, subtle toast, or isolated storage key"
+);
+
+// Gemini Multi-Chat Saved Sessions & History Drawer checks
+assert(
+  htmlText.includes('id="gemai-history-btn"') &&
+  htmlText.includes('id="gemai-history-drawer"') &&
+  htmlText.includes('const GEMAI_SESSIONS_KEY = "tpg_gemini_sessions_v1"') &&
+  htmlText.includes("function gemAiNewChat(") &&
+  htmlText.includes("function gemAiSwitchSession(") &&
+  htmlText.includes("function gemAiDeleteSession(") &&
+  htmlText.includes("function gemAiToggleHistoryDrawer("),
+  "Missing Gemini multi-chat saved sessions or history drawer functions"
 );
 
 console.log(`ALL_VERIFIED_OK | v${manifest.appVersion} (build ${manifest.buildNumber}) | sha256=${liveSha.slice(0, 16)}... | size=${assetsBuf.byteLength} bytes`);

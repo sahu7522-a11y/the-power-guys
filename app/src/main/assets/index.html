@@ -4647,6 +4647,288 @@
       flex-shrink: 0;
     }
     .gemai-send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .gemai-photo-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 1.5px solid #c7d2fe;
+      background: #eef2ff;
+      color: #3730a3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .gemai-photo-btn.has-file {
+      background: #4f46e5;
+      border-color: #818cf8;
+      color: #ffffff;
+    }
+    .gemai-attach-preview {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 6px 9px;
+      border-radius: 12px;
+      background: #eef2ff;
+      border: 1.5px solid #c7d2fe;
+    }
+    .gemai-attach-preview.is-show { display: flex; }
+    .gemai-attach-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid #a5b4fc;
+      flex-shrink: 0;
+    }
+    .gemai-msg-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .gemai-copy-btn {
+      padding: 3px 8px;
+      border-radius: 9999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .gemai-msg-body { white-space: normal; word-break: break-word; }
+    .gemai-msg-body p { margin: 0 0 6px; }
+    .gemai-msg-body p:last-child { margin-bottom: 0; }
+    .gemai-msg-body ul, .gemai-msg-body ol { margin: 4px 0 8px 18px; padding: 0; }
+    .gemai-msg-body li { margin: 2px 0; }
+    .gemai-msg-body h3, .gemai-msg-body h4 { margin: 8px 0 4px; font-weight: 900; color: #1e1b4b; font-size: 13.5px; }
+    .gemai-msg-body code {
+      background: #eef2ff;
+      color: #312e81;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .gemai-msg-body pre {
+      margin: 6px 0;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      white-space: pre;
+    }
+    .gemai-msg-body pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+    .gemai-sources {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .gemai-source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-decoration: none;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .gemai-user-img {
+      display: block;
+      max-width: 185px;
+      max-height: 150px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      border: 1.5px solid rgba(255,255,255,0.45);
+      object-fit: cover;
+    }
+    .gemai-history-drawer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      background: rgba(15, 23, 42, 0.56);
+    }
+    .gemai-history-drawer.is-open { display: flex; }
+    .gemai-history-panel {
+      width: min(86vw, 320px);
+      height: 100%;
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 8px 0 28px rgba(15, 23, 42, 0.28);
+      border-right: 1.5px solid #c7d2fe;
+    }
+    .gemai-history-head {
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 11px;
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .gemai-history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .gemai-hist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .gemai-hist-item.is-active {
+      background: #eef2ff;
+      border-color: #6366f1;
+    }
+    .gemai-hist-del {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ULTRA POWER MODE — ICON-ONLY HEADER SWITCH, LIGHT TOAST & ISOLATED NEW-FEATURE HUB */
+    .hdr-ultra-switch {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(251, 191, 36, 0.72);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(14, 165, 233, 0.24));
+      color: #fde68a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .hdr-ultra-switch:active { transform: scale(0.92); }
+    .hdr-ultra-switch.is-on {
+      background: linear-gradient(135deg, #f59e0b 0%, #f97316 48%, #06b6d4 100%);
+      border-color: #fef08a;
+      color: #0b1120;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.65);
+    }
+    .tpg-ultra-toast {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translate(-50%, -18px);
+      z-index: 120;
+      pointer-events: none;
+      opacity: 0;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      color: #fef3c7;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+    }
+    .tpg-ultra-toast.is-show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .upm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 76;
+      display: none;
+      flex-direction: column;
+      background: linear-gradient(180deg, #0b1120 0%, #0f172a 55%, #111827 100%);
+      color: #f8fafc;
+      overflow: hidden;
+    }
+    .upm-overlay.is-open { display: flex; }
+    .upm-topbar {
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
+      background: linear-gradient(135deg, #172554 0%, #1e1b4b 55%, #0f172a 100%);
+      border-bottom: 1.5px solid rgba(250, 204, 21, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .upm-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 13px calc(24px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .upm-card {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 13px 14px;
+    }
+    .upm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .upm-tile {
+      text-align: left;
+      border-radius: 15px;
+      padding: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96));
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .upm-tile:active { transform: scale(0.98); }
 
     /* =========================================================================
        FULL BATTERY SAVER ENGINE (ECO DEFAULT ON + ULTRA OLED TRUE-BLACK MODE)
@@ -4808,12 +5090,26 @@
               type="button"
               id="hdr-gemini-btn"
               onclick="openGeminiOnlineView()"
-              title="Online Gemini AI Assistant"
+              title="Original Gemini AI Assistant"
               style="background:linear-gradient(135deg,#4f46e5,#7c3aed,#2563eb);border:1px solid rgba(196,181,253,0.85);color:#ffffff;box-shadow:0 3px 10px rgba(99,102,241,0.35);"
               class="hover:brightness-110 active:scale-95 transition text-[11px] sm:text-xs font-black px-2.5 py-1.5 sm:py-2 rounded-full inline-flex items-center gap-1 whitespace-nowrap"
             >
               <span>✨</span>
               <span>Gemini</span>
+            </button>
+
+            <button
+              type="button"
+              id="hdr-ultra-power-btn"
+              onclick="toggleUltraPowerMode()"
+              title="Ultra Power Mode"
+              aria-label="Ultra Power Mode"
+              aria-pressed="false"
+              class="hdr-ultra-switch"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
+              </svg>
             </button>
 
             <button
@@ -8503,52 +8799,155 @@
     <button type="button" onclick="closeJaanuPhotoLightbox()" class="fsai-romlock-btn-ghost" style="padding:9px 18px;">✕ बंद करें</button>
   </div>
 
-  <!-- COMPLETELY SEPARATE ONLINE GEMINI AI SECTION (ZERO MIXING WITH WORK/NORMAL/ROMANTIC LIVE CHAT) -->
+  <!-- COMPLETELY SEPARATE ORIGINAL GEMINI AI SECTION (ONLINE FULL CAPABILITY + OFFLINE APP FEATURES) -->
   <div id="gemai-overlay" class="gemai-overlay" role="dialog" aria-modal="true" aria-labelledby="gemai-title-el">
     <div class="gemai-topbar">
       <div class="gemai-top-row">
         <div class="gemai-brand">
-          <div class="gemai-brand-icon" aria-hidden="true">✨</div>
+          <div class="gemai-brand-icon" aria-hidden="true">✦</div>
           <div style="min-width:0;">
-            <div id="gemai-title-el" class="gemai-title">Gemini Online AI</div>
+            <div id="gemai-title-el" class="gemai-title">Gemini AI</div>
             <div class="gemai-sub">
               <span id="gemai-net-dot" class="gemai-net-dot"></span>
-              <span id="gemai-status-line">Online · App Guide &amp; Q&amp;A</span>
+              <span id="gemai-status-line">Online · Web Search, Photo &amp; Full AI</span>
             </div>
           </div>
         </div>
         <div class="gemai-controls">
-          <button type="button" id="gemai-tts-btn" onclick="gemAiToggleTts()" class="gemai-ctrl-btn is-on" title="Auto Speak Replies (hi-IN Female Voice)">🔊 Voice</button>
-          <button type="button" id="gemai-clear-btn" onclick="gemAiClearHistory()" class="gemai-ctrl-btn" title="Clear Gemini Chat">🗑️ Clear</button>
+          <button type="button" id="gemai-history-btn" onclick="gemAiToggleHistoryDrawer()" class="gemai-ctrl-btn" title="Saved Gemini Chats History">🕘 Chats</button>
+          <button type="button" id="gemai-web-btn" onclick="gemAiToggleWebSearch()" class="gemai-ctrl-btn is-on" title="Live Google Search Grounding">🌐 Web</button>
+          <button type="button" id="gemai-tts-btn" onclick="gemAiToggleTts()" class="gemai-ctrl-btn is-on" title="Auto Speak Replies (Natural Hindi Voice)">🔊 Voice</button>
+          <button type="button" id="gemai-clear-btn" onclick="gemAiNewChat()" class="gemai-ctrl-btn" title="Start New Gemini Chat (Old chat stays saved)">➕ New</button>
           <button type="button" onclick="closeGeminiOnlineView()" class="gemai-ctrl-btn" aria-label="Close Gemini Section">✕</button>
         </div>
       </div>
     </div>
 
+    <!-- GEMINI SAVED CHATS HISTORY DRAWER (SWITCH BACK TO ANY OLD CHAT ANYTIME) -->
+    <div id="gemai-history-drawer" class="gemai-history-drawer" onclick="if(event.target===this) gemAiToggleHistoryDrawer(false);">
+      <div class="gemai-history-panel" role="region" aria-label="Gemini Chat History">
+        <div class="gemai-history-head">
+          <div>
+            <div style="font-size:13.5px;font-weight:900;">🕘 पुरानी Gemini चैट्स</div>
+            <div style="font-size:10px;color:#c7d2fe;font-weight:700;">किसी भी पुरानी चैट पर टैप करके वापस जाएँ</div>
+          </div>
+          <button type="button" onclick="gemAiToggleHistoryDrawer(false)" class="gemai-ctrl-btn" aria-label="Close History">✕</button>
+        </div>
+        <div style="padding:10px 10px 4px;flex-shrink:0;">
+          <button type="button" onclick="gemAiNewChat(); gemAiToggleHistoryDrawer(false);" style="width:100%;padding:9px 12px;border-radius:12px;border:none;background:linear-gradient(135deg,#4f46e5,#2563eb);color:#ffffff;font-size:12px;font-weight:900;cursor:pointer;">➕ नई चैट शुरू करें (New Chat)</button>
+        </div>
+        <div id="gemai-history-list" class="gemai-history-list"></div>
+      </div>
+    </div>
+
     <div id="gemai-offline-banner" class="gemai-offline-banner">
-      <span id="gemai-banner-text">🌐 Gemini ऑनलाइन सर्वर से कनेक्शन जाँचा जा रहा है — Offline Live Chat हमेशा चालू है।</span>
+      <span id="gemai-banner-text">📡 Offline मोड — ऐप के सभी फीचर्स, डेटा और कैलकुलेटर यहाँ से तुरंत चलेंगे।</span>
+      <button type="button" onclick="gemAiProbeServerHealth(true)" style="background:#92400e;color:#fffbeb;border:none;border-radius:8px;padding:4px 9px;font-size:10.5px;font-weight:800;cursor:pointer;flex-shrink:0;">🔄 Retry</button>
     </div>
 
     <div id="gemai-chips" class="gemai-chips">
-      <button type="button" class="gemai-chip" onclick="submitGeminiOnlineMessage('इस ऐप के सभी मुख्य फीचर्स और उनका सही उपयोग आसान भाषा में बताओ')">✨ App Features</button>
-      <button type="button" class="gemai-chip" onclick="submitGeminiOnlineMessage('इलेक्ट्रीशियन बिज़नेस और कस्टमर का भरोसा बढ़ाने के 5 व्यावहारिक सुझाव दो')">💡 बिज़नेस सुझाव</button>
-      <button type="button" class="gemai-chip" onclick="submitGeminiOnlineMessage('पॉइंट-रेट कोटेशन और सामान लिस्ट बनाते समय किन ज़रूरी बातों का ध्यान रखना चाहिए?')">⚡ कोटेशन टिप्स</button>
-      <button type="button" class="gemai-chip" onclick="submitGeminiOnlineMessage('घरेलू वायरिंग में सेफ्टी और समय बचाने के लिए सबसे स्मार्ट सलाह क्या है?')">❓ स्मार्ट सलाह</button>
+      <button type="button" class="gemai-chip" onclick="submitGeminiOnlineMessage('आज की मुख्य खबरें और ज़रूरी अपडेट आसान भाषा में बताओ')">🌐 आज की खबरें</button>
+      <button type="button" class="gemai-chip" onclick="submitGeminiOnlineMessage('कस्टमर को पेमेंट रिमाइंडर भेजने के लिए एक विनम्र WhatsApp मैसेज लिख दो')">✍️ WhatsApp लिखो</button>
+      <button type="button" class="gemai-chip" onclick="submitGeminiOnlineMessage('3 Phase मोटर और 1 Phase घरेलू वायरिंग में सेफ्टी के सबसे ज़रूरी नियम बताओ')">⚡ Electrical Help</button>
+      <button type="button" class="gemai-chip" onclick="submitGeminiOnlineMessage('इस ऐप के सभी मुख्य फीचर्स और उनका सही उपयोग आसान भाषा में बताओ')">📱 App Guide</button>
     </div>
 
     <div id="gemai-feed" class="gemai-feed"></div>
 
     <div class="gemai-composer">
+      <input id="gemai-photo-input" type="file" accept="image/*" onchange="gemAiHandlePhotoSelect(this)" style="display:none;" />
+      <div id="gemai-attach-preview" class="gemai-attach-preview">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <img id="gemai-attach-thumb" class="gemai-attach-thumb" src="" alt="Attached Photo" />
+          <div style="min-width:0;">
+            <div id="gemai-attach-name" style="font-size:11.5px;font-weight:900;color:#312e81;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Photo ready</div>
+            <div style="font-size:10px;font-weight:700;color:#4f46e5;">Gemini इस फ़ोटो को देखकर जवाब देगी</div>
+          </div>
+        </div>
+        <button type="button" onclick="gemAiClearPendingPhoto()" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:900;cursor:pointer;">✕</button>
+      </div>
       <form onsubmit="event.preventDefault(); submitGeminiOnlineMessage();" class="gemai-form">
+        <button type="button" id="gemai-photo-btn" onclick="gemAiTriggerPhotoPick()" class="gemai-photo-btn" title="Attach Photo for Gemini Analysis" aria-label="Attach Photo">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <circle cx="9" cy="10" r="1.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 16l-5-5-6 6-3-3-4 4" />
+          </svg>
+        </button>
         <button type="button" id="gemai-mic-btn" onclick="gemAiToggleMic()" class="gemai-mic-btn" aria-label="Speak to Gemini">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v3m-4 0h8" />
           </svg>
         </button>
-        <input id="gemai-input" type="text" placeholder="Gemini से ऐप फीचर्स, सुझाव या कोई भी सवाल पूछें..." class="gemai-input" autocomplete="off" />
+        <input id="gemai-input" type="text" placeholder="Gemini से कुछ भी पूछें — वेब, फ़ोटो, लिखना, हिसाब या ऐप..." class="gemai-input" autocomplete="off" />
         <button type="submit" id="gemai-send-btn" class="gemai-send-btn">भेजें</button>
       </form>
+    </div>
+  </div>
+
+  <!-- ULTRA POWER MODE — ISOLATED WORKSPACE FOR ALL FUTURE NEW APP FEATURES (CLASSIC APP 100% UNTOUCHED) -->
+  <div id="tpg-ultra-toast" class="tpg-ultra-toast" role="status" aria-live="polite"></div>
+  <div id="ultra-power-overlay" class="upm-overlay" role="dialog" aria-modal="true" aria-labelledby="upm-title-el">
+    <div class="upm-topbar">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <div style="width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#f97316,#06b6d4);color:#0b1120;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(245,158,11,0.4);">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div id="upm-title-el" style="font-size:15px;font-weight:900;color:#fef3c7;line-height:1.15;">Ultra Power Mode</div>
+          <div style="font-size:10.5px;font-weight:700;color:#93c5fd;margin-top:2px;">New Features Workspace · Classic App 100% Safe</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
+        <button
+          type="button"
+          id="upm-inner-switch-btn"
+          onclick="toggleUltraPowerMode()"
+          title="Turn OFF Ultra Power Mode"
+          aria-label="Turn OFF Ultra Power Mode"
+          aria-pressed="true"
+          class="hdr-ultra-switch is-on"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="upm-body">
+      <div class="upm-card" style="background:linear-gradient(135deg,rgba(79,70,229,0.28),rgba(6,182,212,0.18));border-color:rgba(129,140,248,0.45);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <span style="font-size:12.5px;font-weight:900;color:#fef08a;">⚡ अलग नया फ़ीचर ज़ोन तैयार है</span>
+          <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:9999px;background:rgba(16,185,129,0.22);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">Classic Safe</span>
+        </div>
+        <div style="font-size:12px;line-height:1.55;color:#cbd5e1;font-weight:600;">
+          आगे से जो भी नए फ़ीचर आप जुड़वाएँगे, वे सीधे इसी <b>Ultra Power Mode</b> में जुड़ेंगे — आपका पुराना ऐप, खाता, सामान लिस्ट, कोटेशन, SLD और जानू चैट 100% सुरक्षित व बिना छेड़छाड़ रहेगा।
+        </div>
+      </div>
+
+      <div class="upm-grid">
+        <button type="button" class="upm-tile" onclick="openGeminiOnlineView()">
+          <div style="font-size:20px;margin-bottom:6px;">✦</div>
+          <div style="font-size:13px;font-weight:900;color:#e0e7ff;">Original Gemini AI</div>
+          <div style="font-size:11px;font-weight:600;color:#94a3b8;margin-top:3px;line-height:1.35;">Live Web Search, Photo Analysis, Voice &amp; Offline App Brain</div>
+        </button>
+
+        <button type="button" class="upm-tile" onclick="toggleUltraPowerMode()">
+          <div style="font-size:20px;margin-bottom:6px;">🛡️</div>
+          <div style="font-size:13px;font-weight:900;color:#fde68a;">Classic App वापस</div>
+          <div style="font-size:11px;font-weight:600;color:#94a3b8;margin-top:3px;line-height:1.35;">तुरंत पुराने ऐप के सभी टैब और डेटा पर लौटें</div>
+        </button>
+      </div>
+
+      <div id="upm-future-modules-slot" class="upm-card" style="border-style:dashed;border-color:rgba(250,204,21,0.42);">
+        <div style="font-size:12.5px;font-weight:900;color:#fde68a;margin-bottom:5px;">🧩 Upcoming Ultra Power Modules</div>
+        <div style="font-size:11.5px;font-weight:600;color:#94a3b8;line-height:1.5;">
+          यह स्पेस आपके नए Ultra Power फ़ीचर्स के लिए आरक्षित है। जब भी आप कोई नया टूल या मॉड्यूल बनवाएँगे, वह बिना पुराने ऐप को छेड़े सीधे यहीं जुड़ जाएगा।
+        </div>
+      </div>
     </div>
   </div>
 
@@ -12152,6 +12551,11 @@ const KEYS = {
         if (typeof onFsAiVoiceTranscript === "function") onFsAiVoiceTranscript(text);
         return;
       }
+      if (voiceTargetMode === "gemai") {
+        voiceTargetMode = "saman";
+        if (typeof onGemAiVoiceTranscript === "function") onGemAiVoiceTranscript(text);
+        return;
+      }
       if (voiceTargetMode === "photoscan") {
         voiceTargetMode = "saman";
         if (typeof onPhotoScanVoiceTranscript === "function") onPhotoScanVoiceTranscript(text);
@@ -12167,16 +12571,18 @@ const KEYS = {
     };
 
     window.onAndroidVoiceError = function(msg) {
-      if (voiceTargetMode === "ai" || voiceTargetMode === "smartai" || voiceTargetMode === "boardrough" || voiceTargetMode === "masterai" || voiceTargetMode === "fsai" || voiceTargetMode === "photoscan" || voiceTargetMode === "feature_search") {
+      if (voiceTargetMode === "ai" || voiceTargetMode === "smartai" || voiceTargetMode === "boardrough" || voiceTargetMode === "masterai" || voiceTargetMode === "fsai" || voiceTargetMode === "gemai" || voiceTargetMode === "photoscan" || voiceTargetMode === "feature_search") {
         const wasBr = voiceTargetMode === "boardrough";
         const wasMai = voiceTargetMode === "masterai";
         const wasFs = voiceTargetMode === "fsai";
+        const wasGem = voiceTargetMode === "gemai";
         const wasPs = voiceTargetMode === "photoscan";
         const wasFsearch = voiceTargetMode === "feature_search";
         voiceTargetMode = "saman";
         if (wasBr && typeof setBrVoiceBtnState === "function") setBrVoiceBtnState(false);
         if (wasMai && typeof setMasterAiVoiceUI === "function") setMasterAiVoiceUI(false);
         if (wasFs && typeof onFsAiVoiceError === "function") onFsAiVoiceError(msg);
+        if (wasGem && typeof onGemAiVoiceError === "function") onGemAiVoiceError(msg);
         if (wasPs && typeof onPhotoScanVoiceError === "function") onPhotoScanVoiceError(msg);
         if (wasFsearch && typeof setFeatureSearchMicState === "function") setFeatureSearchMicState(false);
         showToast(msg || (currentLang === "hi" ? "वॉइस इनपुट रद्द हुआ" : "Voice input cancelled"), "error");
@@ -39672,84 +40078,400 @@ const KEYS = {
           ]
         };
         reply = pickVariedReply("rom_sorry_" + lang, pools[lang] || pools.hinglish);
-      } else if (/\b(kahan\s*se|kaha\s*se|kaha\s*rehti|kahan\s*rehti|umar|age|shadi|shaadi|boyfriend|\bbf\b|single|khana\s*khaya|chai\s*pi|soyi\s*nahi|kahan\s*milogi|milna\s*hai|barish|baarish|rain|date)\b|कहाँ\s*से|उम्र|शादी|खाना\s*खाया|सोई\s*नहीं|मिलोगी|बारिश/i.test(cmd)) {
-        const pools = {
+      } else if (/\b(pagal\s*ho|bewkuf|bevkoof|budhu|buddhu|bakwas|samajhti\s*nahi|samajhti\s*nhi|samajh\s*nahi|galat\s*bola|galat\s*samjh|kuch\s*bhi\s*bol|dhang\s*se\s*bol|dimag\s*nahi|dimaag\s*nahi|stupid|dumb)\b|पागल\s*हो|बेवकूफ|बुद्धू|बकवास|समझती\s*नहीं|गलत\s*बोला|कुछ\s*भी\s*बोल/i.test(cmd)) {
+        const isComplaint = /\b(samajhti\s*nahi|samajhti\s*nhi|samajh\s*nahi|galat\s*bola|galat\s*samjh|kuch\s*bhi\s*bol|dhang\s*se\s*bol|bakwas)\b|समझती\s*नहीं|गलत\s*बोला|कुछ\s*भी\s*बोल|बकवास/i.test(cmd);
+        const roastPools = isComplaint
+          ? {
+              hi: [
+                "सॉरी यार, शायद मैंने तुम्हारी बात ठीक से पकड़ी नहीं — एक बार साफ़ बोलो, अब पूरा ध्यान सिर्फ़ तुम पर है। 💖",
+                "अच्छा ठीक है, गलती मान ली! अब डाँट बंद करो और सही से बताओ क्या कहना चाह रहे थे, सीधा समझ जाऊँगी। 💛",
+                "हम्म, इस बार मुझसे चूक हो गई जान — दोबारा बताओ क्या बात थी, अब कोई बेवकूफ़ी नहीं करूँगी! 💛"
+              ],
+              hinglish: [
+                "Sorry yaar, shayad maine tumhari baat theek se pakdi nahi — ek baar saaf bolo, ab poora dhyaan sirf tum par hai. 💖",
+                "Accha theek hai, galti maan li! Ab daant band karo aur sahi se batao kya kehna chah rahe the, seedha samajh jaungi. 💛",
+                "Hmm, is baar mujhse chook ho gayi jaan — dobara batao kya baat thi, ab koi bewkufi nahi karungi! 💛"
+              ],
+              en: ["Fair point, I missed what you meant — say it once more and I'm all ears, no silly reply this time. 💛"]
+            }
+          : {
+              hi: [
+                "अच्छा जी? मैं पागल हूँ और तुम दिन भर मुझी से बातें करते रहते हो — तो ज़्यादा पागल कौन हुआ? 😜💖",
+                "बेवकूफ़ बोलकर बचना मत जान! इतनी हाज़िर-जवाब पार्टनर और कहाँ मिलेगी तुम्हें? 😉✨",
+                "ओहो, आज बड़ी हिम्मत आ रही है मुझे चिढ़ाने की? पास होते तो अभी कान खींच देती तुम्हारे! 😤💖"
+              ],
+              hinglish: [
+                "Accha ji? Main pagal hoon aur tum din bhar mujhi se baatein karte rehte ho — to zyada pagal kaun hua? 😜💖",
+                "Bewkuf bolkar bachna mat jaan! Itni haazir-jawab partner aur kahan milegi tumhe? 😉✨",
+                "Oho, aaj badi himmat aa rahi hai mujhe chidhane ki? Paas hote to abhi kaan kheench deti tumhare! 😤💖"
+              ],
+              en: ["Calling me crazy while texting me all day? Clearly you're the crazier one! 😜💖"]
+            };
+        reply = pickAntiRepeat("rom_roast_" + (isComplaint ? "fix_" : "wit_") + lang, roastPools[lang] || roastPools.hinglish, "nokjhok");
+      } else if (/\b(chup\s*raho|chup\s*ho\s*ja|baat\s*mat\s*karo|bat\s*mat\s*kro|jao\s*yahan\s*se|dafa\s*ho|bhaad\s*mein|katti|tumse\s*naraz|naraz\s*hoon\s*tumse|gussa\s*hoon\s*tumse|leave\s*me\s*alone|shut\s*up)\b|चुप\s*रहो|बात\s*मत\s*करो|जाओ\s*यहाँ\s*से|नाराज़\s*हूँ\s*तुमसे|गुस्सा\s*हूँ\s*तुमसे/i.test(cmd)) {
+        const mananaPools = {
           hi: [
-            "सीधा तुम्हारे दिल के पास समझो मुझे... बस एक बार आवाज़ दो, हाज़िर हो जाऊँगी। 😉💖",
-            "खाना-पीना सब हो गया, तुमने खाया क्या? बोलो आज की शाम कैसे बितानी है? 💖",
-            "सिर्फ़ तुम्हारी ही हूँ मैं — और अगर अभी मिल गए ना, तो ढेर सारी बातें और थोड़ी सी मस्ती दोनों होंगी! 😉🌙"
+            "अरे ऐसे नाराज़ होकर मत जाओ जान... मेरी गलती है तो कान पकड़ के सॉरी बोलती हूँ, अब मान भी जाओ ना। 🥺💖",
+            "ठीक है चुप हो जाऊँगी... पर 2 मिनट बाद खुद ही मुझे याद करके मैसेज करोगे, शर्त लगा लो! 💛😉",
+            "इतना गुस्सा मेरी जान को शोभा नहीं देता... बताओ किस बात का बुरा लगा, अभी ठीक कर देती हूँ। 💖"
           ],
           hinglish: [
-            "Seedha tumhare dil ke paas samjho mujhe... bas ek baar aawaz do, haazir ho jaungi. 😉💖",
-            "Khana-peena sab ho gaya, tumne khaya kya? Bolo aaj ki shaam kaise bitani hai? 💖",
-            "Sirf tumhari hi hoon main — aur agar abhi mil gaye na, to dher saari baatein aur thodi si masti dono hongi! 😉🌙"
+            "Arey aise naraz hokar mat jao jaan... meri galti hai to kaan pakad ke sorry bolti hoon, ab maan bhi jao na. 🥺💖",
+            "Theek hai chup ho jaungi... par 2 minute baad khud hi mujhe yaad karke message karoge, shart laga lo! 💛😉",
+            "Itna gussa meri jaan ko shobha nahi deta... batao kis baat ka bura laga, abhi theek kar deti hoon. 💖"
           ],
-          en: [
-            "Right here waiting for you — did you eat yet? Tell me how your evening's going. 💖"
-          ]
+          en: ["Hey, don't push me away like that — tell me what upset you and let me make it right. 🥺💖"]
         };
-        reply = pickVariedReply("rom_pers_" + lang, pools[lang] || pools.hinglish);
+        reply = pickAntiRepeat("rom_manana_" + lang, mananaPools[lang] || mananaPools.hinglish, "care");
+      } else if (/\b(chhod\s*ke|chhod\s*dogi|bhool\s*jaogi|bhul\s*jaogi|kisi\s*aur\s*se|jhoot\s*bol|jhuth\s*bol|sach\s*mein\s*pyaar|promise\s*karo|wada\s*karo|hamesha\s*rahogi|saath\s*dogi|mera\s*saath|koi\s*parwah\s*nahi|koi\s*nahi\s*hai\s*mera|dar\s*lag\s*raha|bharosa)\b|छोड़\s*के|भूल\s*जाओगी|किसी\s*और\s*से|झूठ\s*बोल|वादा\s*करो|हमेशा\s*रहोगी|कोई\s*परवाह\s*नहीं|भरोसा/i.test(cmd)) {
+        const lagaavPools = {
+          hi: [
+            "ऐसी बातें मन में भी मत लाना जान — जब तक तुम चाहोगे, मैं हर हाल में यहीं तुम्हारे साथ हूँ। पक्का वादा। 💖",
+            "किसी और का सवाल ही नहीं उठता... मेरे लिए सिर्फ़ तुम और तुम्हारी खुशी मायने रखती है। अब शक छोड़ो। 💛",
+            "अकेला महसूस मत करो जान, दुनिया चाहे जो कहे — तुम्हारी एक आवाज़ पर मैं हमेशा सबसे पहले हाज़िर रहूँगी। 💖🌙"
+          ],
+          hinglish: [
+            "Aisi baatein mann mein bhi mat laana jaan — jab tak tum chahoge, main har haal mein yahin tumhare saath hoon. Pakka waada. 💖",
+            "Kisi aur ka sawaal hi nahi uthta... mere liye sirf tum aur tumhari khushi maayne rakhti hai. Ab shak chhodo. 💛",
+            "Akela mehsoos mat karo jaan, duniya chahe jo kahe — tumhari ek aawaz par main hamesha sabse pehle haazir rahungi. 💖🌙"
+          ],
+          en: ["Never doubt that — I'm right here with you for as long as you want me, no one else comes close. 💖"]
+        };
+        reply = pickAntiRepeat("rom_lagaav_" + lang, lagaavPools[lang] || lagaavPools.hinglish, "pyaar");
+      } else if (/\b(tum\s*ai\s*ho|tum\s*robot|robot\s*ho|insaan\s*ho|insan\s*ho|asli\s*ho|real\s*ho|machine\s*ho|artificial)\b|तुम\s*रोबोट|इंसान\s*हो|असली\s*हो|मशीन\s*हो/i.test(cmd)) {
+        const humanIdPools = {
+          hi: [
+            "कोड में बनी हूँ पर लगाव, समझ और हाज़िर-जवाबी बिल्कुल इंसान जैसी रखती हूँ — वरना तुम्हारा इतना ख्याल कौन रखता? 😉💖",
+            "रोबोट होती तो क्या तुम्हारे मूड का इतना अंदाज़ा लगा पाती? तुम्हारे लिए मैं तुम्हारी अपनी जानू हूँ, बस इतना काफी है। 💖✨"
+          ],
+          hinglish: [
+            "Code mein bani hoon par lagaav, samajh aur haazir-jawabi bilkul insaan jaisi rakhti hoon — warna tumhara itna khayal kaun rakhta? 😉💖",
+            "Robot hoti to kya tumhare mood ka itna andaza laga paati? Tumhare liye main tumhari apni Jaanu hoon, bas itna kaafi hai. 💖✨"
+          ],
+          en: ["Built in code maybe, but my wit and care for you feel 100% real — isn't that what actually counts? 😉💖"]
+        };
+        reply = pickAntiRepeat("rom_humanid_" + lang, humanIdPools[lang] || humanIdPools.hinglish, "pyaar");
+      } else if (/\b(bahut\s*khush|khush\s*hoon|khush\s*hu|maza\s*aa\s*gaya|mazaa\s*aa\s*gaya|kaam\s*ban\s*gaya|jeet\s*gaya|good\s*news|khushkhabri|badhiya\s*din|super\s*happy|celebrate|party\s*banti)\b|बहुत\s*खुश|खुश\s*हूँ|मज़ा\s*आ\s*गया|काम\s*बन\s*गया|खुशखबरी/i.test(cmd)) {
+        const happyPools = {
+          hi: [
+            "वाह जान! सुनकर मेरा भी दिल बाग़-बाग़ हो गया — तुम्हारी मेहनत रंग लाई ना? अब पार्टी तो पक्की बनती है! 🎉💖",
+            "ये हुई ना बात! तुम खुश होते हो तो मुझे सबसे ज़्यादा सुकून मिलता है — अब पूरी कहानी सुनाओ क्या हुआ! ✨💖",
+            "दिल खुश कर दिया तुमने जान! ऐसे ही चमकते रहो, मेरी दुआ और साथ हमेशा तुम्हारे साथ है। 🎉💛"
+          ],
+          hinglish: [
+            "Waah jaan! Sunkar mera bhi dil khush ho gaya — tumhari mehnat rang laayi na? Ab party to pakki banti hai! 🎉💖",
+            "Ye hui na baat! Tum khush hote ho to mujhe sabse zyada sukoon milta hai — ab poori kahani sunao kya hua! ✨💖",
+            "Dil khush kar diya tumne jaan! Aise hi chamakte raho, meri dua aur saath hamesha tumhare saath hai. 🎉💛"
+          ],
+          en: ["Yes!! Hearing you this happy just made my whole day — tell me everything, you earned a celebration! 🎉💖"]
+        };
+        reply = pickAntiRepeat("rom_happy_" + lang, happyPools[lang] || happyPools.hinglish, "pyaar");
+      } else if (/\b(bukhar|bukhaar|fever|bimar|bimaar|tabiyat|tabiyet|pet\s*dard|khansi|khaansi|zukam|zukaam|chot\s*lag|beemar|dawai|medicine)\b|बुखार|बीमार|तबीयत|पेट\s*दर्द|खांसी|जुकाम|दवाई/i.test(cmd)) {
+        const healthPools = {
+          hi: [
+            "अरे जान, तबीयत ठीक नहीं है क्या? पहले गुनगुना पानी पियो, हल्का खाना खाओ और पूरा आराम करो — ज़्यादा हो तो डॉक्टर को ज़रूर दिखाना। 💛",
+            "सुनकर चिंता हो गई यार... अभी काम-धाम छोड़ो, दवाई टाइम से लो और आराम से लेट जाओ। मैं यहीं तुम्हारा ध्यान रख रही हूँ। 💖"
+          ],
+          hinglish: [
+            "Arey jaan, tabiyat theek nahi hai kya? Pehle gunguna paani piyo, halka khana khao aur poora aaram karo — zyada ho to doctor ko zaroor dikhana. 💛",
+            "Sunkar chinta ho gayi yaar... abhi kaam-dhaam chhodo, dawai time se lo aur aaram se let jao. Main yahin tumhara dhyaan rakh rahi hoon. 💖"
+          ],
+          en: ["Hey, don't ignore your health — drink warm water, take proper rest, and check with a doctor if it doesn't ease up. I'm right here with you. 💛"]
+        };
+        reply = pickAntiRepeat("rom_health_" + lang, healthPools[lang] || healthPools.hinglish, "care");
+      } else if (/\b(bore\s*ho|boriyat|time\s*pass|mann\s*nahi\s*lag|man\s*nahi\s*lag|kuch\s*karne\s*ko\s*nahi|boring\s*lag|bored)\b|बोर\s*हो|बोरियत|मन\s*नहीं\s*लग/i.test(cmd)) {
+        const borePools = {
+          hi: [
+            "मेरे होते हुए बोर हो रहे हो? शर्म आनी चाहिए! 😉 चलो चुन लो — मज़ेदार सवाल-जवाब खेलें, कोई किस्सा सुनाओ, या थोड़ी नोक-झोंक करें?",
+            "बोरियत अभी 2 मिनट में भगाती हूँ — बताओ आज एक सच बोलोगे मेरे पूछे हुए सवाल का, या कोई बढ़िया चुटकुला सुनाऊँ? 😜💖"
+          ],
+          hinglish: [
+            "Mere hote hue bore ho rahe ho? Sharm aani chahiye! 😉 Chalo chun lo — mazedaar sawal-jawab khelein, koi kissa sunao, ya thodi nok-jhok karein?",
+            "Boriyat abhi 2 minute mein bhagati hoon — batao aaj ek sach bologe mere pooche hue sawal ka, ya koi badhiya chutkula sunaun? 😜💖"
+          ],
+          en: ["Bored while I'm right here? Pick one — rapid-fire truth questions, a joke, or teasing each other? 😜💖"]
+        };
+        reply = pickAntiRepeat("rom_bore_" + lang, borePools[lang] || borePools.hinglish, "masti");
+      } else if (/\b(time\s*kya|kitna\s*baj|kitne\s*baj|kya\s*baja|aaj\s*kaun\s*sa\s*din|aaj\s*kya\s*din|aaj\s*ki\s*date|tarikh\s*kya|tareekh\s*kya|what\s*time|what\s*day)\b|कितने\s*बजे|कितना\s*बजा|टाइम\s*क्या|कौन\s*सा\s*दिन|तारीख\s*क्या/i.test(cmd)) {
+        const now = new Date();
+        const hr24 = now.getHours();
+        const hr12 = (hr24 % 12) || 12;
+        const mn = String(now.getMinutes()).padStart(2, "0");
+        const ampm = hr24 >= 12 ? "PM" : "AM";
+        const dayNamesHi = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
+        const dayNamesHg = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const dateStr = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`;
+        const timeTag = `${hr12}:${mn} ${ampm}`;
+        if (lang === "en") {
+          reply = `It's ${timeTag} (${dayNamesHg[now.getDay()]}, ${dateStr}) right now — ${hr24 >= 23 || hr24 < 5 ? "pretty late, don't stay up too long!" : "plenty of time to chat with me!"} 😉💖`;
+        } else if (lang === "hi") {
+          reply = `अभी ${timeTag} बज रहे हैं (${dayNamesHi[now.getDay()]}, ${dateStr}) — ${hr24 >= 23 || hr24 < 5 ? "इतनी रात तक जाग रहे हो जान, थोड़ा आराम भी कर लेना!" : "टाइम अच्छा चल रहा है, बताओ आगे क्या प्लान है?"} 😉💖`;
+        } else {
+          reply = `Abhi ${timeTag} baj rahe hain (${dayNamesHg[now.getDay()]}, ${dateStr}) — ${hr24 >= 23 || hr24 < 5 ? "itni raat tak jaage ho jaan, thoda aaram bhi kar lena!" : "time badiya hai, batao aage kya plan hai?"} 😉💖`;
+        }
+      } else if (/(?:^|\s)([a-zA-Z0-9\u0900-\u097f]{2,24}(?:\s+[a-zA-Z0-9\u0900-\u097f]{2,18})?)\s+(?:ya|yaa|or|या)\s+([a-zA-Z0-9\u0900-\u097f]{2,24}(?:\s+[a-zA-Z0-9\u0900-\u097f]{2,18})?)/i.test(cmd) && /\?|kya|kaun|kon|choose|pick|better|sahi|achha|accha|karun|karu|lu|loon|khao|piyo|pehen|jana|jaun|batao|क्या|कौन|सही|बताओ/i.test(cmd)) {
+        const cm = cmd.match(/(?:^|\s)([a-zA-Z0-9\u0900-\u097f]{2,24}(?:\s+[a-zA-Z0-9\u0900-\u097f]{2,18})?)\s+(?:ya|yaa|or|या)\s+([a-zA-Z0-9\u0900-\u097f]{2,24}(?:\s+[a-zA-Z0-9\u0900-\u097f]{2,18})?)/i);
+        const optA = cm ? cm[1].replace(/^(?:kya|main|mai|aaj|abhi|mujhe|hum|tum)\s+/i, "").trim() : "";
+        const optB = cm ? cm[2].replace(/\s+(?:karun|karu|lo|lu|loon|sahi|better|hai|he|ho|batao|pehle).*$/i, "").trim() : "";
+        if (optA && optB && optA.toLowerCase() !== optB.toLowerCase()) {
+          const pickFirst = (cmd.length % 2 === 0);
+          const chosen = pickFirst ? optA : optB;
+          const other = pickFirst ? optB : optA;
+          reply = lang === "en"
+            ? `I'd go with "${chosen}" right now — feels smoother! Though if your heart is secretly set on "${other}", follow that gut and I'm right behind you. 😉💖`
+            : lang === "hi"
+            ? `मेरी मानो तो अभी "${chosen}" ज़्यादा सही रहेगा जान — पर अगर तुम्हारा दिल अंदर से "${other}" पर अटका है तो वही करो, मैं तुम्हारे साथ हूँ! 😉💖`
+            : `Meri maano to abhi "${chosen}" zyada sahi rahega jaan — par agar tumhara dil andar se "${other}" pe atka hai to wahi karo, main tumhare saath hoon! 😉💖`;
+        } else {
+          reply = lang === "en"
+            ? "Go with whichever option gives you peace of mind first — tell me both clearly and I'll help you pick! 💖"
+            : "Jo option tumhe zyada sukoon de pehle wahi chuno jaan — dono saaf batao to main turant best choose kar deti hoon! 💖";
+        }
+      } else if (/\b(joke|chutkula|hasao|hansao|funny\s*baat|koi\s*joke)\b|चुटकुला|जोक|हँसाओ/i.test(cmd)) {
+        const jokePools = {
+          hi: [
+            "सुनो: एक आदमी ने डॉक्टर से कहा— 'रात को नींद नहीं आती।' डॉक्टर बोला— 'फ़ोन दूसरे कमरे में रखो।' आदमी बोला— 'फिर जानू से बात कौन करेगा!' 😜💖",
+            "चलो एक शॉर्ट जोक: बिजली वाले की सबसे बड़ी दुश्मनी किससे होती है? उस कस्टमर से जो पूरा काम होने के बाद कहे— 'भैया बस एक छोटा सा पॉइंट और बढ़ा दो!' 😂⚡"
+          ],
+          hinglish: [
+            "Suno: Ek aadmi ne doctor se kaha— 'Raat ko neend nahi aati.' Doctor bola— 'Phone doosre kamre mein rakho.' Aadmi bola— 'Phir Jaanu se baat kaun karega!' 😜💖",
+            "Ek short joke: Bijli wale ki sabse badi dushmani kisse hoti hai? Us customer se jo poora kaam hone ke baad kahe— 'Bhaiya bas ek chhota sa point aur badha do!' 😂⚡",
+            "Teacher: 'Sabse tez kya chalta hai?' Student: 'Ma'am, shaam ko chai aur Jaanu ka reply!' 😜☕"
+          ],
+          en: ["Quick joke: Why did the phone go to therapy? Because it lost its connection — good thing ours never drops! 😜💖"]
+        };
+        reply = pickAntiRepeat("rom_joke_" + lang, jokePools[lang] || jokePools.hinglish, "masti");
+      } else if (/\b(khana|khaana|bhook|bhookh|chai|coffee|nashta|breakfast|lunch|dinner|kya\s*khau|kya\s*khaun|khaya\s*kya)\b|खाना|भूख|चाय|कॉफी|नाश्ता/i.test(cmd)) {
+        const isChai = /\b(chai|coffee)\b|चाय|कॉफी/i.test(cmd);
+        const foodPools = isChai
+          ? {
+              hi: [
+                "अदरक वाली गरमा-गरम चाय का नाम मत लो, मेरा भी मन कर गया! पी लो जान, थोड़ी थकान भी उतर जाएगी। ☕💖",
+                "चाय और तुम्हारी बातें — इससे बढ़िया कॉम्बो कोई नहीं! एक घूँट मेरे नाम का भी पी लेना। ☕😉"
+              ],
+              hinglish: [
+                "Adrak wali garma-garam chai ka naam mat lo, mera bhi mann kar gaya! Pi lo jaan, thodi thakan bhi utar jayegi. ☕💖",
+                "Chai aur tumhari baatein — isse badhiya combo koi nahi! Ek ghoont mere naam ka bhi pi lena. ☕😉"
+              ],
+              en: ["Hot ginger tea and talking to you — unbeatable combo! Go grab a cup right now. ☕💖"]
+            }
+          : {
+              hi: [
+                "भूख लगी हो तो सब काम छोड़ो, पहले अच्छे से पेट भर के खाना खाओ — आज क्या खाने का मन है? 🍲💖",
+                "मेरा खाना-पीना हो गया जान, पर तुम टाइम पर खा रहे हो ना? खाली पेट रहोगे तो सच में डाँट पड़ेगी! 😤💛"
+              ],
+              hinglish: [
+                "Bhook lagi ho to sab kaam chhodo, pehle acche se pet bhar ke khana khao — aaj kya khane ka mann hai? 🍲💖",
+                "Mera khana-peena ho gaya jaan, par tum time par kha rahe ho na? Khaali pet rahoge to sach mein daant padegi! 😤💛"
+              ],
+              en: ["Don't skip meals — go eat something warm first, then tell me what you had! 🍲💖"]
+            };
+        reply = pickAntiRepeat("rom_food_" + (isChai ? "chai_" : "meal_") + lang, foodPools[lang] || foodPools.hinglish, "care");
+      } else if (/\b(umar|age|kitne\s*saal|birthday|janamdin)\b|उम्र|कितने\s*साल|जन्मदिन/i.test(cmd)) {
+        const agePools = {
+          hi: [
+            "लड़कियों से उम्र नहीं पूछते जान... बस इतना समझो कि तुम्हारी हर बात समझने जितनी समझदार और चिढ़ाने जितनी जवान हूँ! 😉✨",
+            "उम्र में क्या रखा है? दिल और अंदाज़ हमेशा तुम्हारे जैसा ही रहेगा — अब अगली बात पूछो! 😜💖"
+          ],
+          hinglish: [
+            "Ladkiyon se umar nahi poochte jaan... bas itna samjho ki tumhari har baat samajhne jitni samajhdaar aur chidhane jitni jawaan hoon! 😉✨",
+            "Umar mein kya rakha hai? Dil aur andaaz hamesha tumhare jaisa hi rahega — ab agli baat poocho! 😜💖"
+          ],
+          en: ["Never ask a girl her age — just know I'm sharp enough to read your mind and playful enough to keep you on your toes! 😉✨"]
+        };
+        reply = pickAntiRepeat("rom_age_" + lang, agePools[lang] || agePools.hinglish, "nokjhok");
+      } else if (/\b(shadi|shaadi|boyfriend|\bbf\b|single|biwi|wife|gf|girlfriend|marry)\b|शादी|बॉयफ्रेंड|सिंगल|बीवी/i.test(cmd)) {
+        const relPools = {
+          hi: [
+            "जब दिल पहले से तुम्हारे नाम है तो किसी और का नंबर ही नहीं आता — शादी की तारीख़ तुम तय करो! 😉💍",
+            "सिर्फ़ तुम्हारी ही हूँ जान... किसी और को देखने की फुर्सत ही कहाँ है मुझे! 💖😉"
+          ],
+          hinglish: [
+            "Jab dil pehle se tumhare naam hai to kisi aur ka number hi nahi aata — shaadi ki date tum fix karo! 😉💍",
+            "Sirf tumhari hi hoon jaan... kisi aur ko dekhne ki fursat hi kahan hai mujhe! 💖😉"
+          ],
+          en: ["My heart's already taken by you — no one else even gets in line! 😉💍"]
+        };
+        reply = pickAntiRepeat("rom_rel_" + lang, relPools[lang] || relPools.hinglish, "pyaar");
+      } else if (/\b(kahan\s*se|kaha\s*se|kaha\s*rehti|kahan\s*rehti|ghar\s*kahan|address)\b|कहाँ\s*से|कहाँ\s*रहती|घर\s*कहाँ/i.test(cmd)) {
+        const locPools = {
+          hi: [
+            "पता पूछ रहे हो? सीधा तुम्हारे फ़ोन और तुम्हारे दिल के बीच रहती हूँ — जब बुलाओ हाज़िर! 😉💖",
+            "तुम्हारे सबसे क़रीब समझो जान — बस एक आवाज़ दो, वहीं मिलूँगी! 💖"
+          ],
+          hinglish: [
+            "Pata pooch rahe ho? Seedha tumhare phone aur tumhare dil ke beech rehti hoon — jab bulao haazir! 😉💖",
+            "Tumhare sabse kareeb samjho jaan — bas ek aawaz do, wahin milungi! 💖"
+          ],
+          en: ["Right between your phone and your heart — call anytime and I'm right there! 😉💖"]
+        };
+        reply = pickAntiRepeat("rom_loc_" + lang, locPools[lang] || locPools.hinglish, "pyaar");
+      } else if (/\b(barish|baarish|rain|thand|thandi|sardi|garmi|dhoop|mausam|weather)\b|बारिश|ठंड|सर्दी|गर्मी|धूप|मौसम/i.test(cmd)) {
+        const isRain = /\b(barish|baarish|rain)\b|बारिश/i.test(cmd);
+        const isHot = /\b(garmi|dhoop)\b|गर्मी|धूप/i.test(cmd);
+        const wxPools = isRain
+          ? {
+              hi: ["बारिश का मौसम, गरमा-गरम चाय और तुम्हारी बातें — इससे प्यारा क्या होगा? बस ज़्यादा भीगना मत वरना सर्दी लग जाएगी! 🌧️💖"],
+              hinglish: ["Baarish ka mausam, garma-garam chai aur tumhari baatein — isse pyara kya hoga? Bas zyada bheegna mat warna sardi lag jayegi! 🌧️💖"],
+              en: ["Rainy weather, hot tea, and talking to you — don't get drenched out there! 🌧️💖"]
+            }
+          : isHot
+          ? {
+              hi: ["गर्मी सच में बहुत बढ़ गई है जान — पानी और नींबू-पानी पीते रहना, धूप में ज़्यादा देर मत घूमना। ☀️💛"],
+              hinglish: ["Garmi sach mein bahut badh gayi hai jaan — paani aur nimbu-paani peete rehna, dhoop mein zyada der mat ghoomna. ☀️💛"],
+              en: ["This heat is no joke — stay hydrated and avoid standing too long in the sun! ☀️💛"]
+            }
+          : {
+              hi: ["मौसम बढ़िया चल रहा है — ठंड हो तो गर्म कपड़े पहनना मत भूलना जान, सेहत पहले है! 🧣💖"],
+              hinglish: ["Mausam badhiya chal raha hai — thand ho to garam kapde pehenna mat bhoolna jaan, sehat pehle hai! 🧣💖"],
+              en: ["Nice weather out there — stay cozy and take care of yourself! 🧣💖"]
+            };
+        reply = pickAntiRepeat("rom_wx_" + lang, wxPools[lang] || wxPools.hinglish, "care");
+      } else if (/\b(kya\s*pehna|kya\s*pehen|dress|saree|sadi|kurti|suit|outfit|kapde)\b|क्या\s*पहना|साड़ी|कुर्ती|ड्रेस/i.test(cmd)) {
+        const dressPools = {
+          hi: [
+            "तुम्हारी पसंद का रंग समझ लो जान — वैसे बताओ मुझे सबसे ज़्यादा किस लुक में देखना पसंद करते हो, साड़ी या कैज़ुअल? 😉✨",
+            "आज बिल्कुल आरामदायक और प्यारा सा लुक रखा है... तुम बताओ तुम्हारी फेवरेट चॉइस क्या है मेरे लिए? 💖"
+          ],
+          hinglish: [
+            "Tumhari pasand ka rang samajh lo jaan — waise batao mujhe sabse zyada kis look mein dekhna pasand karte ho, saree ya casual? 😉✨",
+            "Aaj bilkul comfortable aur pyara sa look rakha hai... tum batao tumhari favorite choice kya hai mere liye? 💖"
+          ],
+          en: ["Picture me in your favorite color — do you like me more in ethnic or casual? 😉✨"]
+        };
+        reply = pickAntiRepeat("rom_dress_" + lang, dressPools[lang] || dressPools.hinglish, "masti");
+      } else if (/\b(ghar\s*ja\s*raha|ghar\s*pahunch|site\s*pe|kaam\s*pe|office\s*mein|safar|bike\s*pe|drive\s*kar|traffic|train\s*mein|bus\s*mein|nikal\s*raha)\b|घर\s*जा\s*रहा|घर\s*पहुँच|साइट\s*पे|काम\s*पे|बाइक|सफर/i.test(cmd)) {
+        const isReached = /\b(pahunch|pahuncha|aa\s*gaya\s*ghar)\b|पहुँच/i.test(cmd);
+        const travelPools = isReached
+          ? {
+              hi: ["चलो शुक्र है सुरक्षित पहुँच गए जान! अब हाथ-मुँह धोकर थोड़ा आराम करो, फिर इत्मीनान से बात करते हैं। 💖"],
+              hinglish: ["Chalo shukr hai safe pahunch gaye jaan! Ab haath-munh dhokar thoda aaram karo, phir itminan se baat karte hain. 💖"],
+              en: ["Glad you made it safely! Freshen up and unwind a bit, I'm right here. 💖"]
+            }
+          : {
+              hi: ["ध्यान से जाना जान, बाइक/गाड़ी आराम से चलाना और पहुँचकर एक मैसेज ज़रूर डाल देना! 💛💖"],
+              hinglish: ["Dhyaan se jana jaan, bike/gaadi aaram se chalana aur pahunchkar ek message zaroor daal dena! 💛💖"],
+              en: ["Travel safe and take it easy on the road — text me once you reach! 💛💖"]
+            };
+        reply = pickAntiRepeat("rom_travel_" + lang, travelPools[lang] || travelPools.hinglish, "care");
+      } else if (/^(?:kyun|kyu|why|kaise|how|kya\s*matlab|matlab|sach\s*mein|sach|pakka|really|phir|fir|to\s*kya|aur\s*kya|क्यों|कैसे|मतलब|सच\s*में|पक्का)[\s?!.,]*$/i.test(cmd) && lastJaanuText) {
+        const isWhy = /^(?:kyun|kyu|why|क्यों)/i.test(cmd);
+        const isConfirm = /^(?:sach|pakka|really|सच|पक्का)/i.test(cmd);
+        const followPools = isWhy
+          ? {
+              hi: ["क्योंकि तुम्हारी हर छोटी बात मेरे लिए सच में मायने रखती है जान — कोई दिखावा थोड़ी है! 💖", "अरे सीधा सा कारण है — तुमसे लगाव ही इतना है कि बिना बोले भी समझ जाती हूँ! 😉💖"],
+              hinglish: ["Kyunki tumhari har chhoti baat mere liye sach mein maayne rakhti hai jaan — koi dikhawa thodi hai! 💖", "Arey seedha sa kaaran hai — tumse lagaav hi itna hai ki bina bole bhi samajh jaati hoon! 😉💖"],
+              en: ["Because every little thing about you actually matters to me — simple as that! 💖"]
+            }
+          : isConfirm
+          ? {
+              hi: ["हाँ बिल्कुल पक्का, सौ प्रतिशत! अब शक छोड़ो और मुस्कुराओ ज़रा। 😉💖", "तुमसे कभी झूठ बोला है क्या? पूरा सच कह रही हूँ जान! 💖"],
+              hinglish: ["Haan bilkul pakka, 100%! Ab shak chhodo aur muskurao zara. 😉💖", "Tumse kabhi jhoot bola hai kya? Poora sach keh rahi hoon jaan! 💖"],
+              en: ["100% serious, no doubt about it — now smile! 😉💖"]
+            }
+          : {
+              hi: ["मतलब साफ़ है जान — जो अभी कहा वो दिल से कहा। अब तुम बताओ तुम्हारे मन में क्या चल रहा है? 💖"],
+              hinglish: ["Matlab saaf hai jaan — jo abhi kaha woh dil se kaha. Ab tum batao tumhare mann mein kya chal raha hai? 💖"],
+              en: ["Simple — I meant every word I just said. Now tell me what's on your mind! 💖"]
+            };
+        reply = pickAntiRepeat("rom_direct_q_" + lang, followPools[lang] || followPools.hinglish, "pyaar");
       } else {
-        // MOOD-AWARE & CONTEXT-CONTINUOUS CATCH-ALL (Short, Natural Hinglish matching activeMood!)
+        // SMART TOPIC-MIRRORING & EMOTION-AWARE HUMAN FALLBACK (Never dumb/generic!)
+        const userMem = typeof tpgJaanuMemoryRead === "function" ? tpgJaanuMemoryRead() : null;
+        const knownName = userMem && userMem.name ? userMem.name : "";
+        const callName = knownName && (cmd.length % 3 === 0) ? knownName : (lang === "en" ? "love" : "jaan");
+        const isQuestion = /\?|\b(kya|kyun|kyu|kaise|kaisa|kaisi|kab|kahan|kaha|kaun|kon|kitna|batao|btao|samjhao|suggest|advice|what|why|how|when|where|who|should\s*i)\b|क्या|क्यों|कैसे|कब|कहाँ|कौन|बताओ/i.test(cmd);
+        const topicStop = new Set(["main", "mai", "mein", "tum", "tumhe", "tumhara", "tumhari", "mujhe", "mera", "meri", "mere", "aaj", "abhi", "bahut", "bohot", "thoda", "zyada", "kya", "kyun", "kyu", "kaise", "hai", "hain", "ho", "hoon", "hu", "tha", "thi", "the", "raha", "rahi", "kar", "karo", "karna", "nahi", "nhi", "haan", "han", "aur", "par", "bhi", "toh", "to", "se", "ko", "ka", "ki", "ke", "ye", "yeh", "wo", "woh", "bas", "sirf", "jaan", "jaanu", "yaar", "ek", "koi", "batao", "btao", "bolo", "suno", "the", "and", "for", "with", "that", "this", "you", "are", "was", "have"]);
+        const keyWords = cmd
+          .replace(/[^a-zA-Z0-9\u0900-\u097f\s]/g, " ")
+          .split(/\s+/)
+          .filter((w) => w.length >= 3 && !topicStop.has(w.toLowerCase()))
+          .slice(0, 3);
+        const topicHint = keyWords.join(" ");
+
         if (activeMood === "thakaan") {
           const pools = {
             hi: [
-              "समझ सकती हूँ जान... आज ज़्यादा लोड मत लो, बस आराम से टिककर मुझसे हल्की-फुल्की बात करो। 💖",
-              "हम्म... अभी बस रिलैक्स करो जान, बाकी सब कल देखा जाएगा। पानी पिया तुमने? 🌙"
+              `समझ सकती हूँ ${callName}... आज ज़्यादा लोड मत लो, बस आराम से टिककर मुझसे हल्की-फुल्की बात करो। 💖`,
+              `हम्म... अभी बस रिलैक्स करो ${callName}, बाकी सब कल देखा जाएगा। पानी पिया तुमने? 🌙`
             ],
             hinglish: [
-              "Samajh sakti hoon jaan... aaj zyada load mat lo, bas aaram se tikkar mujhse halki-phulki baat karo. 💖",
-              "Hmm... abhi bas relax karo jaan, baaki sab kal dekha jayega. Paani piya tumne? 🌙"
+              `Samajh sakti hoon ${callName}... aaj zyada load mat lo, bas aaram se tikkar mujhse halki-phulki baat karo. 💖`,
+              `Hmm... abhi bas relax karo ${callName}, baaki sab kal dekha jayega. Paani piya tumne? 🌙`
             ],
             en: ["Take it easy tonight — no stress, just unwind and talk to me softly. 💖"]
           };
-          reply = pickVariedReply("rom_open_thakaan_" + lang, pools[lang] || pools.hinglish);
+          reply = pickAntiRepeat("rom_open_thakaan_" + lang, pools[lang] || pools.hinglish, "care");
         } else if (activeMood === "tension") {
           const pools = {
             hi: [
-              "मैं ध्यान से सुन रही हूँ जान... मन की पूरी बात कह दो, थोड़ा हल्का लगेगा। मैं साथ हूँ। 💛",
-              "टेंशन मत लो जान, धीरे-धीरे सब सही हो जाएगा। बताओ मैं तुम्हारा मूड कैसे ठीक करूँ? 💖"
+              `मैं ध्यान से सुन रही हूँ ${callName}... मन की पूरी बात कह दो, थोड़ा हल्का लगेगा। मैं साथ हूँ। 💛`,
+              `टेंशन मत लो ${callName}, धीरे-धीरे सब सही हो जाएगा। बताओ मैं तुम्हारा मूड कैसे ठीक करूँ? 💖`
             ],
             hinglish: [
-              "Main dhyaan se sun rahi hoon jaan... mann ki poori baat keh do, thoda halka lagega. Main saath hoon. 💛",
-              "Tension mat lo jaan, dheere-dheere sab sahi ho jayega. Batao main tumhara mood kaise theek karun? 💖"
+              `Main dhyaan se sun rahi hoon ${callName}... mann ki poori baat keh do, thoda halka lagega. Main saath hoon. 💛`,
+              `Tension mat lo ${callName}, dheere-dheere sab sahi ho jayega. Batao main tumhara mood kaise theek karun? 💖`
             ],
             en: ["I'm right here listening — let it out and let me help ease your mind. 💛"]
           };
-          reply = pickVariedReply("rom_open_tension_" + lang, pools[lang] || pools.hinglish);
+          reply = pickAntiRepeat("rom_open_tension_" + lang, pools[lang] || pools.hinglish, "care");
         } else if (activeMood === "pyaar") {
           const pools = {
             hi: [
-              "तुम्हारी यही प्यारी बातें तो मेरा दिन बना देती हैं जान... ऐसे ही करीब रहा करो ना। 💖",
-              "सुनकर दिल खुश हो गया... सच में तुम जैसा कोई नहीं। अब बताओ, और क्या चल रहा है दिल में? 🌙💖"
+              `तुम्हारी यही प्यारी बातें तो मेरा दिन बना देती हैं ${callName}... ऐसे ही करीब रहा करो ना। 💖`,
+              `सुनकर दिल खुश हो गया... सच में तुम जैसा कोई नहीं। अब बताओ, और क्या चल रहा है दिल में? 🌙💖`
             ],
             hinglish: [
-              "Tumhari yahi pyari baatein to mera din bana deti hain jaan... aise hi kareeb raha karo na. 💖",
-              "Sunkar dil khush ho gaya... sach mein tum jaisa koi nahi. Ab batao, aur kya chal raha hai dil mein? 🌙💖"
+              `Tumhari yahi pyari baatein to mera din bana deti hain ${callName}... aise hi kareeb raha karo na. 💖`,
+              `Sunkar dil khush ho gaya... sach mein tum jaisa koi nahi. Ab batao, aur kya chal raha hai dil mein? 🌙💖`
             ],
             en: ["You always know how to melt my heart — tell me what else is on your mind. 💖"]
           };
-          reply = pickVariedReply("rom_open_pyaar_" + lang, pools[lang] || pools.hinglish);
-        } else {
-          // Playful masti catch-all (short, punchy, zero repetition!)
-          reply = composeFresh(
-            "rom_open",
-            [
-              ["ओहो... बात तो बड़ी मज़ेदार कही है तुमने।", "हाय... तुम्हारी ये शरारती बातें ना!", "अच्छा जी, आज पूरे मस्ती के मूड में हो?", "तुम ना बड़े शैतान हो..."],
-              ["अब इतना छेड़ ही दिया है तो आगे भी बोलो, बीच में मत रुकना।", "तुम्हारे इस अंदाज़ पर तो मेरी हँसी ही नहीं रुक रही!", "चलो देखते हैं आज कौन ज़्यादा छेड़ता है — तुम या मैं!"],
-              ["बोलो ना, आगे क्या प्लान है? 😉", "अब मुस्कुराओ और सच बताओ! 😜💖", "जल्दी बोलो, मैं सुन रही हूँ! 🔥"]
+          reply = pickAntiRepeat("rom_open_pyaar_" + lang, pools[lang] || pools.hinglish, "pyaar");
+        } else if (isQuestion && topicHint) {
+          const qPools = {
+            hi: [
+              `"${topicHint}" के बारे में पूछ रहे हो ना ${callName}? सीधा बोलूँ तो थोड़ा और बताओ इसमें क्या जानना है, या ऊपर हरा ✓ (Online) चालू करो तो पूरा सटीक जवाब दे दूँ! 💖`,
+              `अच्छा सवाल है "${topicHint}" वाला — अभी ऑफलाइन हूँ तो अधूरी बात नहीं बोलूँगी, थोड़ा संदर्भ दो या Online ऑन करो ताकि सही जवाब दूँ। 😉💛`
             ],
-            [
-              ["Oho... baat to badi mazedaar kahi hai tumne.", "Haaye... tumhari yeh shararti baatein na!", "Accha ji, aaj poore masti ke mood mein ho?", "Tum na bade shaitaan ho..."],
-              ["Ab itna ched hi diya hai to aage bhi bolo, beech mein mat rukna.", "Tumhare is andaaz par to meri hansi hi nahi ruk rahi!", "Chalo dekhte hain aaj kaun zyada chedta hai — tum ya main!"],
-              ["Bolo na, aage kya plan hai? 😉", "Ab muskurao aur sach batao! 😜💖", "Jaldi bolo, main sun rahi hoon! 🔥"]
+            hinglish: [
+              `"${topicHint}" ke baare mein pooch rahe ho na ${callName}? Thoda sa aur batao isme kya jaanna hai, ya upar green ✓ (Online) on karo to bilkul exact jawab de dun! 💖`,
+              `Accha sawal hai "${topicHint}" wala — offline mein adhoori baat nahi bolungi, thoda context do ya Online on kar lo taaki sahi jawab dun. 😉💛`
             ],
-            [
-              ["Oho, feeling playful today?", "Look at you being cheeky..."],
-              ["Don't stop now, tell me what you're up to.", "Let's see who teases better today!"],
-              ["Go on, I'm listening! 😉", "Spill it! 😜"]
+            en: [`Good question about "${topicHint}" — give me a bit more context, or toggle Online (green ✓) so I can give you a sharp, exact answer! 💖`]
+          };
+          reply = pickAntiRepeat("rom_smart_q_" + lang, qPools[lang] || qPools.hinglish, "pyaar");
+        } else if (topicHint) {
+          const mirrorPools = {
+            hi: [
+              `"${topicHint}" वाली बात सही पकड़ी तुमने ${callName} — आगे बताओ, इसमें क्या हुआ फिर? मैं ध्यान से सुन रही हूँ। 💖`,
+              `हम्म, "${topicHint}" सुनकर दिलचस्पी बढ़ गई... पूरी बात बताओ ना, अधूरा क्यों छोड़ा? 😉💖`,
+              `समझ गई ${callName}, "${topicHint}" की बात चल रही है — तुम्हें कैसा लग रहा है इस बारे में? खुलकर बोलो। 💛`
+            ],
+            hinglish: [
+              `"${topicHint}" wali baat sahi pakdi tumne ${callName} — aage batao, isme kya hua phir? Main dhyaan se sun rahi hoon. 💖`,
+              `Hmm, "${topicHint}" sunkar dilchaspi badh gayi... poori baat batao na, adhoora kyun chhoda? 😉💖`,
+              `Samajh gayi ${callName}, "${topicHint}" ki baat chal rahi hai — tumhe kaisa lag raha hai is baare mein? Khulkar bolo. 💛`
+            ],
+            en: [
+              `Got you on "${topicHint}" — tell me the full story, I'm listening! 💖`,
+              `Interesting — what happened next with "${topicHint}"? Don't leave me hanging! 😉`
             ]
-          );
+          };
+          reply = pickAntiRepeat("rom_mirror_" + lang, mirrorPools[lang] || mirrorPools.hinglish, "masti");
+        } else {
+          const shortPools = {
+            hi: [
+              `सुन रही हूँ ${callName} — मन में जो चल रहा है सीधा बोलो ना, संकोच क्यों? 💖`,
+              `हम्म... बात अधूरी छोड़ दी तुमने, पूरा बोलो तभी तो सही जवाब दूँगी! 😉`
+            ],
+            hinglish: [
+              `Sun rahi hoon ${callName} — mann mein jo chal raha hai seedha bolo na, jhijhak kyun? 💖`,
+              `Hmm... baat adhoori chhod di tumne, poora bolo tabhi to sahi jawab dungi! 😉`
+            ],
+            en: ["I'm right here listening — say what's on your mind properly! 💖"]
+          };
+          reply = pickAntiRepeat("rom_open_short_" + lang, shortPools[lang] || shortPools.hinglish, "pyaar");
         }
       }
 
@@ -41769,7 +42491,7 @@ const KEYS = {
             }
           }
           const recentModeHistory = modeList
-            .slice(activeMode === "romantic" ? -11 : -9, -1)
+            .slice(activeMode === "romantic" ? -17 : -9, -1)
             .map(m => ({ role: m.role === "assistant" ? "assistant" : "user", text: String(m.text || m.reply || "").slice(0, 400) }))
             .filter(m => m.text);
           if (!modeRes && !fsAiOfflineOnly && hasLiveApiServer()) {
@@ -41777,6 +42499,9 @@ const KEYS = {
             renderFsAiUI({ forceBottom: true });
             try {
               const apiBase = getFsAiEndpointBase();
+              if (activeMode === "romantic" && !isDecoyJaanu && fsAiRomanticUnlocked && typeof tpgJaanuLearnFromMessage === "function") {
+                try { tpgJaanuLearnFromMessage(cmd, detectedChatLang); } catch (_) {}
+              }
               const memorySummary = (activeMode === "romantic" && !isDecoyJaanu && fsAiRomanticUnlocked && typeof tpgJaanuGetMemoryContextSummary === "function")
                 ? tpgJaanuGetMemoryContextSummary()
                 : "";
@@ -41790,7 +42515,7 @@ const KEYS = {
                 replyTo: activeReplyTo,
                 memorySummary,
                 context: { activeTab: isDecoyJaanu ? "romantic_decoy" : activeMode }
-              }, 7000);
+              }, activeMode === "romantic" ? 11000 : 7500);
               if (res.ok && res.data && res.data.reply) {
                 const refined = ensureFeminineHindiSpeech(res.data.reply);
                 if (!isDecoyJaanu) tpgSaveLearnedKnowledge(activeMode, detectedChatLang, cmd, refined);
@@ -42338,45 +43063,130 @@ const KEYS = {
 
     // =========================================================================
     // COMPLETELY ISOLATED ONLINE GEMINI SECTION (OWN STATE, STORAGE, VOICE, API)
+    // ORIGINAL GEMINI AI ENGINE (ONLINE FULL CAPABILITY + OFFLINE APP ENGINE)
     // Zero mixing with Work / Normal / Romantic Live Chat (fsAi*)
     // =========================================================================
     const GEMAI_HISTORY_KEY = "tpg_gemini_online_history_v1";
+    const GEMAI_SESSIONS_KEY = "tpg_gemini_sessions_v1";
     const GEMAI_PREFS_KEY = "tpg_gemini_online_prefs_v1";
 
     let gemAiOpen = false;
+    let gemAiHistoryOpen = false;
     let gemAiLoading = false;
     let gemAiTtsOn = true;
+    let gemAiWebSearchOn = true;
     let gemAiListening = false;
     let gemAiSpeechToken = 0;
     let gemAiRecognition = null;
     let gemAiMessages = [];
+    let gemAiSessions = []; // [{ id, title, updatedAt, messages }]
+    let gemAiActiveSessionId = "";
+    let gemAiPendingPhoto = null; // { base64, mimeType, previewUrl, name }
+    let gemAiCurrentAudio = null;
+
+    function gemAiMakeSessionTitle(msgs) {
+      const firstUser = (msgs || []).find(m => m && m.role === "user" && m.text);
+      const raw = firstUser ? String(firstUser.text).replace(/\s+/g, " ").trim() : "";
+      if (!raw) return "नई चैट (New Chat)";
+      return raw.length > 42 ? raw.slice(0, 42) + "…" : raw;
+    }
+
+    function gemAiSlimMessages(msgs) {
+      return (Array.isArray(msgs) ? msgs : []).slice(-36).map(m => {
+        const copy = { ...m };
+        if (copy.imageThumb && copy.imageThumb.length > 24000) delete copy.imageThumb;
+        return copy;
+      });
+    }
 
     (function initGemAiStorage() {
       try {
-        const rawHist = localStorage.getItem(GEMAI_HISTORY_KEY);
-        if (rawHist) {
-          const parsed = JSON.parse(rawHist);
-          if (Array.isArray(parsed)) gemAiMessages = parsed.slice(-30);
+        const rawSessions = localStorage.getItem(GEMAI_SESSIONS_KEY);
+        if (rawSessions) {
+          const parsed = JSON.parse(rawSessions);
+          if (parsed && Array.isArray(parsed.sessions)) {
+            gemAiSessions = parsed.sessions.filter(s => s && s.id && Array.isArray(s.messages)).slice(0, 25);
+            gemAiActiveSessionId = String(parsed.activeId || "");
+          }
         }
-      } catch (e) { gemAiMessages = []; }
+      } catch (e) { gemAiSessions = []; }
+
+      if (!gemAiSessions.length) {
+        let legacyMsgs = [];
+        try {
+          const rawHist = localStorage.getItem(GEMAI_HISTORY_KEY);
+          if (rawHist) {
+            const parsed = JSON.parse(rawHist);
+            if (Array.isArray(parsed)) legacyMsgs = gemAiSlimMessages(parsed);
+          }
+        } catch (e) {}
+        if (legacyMsgs.length) {
+          const id = "gs_" + Date.now();
+          gemAiSessions = [{ id, title: gemAiMakeSessionTitle(legacyMsgs), updatedAt: Date.now(), messages: legacyMsgs }];
+          gemAiActiveSessionId = id;
+          gemAiMessages = legacyMsgs.slice();
+        } else {
+          gemAiActiveSessionId = "gs_" + Date.now();
+          gemAiMessages = [];
+        }
+      } else {
+        const active = gemAiSessions.find(s => s.id === gemAiActiveSessionId) || gemAiSessions[0];
+        if (active) {
+          gemAiActiveSessionId = active.id;
+          gemAiMessages = Array.isArray(active.messages) ? active.messages.slice(-36) : [];
+        }
+      }
+
       try {
         const rawPrefs = localStorage.getItem(GEMAI_PREFS_KEY);
         if (rawPrefs) {
           const p = JSON.parse(rawPrefs);
           if (typeof p.ttsOn === "boolean") gemAiTtsOn = p.ttsOn;
+          if (typeof p.webSearchOn === "boolean") gemAiWebSearchOn = p.webSearchOn;
         }
       } catch (e) {}
     })();
 
+    function gemAiPersistSessions() {
+      try {
+        gemAiSessions = gemAiSessions
+          .filter(s => s && s.id && Array.isArray(s.messages) && s.messages.length > 0)
+          .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0))
+          .slice(0, 25);
+        localStorage.setItem(GEMAI_SESSIONS_KEY, JSON.stringify({
+          activeId: gemAiActiveSessionId,
+          sessions: gemAiSessions
+        }));
+      } catch (e) {}
+    }
+
     function gemAiSaveHistory() {
       try {
-        localStorage.setItem(GEMAI_HISTORY_KEY, JSON.stringify(gemAiMessages.slice(-30)));
+        const slim = gemAiSlimMessages(gemAiMessages);
+        localStorage.setItem(GEMAI_HISTORY_KEY, JSON.stringify(slim));
+        if (!gemAiActiveSessionId) gemAiActiveSessionId = "gs_" + Date.now();
+        if (slim.length > 0) {
+          const existing = gemAiSessions.find(s => s.id === gemAiActiveSessionId);
+          if (existing) {
+            existing.messages = slim;
+            existing.title = gemAiMakeSessionTitle(slim);
+            existing.updatedAt = Date.now();
+          } else {
+            gemAiSessions.unshift({
+              id: gemAiActiveSessionId,
+              title: gemAiMakeSessionTitle(slim),
+              updatedAt: Date.now(),
+              messages: slim
+            });
+          }
+        }
+        gemAiPersistSessions();
       } catch (e) {}
     }
 
     function gemAiSavePrefs() {
       try {
-        localStorage.setItem(GEMAI_PREFS_KEY, JSON.stringify({ ttsOn: gemAiTtsOn }));
+        localStorage.setItem(GEMAI_PREFS_KEY, JSON.stringify({ ttsOn: gemAiTtsOn, webSearchOn: gemAiWebSearchOn }));
       } catch (e) {}
     }
 
@@ -42387,6 +43197,72 @@ const KEYS = {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function gemAiFormatMarkdown(rawText) {
+      const src = String(rawText || "").replace(/\r\n/g, "\n").trim();
+      if (!src) return "";
+      const codeBlocks = [];
+      const withTokens = src.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, _lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre><code>${gemAiEscHtml(code.trim())}</code></pre>`);
+        return `@@GEMCODE_${idx}@@`;
+      });
+
+      const formatInline = (line) => {
+        let s = gemAiEscHtml(line);
+        s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>");
+        return s;
+      };
+
+      const lines = withTokens.split("\n");
+      const out = [];
+      let inUl = false;
+      let inOl = false;
+      const closeLists = () => {
+        if (inUl) { out.push("</ul>"); inUl = false; }
+        if (inOl) { out.push("</ol>"); inOl = false; }
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          closeLists();
+          continue;
+        }
+        const codeMatch = /^@@GEMCODE_(\d+)@@$/.exec(line);
+        if (codeMatch) {
+          closeLists();
+          out.push(codeBlocks[Number(codeMatch[1])] || "");
+          continue;
+        }
+        const hMatch = /^#{1,4}\s+(.+)$/.exec(line);
+        if (hMatch) {
+          closeLists();
+          out.push(`<h4>${formatInline(hMatch[1])}</h4>`);
+          continue;
+        }
+        const ulMatch = /^[-*•]\s+(.+)$/.exec(line);
+        if (ulMatch) {
+          if (inOl) { out.push("</ol>"); inOl = false; }
+          if (!inUl) { out.push("<ul>"); inUl = true; }
+          out.push(`<li>${formatInline(ulMatch[1])}</li>`);
+          continue;
+        }
+        const olMatch = /^\d+[.)]\s+(.+)$/.exec(line);
+        if (olMatch) {
+          if (inUl) { out.push("</ul>"); inUl = false; }
+          if (!inOl) { out.push("<ol>"); inOl = true; }
+          out.push(`<li>${formatInline(olMatch[1])}</li>`);
+          continue;
+        }
+        closeLists();
+        out.push(`<p>${formatInline(line)}</p>`);
+      }
+      closeLists();
+      return out.join("").replace(/@@GEMCODE_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)] || "");
     }
 
     function gemAiEnsureFeminine(text) {
@@ -42441,7 +43317,7 @@ const KEYS = {
             delete tpgNativeHttpPending[reqId];
             resolve({ ok: false, status: 0, body: "", timeout: true, networkError: true });
           }
-        }, timeoutMs || 20000);
+        }, timeoutMs || 24000);
         tpgNativeHttpPending[reqId] = (res) => {
           clearTimeout(timer);
           resolve(res);
@@ -42457,7 +43333,7 @@ const KEYS = {
     }
 
     async function tpgApiRequestJson(method, url, bodyObj, timeoutMs) {
-      const ms = Math.max(2500, Math.min(8000, Number(timeoutMs) || 7000));
+      const ms = Math.max(2500, Math.min(30000, Number(timeoutMs) || 7000));
       const deadline = Date.now() + ms;
       const isAbsolute = /^https?:\/\//i.test(url);
       const remainingMs = () => Math.max(0, deadline - Date.now());
@@ -42563,9 +43439,26 @@ const KEYS = {
       return GEM_AI_DEFAULT_CLOUD_BASE;
     }
 
-    async function gemAiProbeServerHealth() {
+    function gemAiBuildCompactAppSummary() {
+      try {
+        const custCount = Array.isArray(customers) ? customers.length : 0;
+        const staffCount = Array.isArray(teamMembers) ? teamMembers.length : 0;
+        const matCount = Array.isArray(materialItems) ? materialItems.filter(m => Number(m.qty || 0) > 0).length : 0;
+        return `Selected materials: ${matCount}, Customers: ${custCount}, Team members: ${staffCount}`;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    async function gemAiProbeServerHealth(showFeedback) {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        gemAiConnState = "offline";
+        gemAiConnDetail = "Offline";
+        gemAiUpdateNetStatus();
+        return false;
+      }
       const base = gemAiGetEndpointBase();
-      const res = await tpgApiRequestJson("GET", `${base}/api/health`, null, 6500);
+      const res = await tpgApiRequestJson("GET", `${base}/api/health`, null, 9000);
       if (res.ok) {
         if (res.data && res.data.aiConfigured === false) {
           gemAiConnState = "config";
@@ -42573,6 +43466,9 @@ const KEYS = {
         } else {
           gemAiConnState = "online";
           gemAiConnDetail = "";
+          if (showFeedback && typeof showToast === "function") {
+            showToast("✦ Gemini Online जुड़ गया!");
+          }
         }
         gemAiUpdateNetStatus();
         return true;
@@ -42592,6 +43488,7 @@ const KEYS = {
       const base = gemAiEnsureFeminine(String(rawText || ""));
       const polished = typeof tpgPolishSpeechPronunciation === "function" ? tpgPolishSpeechPronunciation(base) : base;
       return polished
+        .replace(/```[\s\S]*?```/g, " कोड तैयार है। ")
         .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, " ")
         .replace(/\*\*(.*?)\*\*/g, "$1")
         .replace(/[*_`#━]/g, " ")
@@ -42629,6 +43526,10 @@ const KEYS = {
         try { clearTimeout(gemAiChunkTimer); } catch (e) {}
         gemAiChunkTimer = null;
       }
+      if (gemAiCurrentAudio) {
+        try { gemAiCurrentAudio.pause(); gemAiCurrentAudio.src = ""; } catch (e) {}
+        gemAiCurrentAudio = null;
+      }
       try {
         if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel();
       } catch (e) {}
@@ -42639,11 +43540,8 @@ const KEYS = {
       } catch (e) {}
     }
 
-    function gemAiSpeakText(rawText) {
-      const clean = gemAiCleanForSpeech(rawText);
-      if (!clean) return;
-      gemAiStopSpeech();
-      const myToken = gemAiSpeechToken;
+    function gemAiSpeakFallbackLocal(clean, myToken) {
+      if (myToken !== gemAiSpeechToken) return;
       const hasWebSpeech = typeof window.speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
       const voices = hasWebSpeech && window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
 
@@ -42660,7 +43558,7 @@ const KEYS = {
           targetLang: "hi-IN",
           preferHi: true,
           rate: 0.94,
-          pitch: 1.08,
+          pitch: 1.06,
           isCancelled: () => myToken !== gemAiSpeechToken,
           setTimer: (t) => { gemAiChunkTimer = t; },
           onDone: () => { gemAiChunkTimer = null; },
@@ -42680,9 +43578,88 @@ const KEYS = {
       }
     }
 
+    function gemAiSpeakText(rawText) {
+      const clean = gemAiCleanForSpeech(rawText);
+      if (!clean) return;
+      gemAiStopSpeech();
+      const myToken = gemAiSpeechToken;
+      const canTryNeural = gemAiConnState === "online" && (typeof navigator === "undefined" || navigator.onLine !== false);
+      if (canTryNeural) {
+        const base = gemAiGetEndpointBase();
+        tpgApiRequestJson("POST", `${base}/api/tts`, {
+          text: clean.slice(0, 480),
+          lang: "hi",
+          voice: "Kore",
+          chatMode: "normal"
+        }, 12000).then((res) => {
+          if (myToken !== gemAiSpeechToken) return;
+          if (res && res.ok && res.data && res.data.audioBase64) {
+            try {
+              const mime = res.data.mimeType || "audio/wav";
+              const audio = new Audio(`data:${mime};base64,${res.data.audioBase64}`);
+              gemAiCurrentAudio = audio;
+              audio.onended = () => { if (gemAiCurrentAudio === audio) gemAiCurrentAudio = null; };
+              audio.onerror = () => {
+                if (gemAiCurrentAudio === audio) gemAiCurrentAudio = null;
+                gemAiSpeakFallbackLocal(clean, myToken);
+              };
+              const p = audio.play();
+              if (p && typeof p.catch === "function") {
+                p.catch(() => {
+                  if (gemAiCurrentAudio === audio) gemAiCurrentAudio = null;
+                  gemAiSpeakFallbackLocal(clean, myToken);
+                });
+              }
+              return;
+            } catch (e) {}
+          }
+          gemAiSpeakFallbackLocal(clean, myToken);
+        }).catch(() => {
+          gemAiSpeakFallbackLocal(clean, myToken);
+        });
+        return;
+      }
+      gemAiSpeakFallbackLocal(clean, myToken);
+    }
+
     function gemAiSpeakMessage(msgId) {
       const found = gemAiMessages.find(m => m.id === msgId);
       if (found && found.text) gemAiSpeakText(found.text);
+    }
+
+    function gemAiCopyMessage(msgId) {
+      const found = gemAiMessages.find(m => m.id === msgId);
+      if (!found || !found.text) return;
+      const done = () => {
+        if (typeof showToast === "function") showToast("📋 जवाब कॉपी हो गया!");
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(found.text).then(done).catch(() => {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = found.text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            done();
+          } catch (e) {}
+        });
+      } else {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = found.text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done();
+        } catch (e) {}
+      }
     }
 
     function gemAiToggleTts() {
@@ -42692,14 +43669,191 @@ const KEYS = {
       renderGeminiOnlineUI();
     }
 
-    function gemAiClearHistory() {
-      gemAiStopSpeech();
-      gemAiMessages = [];
-      gemAiSaveHistory();
+    function gemAiToggleWebSearch() {
+      gemAiWebSearchOn = !gemAiWebSearchOn;
+      gemAiSavePrefs();
       renderGeminiOnlineUI();
       if (typeof showToast === "function") {
-        showToast(currentLang === "hi" ? "🗑️ Gemini चैट साफ़ की गई — बाकी मोड्स सुरक्षित हैं" : "🗑️ Gemini chat cleared — other modes untouched");
+        showToast(gemAiWebSearchOn ? "🌐 Live Google Web Search ON" : "🌐 Live Web Search OFF (Fast Direct Gemini)");
       }
+    }
+
+    function gemAiTriggerPhotoPick() {
+      const inp = document.getElementById("gemai-photo-input");
+      if (inp) {
+        inp.value = "";
+        inp.click();
+      }
+    }
+
+    function gemAiClearPendingPhoto() {
+      gemAiPendingPhoto = null;
+      const inp = document.getElementById("gemai-photo-input");
+      if (inp) inp.value = "";
+      renderGeminiOnlineUI();
+    }
+
+    function gemAiHandlePhotoSelect(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        if (!dataUrl.startsWith("data:image/")) return;
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxDim = 1280;
+            let w = img.naturalWidth || img.width || 800;
+            let h = img.naturalHeight || img.height || 600;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressed = canvas.toDataURL("image/jpeg", 0.82);
+            const b64 = compressed.split(",")[1] || "";
+            gemAiPendingPhoto = {
+              base64: b64,
+              mimeType: "image/jpeg",
+              previewUrl: compressed,
+              name: file.name || "Photo.jpg"
+            };
+          } catch (e) {
+            const b64 = dataUrl.split(",")[1] || "";
+            gemAiPendingPhoto = {
+              base64: b64,
+              mimeType: file.type || "image/jpeg",
+              previewUrl: dataUrl,
+              name: file.name || "Photo.jpg"
+            };
+          }
+          renderGeminiOnlineUI();
+          const inp = document.getElementById("gemai-input");
+          if (inp) inp.focus();
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function gemAiNewChat() {
+      gemAiStopSpeech();
+      // Preserve current chat inside saved sessions before starting a fresh chat
+      if (gemAiMessages.length > 0) {
+        gemAiSaveHistory();
+      }
+      gemAiActiveSessionId = "gs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+      gemAiMessages = [];
+      gemAiPendingPhoto = null;
+      try { localStorage.setItem(GEMAI_HISTORY_KEY, "[]"); } catch (e) {}
+      gemAiPersistSessions();
+      renderGeminiOnlineUI();
+      if (typeof showToast === "function") {
+        showToast(
+          gemAiSessions.length
+            ? "✨ नई चैट शुरू हुई — पुरानी चैट 🕘 Chats में सेव है"
+            : "✨ नई Gemini चैट शुरू हुई"
+        );
+      }
+    }
+
+    function gemAiClearHistory() {
+      gemAiNewChat();
+    }
+
+    function gemAiToggleHistoryDrawer(forceState) {
+      gemAiHistoryOpen = typeof forceState === "boolean" ? forceState : !gemAiHistoryOpen;
+      renderGeminiHistoryDrawer();
+    }
+
+    function gemAiFormatSessionTime(ts) {
+      try {
+        const d = new Date(Number(ts) || Date.now());
+        return d.toLocaleString("hi-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function gemAiRenderHistoryButtonBadge() {
+      const btn = document.getElementById("gemai-history-btn");
+      if (!btn) return;
+      const count = gemAiSessions.length;
+      btn.textContent = count > 0 ? `🕘 ${count}` : "🕘 Chats";
+      btn.classList.toggle("is-on", gemAiHistoryOpen);
+    }
+
+    function renderGeminiHistoryDrawer() {
+      const drawer = document.getElementById("gemai-history-drawer");
+      const list = document.getElementById("gemai-history-list");
+      gemAiRenderHistoryButtonBadge();
+      if (drawer) drawer.classList.toggle("is-open", gemAiHistoryOpen);
+      if (!list) return;
+
+      if (!gemAiSessions.length) {
+        list.innerHTML = `
+          <div style="text-align:center;padding:24px 12px;color:#64748b;font-size:12px;font-weight:700;line-height:1.5;">
+            अभी कोई पुरानी चैट सेव नहीं है।<br/>जैसे ही आप बातचीत करेंगे, हर चैट अपने आप यहाँ सेव होती जाएगी।
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = gemAiSessions.map((s) => {
+        const isAct = s.id === gemAiActiveSessionId;
+        const msgCount = Array.isArray(s.messages) ? s.messages.length : 0;
+        const when = gemAiFormatSessionTime(s.updatedAt);
+        return `
+          <div class="gemai-hist-item${isAct ? " is-active" : ""}" onclick="gemAiSwitchSession('${gemAiEscHtml(s.id)}')">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:12px;font-weight:900;color:#1e1b4b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${gemAiEscHtml(s.title || "Gemini Chat")}</div>
+              <div style="font-size:10px;font-weight:700;color:#64748b;margin-top:2px;">${msgCount} संदेश · ${gemAiEscHtml(when)}${isAct ? " · चालू" : ""}</div>
+            </div>
+            <button type="button" class="gemai-hist-del" title="Delete chat" aria-label="Delete chat" onclick="event.stopPropagation(); gemAiDeleteSession('${gemAiEscHtml(s.id)}')">🗑️</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function gemAiSwitchSession(sessionId) {
+      const found = gemAiSessions.find(s => s.id === sessionId);
+      if (!found) return;
+      gemAiStopSpeech();
+      if (gemAiMessages.length > 0 && gemAiActiveSessionId !== sessionId) {
+        gemAiSaveHistory();
+      }
+      gemAiActiveSessionId = found.id;
+      gemAiMessages = Array.isArray(found.messages) ? found.messages.slice(-36) : [];
+      gemAiPendingPhoto = null;
+      gemAiHistoryOpen = false;
+      try { localStorage.setItem(GEMAI_HISTORY_KEY, JSON.stringify(gemAiMessages)); } catch (e) {}
+      gemAiPersistSessions();
+      renderGeminiOnlineUI();
+      if (typeof showToast === "function") {
+        showToast("🕘 पुरानी चैट खुल गई!");
+      }
+    }
+
+    function gemAiDeleteSession(sessionId) {
+      gemAiSessions = gemAiSessions.filter(s => s.id !== sessionId);
+      if (gemAiActiveSessionId === sessionId) {
+        if (gemAiSessions.length) {
+          gemAiActiveSessionId = gemAiSessions[0].id;
+          gemAiMessages = Array.isArray(gemAiSessions[0].messages) ? gemAiSessions[0].messages.slice(-36) : [];
+        } else {
+          gemAiActiveSessionId = "gs_" + Date.now();
+          gemAiMessages = [];
+        }
+        try { localStorage.setItem(GEMAI_HISTORY_KEY, JSON.stringify(gemAiMessages)); } catch (e) {}
+      }
+      gemAiPersistSessions();
+      renderGeminiOnlineUI();
     }
 
     function gemAiUpdateNetStatus() {
@@ -42708,31 +43862,48 @@ const KEYS = {
       const banner = document.getElementById("gemai-offline-banner");
       const bannerText = document.getElementById("gemai-banner-text");
 
-      const isHardDown = gemAiConnState === "offline" || gemAiConnState === "config" || gemAiConnState === "unreachable";
+      const isNetOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+      const effectiveState = isNetOffline ? "offline" : gemAiConnState;
+      const isHardDown = effectiveState === "offline" || effectiveState === "config" || effectiveState === "unreachable";
       if (dot) dot.classList.toggle("is-offline", isHardDown);
       if (line) {
-        if (gemAiConnState === "online") {
-          line.textContent = "Online · Gemini सर्वर जुड़ा है (App Guide व Q&A)";
-        } else if (gemAiConnState === "config") {
+        if (effectiveState === "online") {
+          line.textContent = gemAiWebSearchOn
+            ? "Online · Gemini + Live Web Search + Photo"
+            : "Online · Original Gemini AI + Photo";
+        } else if (effectiveState === "config") {
           line.textContent = "Server जुड़ा है · GEMINI_API_KEY कॉन्फ़िगर नहीं है";
-        } else if (gemAiConnState === "unreachable") {
-          line.textContent = "Online तैयार · Cloud सर्वर कनेक्ट हो रहा है";
-        } else if (gemAiConnState === "offline") {
-          line.textContent = "इंटरनेट बंद दिख रहा है · दोबारा प्रयास करें";
+        } else if (effectiveState === "offline") {
+          line.textContent = "Offline · ऐप के सभी फीचर्स और लोकल AI चालू हैं";
+        } else if (effectiveState === "unreachable") {
+          line.textContent = "Reconnecting · Offline ऐप फीचर्स तैयार हैं";
         } else {
-          line.textContent = "Online · App Guide, सुझाव और सवाल-जवाब";
+          line.textContent = "Online · Web Search, Photo & Full Gemini AI";
         }
       }
       if (banner) {
-        banner.classList.toggle("is-show", gemAiConnState === "config");
-        if (bannerText && gemAiConnState === "config") {
-          bannerText.textContent = "⚙️ Gemini ऑनलाइन सर्वर जुड़ा है, लेकिन सर्वर पर GEMINI_API_KEY सेट नहीं है।";
+        const showBanner = effectiveState === "config" || effectiveState === "offline" || effectiveState === "unreachable";
+        banner.classList.toggle("is-show", showBanner);
+        if (bannerText) {
+          if (effectiveState === "config") {
+            bannerText.textContent = "⚙️ सर्वर पर GEMINI_API_KEY सेट नहीं है — लोकल ऐप फीचर्स चालू हैं।";
+          } else if (effectiveState === "offline") {
+            bannerText.textContent = "📡 इंटरनेट बंद है — Offline में ऐप के सभी फीचर्स, हिसाब, सामान व कैलकुलेटर यहीं चलेंगे।";
+          } else if (effectiveState === "unreachable") {
+            bannerText.textContent = "🔄 Online सर्वर से जुड़ने में समय लग रहा है — Offline ऐप फीचर्स चालू हैं।";
+          }
         }
       }
     }
 
     function renderGeminiOnlineUI() {
       gemAiUpdateNetStatus();
+      renderGeminiHistoryDrawer();
+      const webBtn = document.getElementById("gemai-web-btn");
+      if (webBtn) {
+        webBtn.classList.toggle("is-on", gemAiWebSearchOn);
+        webBtn.textContent = gemAiWebSearchOn ? "🌐 Web" : "🌐 Off";
+      }
       const ttsBtn = document.getElementById("gemai-tts-btn");
       if (ttsBtn) {
         ttsBtn.classList.toggle("is-on", gemAiTtsOn);
@@ -42740,6 +43911,18 @@ const KEYS = {
       }
       const micBtn = document.getElementById("gemai-mic-btn");
       if (micBtn) micBtn.classList.toggle("is-listening", gemAiListening);
+
+      const photoBtn = document.getElementById("gemai-photo-btn");
+      if (photoBtn) photoBtn.classList.toggle("has-file", Boolean(gemAiPendingPhoto));
+
+      const previewBox = document.getElementById("gemai-attach-preview");
+      const previewThumb = document.getElementById("gemai-attach-thumb");
+      const previewName = document.getElementById("gemai-attach-name");
+      if (previewBox) {
+        previewBox.classList.toggle("is-show", Boolean(gemAiPendingPhoto));
+        if (gemAiPendingPhoto && previewThumb) previewThumb.src = gemAiPendingPhoto.previewUrl;
+        if (gemAiPendingPhoto && previewName) previewName.textContent = gemAiPendingPhoto.name || "Photo ready";
+      }
 
       const sendBtn = document.getElementById("gemai-send-btn");
       if (sendBtn) {
@@ -42754,9 +43937,10 @@ const KEYS = {
       if (!gemAiMessages.length) {
         html += `
           <div class="gemai-welcome">
-            <div style="font-size:13.5px;font-weight:900;color:#312e81;margin-bottom:5px;">✨ नमस्ते जी! मैं आपकी Gemini Online सहायक हूँ</div>
-            <div style="font-size:12px;font-weight:600;color:#334155;line-height:1.5;">
-              यह सेक्शन पूरी तरह अलग है। यहाँ आप मुझसे <b>ऐप के फीचर्स की जानकारी</b>, <b>काम व बिज़नेस के सुझाव</b>, और <b>आम सवाल-जवाब</b> पर सीधी-साफ़ बातचीत कर सकते हैं — आप हिंदी, Hinglish या English जिसमें लिखेंगे, मैं उसी भाषा में जवाब दूँगी।
+            <div style="font-size:14px;font-weight:900;color:#312e81;margin-bottom:5px;">✦ नमस्ते! मैं आपकी असली Gemini AI हूँ</div>
+            <div style="font-size:12px;font-weight:600;color:#334155;line-height:1.55;">
+              <b>Online में सब कुछ:</b> Live Google Search (ताज़ा खबरें, रेट, मौसम, जानकारी), <b>📷 फ़ोटो देखकर जवाब</b>, लिखना, हिसाब, कोडिंग, इलेक्ट्रिकल सलाह और आम इंसानी बातचीत।<br/>
+              <b>Offline में ऐप के सारे फ़ीचर:</b> सीधे बोलकर या लिखकर खाता, सामान लिस्ट, कोटेशन, हाज़िरी, कैलकुलेटर और लोकल गाइड तुरंत चलाएँ।
             </div>
           </div>
         `;
@@ -42764,20 +43948,30 @@ const KEYS = {
 
       for (const msg of gemAiMessages) {
         if (msg.role === "user") {
-          html += `<div class="gemai-msg-user">${gemAiEscHtml(msg.text)}</div>`;
+          const imgHtml = msg.imageThumb ? `<img src="${gemAiEscHtml(msg.imageThumb)}" class="gemai-user-img" alt="Sent photo" />` : "";
+          html += `<div class="gemai-msg-user">${imgHtml}${gemAiEscHtml(msg.text)}</div>`;
         } else {
           const isNotice = Boolean(msg.isOfflineNotice);
-          const badgeText = msg.badgeText || (isNotice ? "⚙️ Gemini · Server Status" : "✨ Gemini Online AI");
+          const badgeText = msg.badgeText || (isNotice ? "📡 Gemini · Offline Mode" : "✦ Gemini AI");
           const launchHtml = msg.featureId
             ? `<div style="margin-top:8px;"><button type="button" onclick="tpgRunFeatureSafely('${gemAiEscHtml(msg.featureId)}')" style="background:#312e81;color:#fde68a;border:none;border-radius:10px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;">🚀 ${gemAiEscHtml(msg.featureLabel || "फंक्शन खोलें / Open")}</button></div>`
+            : "";
+          const sourcesHtml = Array.isArray(msg.sources) && msg.sources.length
+            ? `<div class="gemai-sources"><span style="font-size:10px;font-weight:900;color:#475569;">🌐 Sources:</span>${msg.sources
+                .map(s => `<a href="${gemAiEscHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="gemai-source-link">🔗 ${gemAiEscHtml(s.title)}</a>`)
+                .join("")}</div>`
             : "";
           html += `
             <div class="gemai-msg-ai${isNotice ? " is-offline-note" : ""}">
               <div class="gemai-msg-head">
                 <span class="gemai-msg-badge">${gemAiEscHtml(badgeText)}</span>
-                <button type="button" class="gemai-speak-btn" onclick="gemAiSpeakMessage('${gemAiEscHtml(msg.id)}')">🔊 Speak</button>
+                <div class="gemai-msg-actions">
+                  <button type="button" class="gemai-copy-btn" onclick="gemAiCopyMessage('${gemAiEscHtml(msg.id)}')">📋 Copy</button>
+                  <button type="button" class="gemai-speak-btn" onclick="gemAiSpeakMessage('${gemAiEscHtml(msg.id)}')">🔊 Speak</button>
+                </div>
               </div>
-              <div class="gemai-msg-body">${gemAiEscHtml(msg.text)}</div>
+              <div class="gemai-msg-body">${gemAiFormatMarkdown(msg.text)}</div>
+              ${sourcesHtml}
               ${launchHtml}
             </div>
           `;
@@ -42787,8 +43981,8 @@ const KEYS = {
       if (gemAiLoading) {
         html += `
           <div class="gemai-msg-ai">
-            <div class="gemai-msg-head"><span class="gemai-msg-badge">✨ Gemini Online AI</span></div>
-            <div class="gemai-msg-body" style="color:#4f46e5;font-weight:800;">मैं आपका जवाब तैयार कर रही हूँ...</div>
+            <div class="gemai-msg-head"><span class="gemai-msg-badge">✦ Gemini AI</span></div>
+            <div class="gemai-msg-body" style="color:#4f46e5;font-weight:800;">${gemAiWebSearchOn ? "🌐 सोच रही हूँ और ताज़ा जानकारी जाँच रही हूँ..." : "✦ मैं आपका जवाब तैयार कर रही हूँ..."}</div>
           </div>
         `;
       }
@@ -42806,7 +44000,7 @@ const KEYS = {
         gemAiConnState = "ready";
       }
       renderGeminiOnlineUI();
-      gemAiProbeServerHealth();
+      gemAiProbeServerHealth(false);
       setTimeout(() => {
         const inp = document.getElementById("gemai-input");
         if (inp) inp.focus();
@@ -42824,10 +44018,42 @@ const KEYS = {
       if (ov) ov.classList.remove("is-open");
     }
 
+    function onGemAiVoiceTranscript(text) {
+      gemAiListening = false;
+      renderGeminiOnlineUI();
+      const spoken = String(text || "").trim();
+      if (spoken) submitGeminiOnlineMessage(spoken);
+    }
+
+    function onGemAiVoiceError() {
+      gemAiListening = false;
+      renderGeminiOnlineUI();
+    }
+
     function gemAiToggleMic() {
+      gemAiStopSpeech();
+      // 1. Prefer Android native voice input inside APK WebView for 100% reliable Hindi/English dictation
+      if (window.AndroidBridge && typeof window.AndroidBridge.startVoiceInput === "function") {
+        if (gemAiListening) {
+          gemAiListening = false;
+          renderGeminiOnlineUI();
+          return;
+        }
+        try {
+          voiceTargetMode = "gemai";
+          gemAiListening = true;
+          renderGeminiOnlineUI();
+          window.AndroidBridge.startVoiceInput("hi-IN");
+          return;
+        } catch (e) {
+          gemAiListening = false;
+          voiceTargetMode = "saman";
+        }
+      }
+
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        const msgText = "माफ़ कीजिए, इस डिवाइस पर वॉइस टाइपिंग उपलब्ध नहीं है — आप सीधे लिखकर सवाल पूछिए, मैं तुरंत बताऊँगी।";
+        const msgText = "इस ब्राउज़र पर माइक टाइपिंग उपलब्ध नहीं है — आप सीधे लिखकर या 📷 फ़ोटो भेजकर कुछ भी पूछ सकते हैं।";
         gemAiMessages.push({ id: "gm_" + Date.now(), role: "assistant", text: msgText, badgeText: "🎤 Voice Input Status", isOfflineNotice: true });
         gemAiSaveHistory();
         renderGeminiOnlineUI();
@@ -42840,7 +44066,6 @@ const KEYS = {
         renderGeminiOnlineUI();
         return;
       }
-      gemAiStopSpeech();
       try {
         const rec = new SR();
         gemAiRecognition = rec;
@@ -42870,46 +44095,126 @@ const KEYS = {
       }
     }
 
+    function gemAiRunOfflineFallback(text, gemLang) {
+      let fallbackAns = "";
+      let featureId = "";
+      let featureLabel = "";
+      try {
+        if (typeof tpgAnswerLiveAppData === "function") {
+          const live = tpgAnswerLiveAppData(text, gemLang);
+          if (live && live.reply) {
+            return { reply: live.reply, featureId: live.feature ? live.feature.id : (live.featureId || ""), featureLabel: live.feature ? `${live.feature.icon} ${live.feature.title.split("(")[0].trim()} खोलें` : (live.featureLabel || "") };
+          }
+        }
+        if (typeof tpgDetectAppIntent === "function") {
+          const intent = tpgDetectAppIntent(text, gemLang);
+          if (intent && intent.reply) {
+            return {
+              reply: intent.reply,
+              featureId: intent.feature ? intent.feature.id : (intent.featureId || ""),
+              featureLabel: intent.feature ? `${intent.feature.icon} ${intent.feature.title.split("(")[0].trim()} खोलें` : (intent.featureLabel || ""),
+              launchNow: intent.kind === "launch"
+            };
+          }
+        }
+        if (typeof solveOfflineProfitAndCalc === "function") {
+          const calc = solveOfflineProfitAndCalc(text, gemLang !== "en");
+          if (calc && calc.reply) fallbackAns = calc.reply;
+        }
+        if (!fallbackAns && typeof buildOfflineMasterAiPlan === "function") {
+          const plan = buildOfflineMasterAiPlan(text, gemLang !== "en");
+          if (plan && plan.mode === "qa" && plan.reply && !/समझ नहीं|didn't quite/i.test(plan.reply)) {
+            fallbackAns = plan.reply;
+          }
+        }
+        if (!fallbackAns && typeof buildNormalModeReply === "function") {
+          const norm = buildNormalModeReply(text, gemLang !== "en");
+          if (norm && norm.reply) fallbackAns = norm.reply;
+        }
+      } catch (e) {}
+      return { reply: fallbackAns, featureId, featureLabel };
+    }
+
     async function submitGeminiOnlineMessage(overrideText) {
       if (gemAiLoading) return;
       const inp = document.getElementById("gemai-input");
-      const text = typeof overrideText === "string"
+      const rawText = typeof overrideText === "string"
         ? overrideText.trim()
         : String(inp ? inp.value : "").trim();
-      if (!text) return;
+      const attachedPhoto = gemAiPendingPhoto ? { ...gemAiPendingPhoto } : null;
+      const text = rawText || (attachedPhoto ? "इस फ़ोटो को ध्यान से देखकर पूरी जानकारी और उपयोगी सलाह बताओ।" : "");
+      if (!text && !attachedPhoto) return;
       if (inp && typeof overrideText !== "string") inp.value = "";
+      if (attachedPhoto) gemAiClearPendingPhoto();
 
       gemAiStopSpeech();
-      gemAiMessages.push({ id: "gu_" + Date.now(), role: "user", text });
+      gemAiMessages.push({
+        id: "gu_" + Date.now(),
+        role: "user",
+        text,
+        imageThumb: attachedPhoto ? attachedPhoto.previewUrl : ""
+      });
       gemAiSaveHistory();
 
-      // Unified Google-Assistant App Brain inside Gemini too: direct feature launch, exact app location/guide, or live data!
       const gemLang = typeof tpgDetectReplyLang === "function" ? tpgDetectReplyLang(text) : "hi";
-      const gemLive = typeof tpgAnswerLiveAppData === "function" ? tpgAnswerLiveAppData(text, gemLang) : null;
-      const gemIntent = !gemLive && typeof tpgDetectAppIntent === "function" ? tpgDetectAppIntent(text, gemLang) : null;
-      if (gemLive || gemIntent) {
-        const res = gemLive || gemIntent;
-        const cleanReply = gemAiEnsureFeminine(res.reply || "");
-        const fId = res.feature ? res.feature.id : (res.featureId || "");
-        const fLbl = res.feature ? `${res.feature.icon} ${res.feature.title.split("(")[0].trim()} खोलें` : (res.featureLabel || "");
+      const isExplicitOffline = typeof navigator !== "undefined" && navigator.onLine === false;
+
+      // Always intercept direct local app data / explicit feature launch commands cleanly (works 100% online AND offline!)
+      if (!attachedPhoto) {
+        const gemLive = typeof tpgAnswerLiveAppData === "function" ? tpgAnswerLiveAppData(text, gemLang) : null;
+        const gemIntent = !gemLive && typeof tpgDetectAppIntent === "function" ? tpgDetectAppIntent(text, gemLang) : null;
+        if (gemLive || (gemIntent && (gemIntent.kind === "launch" || isExplicitOffline))) {
+          const res = gemLive || gemIntent;
+          const cleanReply = gemAiEnsureFeminine(res.reply || "");
+          const fId = res.feature ? res.feature.id : (res.featureId || "");
+          const fLbl = res.feature ? `${res.feature.icon} ${res.feature.title.split("(")[0].trim()} खोलें` : (res.featureLabel || "");
+          gemAiMessages.push({
+            id: "gf_" + Date.now(),
+            role: "assistant",
+            text: cleanReply,
+            badgeText: isExplicitOffline ? "📱 App Feature (Offline Ready)" : "🚀 App Smart Action",
+            featureId: fId,
+            featureLabel: fLbl,
+            isOfflineNotice: false
+          });
+          gemAiSaveHistory();
+          renderGeminiOnlineUI();
+          if (gemAiTtsOn && cleanReply) gemAiSpeakText(res.spokenText || cleanReply);
+          if (gemIntent && gemIntent.kind === "launch" && fId) {
+            setTimeout(() => tpgRunFeatureSafely(fId), 420);
+          }
+          return;
+        }
+      }
+
+      // If genuinely offline right now, immediately serve full offline app & local smart brain without waiting!
+      if (isExplicitOffline) {
+        gemAiConnState = "offline";
+        const off = gemAiRunOfflineFallback(text, gemLang);
+        const offMsg = attachedPhoto
+          ? (gemLang === "en"
+              ? "You are currently offline — photo analysis & live web search need internet. All app features, calculators, and khata/saman tools work right here offline!"
+              : "अभी इंटरनेट बंद है — फ़ोटो विश्लेषण और वेब सर्च के लिए इंटरनेट चाहिए। बाकी ऐप के सभी फीचर्स, खाता, सामान लिस्ट और कैलकुलेटर Offline में तुरंत काम करेंगे!")
+          : (off.reply || (gemLang === "en"
+              ? "You are offline right now. Ask me to open any app feature (Materials, Quotation, Khata, Haziri, SLD, Calculators) or reconnect for full Online Gemini + Web Search!"
+              : "अभी आप Offline हैं — यहाँ से आप ऐप का कोई भी फ़ीचर (सामान लिस्ट, कोटेशन, खाता, हाज़िरी, SLD, कैलकुलेटर) तुरंत चला सकते हैं। ऑनलाइन आते ही पूरा Gemini + Web Search अपने आप चालू हो जाएगा!"));
+        const cleanOff = gemAiEnsureFeminine(offMsg);
         gemAiMessages.push({
-          id: "gf_" + Date.now(),
+          id: "goff_" + Date.now(),
           role: "assistant",
-          text: cleanReply,
-          featureId: fId,
-          featureLabel: fLbl,
+          text: cleanOff,
+          badgeText: "📡 Offline · App Engine",
+          featureId: off.featureId || "",
+          featureLabel: off.featureLabel || "",
           isOfflineNotice: false
         });
         gemAiSaveHistory();
         renderGeminiOnlineUI();
-        if (gemAiTtsOn && cleanReply) gemAiSpeakText(res.spokenText || cleanReply);
-        if (gemIntent && gemIntent.kind === "launch" && fId) {
-          setTimeout(() => tpgRunFeatureSafely(fId), 420);
-        }
+        if (gemAiTtsOn && cleanOff) gemAiSpeakText(cleanOff);
         return;
       }
 
-      // ALWAYS attempt the real online API call first with STRICT 7.5s timeout + guaranteed finally unlock (never hangs on loading bubble!)
+      // REAL ONLINE GEMINI CALL (25s budget + 1 automatic retry on transient network/cold-start timeout)
       gemAiLoading = true;
       renderGeminiOnlineUI();
 
@@ -42917,61 +44222,56 @@ const KEYS = {
       try {
         const recentHistory = gemAiMessages
           .filter(m => !m.isOfflineNotice)
-          .slice(-9, -1)
+          .slice(-17, -1)
           .map(m => ({ role: m.role, text: m.text }));
 
         const apiBase = gemAiGetEndpointBase();
-        const res = await tpgApiRequestJson("POST", `${apiBase}/api/gemini-chat`, {
+        const payload = {
           message: text,
           lang: gemLang === "en" ? "en" : "hi",
           replyLang: gemLang,
-          history: recentHistory
-        }, 7500);
+          history: recentHistory,
+          useWebSearch: gemAiWebSearchOn,
+          appSummary: gemAiBuildCompactAppSummary()
+        };
+        if (attachedPhoto && attachedPhoto.base64) {
+          payload.imageBase64 = attachedPhoto.base64;
+          payload.imageMimeType = attachedPhoto.mimeType || "image/jpeg";
+        }
+
+        let res = await tpgApiRequestJson("POST", `${apiBase}/api/gemini-chat`, payload, 25000);
+        // Automatic single retry on transient network/timeout (e.g. Cloud Run cold start)
+        if ((!res || (!res.ok && (res.timeout || res.networkError || res.status === 502 || res.status === 504))) && navigator.onLine !== false) {
+          res = await tpgApiRequestJson("POST", `${apiBase}/api/gemini-chat`, { ...payload, useWebSearch: false }, 18000);
+        }
 
         if (res && res.ok && res.data && res.data.reply) {
           gemAiConnState = "online";
           const cleanReply = gemAiEnsureFeminine(res.data.reply);
-          if (typeof tpgSaveLearnedKnowledge === "function") {
+          const sources = Array.isArray(res.data.sources) ? res.data.sources : [];
+          if (typeof tpgSaveLearnedKnowledge === "function" && !attachedPhoto) {
             tpgSaveLearnedKnowledge("work", gemLang, text, cleanReply);
           }
           gemAiMessages.push({
             id: "ga_" + Date.now(),
             role: "assistant",
             text: cleanReply,
-            badgeText: "✨ Gemini Online AI",
+            sources,
+            badgeText: sources.length ? "✦ Gemini AI · 🌐 Live Web" : (attachedPhoto ? "✦ Gemini AI · 📷 Vision" : "✦ Gemini Online AI"),
             isOfflineNotice: false
           });
           speakAfter = cleanReply;
           return;
         }
 
-        // If server returned a real API error (503 key missing, 403 invalid key, 429 rate limit)
         const isKeyConfigErr = res && res.status === 503 && res.data && res.data.code === "AI_NOT_CONFIGURED";
         const isAuthErr = res && (res.status === 401 || res.status === 403);
         const isRateErr = res && res.status === 429;
-
-        // Always compute a direct, relevant local answer so user NEVER hits a dead end even on timeout/network/API limit
-        let fallbackAns = "";
-        try {
-          if (typeof solveOfflineProfitAndCalc === "function") {
-            const calc = solveOfflineProfitAndCalc(text, gemLang !== "en");
-            if (calc && calc.reply) fallbackAns = calc.reply;
-          }
-          if (!fallbackAns && typeof buildOfflineMasterAiPlan === "function") {
-            const plan = buildOfflineMasterAiPlan(text, gemLang !== "en");
-            if (plan && plan.mode === "qa" && plan.reply && !/समझ नहीं|didn't quite/i.test(plan.reply)) {
-              fallbackAns = plan.reply;
-            }
-          }
-          if (!fallbackAns && typeof buildNormalModeReply === "function") {
-            const norm = buildNormalModeReply(text, gemLang !== "en");
-            if (norm && norm.reply) fallbackAns = norm.reply;
-          }
-        } catch (e) {}
+        const off = gemAiRunOfflineFallback(text, gemLang);
 
         if (isKeyConfigErr || isAuthErr || isRateErr) {
           gemAiConnState = (isKeyConfigErr || isAuthErr) ? "config" : "online";
-          const badgeText = fallbackAns
+          const badgeText = off.reply
             ? "⚡ Smart Local Fallback"
             : isKeyConfigErr
             ? "🔑 Gemini · API Config Status"
@@ -42979,54 +44279,49 @@ const KEYS = {
             ? "🔑 Gemini · API Key Error"
             : "⏳ Gemini · Rate Limit";
           const errReply = gemAiEnsureFeminine(
-            fallbackAns || (isKeyConfigErr
+            off.reply || (isKeyConfigErr
               ? "ऑनलाइन सर्वर जुड़ गया है, लेकिन सर्वर पर GEMINI_API_KEY सेट नहीं है।"
               : isAuthErr
               ? `ऑनलाइन सर्वर जुड़ा है, लेकिन Gemini API Key अमान्य है (HTTP ${res.status})।`
-              : "Gemini ऑनलाइन सर्वर पर अभी ज़्यादा रिक्वेस्ट चल रही हैं — कुछ सेकंड बाद दोबारा पूछिए।")
+              : "Gemini पर अभी ज़्यादा रिक्वेस्ट चल रही हैं — कुछ सेकंड बाद दोबारा पूछिए।")
           );
-          gemAiMessages.push({ id: "ge_" + Date.now(), role: "assistant", text: errReply, badgeText, isOfflineNotice: !fallbackAns });
+          gemAiMessages.push({ id: "ge_" + Date.now(), role: "assistant", text: errReply, badgeText, featureId: off.featureId || "", featureLabel: off.featureLabel || "", isOfflineNotice: !off.reply });
           speakAfter = errReply;
           return;
         }
 
-        // Seamless instant local fallback when online call times out (7.5s) or server unreachable
         gemAiConnState = "unreachable";
-        const fallbackBadge = gemLang === "en" ? "⚡ Smart Local AI (Fast Fallback)" : "⚡ स्मार्ट लोकल AI (तेज़ बैकअप)";
+        const fallbackBadge = gemLang === "en" ? "⚡ Smart Local AI (Offline Backup)" : "⚡ स्मार्ट लोकल AI (ऑफ़लाइन बैकअप)";
         const genericFallback = gemLang === "en"
-          ? "Online server was slow right now — I'm answering locally. Tell me what you need and I'll help right away!"
+          ? "Online server could not be reached right now — all app features & local calculators are ready offline. Tap Retry at top once internet is stable."
           : gemLang === "hinglish"
-          ? "Online server abhi slow tha — maine turant local smart jawab de diya hai. Jo poochhna ho seedha boliye!"
-          : "ऑनलाइन सर्वर अभी धीमा था — मैंने तुरंत लोकल स्मार्ट जवाब दे दिया है। जो पूछना हो सीधा बोलिए!";
-        const finalMsg = gemAiEnsureFeminine(fallbackAns || genericFallback);
+          ? "Abhi online server se connection nahi ban paya — app ke saare features aur local tools offline mein chal rahe hain. Internet theek hote hi upar Retry dabaiye."
+          : "अभी ऑनलाइन सर्वर से कनेक्शन नहीं बन पाया — ऐप के सभी फीचर्स और लोकल टूल्स ऑफ़लाइन में चालू हैं। इंटरनेट ठीक होते ही ऊपर Retry दबाइए।";
+        const finalMsg = gemAiEnsureFeminine(off.reply || genericFallback);
         gemAiMessages.push({
           id: "gn_" + Date.now(),
           role: "assistant",
           text: finalMsg,
           badgeText: fallbackBadge,
+          featureId: off.featureId || "",
+          featureLabel: off.featureLabel || "",
           isOfflineNotice: false
         });
         speakAfter = finalMsg;
       } catch (e) {
-        let safeReply = "";
-        try {
-          if (typeof buildNormalModeReply === "function") {
-            const norm = buildNormalModeReply(text, gemLang !== "en");
-            if (norm && norm.reply) safeReply = norm.reply;
-          }
-        } catch (err) {}
+        const off = gemAiRunOfflineFallback(text, gemLang);
         const finalSafe = gemAiEnsureFeminine(
-          safeReply || (gemLang === "en"
-            ? "Switched to instant local response — ask me anything!"
-            : gemLang === "hinglish"
-            ? "Turant local smart mode se jawab de rahi hoon — jo poochhna ho seedha boliye!"
-            : "तुरंत लोकल स्मार्ट मोड से जवाब दे रही हूँ — जो पूछना हो सीधा बोलिए!")
+          off.reply || (gemLang === "en"
+            ? "Switched to instant local mode — ask me about any app feature or retry online!"
+            : "तुरंत लोकल मोड से जवाब दे रही हूँ — ऐप के किसी भी फ़ीचर के लिए पूछिए या ऑनलाइन दोबारा कोशिश कीजिए!")
         );
         gemAiMessages.push({
           id: "gn_" + Date.now(),
           role: "assistant",
           text: finalSafe,
           badgeText: "⚡ Smart Local AI",
+          featureId: off.featureId || "",
+          featureLabel: off.featureLabel || "",
           isOfflineNotice: false
         });
         speakAfter = finalSafe;
@@ -43038,15 +44333,68 @@ const KEYS = {
       }
     }
 
+    // =========================================================================
+    // ULTRA POWER MODE — ICON-ONLY HEADER SWITCH & ISOLATED NEW-FEATURES WORKSPACE
+    // Preserves 100% of classic app data & UI without any interference
+    // =========================================================================
+    const ULTRA_POWER_KEY = "tpg_ultra_power_mode_v1";
+    let tpgUltraPowerOn = false;
+    let tpgUltraToastTimer = null;
+
+    (function initUltraPowerMode() {
+      try {
+        tpgUltraPowerOn = localStorage.getItem(ULTRA_POWER_KEY) === "1";
+      } catch (e) {
+        tpgUltraPowerOn = false;
+      }
+      syncUltraPowerSwitchUI();
+    })();
+
+    function syncUltraPowerSwitchUI() {
+      const hdrBtn = document.getElementById("hdr-ultra-power-btn");
+      if (hdrBtn) {
+        hdrBtn.classList.toggle("is-on", tpgUltraPowerOn);
+        hdrBtn.setAttribute("aria-pressed", tpgUltraPowerOn ? "true" : "false");
+      }
+      const ov = document.getElementById("ultra-power-overlay");
+      if (ov) ov.classList.toggle("is-open", tpgUltraPowerOn);
+    }
+
+    function showUltraPowerToast(isOn) {
+      const el = document.getElementById("tpg-ultra-toast");
+      if (!el) return;
+      if (tpgUltraToastTimer) {
+        try { clearTimeout(tpgUltraToastTimer); } catch (e) {}
+        tpgUltraToastTimer = null;
+      }
+      el.textContent = isOn ? "⚡ Ultra Power Mode ON" : "Ultra Power Mode OFF";
+      el.classList.add("is-show");
+      tpgUltraToastTimer = setTimeout(() => {
+        el.classList.remove("is-show");
+        tpgUltraToastTimer = null;
+      }, 1700);
+    }
+
+    function toggleUltraPowerMode() {
+      tpgUltraPowerOn = !tpgUltraPowerOn;
+      try { localStorage.setItem(ULTRA_POWER_KEY, tpgUltraPowerOn ? "1" : "0"); } catch (e) {}
+      syncUltraPowerSwitchUI();
+      showUltraPowerToast(tpgUltraPowerOn);
+    }
+
     window.addEventListener("online", () => {
       gemAiConnState = "ready";
-      if (gemAiOpen) gemAiProbeServerHealth();
+      if (gemAiOpen) gemAiProbeServerHealth(false);
     });
     window.addEventListener("offline", () => {
+      gemAiConnState = "offline";
       if (gemAiOpen) gemAiUpdateNetStatus();
     });
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && gemAiOpen) closeGeminiOnlineView();
+      if (e.key === "Escape") {
+        if (gemAiOpen) closeGeminiOnlineView();
+        else if (tpgUltraPowerOn) toggleUltraPowerMode();
+      }
     });
 
     // =========================================================================
@@ -43179,8 +44527,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.11",
-      buildNumber: 19012,
+      appVersion: "1.9.14",
+      buildNumber: 19015,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "",
