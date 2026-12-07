@@ -187,14 +187,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.26", "1.9.25") === 1, "semver 1.9.26 > 1.9.25 failed");
-assert(sandbox.tpgCompareSemver("1.10.0", "1.9.25") === 1, "semver 1.10.0 > 1.9.25 failed");
-assert(sandbox.tpgCompareSemver("1.9.25", "1.9.25") === 0, "semver 1.9.25 === 1.9.25 failed");
+assert(sandbox.tpgCompareSemver("1.9.27", "1.9.26") === 1, "semver 1.9.27 > 1.9.26 failed");
+assert(sandbox.tpgCompareSemver("1.10.0", "1.9.26") === 1, "semver 1.10.0 > 1.9.26 failed");
+assert(sandbox.tpgCompareSemver("1.9.26", "1.9.26") === 0, "semver 1.9.26 === 1.9.26 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.25", buildNumber: 19026, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.26", buildNumber: 19027, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.26", buildNumber: 19027, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.27", buildNumber: 19028, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
@@ -227,7 +227,8 @@ for (let i = 0; i < scriptBlocks.length; i++) {
 
 assert(javaText.includes("public void nativeHttpJson("), "MainActivity.java missing nativeHttpJson bridge");
 assert(javaText.includes("public void nativeHttpJsonWithHeaders("), "MainActivity.java missing nativeHttpJsonWithHeaders bridge");
-assert(javaText.includes("setReadTimeout(30000)"), "MainActivity.java must set 30s read timeout for AI calls");
+assert(javaText.includes("public void cancelNativeHttp("), "MainActivity.java missing cancelNativeHttp bridge");
+assert(javaText.includes("OkHttpClient") && javaText.includes("Inet4Address") && gradleText.includes("com.squareup.okhttp3:okhttp:4.12.0"), "Android APK must use OkHttp 4 with IPv4-first DNS");
 assert(javaText.includes("window.onAndroidHttpResult"), "MainActivity.java missing onAndroidHttpResult callback");
 assert(htmlText.includes("function tpgNativeHttpJsonWithHeaders("), "index.html missing tpgNativeHttpJsonWithHeaders");
 assert(htmlText.includes("Standalone APK Direct AI Fallback"), "index.html missing Classic Gemini standalone APK direct AI fallback");
@@ -917,6 +918,7 @@ vm.runInContext([
 upmSandbox.upmAiLoadState();
 assert(upmSandbox.upmAiSettings.groqModel === "llama-3.3-70b-versatile", "Deprecated llama-3.1-8b-instant must auto-migrate to llama-3.3-70b-versatile");
 assert(upmSandbox.upmAiSettings.geminiModel === "gemini-3.8-flash", "Deprecated gemini-2.5-pro must auto-migrate to gemini-3.8-flash");
+assert(upmSandbox.upmAiSettings.openrouterModel === "openrouter/free", "Removed mistralai/mistral-small-3.1-24b-instruct:free must auto-migrate to openrouter/free");
 assert(upmSandbox.upmAiSettings.openrouterModel === "openrouter/free", "Removed mistralai/mistral-small-3.1-24b-instruct:free must auto-migrate to openrouter/free");
 
 upmSandbox.upmAiSettings.groqKey = "  gsk_test_123 \n";

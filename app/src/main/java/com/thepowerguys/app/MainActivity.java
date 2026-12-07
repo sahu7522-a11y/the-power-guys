@@ -60,22 +60,37 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.Inet4Address;
+import java.net.InetAddress;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import okhttp3.Call;
+import okhttp3.Dns;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
 import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final String APP_URL = "https://appassets.androidplatform.net/assets/index.html";
+    private static final String MOBILE_UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
 
     private WebView webView;
     private TextToSpeech textToSpeech;
@@ -89,6 +104,27 @@ public class MainActivity extends AppCompatActivity {
     private long lastBackPressTime = 0L;
     private final ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService apiExecutor = Executors.newFixedThreadPool(4);
+    private final ConcurrentHashMap<String, Call> activeHttpCalls = new ConcurrentHashMap<>();
+    private final OkHttpClient nativeHttpClient = new OkHttpClient.Builder()
+            .connectTimeout(12, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(28, TimeUnit.SECONDS)
+            .callTimeout(32, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .dns(hostname -> {
+                List<InetAddress> all = Arrays.asList(InetAddress.getAllByName(hostname));
+                List<InetAddress> ordered = new ArrayList<>(all.size());
+                for (InetAddress addr : all) {
+                    if (addr instanceof Inet4Address) ordered.add(addr);
+                }
+                for (InetAddress addr : all) {
+                    if (!(addr instanceof Inet4Address)) ordered.add(addr);
+                }
+                return ordered.isEmpty() ? Dns.SYSTEM.lookup(hostname) : ordered;
+            })
+            .build();
     private volatile boolean updateInProgress = false;
 
     private final ActivityResultLauncher<Intent> fileChooserLauncher =
@@ -703,27 +739,37 @@ public class MainActivity extends AppCompatActivity {
         public void nativeHttpJsonWithHeaders(String reqId, String method, String url, String headersJson, String jsonBody) {
             performNativeHttpJson(reqId, method, url, headersJson, jsonBody);
         }
+
+        @JavascriptInterface
+        public void cancelNativeHttp(String reqId) {
+            if (reqId == null || reqId.isEmpty()) return;
+            Call active = activeHttpCalls.remove(reqId);
+            if (active != null) {
+                try {
+                    active.cancel();
+                } catch (Exception ignored) {
+                }
+            }
+        }
     }
 
     private void performNativeHttpJson(String reqId, String method, String rawUrl, @Nullable String headersJson, String jsonBody) {
+        final String safeReqId = reqId == null ? "" : reqId;
         apiExecutor.execute(() -> {
             JSONObject result = new JSONObject();
-            HttpURLConnection conn = null;
+            long startedMs = System.currentTimeMillis();
+            Call call = null;
             try {
                 if (rawUrl == null || !rawUrl.trim().startsWith("https://")) {
                     throw new IllegalArgumentException("Only HTTPS API URLs are allowed");
                 }
                 String safeMethod = "POST".equalsIgnoreCase(method) ? "POST" : "GET";
-                URL urlObj = new URL(rawUrl.trim());
-                conn = (HttpURLConnection) urlObj.openConnection();
-                conn.setInstanceFollowRedirects(false);
-                conn.setRequestMethod(safeMethod);
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(30000);
-                conn.setRequestProperty("Accept", "application/json");
-                conn.setRequestProperty("User-Agent", "ThePowerGuys-Android/" + getCurrentNativeVersionName());
+                Request.Builder reqBuilder = new Request.Builder()
+                        .url(rawUrl.trim())
+                        .header("Accept", "application/json")
+                        .header("User-Agent", MOBILE_UA);
 
-                boolean hasCustomContentType = false;
+                String customContentType = null;
                 if (headersJson != null && !headersJson.trim().isEmpty()) {
                     try {
                         JSONObject hdrObj = new JSONObject(headersJson);
@@ -744,65 +790,83 @@ public class MainActivity extends AppCompatActivity {
                             String rawVal = hdrObj.optString(rawKey, "");
                             String cleanVal = rawVal.replace("\r", "").replace("\n", "").trim();
                             if (cleanVal.isEmpty()) continue;
-                            conn.setRequestProperty(canonicalKey, cleanVal);
-                            if ("Content-Type".equals(canonicalKey)) hasCustomContentType = true;
+                            if ("Content-Type".equals(canonicalKey)) {
+                                customContentType = cleanVal;
+                            } else {
+                                reqBuilder.header(canonicalKey, cleanVal);
+                            }
                         }
                     } catch (Exception ignored) {
                     }
                 }
 
                 if ("POST".equals(safeMethod)) {
-                    conn.setDoOutput(true);
-                    if (!hasCustomContentType) {
-                        conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-                    }
-                    byte[] payload = (jsonBody == null ? "{}" : jsonBody).getBytes(StandardCharsets.UTF_8);
-                    try (OutputStream os = conn.getOutputStream()) {
-                        os.write(payload);
-                        os.flush();
-                    }
+                    MediaType mediaType = MediaType.parse(
+                            (customContentType != null && !customContentType.isEmpty())
+                                    ? customContentType
+                                    : "application/json; charset=utf-8"
+                    );
+                    RequestBody reqBody = RequestBody.create(jsonBody == null ? "{}" : jsonBody, mediaType);
+                    reqBuilder.post(reqBody);
+                } else {
+                    reqBuilder.get();
                 }
-                int status = conn.getResponseCode();
-                String loc = conn.getHeaderField("Location");
-                boolean authRedirect = (status == 301 || status == 302 || status == 303 || status == 307 || status == 308)
-                        && loc != null
-                        && (loc.contains("__cookie_check") || loc.contains("accounts.google.com") || loc.contains("login"));
-                InputStream stream = (status >= 200 && status < 400) ? conn.getInputStream() : conn.getErrorStream();
-                String bodyStr = "";
-                if (stream != null) {
-                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                    try (InputStream in = new BufferedInputStream(stream)) {
-                        byte[] buf = new byte[8192];
-                        int n;
-                        int total = 0;
-                        while ((n = in.read(buf)) != -1 && total < 524288) {
-                            baos.write(buf, 0, n);
-                            total += n;
+
+                call = nativeHttpClient.newCall(reqBuilder.build());
+                if (!safeReqId.isEmpty()) {
+                    activeHttpCalls.put(safeReqId, call);
+                }
+
+                try (Response response = call.execute()) {
+                    int status = response.code();
+                    String loc = response.header("Location");
+                    boolean authRedirect = (status == 301 || status == 302 || status == 303 || status == 307 || status == 308)
+                            && loc != null
+                            && (loc.contains("__cookie_check") || loc.contains("accounts.google.com") || loc.contains("login"));
+                    String bodyStr = "";
+                    ResponseBody respBody = response.body();
+                    if (respBody != null) {
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        try (InputStream in = new BufferedInputStream(respBody.byteStream())) {
+                            byte[] buf = new byte[8192];
+                            int n;
+                            int total = 0;
+                            while ((n = in.read(buf)) != -1 && total < 524288) {
+                                baos.write(buf, 0, n);
+                                total += n;
+                            }
                         }
+                        bodyStr = baos.toString("UTF-8");
                     }
-                    bodyStr = baos.toString("UTF-8");
+                    result.put("ok", status >= 200 && status < 300);
+                    result.put("status", status);
+                    result.put("body", bodyStr);
+                    result.put("authRedirect", authRedirect);
+                    result.put("networkError", false);
+                    result.put("elapsedMs", System.currentTimeMillis() - startedMs);
                 }
-                result.put("ok", status >= 200 && status < 300);
-                result.put("status", status);
-                result.put("body", bodyStr);
-                result.put("authRedirect", authRedirect);
-                result.put("networkError", false);
             } catch (Exception e) {
                 try {
-                    String safeErr = e.getMessage() != null ? e.getMessage().replaceAll("([?&]key=)[^&\\s]+", "$1***") : "Network error";
+                    String errClass = e.getClass().getSimpleName();
+                    String rawMsg = e.getMessage() != null ? e.getMessage().replaceAll("([?&]key=)[^&\\s]+", "$1***") : "Network error";
+                    String safeErr = errClass + ": " + rawMsg;
                     result.put("ok", false);
                     result.put("status", 0);
                     result.put("body", "");
                     result.put("authRedirect", false);
                     result.put("networkError", true);
+                    result.put("aborted", call != null && call.isCanceled());
                     result.put("error", safeErr);
+                    result.put("elapsedMs", System.currentTimeMillis() - startedMs);
                 } catch (Exception ignored) {
                 }
             } finally {
-                if (conn != null) conn.disconnect();
+                if (!safeReqId.isEmpty()) {
+                    activeHttpCalls.remove(safeReqId);
+                }
             }
             final String js = "window.onAndroidHttpResult && window.onAndroidHttpResult("
-                    + JSONObject.quote(reqId == null ? "" : reqId) + ", "
+                    + JSONObject.quote(safeReqId) + ", "
                     + JSONObject.quote(result.toString()) + ");";
             runOnUiThread(() -> {
                 if (webView != null) {

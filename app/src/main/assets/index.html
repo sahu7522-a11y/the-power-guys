@@ -43825,10 +43825,18 @@ const KEYS = {
           return;
         }
         const reqId = "httph_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        const cancelInNative = () => {
+          try {
+            if (window.AndroidBridge && typeof window.AndroidBridge.cancelNativeHttp === "function") {
+              window.AndroidBridge.cancelNativeHttp(reqId);
+            }
+          } catch (e) {}
+        };
         const onAbort = () => {
           if (tpgNativeHttpPending[reqId]) {
             delete tpgNativeHttpPending[reqId];
             clearTimeout(timer);
+            cancelInNative();
             resolve({ ok: false, status: 0, body: "", timeout: true, aborted: true, networkError: true });
           }
         };
@@ -43838,6 +43846,7 @@ const KEYS = {
           }
           if (tpgNativeHttpPending[reqId]) {
             delete tpgNativeHttpPending[reqId];
+            cancelInNative();
             resolve({ ok: false, status: 0, body: "", timeout: true, networkError: true });
           }
         }, timeoutMs || 30000);
@@ -45783,30 +45792,32 @@ const KEYS = {
         return reply;
       };
 
-      // On Android APK (v1.9.24+), route directly through Android OS HttpURLConnection (zero CORS, zero preflight, zero proxy!)
+      // On Android APK (v1.9.24+), route directly through Android OS OkHttp IPv4-first engine (zero CORS, zero preflight, zero proxy!)
       const hasNativeHeadersBridge =
         typeof tpgNativeHttpJsonWithHeaders === "function" &&
         typeof window !== "undefined" &&
         window.AndroidBridge &&
         typeof window.AndroidBridge.nativeHttpJsonWithHeaders === "function";
 
+      let nativeErrDetail = "";
       if (hasNativeHeadersBridge) {
         upmAiLastTransport = "Android Native HTTP";
         const nativeRes = await tpgNativeHttpJsonWithHeaders("POST", spec.url, spec.headers, spec.body, 30000, signal);
         if (nativeRes) {
-          if (nativeRes.timeout || nativeRes.aborted) {
-            const abortErr = new Error("Request timeout");
-            abortErr.name = "AbortError";
-            throw abortErr;
-          }
           if (nativeRes.status > 0) {
             return parseResult(Boolean(nativeRes.ok), Number(nativeRes.status), String(nativeRes.body || ""), null);
           }
-          // If native socket hit a transient network error and fetch is available, allow clean fetch fallback below
+          if (nativeRes.error) {
+            nativeErrDetail = String(nativeRes.error);
+            if (cfg.apiKey && nativeErrDetail.includes(cfg.apiKey)) nativeErrDetail = nativeErrDetail.split(cfg.apiKey).join("***");
+          }
+          if (nativeRes.timeout || nativeRes.aborted) {
+            const abortErr = new Error(nativeErrDetail || "Android Native HTTP timed out");
+            abortErr.name = "AbortError";
+            throw abortErr;
+          }
           if (typeof fetch !== "function") {
-            let errMsg = String(nativeRes.error || "Network error");
-            if (cfg.apiKey && errMsg.includes(cfg.apiKey)) errMsg = errMsg.split(cfg.apiKey).join("***");
-            throw new Error(errMsg);
+            throw new Error(nativeErrDetail || "Android network error");
           }
         }
       }
@@ -45845,52 +45856,70 @@ const KEYS = {
             return parseResult(Boolean(legacyRes.ok), Number(legacyRes.status), String(legacyRes.body || ""), null);
           }
         }
-        // Web Preview fallback ONLY when direct fetch stalls/blocks in sandboxed mobile Chrome preview (Groq & OpenRouter only, never APK)
-        const isWebPreviewHost =
-          typeof window !== "undefined" &&
-          !window.AndroidBridge &&
-          window.location &&
-          window.location.protocol === "https:" &&
-          window.location.hostname &&
-          window.location.hostname !== "appassets.androidplatform.net" &&
-          (cfg.provider === "groq" || cfg.provider === "openrouter");
-        if (isWebPreviewHost && !Number(fetchErr?.status) && typeof fetch === "function") {
-          try {
-            const pCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-            const pTimer = pCtrl ? setTimeout(() => { try { pCtrl.abort(); } catch (e) {} }, 14000) : null;
+        // Carrier/Preview safety-net fallback ONLY when direct connection fails (status 0) for Groq/OpenRouter
+        const canUseRelaySafetyNet =
+          (cfg.provider === "groq" || cfg.provider === "openrouter") &&
+          !Number(fetchErr?.status) &&
+          typeof window !== "undefined";
+        if (canUseRelaySafetyNet) {
+          const isApkOrigin = Boolean(window.AndroidBridge) || (window.location && window.location.hostname === "appassets.androidplatform.net");
+          const relayUrl = isApkOrigin
+            ? (typeof TPG_APP_UPDATE_CONFIG !== "undefined" && TPG_APP_UPDATE_CONFIG.defaultCloudBase ? `${TPG_APP_UPDATE_CONFIG.defaultCloudBase}/api/upm-chat` : "")
+            : (window.location && window.location.protocol === "https:" ? "/api/upm-chat" : "");
+          if (relayUrl) {
+            const relayPayload = {
+              provider: cfg.provider,
+              apiKey: cfg.apiKey,
+              model: cfg.model,
+              systemPrompt: UPM_AI_SYSTEM_PROMPT,
+              history: recent,
+              userText
+            };
             try {
-              const pResp = await fetch("/api/upm-chat", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  provider: cfg.provider,
-                  apiKey: cfg.apiKey,
-                  model: cfg.model,
-                  systemPrompt: UPM_AI_SYSTEM_PROMPT,
-                  history: recent,
-                  userText
-                }),
-                cache: "no-store",
-                signal: pCtrl ? pCtrl.signal : undefined
-              });
-              const pRaw = await pResp.text().catch(() => "");
-              let pData = {};
-              try { pData = JSON.parse(pRaw || "{}"); } catch (e) {}
-              if (pResp.ok && pData && typeof pData.reply === "string" && pData.reply.trim()) {
-                upmAiLastTransport = "Preview Fallback";
-                return pData.reply.trim();
+              let pOk = false, pStatus = 0, pRaw = "";
+              if (isApkOrigin && hasNativeHeadersBridge) {
+                const nr = await tpgNativeHttpJsonWithHeaders("POST", relayUrl, { "Content-Type": "application/json" }, JSON.stringify(relayPayload), 14000, signal);
+                if (nr && nr.status > 0) { pOk = Boolean(nr.ok); pStatus = Number(nr.status); pRaw = String(nr.body || ""); }
+              } else if (typeof fetch === "function") {
+                const pCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+                const pTimer = pCtrl ? setTimeout(() => { try { pCtrl.abort(); } catch (e) {} }, 14000) : null;
+                try {
+                  const pResp = await fetch(relayUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(relayPayload),
+                    cache: "no-store",
+                    signal: pCtrl ? pCtrl.signal : undefined
+                  });
+                  pOk = pResp.ok;
+                  pStatus = pResp.status;
+                  pRaw = await pResp.text().catch(() => "");
+                } finally {
+                  if (pTimer) clearTimeout(pTimer);
+                }
               }
-              if (pResp.status >= 400 && pResp.status < 600 && pData && pData.error) {
-                const pe = new Error(String(pData.error));
-                pe.status = pResp.status;
-                throw pe;
+              if (pStatus > 0) {
+                let pData = {};
+                try { pData = JSON.parse(pRaw || "{}"); } catch (e) {}
+                if (pOk && pData && typeof pData.reply === "string" && pData.reply.trim()) {
+                  upmAiLastTransport = "Cloud Fallback";
+                  return pData.reply.trim();
+                }
+                if (pStatus >= 400 && pStatus < 600 && pData && pData.error) {
+                  const pe = new Error(String(pData.error));
+                  pe.status = pStatus;
+                  throw pe;
+                }
               }
-            } finally {
-              if (pTimer) clearTimeout(pTimer);
+            } catch (relayErr) {
+              if (Number(relayErr?.status) >= 400) throw relayErr;
             }
-          } catch (previewFallbackErr) {
-            if (Number(previewFallbackErr?.status) >= 400) throw previewFallbackErr;
           }
+        }
+        if (nativeErrDetail && !Number(fetchErr?.status)) {
+          const combined = new Error(`Native: ${nativeErrDetail} | Fetch: ${String(fetchErr?.message || "failed")}`);
+          combined.name = fetchErr?.name || "Error";
+          throw combined;
         }
         throw fetchErr;
       }
@@ -45959,7 +45988,7 @@ const KEYS = {
         try {
           const reply = await upmAiWithHardTimeout(
             (sig) => upmAiCallDirectHttps(attemptCfg, recent, userText, sig),
-            Math.min(remaining, i === 0 ? 13000 : remaining)
+            Math.min(remaining, i === 0 ? 15000 : remaining)
           );
           upmAiLastUsedModel = candidateModel;
           return reply;
@@ -46460,8 +46489,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.25",
-      buildNumber: 19026,
+      appVersion: "1.9.26",
+      buildNumber: 19027,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "",
