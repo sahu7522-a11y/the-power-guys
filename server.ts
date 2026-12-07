@@ -1476,7 +1476,7 @@ CRITICAL HUMAN-LIKE QUALITY RULES:
       const defaultModels: Record<string, string> = {
         groq: "llama-3.3-70b-versatile",
         openrouter: "openrouter/free",
-        gemini: "gemini-3.8-flash",
+        gemini: "gemini-2.5-flash",
       };
       const rawModel = typeof body.model === "string" ? body.model.trim() : "";
       const model = rawModel || defaultModels[provider];
@@ -1591,16 +1591,18 @@ CRITICAL HUMAN-LIKE QUALITY RULES:
             },
           },
         });
+        const isGemma = /^gemma-/i.test(model);
         const geminiContents = [
           ...history.map((m) => ({
             role: m.role === "assistant" ? ("model" as const) : ("user" as const),
             parts: [{ text: m.text }],
           })),
-          { role: "user" as const, parts: [{ text: userText }] },
+          { role: "user" as const, parts: [{ text: isGemma && !history.length ? `[Instructions: ${systemPrompt}]\n\n${userText}` : userText }] },
         ];
-        const geminiConfig: Record<string, unknown> = {
-          systemInstruction: systemPrompt,
-        };
+        const geminiConfig: Record<string, unknown> = {};
+        if (!isGemma) {
+          geminiConfig.systemInstruction = systemPrompt;
+        }
         if (!/^gemini-4-/i.test(model)) {
           geminiConfig.temperature = 0.7;
         }

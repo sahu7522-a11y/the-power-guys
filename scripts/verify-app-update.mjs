@@ -187,14 +187,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.28", "1.9.27") === 1, "semver 1.9.28 > 1.9.27 failed");
-assert(sandbox.tpgCompareSemver("1.10.0", "1.9.27") === 1, "semver 1.10.0 > 1.9.27 failed");
-assert(sandbox.tpgCompareSemver("1.9.27", "1.9.27") === 0, "semver 1.9.27 === 1.9.27 failed");
+assert(sandbox.tpgCompareSemver("1.9.29", "1.9.28") === 1, "semver 1.9.29 > 1.9.28 failed");
+assert(sandbox.tpgCompareSemver("1.10.0", "1.9.28") === 1, "semver 1.10.0 > 1.9.28 failed");
+assert(sandbox.tpgCompareSemver("1.9.28", "1.9.28") === 0, "semver 1.9.28 === 1.9.28 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.27", buildNumber: 19028, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.28", buildNumber: 19029, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.28", buildNumber: 19029, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.29", buildNumber: 19030, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
@@ -822,7 +822,7 @@ assert(
 // Isolated VM behavioral verification for Ultra Power Mode AI Assistant (settings, deprecated model migration, custom models, provider switch, multi-provider API, relay non-JSON fail-fast, history save/restore/delete, Indian Female voice)
 const upmStore = new Map([
   ["tpg_pro_team", JSON.stringify([{ id: "classic_safe", name: "Ramesh" }])],
-  ["tpg_upm_ai_settings_v1", JSON.stringify({ provider: "groq", groqModel: "llama-3.1-8b-instant", geminiModel: "gemini-2.5-pro", openrouterModel: "mistralai/mistral-small-3.1-24b-instruct:free" })]
+  ["tpg_upm_ai_settings_v1", JSON.stringify({ provider: "groq", groqModel: "llama-3.1-8b-instant", geminiModel: "gemini-3.8-flash", openrouterModel: "mistralai/mistral-small-3.1-24b-instruct:free" })]
 ]);
 const upmFetchCalls = [];
 const upmMsgListeners = new Set();
@@ -919,21 +919,20 @@ vm.runInContext([
 
 upmSandbox.upmAiLoadState();
 assert(upmSandbox.upmAiSettings.groqModel === "llama-3.3-70b-versatile", "Deprecated llama-3.1-8b-instant must auto-migrate to llama-3.3-70b-versatile");
-assert(upmSandbox.upmAiSettings.geminiModel === "gemini-3.8-flash", "Deprecated gemini-2.5-pro must auto-migrate to gemini-3.8-flash");
-assert(upmSandbox.upmAiSettings.openrouterModel === "openrouter/free", "Removed mistralai/mistral-small-3.1-24b-instruct:free must auto-migrate to openrouter/free");
+assert(upmSandbox.upmAiSettings.geminiModel === "gemini-2.5-flash", "Deprecated gemini-3.8-flash must auto-migrate to gemini-2.5-flash");
 assert(upmSandbox.upmAiSettings.openrouterModel === "openrouter/free", "Removed mistralai/mistral-small-3.1-24b-instruct:free must auto-migrate to openrouter/free");
 
 upmSandbox.upmAiSettings.groqKey = "  gsk_test_123 \n";
 upmSandbox.upmAiSettings.openrouterKey = "sk-or-test_456";
-upmSandbox.upmAiSettings.geminiKey = "AIzaTest789";
+upmSandbox.upmAiSettings.geminiKey = ' "AIzaTest789" ';
 upmSandbox.upmAiPersistSettings();
 assert(upmSandbox.upmAiGetActiveConfig().apiKey === "gsk_test_123", "upmAiCleanKey must strip pasted whitespace/newlines");
 
 // Test instant custom model typing + persistence
-upmSandbox.upmAiOnCustomModelInput("gemini", "gemini-2.5-flash");
-assert(upmSandbox.upmAiSettings.geminiModel === "gemini-2.5-flash" && JSON.parse(upmStore.get("tpg_upm_ai_settings_v1")).geminiModel === "gemini-2.5-flash", "Custom model input must auto-save immediately");
-upmSandbox.upmAiOnModelDropdownChange("gemini", "gemini-3.8-flash");
-assert(upmSandbox.upmAiSettings.geminiModel === "gemini-3.8-flash", "Dropdown selection must update and persist model immediately");
+upmSandbox.upmAiOnCustomModelInput("gemini", "gemini-2.5-flash-lite");
+assert(upmSandbox.upmAiSettings.geminiModel === "gemini-2.5-flash-lite" && JSON.parse(upmStore.get("tpg_upm_ai_settings_v1")).geminiModel === "gemini-2.5-flash-lite", "Custom model input must auto-save immediately");
+upmSandbox.upmAiOnModelDropdownChange("gemini", "gemini-2.5-flash");
+assert(upmSandbox.upmAiSettings.geminiModel === "gemini-2.5-flash", "Dropdown selection must update and persist model immediately");
 
 // 1. Send message on Groq (direct client fetch, 30s timeout) -> auto-saves session with title
 await upmSandbox.upmAiSendMessage("MCB selection guide batao");
@@ -948,7 +947,7 @@ assert(upmSandbox.upmAiActiveSessionId !== firstSessionId, "New Chat must create
 await upmSandbox.upmAiSendMessage("Hello OpenRouter");
 assert(upmSandbox.upmAiGetActiveSession().messages[1].text === "OpenRouter reply OK", "OpenRouter provider reply failed");
 
-// 3. Switch provider to Gemini (default gemini-3.8-flash) -> direct client-side fetch() with key from localStorage (zero proxy/server/bridge calls!)
+// 3. Switch provider to Gemini (default gemini-2.5-flash) -> direct client-side fetch() with key from localStorage (zero proxy/server/bridge calls!)
 upmSandbox.upmAiSwitchProvider("gemini");
 upmSandbox.upmAiSwitchSession(firstSessionId);
 await upmSandbox.upmAiSendMessage("Continue with Gemini");
@@ -957,10 +956,33 @@ assert(restoredSess.id === firstSessionId && restoredSess.messages.length === 4 
 const geminiDirectCall = upmFetchCalls.find((c) => String(c.url).includes("generativelanguage.googleapis.com"));
 assert(
   geminiDirectCall &&
-  String(geminiDirectCall.url) === "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=AIzaTest789" &&
+  String(geminiDirectCall.url) === "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaTest789" &&
+  geminiDirectCall.opts?.headers?.["x-goog-api-key"] === "AIzaTest789" &&
   !upmFetchCalls.some((c) => String(c.url).includes("/api/upm-chat")),
   `Gemini must call exact direct URL with model & key from localStorage and zero server/proxy calls, got: ${geminiDirectCall?.url}`
 );
+
+// 3a. Verify Gemini thought-part filtering, consecutive user turn merging, and gemma-3 no-systemInstruction payload
+const gemmaSpec = upmSandbox.upmAiBuildDirectRequest(
+  { provider: "gemini", model: "gemma-3-27b-it", apiKey: "AIzaTest789" },
+  [{ role: "assistant", text: "🔍 Gemini error bubble" }, { role: "user", text: "First Q" }],
+  "Second Q"
+);
+const gemmaParsedBody = JSON.parse(gemmaSpec.body);
+assert(
+  !gemmaParsedBody.systemInstruction &&
+  gemmaParsedBody.contents.length === 1 &&
+  gemmaParsedBody.contents[0].role === "user" &&
+  gemmaParsedBody.contents[0].parts[0].text.includes("First Q") &&
+  gemmaParsedBody.contents[0].parts[0].text.includes("Second Q"),
+  "gemma-3 payload must omit systemInstruction, drop leading error bubbles, and merge consecutive user turns"
+);
+const thoughtExtracted = upmSandbox.upmAiExtractProviderReply(
+  { provider: "gemini" },
+  { candidates: [{ content: { parts: [{ thought: true, text: "Hidden reasoning" }, { text: "Final clean reply" }] } }] },
+  ""
+);
+assert(thoughtExtracted === "Final clean reply", "Gemini reply extractor must skip thought:true parts when final answer exists");
 
 // 3b. Verify automatic Gemini HTTP 503 high-demand fallback (gemini-4-hydrogen -> gemini-2.5-flash)
 upmSandbox.upmAiOnCustomModelInput("gemini", "gemini-4-hydrogen");
@@ -970,7 +992,7 @@ assert(
   upmSandbox.upmAiGetActiveSession().messages[5].text === "Direct Gemini reply OK",
   `HTTP 503 on gemini-4-hydrogen must automatically fall back to gemini-2.5-flash, got model="${upmSandbox.upmAiLastUsedModel}"`
 );
-upmSandbox.upmAiOnModelDropdownChange("gemini", "gemini-3.8-flash");
+upmSandbox.upmAiOnModelDropdownChange("gemini", "gemini-2.5-flash");
 
 // 3c. Verify Android APK Native HTTP Bridge routing (zero CORS) for Groq, OpenRouter, and Gemini
 const nativeBridgeCalls = [];
@@ -1007,7 +1029,8 @@ assert(
   nativeBridgeCalls.length === 3 &&
   nativeBridgeCalls[0].headers.Authorization === "Bearer gsk_test_123" &&
   nativeBridgeCalls[1].headers.Authorization === "Bearer sk-or-test_456" &&
-  nativeBridgeCalls[1].headers["HTTP-Referer"] === "https://thepowerguys.app",
+  nativeBridgeCalls[1].headers["HTTP-Referer"] === "https://thepowerguys.app" &&
+  nativeBridgeCalls[2].headers["x-goog-api-key"] === "AIzaTest789",
   "Android APK mode must route all 3 AI providers via nativeHttpJsonWithHeaders with zero WebView CORS fetch calls"
 );
 delete upmSandbox.window.AndroidBridge;

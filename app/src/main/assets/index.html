@@ -9375,13 +9375,15 @@
           <select id="upm-model-gemini" class="upm-field-select" onchange="upmAiOnModelDropdownChange('gemini', this.value)">
             <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended · Stable &amp; Fast)</option>
             <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Super Fast)</option>
+            <option value="gemini-flash-latest">gemini-flash-latest (Auto Latest Flash)</option>
             <option value="gemini-2.0-flash">gemini-2.0-flash (Backup Stable)</option>
             <option value="gemini-3-flash-preview">gemini-3-flash-preview (Gemini 3 Preview)</option>
             <option value="gemini-3.1-flash-lite-preview">gemini-3.1-flash-lite-preview (Gemini 3.1 Lite)</option>
-            <option value="gemini-3.8-flash">gemini-3.8-flash (Auto-Fallback Enabled)</option>
+            <option value="gemma-3-27b-it">gemma-3-27b-it (High-Quota Free Backup)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Legacy · Auto-Fallback)</option>
             <option value="__custom__">✏️ Custom Model (नीचे लिखें)</option>
           </select>
-          <input id="upm-custom-model-gemini" type="text" autocomplete="off" spellcheck="false" class="upm-field-input" style="margin-top:6px;" placeholder="Custom Gemini model लिखें (e.g. gemini-3.8-flash)" oninput="upmAiOnCustomModelInput('gemini', this.value)" />
+          <input id="upm-custom-model-gemini" type="text" autocomplete="off" spellcheck="false" class="upm-field-input" style="margin-top:6px;" placeholder="Custom Gemini model लिखें (e.g. gemini-2.5-flash)" oninput="upmAiOnCustomModelInput('gemini', this.value)" />
         </div>
 
         <!-- ACTIVE PROVIDER & SAVE -->
@@ -9389,8 +9391,8 @@
           <label class="upm-field-lbl" for="upm-settings-provider-select">Default Active Provider</label>
           <select id="upm-settings-provider-select" class="upm-field-select" style="margin-bottom:10px;" onchange="upmAiSwitchProvider(this.value)">
             <option value="groq">⚡ Groq (llama-3.3-70b-versatile)</option>
-            <option value="openrouter">🌐 OpenRouter (meta-llama/llama-3.3-70b-instruct:free)</option>
-            <option value="gemini">✦ Gemini (gemini-3.8-flash)</option>
+            <option value="openrouter">🌐 OpenRouter (openrouter/free)</option>
+            <option value="gemini">✦ Gemini (gemini-2.5-flash)</option>
           </select>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:12px;cursor:pointer;">
             <input id="upm-settings-autospeak" type="checkbox" style="width:16px;height:16px;accent-color:#f59e0b;" />
@@ -44877,11 +44879,11 @@ const KEYS = {
             const qKey = upmAiCleanKey(upmAiSettings && upmAiSettings.groqKey);
             const oKey = upmAiCleanKey(upmAiSettings && upmAiSettings.openrouterKey);
             const directCfg = gKey
-              ? { provider: "gemini", label: "Gemini", apiKey: gKey, model: String((upmAiSettings && upmAiSettings.geminiModel) || "gemini-3.8-flash").trim() || "gemini-3.8-flash" }
+              ? { provider: "gemini", label: "Gemini", apiKey: gKey, model: String((upmAiSettings && upmAiSettings.geminiModel) || "gemini-2.5-flash").trim() || "gemini-2.5-flash" }
               : (!attachedPhoto && qKey)
               ? { provider: "groq", label: "Groq", apiKey: qKey, model: String((upmAiSettings && upmAiSettings.groqModel) || "llama-3.3-70b-versatile").trim() || "llama-3.3-70b-versatile" }
               : (!attachedPhoto && oKey)
-              ? { provider: "openrouter", label: "OpenRouter", apiKey: oKey, model: String((upmAiSettings && upmAiSettings.openrouterModel) || "meta-llama/llama-3.3-70b-instruct:free").trim() || "meta-llama/llama-3.3-70b-instruct:free" }
+              ? { provider: "openrouter", label: "OpenRouter", apiKey: oKey, model: String((upmAiSettings && upmAiSettings.openrouterModel) || "openrouter/free").trim() || "openrouter/free" }
               : null;
 
             if (directCfg) {
@@ -45021,13 +45023,13 @@ const KEYS = {
       openrouterKey: "",
       openrouterModel: "meta-llama/llama-3.3-70b-instruct:free",
       geminiKey: "",
-      geminiModel: "gemini-3.8-flash",
+      geminiModel: "gemini-2.5-flash",
       autoSpeak: false
     };
 
     const UPM_AI_DEPRECATED_MODELS = {
       groq: ["llama-3.1-8b-instant", "gemma2-9b-it", "qwen-qwq-32b"],
-      gemini: ["gemini-2.5-pro", "gemini-2.0-flash", "gemini-2.0-pro", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-pro"],
+      gemini: ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-2.0-pro", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-pro"],
       openrouter: [
         "mistralai/mistral-small-3.1-24b-instruct:free",
         "google/gemma-3-27b-it:free",
@@ -45052,7 +45054,10 @@ const KEYS = {
     let upmAiSpeakingMsgId = "";
 
     function upmAiCleanKey(raw) {
-      return String(raw ?? "").replace(/[\x00-\x20\x7F\u200B-\u200D\uFEFF]+/g, "").trim();
+      let s = String(raw ?? "").trim();
+      s = s.replace(/^(?:Bearer|GEMINI_API_KEY|GROQ_API_KEY|OPENROUTER_API_KEY|API_KEY|key)\s*[:=]\s*/i, "");
+      s = s.replace(/^["'`]+|["'`]+$/g, "");
+      return s.replace(/[\x00-\x20\x7F\u200B-\u200D\uFEFF]+/g, "").trim();
     }
 
     function upmAiEscHtml(str) {
@@ -45385,6 +45390,11 @@ const KEYS = {
         await upmAiCallProviderApi(cfg, [], "Reply with OK only.");
         const elapsed = Math.max(1, Date.now() - started);
         const activeMod = upmAiLastUsedModel || cfg.model;
+        if (cfg.provider === "gemini" && activeMod && activeMod !== cfg.model) {
+          upmAiSettings.geminiModel = activeMod;
+          upmAiPersistSettings();
+          upmAiSyncSettingsUI();
+        }
         const via = upmAiLastTransport ? ` · ${upmAiLastTransport}` : "";
         if (msgEl) {
           msgEl.style.color = "#6ee7b7";
@@ -45724,23 +45734,42 @@ const KEYS = {
           })
         };
       }
-      const geminiBody = {
-        systemInstruction: { parts: [{ text: UPM_AI_SYSTEM_PROMPT }] },
-        contents: [
-          ...recent.map((m) => ({
-            role: m.role === "assistant" ? "model" : "user",
-            parts: [{ text: m.text }]
-          })),
-          { role: "user", parts: [{ text: userText }] }
-        ]
+      const isGemmaModel = /^gemma-/i.test(cfg.model);
+      const cleanGeminiTurns = [];
+      const pushGeminiTurn = (role, rawTxt) => {
+        const txt = String(rawTxt || "").trim();
+        if (!txt) return;
+        if (role === "model" && /^(?:⚠️|🔑|🔍|⏱️|🚦|⏳)/.test(txt)) return;
+        if (!cleanGeminiTurns.length && role === "model") return;
+        const prev = cleanGeminiTurns[cleanGeminiTurns.length - 1];
+        if (prev && prev.role === role) {
+          prev.parts[0].text += "\n\n" + txt;
+        } else {
+          cleanGeminiTurns.push({ role, parts: [{ text: txt }] });
+        }
       };
+      for (let i = 0; i < recent.length; i++) {
+        const m = recent[i];
+        pushGeminiTurn(m.role === "assistant" ? "model" : "user", m.text);
+      }
+      pushGeminiTurn("user", userText);
+      if (isGemmaModel && cleanGeminiTurns.length && cleanGeminiTurns[0].role === "user") {
+        cleanGeminiTurns[0].parts[0].text = `[Instructions: ${UPM_AI_SYSTEM_PROMPT}]\n\n` + cleanGeminiTurns[0].parts[0].text;
+      }
+      const geminiBody = {
+        contents: cleanGeminiTurns
+      };
+      if (!isGemmaModel) {
+        geminiBody.systemInstruction = { parts: [{ text: UPM_AI_SYSTEM_PROMPT }] };
+      }
       if (!/^gemini-4-/i.test(cfg.model)) {
-        geminiBody.generationConfig = { temperature: 0.7, maxOutputTokens: 2048 };
+        geminiBody.generationConfig = { temperature: 0.7, maxOutputTokens: 4096 };
       }
       return {
         url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "x-goog-api-key": cfg.apiKey
         },
         body: JSON.stringify(geminiBody)
       };
@@ -45759,14 +45788,19 @@ const KEYS = {
       if (typeof obj.reply === "string" && obj.reply.trim()) return obj.reply.trim();
       if (typeof obj.text === "string" && obj.text.trim()) return obj.text.trim();
       if (typeof obj.output === "string" && obj.output.trim()) return obj.output.trim();
+      const extractGeminiParts = (partsList) => {
+        if (!Array.isArray(partsList) || !partsList.length) return "";
+        const answerParts = partsList.filter((p) => p && !p.thought && typeof p.text === "string" && p.text.trim());
+        if (answerParts.length) return answerParts.map((p) => p.text).join("").trim();
+        return partsList.map((p) => String(p?.text || "")).join("").trim();
+      };
       if (cfg && cfg.provider === "gemini") {
-        const partsArr = obj?.candidates?.[0]?.content?.parts || [];
-        const gTxt = partsArr.map((p) => String(p?.text || "")).join("").trim();
+        const gTxt = extractGeminiParts(obj?.candidates?.[0]?.content?.parts);
         if (gTxt) return gTxt;
       }
       const oaiTxt = String(obj?.choices?.[0]?.message?.content || obj?.choices?.[0]?.text || "").trim();
       if (oaiTxt) return oaiTxt;
-      const gFallback = (obj?.candidates?.[0]?.content?.parts || []).map((p) => String(p?.text || "")).join("").trim();
+      const gFallback = extractGeminiParts(obj?.candidates?.[0]?.content?.parts);
       if (gFallback) return gFallback;
       if (trimmed && !looksHtml && !trimmed.startsWith("{") && !trimmed.startsWith("[")) return trimmed;
       return "";
@@ -45790,7 +45824,12 @@ const KEYS = {
           throw e;
         }
         const reply = upmAiExtractProviderReply(cfg, data, rawText);
-        if (!reply) throw new Error(`${cfg.label} से खाली जवाब मिला।`);
+        if (!reply) {
+          const blockReason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason || "";
+          const emptyErr = new Error(blockReason ? `${cfg.label} से खाली जवाब मिला (${blockReason})।` : `${cfg.label} से खाली जवाब मिला।`);
+          emptyErr.status = 502;
+          throw emptyErr;
+        }
         return reply;
       };
 
@@ -45858,9 +45897,9 @@ const KEYS = {
             return parseResult(Boolean(legacyRes.ok), Number(legacyRes.status), String(legacyRes.body || ""), null);
           }
         }
-        // Carrier/Preview safety-net fallback ONLY when direct connection fails (status 0) for Groq/OpenRouter
+        // Carrier/Preview safety-net fallback ONLY when direct connection fails (status 0)
         const canUseRelaySafetyNet =
-          (cfg.provider === "groq" || cfg.provider === "openrouter") &&
+          (cfg.provider === "groq" || cfg.provider === "openrouter" || cfg.provider === "gemini") &&
           !Number(fetchErr?.status) &&
           typeof window !== "undefined";
         if (canUseRelaySafetyNet) {
@@ -45967,10 +46006,10 @@ const KEYS = {
       }
       const url = cfg.provider === "groq"
         ? "https://api.groq.com/openai/v1/models"
-        : `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cfg.apiKey)}`;
+        : `https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(cfg.apiKey)}`;
       const headers = cfg.provider === "groq"
         ? { "Authorization": "Bearer " + cfg.apiKey, "Accept": "application/json" }
-        : { "Accept": "application/json" };
+        : { "Accept": "application/json", "x-goog-api-key": cfg.apiKey };
 
       let rawBody = "";
       try {
@@ -45982,7 +46021,8 @@ const KEYS = {
         if (hasNative) {
           const nRes = await tpgNativeHttpJsonWithHeaders("GET", url, headers, "", 6000);
           if (nRes && nRes.ok && nRes.body) rawBody = String(nRes.body);
-        } else if (typeof fetch === "function") {
+        }
+        if (!rawBody && typeof fetch === "function") {
           const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
           const tId = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 6000) : null;
           try {
@@ -46021,21 +46061,28 @@ const KEYS = {
         const rawIds = parsed.models
           .filter((m) => m && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
           .map((m) => String(m.name || "").replace(/^models\//i, "").trim())
-          .filter((id) => id && /^gemini-/i.test(id) && !/embedding|imagen|veo|tts|audio|robotics|computer-use|aqa|vision|exp-0|thinking-exp/i.test(id));
+          .filter((id) => id && /^(?:gemini-|gemma-3-)/i.test(id) && !/embedding|imagen|veo|tts|audio|robotics|computer-use|aqa|vision|exp-0|thinking-exp|native-audio|image-generation|image-preview/i.test(id));
         const rank = (id) => {
           const l = id.toLowerCase();
           if (l === "gemini-2.5-flash") return 1;
           if (l === "gemini-2.5-flash-lite") return 2;
-          if (l === "gemini-2.0-flash") return 3;
-          if (l === "gemini-3-flash-preview") return 4;
-          if (l === "gemini-3.1-flash-lite-preview") return 5;
-          if (l.includes("2.5-flash")) return 6;
-          if (l.includes("2.0-flash")) return 7;
-          if (l.includes("flash")) return 8;
-          if (l.includes("2.5-pro")) return 12;
-          return 20;
+          if (l === "gemini-flash-latest") return 3;
+          if (l === "gemini-flash-lite-latest") return 4;
+          if (l === "gemini-2.0-flash") return 5;
+          if (l === "gemini-2.0-flash-lite") return 6;
+          if (l === "gemini-3-flash-preview") return 7;
+          if (l === "gemini-3.1-flash-lite-preview") return 8;
+          if (l.includes("2.5-flash")) return 9;
+          if (l.includes("2.0-flash")) return 10;
+          if (l.includes("flash")) return 11;
+          if (l.includes("2.5-pro")) return 13;
+          if (l === "gemma-3-27b-it") return 15;
+          if (l === "gemma-3-12b-it") return 16;
+          if (l === "gemma-3-4b-it") return 17;
+          if (l.startsWith("gemma-3-")) return 18;
+          return 25;
         };
-        discovered = rawIds.sort((a, b) => rank(a) - rank(b)).slice(0, 6);
+        discovered = rawIds.sort((a, b) => rank(a) - rank(b)).slice(0, 8);
       }
       if (discovered.length) {
         upmAiLiveModelsCache[cacheKey] = { ts: Date.now(), models: discovered.slice() };
@@ -46053,9 +46100,9 @@ const KEYS = {
       upmAiLastUsedModel = cfg.model;
 
       // Automatic per-provider fallback pool on temporary 503 (high demand), 404 (removed), 429 (free-tier spike), or slow timeout
-      // OpenRouter working pool preserved untouched; Groq & Gemini use verified live IDs + dynamic /models discovery
+      // OpenRouter & Groq working pools preserved untouched; Gemini uses verified live IDs + gemma-3 high-quota backup + dynamic /models discovery
       const fallbackPool = cfg.provider === "gemini"
-        ? [cfg.model, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-3-flash-preview", "gemini-3.1-flash-lite-preview"]
+        ? [cfg.model, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-3-flash-preview", "gemma-3-27b-it", "gemma-3-12b-it"]
         : cfg.provider === "openrouter"
         ? [cfg.model, "openrouter/free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3.5-lightning:free"]
         : [cfg.model, "llama-3.3-70b-versatile", "llama-3.1-8b-instant", "meta-llama/llama-4-scout-17b-16e-instruct"];
@@ -46068,8 +46115,9 @@ const KEYS = {
       for (let i = 0; i < fallbackPool.length; i++) addUniqueModel(fallbackPool[i]);
 
       const startSeq = upmAiRequestSeq;
-      const deadline = Date.now() + 30000;
+      const deadline = Date.now() + (cfg.provider === "gemini" ? 36000 : 30000);
       let primaryErr = null;
+      let lastNon404Err = null;
       let lastErr = null;
       let discoveredOnce = false;
 
@@ -46082,15 +46130,20 @@ const KEYS = {
         try {
           const reply = await upmAiWithHardTimeout(
             (sig) => upmAiCallDirectHttps(attemptCfg, recent, userText, sig),
-            Math.min(remaining, i === 0 ? 14000 : 12000)
+            Math.min(remaining, i === 0 ? 14000 : 11000)
           );
           upmAiLastUsedModel = candidateModel;
+          if (cfg.provider === "gemini" && i > 0 && Number(primaryErr?.status) === 404 && upmAiSettings && upmAiSettings.geminiModel === cfg.model) {
+            upmAiSettings.geminiModel = candidateModel;
+            if (typeof upmAiPersistSettings === "function") upmAiPersistSettings();
+          }
           return reply;
         } catch (err) {
           if (i === 0) primaryErr = err;
           lastErr = err;
-          if (upmAiRequestSeq !== startSeq) throw err;
           const st = Number(err?.status || 0);
+          if (st !== 404) lastNon404Err = err;
+          if (upmAiRequestSeq !== startSeq) throw err;
           const lowerMsg = String(err?.message || "").toLowerCase();
           const isAuthKeyErr = st === 401 || st === 403 || (st === 400 && (lowerMsg.includes("api key") || lowerMsg.includes("api_key") || lowerMsg.includes("invalid key") || lowerMsg.includes("invalid_api_key")));
           if (isAuthKeyErr) throw err;
@@ -46113,6 +46166,9 @@ const KEYS = {
             } catch (e) {}
           }
         }
+      }
+      if (Number(primaryErr?.status) === 404 && lastNon404Err) {
+        throw lastNon404Err;
       }
       throw primaryErr || lastErr || new Error(`${cfg.label} request failed`);
     }
@@ -46602,8 +46658,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.27",
-      buildNumber: 19028,
+      appVersion: "1.9.28",
+      buildNumber: 19029,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "",
