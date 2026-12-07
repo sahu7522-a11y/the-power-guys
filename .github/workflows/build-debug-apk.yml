@@ -59,11 +59,43 @@ jobs:
             -PappVersionName=${{ env.APP_VERSION_NAME }} \
             --no-daemon --stacktrace
 
-      - name: Verify Signing Fingerprint & Generate GitHub Fallback Manifest
+      - name: Play Protect Hardening & Signature Verification Gate
         env:
           TPG_RELEASE_KEYSTORE_B64: ${{ secrets.TPG_RELEASE_KEYSTORE_B64 }}
         run: |
           APK_SRC="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK_SRC" ]; then
+            echo "ERROR: Release APK not found at $APK_SRC"
+            exit 1
+          fi
+
+          # 1. Verify binary APK manifest via aapt2 (must be non-debuggable, targetSdk >= 34, minimal permissions ONLY)
+          BUILD_TOOLS_DIR=$(ls -d "${ANDROID_SDK_ROOT:-$ANDROID_HOME}"/build-tools/* 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$BUILD_TOOLS_DIR" ] && [ -x "$BUILD_TOOLS_DIR/aapt2" ]; then
+            BADGING=$("$BUILD_TOOLS_DIR/aapt2" dump badging "$APK_SRC")
+            echo "$BADGING" | grep -E "package:|sdkVersion:|targetSdkVersion:|uses-permission:|application-debuggable" || true
+
+            if echo "$BADGING" | grep -q "application-debuggable"; then
+              echo "ERROR: Built APK is debuggable! Refusing to publish."
+              exit 1
+            fi
+
+            PERMS=$(echo "$BADGING" | grep "^uses-permission:" | sed -E "s/.*name='([^']+)'.*/\1/" | sort -u)
+            for P in $PERMS; do
+              if [ "$P" != "android.permission.INTERNET" ] && [ "$P" != "android.permission.RECORD_AUDIO" ] && [ "$P" != "com.thepowerguys.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" ]; then
+                echo "ERROR: Disallowed permission found in Release APK: $P"
+                exit 1
+              fi
+            done
+            echo "Verified minimal APK permissions: INTERNET + RECORD_AUDIO only."
+          fi
+
+          # 2. Verify APK Signature Scheme v1/v2/v3 via apksigner
+          if [ -n "$BUILD_TOOLS_DIR" ] && [ -x "$BUILD_TOOLS_DIR/apksigner" ]; then
+            "$BUILD_TOOLS_DIR/apksigner" verify --verbose "$APK_SRC"
+          fi
+
+          # 3. Verify consistent signing certificate SHA-256 so updates never break
           CERT_OUT=$(keytool -printcert -jarfile "$APK_SRC")
           echo "$CERT_OUT"
           if [ -z "${TPG_RELEASE_KEYSTORE_B64}" ]; then
@@ -76,6 +108,7 @@ jobs:
           else
             echo "Verified custom production release signing key from GitHub Secrets"
           fi
+
           APK_OUT="app/build/outputs/apk/release/ThePowerGuys-v${{ env.APP_VERSION_NAME }}.apk"
           cp "$APK_SRC" "$APK_OUT"
           cp "$APK_SRC" "app/build/outputs/apk/release/ThePowerGuys-latest.apk"
@@ -123,7 +156,7 @@ jobs:
               --clobber
             gh release edit latest-update \
               --title "The Power Guys v${{ env.APP_VERSION_NAME }}" \
-              --notes "Auto-published Release APK (versionCode ${{ env.APP_VERSION_CODE }}) and verified OTA bundle for in-app updates."
+              --notes "Auto-published Play-Protect-hardened Release APK (versionCode ${{ env.APP_VERSION_CODE }}) and verified OTA bundle for in-app updates."
           else
             gh release create latest-update \
               "app/build/outputs/apk/release/ThePowerGuys-latest.apk" \
@@ -131,5 +164,5 @@ jobs:
               "release-update-manifest.json#update-manifest.json" \
               "app/src/main/assets/index.html#index.html" \
               --title "The Power Guys v${{ env.APP_VERSION_NAME }}" \
-              --notes "Auto-published Release APK (versionCode ${{ env.APP_VERSION_CODE }}) and verified OTA bundle for in-app updates."
+              --notes "Auto-published Play-Protect-hardened Release APK (versionCode ${{ env.APP_VERSION_CODE }}) and verified OTA bundle for in-app updates."
           fi

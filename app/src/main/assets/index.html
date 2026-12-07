@@ -43814,6 +43814,58 @@ const KEYS = {
       });
     }
 
+    function tpgNativeHttpJsonWithHeaders(method, url, headersObj, rawBody, timeoutMs, signal) {
+      return new Promise((resolve) => {
+        if (!(window.AndroidBridge && typeof window.AndroidBridge.nativeHttpJsonWithHeaders === "function")) {
+          resolve(null);
+          return;
+        }
+        if (signal && signal.aborted) {
+          resolve({ ok: false, status: 0, body: "", timeout: true, aborted: true, networkError: true });
+          return;
+        }
+        const reqId = "httph_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        const onAbort = () => {
+          if (tpgNativeHttpPending[reqId]) {
+            delete tpgNativeHttpPending[reqId];
+            clearTimeout(timer);
+            resolve({ ok: false, status: 0, body: "", timeout: true, aborted: true, networkError: true });
+          }
+        };
+        const timer = setTimeout(() => {
+          if (signal && typeof signal.removeEventListener === "function") {
+            try { signal.removeEventListener("abort", onAbort); } catch (e) {}
+          }
+          if (tpgNativeHttpPending[reqId]) {
+            delete tpgNativeHttpPending[reqId];
+            resolve({ ok: false, status: 0, body: "", timeout: true, networkError: true });
+          }
+        }, timeoutMs || 30000);
+        if (signal && typeof signal.addEventListener === "function") {
+          try { signal.addEventListener("abort", onAbort, { once: true }); } catch (e) {}
+        }
+        tpgNativeHttpPending[reqId] = (res) => {
+          clearTimeout(timer);
+          if (signal && typeof signal.removeEventListener === "function") {
+            try { signal.removeEventListener("abort", onAbort); } catch (e) {}
+          }
+          resolve(res);
+        };
+        try {
+          const hdrStr = JSON.stringify(headersObj || {});
+          const bodyStr = typeof rawBody === "string" ? rawBody : (rawBody ? JSON.stringify(rawBody) : "");
+          window.AndroidBridge.nativeHttpJsonWithHeaders(reqId, method, url, hdrStr, bodyStr);
+        } catch (e) {
+          clearTimeout(timer);
+          if (signal && typeof signal.removeEventListener === "function") {
+            try { signal.removeEventListener("abort", onAbort); } catch (e2) {}
+          }
+          delete tpgNativeHttpPending[reqId];
+          resolve(null);
+        }
+      });
+    }
+
     async function tpgApiRequestJson(method, url, bodyObj, timeoutMs) {
       const ms = Math.max(2500, Math.min(30000, Number(timeoutMs) || 7000));
       const deadline = Date.now() + ms;
@@ -44803,6 +44855,76 @@ const KEYS = {
           return;
         }
 
+        // Standalone APK Direct AI Fallback: if Cloud Server is unreachable/unavailable,
+        // automatically use the user's saved Gemini / Groq / OpenRouter API key via direct native HTTP!
+        if (navigator.onLine !== false && typeof upmAiCallProviderApi === "function" && typeof upmAiCleanKey === "function") {
+          try {
+            if (typeof upmAiLoadState === "function" && (!upmAiSettings || (!upmAiSettings.geminiKey && !upmAiSettings.groqKey && !upmAiSettings.openrouterKey))) {
+              upmAiLoadState();
+            }
+            const gKey = upmAiCleanKey(upmAiSettings && upmAiSettings.geminiKey);
+            const qKey = upmAiCleanKey(upmAiSettings && upmAiSettings.groqKey);
+            const oKey = upmAiCleanKey(upmAiSettings && upmAiSettings.openrouterKey);
+            const directCfg = gKey
+              ? { provider: "gemini", label: "Gemini", apiKey: gKey, model: String((upmAiSettings && upmAiSettings.geminiModel) || "gemini-3.8-flash").trim() || "gemini-3.8-flash" }
+              : (!attachedPhoto && qKey)
+              ? { provider: "groq", label: "Groq", apiKey: qKey, model: String((upmAiSettings && upmAiSettings.groqModel) || "llama-3.3-70b-versatile").trim() || "llama-3.3-70b-versatile" }
+              : (!attachedPhoto && oKey)
+              ? { provider: "openrouter", label: "OpenRouter", apiKey: oKey, model: String((upmAiSettings && upmAiSettings.openrouterModel) || "meta-llama/llama-3.3-70b-instruct:free").trim() || "meta-llama/llama-3.3-70b-instruct:free" }
+              : null;
+
+            if (directCfg) {
+              let directReply = "";
+              if (directCfg.provider === "gemini" && attachedPhoto && attachedPhoto.base64) {
+                const visionPrompt = text || "Is photo ko dekh kar simple Hindi mein samjhao.";
+                const gUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(directCfg.model)}:generateContent?key=${encodeURIComponent(directCfg.apiKey)}`;
+                const gBody = JSON.stringify({
+                  contents: [{
+                    role: "user",
+                    parts: [
+                      { text: visionPrompt },
+                      { inlineData: { mimeType: attachedPhoto.mimeType || "image/jpeg", data: attachedPhoto.base64 } }
+                    ]
+                  }]
+                });
+                const gRes = (typeof tpgNativeHttpJsonWithHeaders === "function" && window.AndroidBridge && typeof window.AndroidBridge.nativeHttpJsonWithHeaders === "function")
+                  ? await tpgNativeHttpJsonWithHeaders("POST", gUrl, { "Content-Type": "application/json" }, gBody, 28000)
+                  : await fetch(gUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: gBody, cache: "no-store" })
+                      .then(async (r) => ({ ok: r.ok, status: r.status, body: await r.text().catch(() => "") }));
+                if (gRes && gRes.ok) {
+                  directReply = upmAiExtractProviderReply(directCfg, {}, gRes.body || "");
+                }
+              } else {
+                const directHist = recentHistory.map((m) => ({
+                  role: m.role === "assistant" ? "assistant" : "user",
+                  text: String(m.text || "")
+                }));
+                directReply = await upmAiCallProviderApi(directCfg, directHist, text);
+              }
+              if (directReply && directReply.trim()) {
+                gemAiConnState = "online";
+                const cleanDirect = gemAiEnsureFeminine(directReply.trim());
+                if (typeof tpgSaveLearnedKnowledge === "function" && !attachedPhoto) {
+                  tpgSaveLearnedKnowledge("work", gemLang, text, cleanDirect);
+                }
+                const usedM = (typeof upmAiLastUsedModel === "string" && upmAiLastUsedModel) ? upmAiLastUsedModel : directCfg.model;
+                gemAiMessages.push({
+                  id: "ga_" + Date.now(),
+                  role: "assistant",
+                  text: cleanDirect,
+                  sources: [],
+                  badgeText: `✦ ${directCfg.label} Direct AI · ${usedM}`,
+                  isOfflineNotice: false
+                });
+                speakAfter = cleanDirect;
+                return;
+              }
+            }
+          } catch (directErr) {
+            // Fall through cleanly to offline fallback below
+          }
+        }
+
         const isKeyConfigErr = res && res.status === 503 && res.data && res.data.code === "AI_NOT_CONFIGURED";
         const isAuthErr = res && (res.status === 401 || res.status === 403);
         const isRateErr = res && res.status === 429;
@@ -45012,6 +45134,13 @@ const KEYS = {
             }
             if (!String(upmAiSettings.geminiModel || "").trim() || UPM_AI_DEPRECATED_MODELS.gemini.includes(String(upmAiSettings.geminiModel).trim())) {
               upmAiSettings.geminiModel = UPM_AI_DEFAULTS.geminiModel;
+              migrated = true;
+            }
+            if (!upmAiSettings.migratedFrom4H) {
+              if (String(upmAiSettings.geminiModel || "").trim() === "gemini-4-hydrogen") {
+                upmAiSettings.geminiModel = UPM_AI_DEFAULTS.geminiModel;
+              }
+              upmAiSettings.migratedFrom4H = true;
               migrated = true;
             }
             if (!String(upmAiSettings.openrouterModel || "").trim()) {
@@ -45236,10 +45365,11 @@ const KEYS = {
       try {
         await upmAiCallProviderApi(cfg, [], "Reply with OK only.");
         const elapsed = Math.max(1, Date.now() - started);
+        const activeMod = upmAiLastUsedModel || cfg.model;
         const via = upmAiLastTransport ? ` · ${upmAiLastTransport}` : "";
         if (msgEl) {
           msgEl.style.color = "#6ee7b7";
-          msgEl.textContent = `✅ ${cfg.label} जुड़ गया (${elapsed}ms${via}) — अब चैट तेज़ी से चलेगी!`;
+          msgEl.textContent = `✅ ${cfg.label} (${activeMod}) जुड़ गया (${elapsed}ms${via}) — अब चैट तेज़ी से चलेगी!`;
           msgEl.style.display = "block";
         }
         showUltraPowerToastText(`✅ ${cfg.label} Connected (${elapsed}ms)`);
@@ -45511,6 +45641,7 @@ const KEYS = {
     }
 
     let upmAiLastTransport = "";
+    let upmAiLastUsedModel = "";
 
     function upmAiWithHardTimeout(workFactory, timeoutMs) {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -45624,33 +45755,90 @@ const KEYS = {
 
     async function upmAiCallDirectHttps(cfg, recent, userText, signal) {
       const spec = upmAiBuildDirectRequest(cfg, recent, userText);
-      const resp = await fetch(spec.url, {
-        method: "POST",
-        headers: spec.headers,
-        body: spec.body,
-        cache: "no-store",
-        signal
-      });
-      const rawText = typeof resp.text === "function" ? await resp.text().catch(() => "") : "";
-      let data = {};
-      if (rawText) {
-        try {
-          const parsed = JSON.parse(rawText);
-          if (parsed && typeof parsed === "object") data = parsed;
-        } catch (e) {}
-      } else if (typeof resp.json === "function") {
-        data = await resp.json().catch(() => ({}));
+      const parseResult = (ok, status, rawText, parsedData) => {
+        let data = parsedData && typeof parsedData === "object" ? parsedData : {};
+        if (rawText && Object.keys(data).length === 0) {
+          try {
+            const parsed = JSON.parse(rawText);
+            if (parsed && typeof parsed === "object") data = parsed;
+          } catch (e) {}
+        }
+        if (!ok) {
+          let errMsg = (typeof data?.error === "string" ? data.error : data?.error?.message) || String(rawText || "").trim().slice(0, 260) || `${cfg.label} HTTP ${status}`;
+          if (cfg.apiKey && errMsg.includes(cfg.apiKey)) errMsg = errMsg.split(cfg.apiKey).join("***");
+          const e = new Error(errMsg);
+          e.status = status;
+          throw e;
+        }
+        const reply = upmAiExtractProviderReply(cfg, data, rawText);
+        if (!reply) throw new Error(`${cfg.label} से खाली जवाब मिला।`);
+        return reply;
+      };
+
+      // On Android APK (v1.9.24+), route directly through Android OS HttpURLConnection (zero CORS, zero preflight, zero proxy!)
+      const hasNativeHeadersBridge =
+        typeof tpgNativeHttpJsonWithHeaders === "function" &&
+        typeof window !== "undefined" &&
+        window.AndroidBridge &&
+        typeof window.AndroidBridge.nativeHttpJsonWithHeaders === "function";
+
+      if (hasNativeHeadersBridge) {
+        upmAiLastTransport = "Android Native HTTP";
+        const nativeRes = await tpgNativeHttpJsonWithHeaders("POST", spec.url, spec.headers, spec.body, 30000, signal);
+        if (nativeRes) {
+          if (nativeRes.timeout || nativeRes.aborted) {
+            const abortErr = new Error("Request timeout");
+            abortErr.name = "AbortError";
+            throw abortErr;
+          }
+          if (nativeRes.status > 0) {
+            return parseResult(Boolean(nativeRes.ok), Number(nativeRes.status), String(nativeRes.body || ""), null);
+          }
+          // If native socket hit a transient network error and fetch is available, allow clean fetch fallback below
+          if (typeof fetch !== "function") {
+            let errMsg = String(nativeRes.error || "Network error");
+            if (cfg.apiKey && errMsg.includes(cfg.apiKey)) errMsg = errMsg.split(cfg.apiKey).join("***");
+            throw new Error(errMsg);
+          }
+        }
       }
-      if (!resp.ok) {
-        let errMsg = (typeof data?.error === "string" ? data.error : data?.error?.message) || rawText.trim().slice(0, 260) || `${cfg.label} HTTP ${resp.status}`;
-        if (cfg.apiKey && errMsg.includes(cfg.apiKey)) errMsg = errMsg.split(cfg.apiKey).join("***");
-        const e = new Error(errMsg);
-        e.status = resp.status;
-        throw e;
+
+      upmAiLastTransport = "Direct Fetch";
+      try {
+        const resp = await fetch(spec.url, {
+          method: "POST",
+          headers: spec.headers,
+          body: spec.body,
+          cache: "no-store",
+          signal
+        });
+        const rawText = typeof resp.text === "function" ? await resp.text().catch(() => "") : "";
+        let data = {};
+        if (!rawText && typeof resp.json === "function") {
+          data = await resp.json().catch(() => ({}));
+        }
+        return parseResult(resp.ok, resp.status, rawText, data);
+      } catch (fetchErr) {
+        // Older installed APK compatibility: Gemini has key in query string so legacy nativeHttpJson works without custom headers
+        const hasLegacyNativeBridge =
+          cfg.provider === "gemini" &&
+          fetchErr?.name !== "AbortError" &&
+          !Number(fetchErr?.status) &&
+          typeof tpgNativeHttpJson === "function" &&
+          typeof window !== "undefined" &&
+          window.AndroidBridge &&
+          typeof window.AndroidBridge.nativeHttpJson === "function";
+        if (hasLegacyNativeBridge) {
+          upmAiLastTransport = "Android Native HTTP";
+          let bodyObj = {};
+          try { bodyObj = JSON.parse(spec.body); } catch (e) {}
+          const legacyRes = await tpgNativeHttpJson("POST", spec.url, bodyObj, 24000);
+          if (legacyRes && legacyRes.status > 0) {
+            return parseResult(Boolean(legacyRes.ok), Number(legacyRes.status), String(legacyRes.body || ""), null);
+          }
+        }
+        throw fetchErr;
       }
-      const reply = upmAiExtractProviderReply(cfg, data, rawText);
-      if (!reply) throw new Error(`${cfg.label} से खाली जवाब मिला।`);
-      return reply;
     }
 
     function upmAiFormatErrorText(cfg, err) {
@@ -45686,8 +45874,46 @@ const KEYS = {
       const recent = (Array.isArray(historyMessages) ? historyMessages : [])
         .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string" && m.text.trim())
         .slice(-16);
-      upmAiLastTransport = "Direct Fetch";
-      return await upmAiWithHardTimeout((sig) => upmAiCallDirectHttps(cfg, recent, userText, sig), 30000);
+      upmAiLastTransport = (typeof window !== "undefined" && window.AndroidBridge && typeof window.AndroidBridge.nativeHttpJsonWithHeaders === "function")
+        ? "Android Native HTTP"
+        : "Direct Fetch";
+      upmAiLastUsedModel = cfg.model;
+
+      // Automatic per-provider fallback pool on temporary 503 (high demand), 404 (deprecated), or 429 (free-tier spike)
+      const fallbackPool = cfg.provider === "gemini"
+        ? [cfg.model, "gemini-2.5-flash", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+        : cfg.provider === "openrouter"
+        ? [cfg.model, "openrouter/free", "meta-llama/llama-3.3-70b-instruct:free", "google/gemma-3-27b-it:free"]
+        : [cfg.model, "llama-3.3-70b-versatile", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"];
+
+      const modelsToTry = [];
+      for (let i = 0; i < fallbackPool.length; i++) {
+        const m = String(fallbackPool[i] || "").trim();
+        if (m && !modelsToTry.includes(m)) modelsToTry.push(m);
+      }
+
+      const deadline = Date.now() + 30000;
+      let lastErr = null;
+      for (let i = 0; i < modelsToTry.length; i++) {
+        const candidateModel = modelsToTry[i];
+        const remaining = deadline - Date.now();
+        if (remaining < 3000) break;
+        const attemptCfg = Object.assign({}, cfg, { model: candidateModel });
+        try {
+          const reply = await upmAiWithHardTimeout(
+            (sig) => upmAiCallDirectHttps(attemptCfg, recent, userText, sig),
+            Math.min(remaining, i === 0 ? 16000 : remaining)
+          );
+          upmAiLastUsedModel = candidateModel;
+          return reply;
+        } catch (err) {
+          lastErr = err;
+          const st = Number(err?.status || 0);
+          const canFallback = st === 503 || st === 404 || st === 429 || st === 500 || st === 502;
+          if (!canFallback) throw err;
+        }
+      }
+      throw lastErr || new Error(`${cfg.label} request failed`);
     }
 
     async function upmAiSendMessage(overrideText) {
@@ -45748,12 +45974,13 @@ const KEYS = {
       } finally {
         if (mySeq !== upmAiRequestSeq) return;
         const replyTs = Date.now();
+        const usedModel = upmAiLastUsedModel || cfg.model;
         const replyMsg = {
           id: "am_" + replyTs + "_" + Math.random().toString(36).slice(2, 6),
           role: "assistant",
           text: aiReplyText || `⚠️ ${cfg.label} से जवाब नहीं मिला। कृपया दोबारा कोशिश करें।`,
           provider: cfg.provider,
-          model: cfg.model,
+          model: usedModel,
           ts: replyTs
         };
         sess.messages.push(replyMsg);
@@ -45763,7 +45990,7 @@ const KEYS = {
         upmAiPersistSessions();
         upmAiRenderChat();
         if (upmAiHistoryOpen) upmAiRenderHistoryList();
-        if (upmAiSettings.autoSpeak && aiReplyText && !aiReplyText.startsWith("⚠️") && !aiReplyText.startsWith("🔑") && !aiReplyText.startsWith("⏱️") && !aiReplyText.startsWith("🚦")) {
+        if (upmAiSettings.autoSpeak && aiReplyText && !aiReplyText.startsWith("⚠️") && !aiReplyText.startsWith("🔑") && !aiReplyText.startsWith("⏱️") && !aiReplyText.startsWith("🚦") && !aiReplyText.startsWith("⏳") && !aiReplyText.startsWith("🔍")) {
           upmAiSpeakMessage(replyMsg.id);
         }
       }
@@ -46174,8 +46401,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.22",
-      buildNumber: 19023,
+      appVersion: "1.9.24",
+      buildNumber: 19025,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "",

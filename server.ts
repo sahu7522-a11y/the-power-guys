@@ -87,7 +87,7 @@ const ALLOWED_POINT_TYPES = new Set([
   "washer", "switchboard", "db", "bell", "cctv", "wifi", "inverter", "solar"
 ]);
 
-const FALLBACK_TEXT_MODELS = ["gemini-3.1-flash-lite", MODEL_NAME];
+const FALLBACK_TEXT_MODELS = ["gemini-3.1-flash-lite", "gemini-2.5-flash", MODEL_NAME];
 
 function createGeminiClient(): GoogleGenAI | null {
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
@@ -122,7 +122,7 @@ async function generateWithModelFallback(
   const totalBudgetMs = Math.max(4000, Math.min(28000, Number(params.timeoutMs) || 8500));
   const deadline = Date.now() + totalBudgetMs;
   let lastErr: unknown = null;
-  const modelsToTry = params.preferQuality ? [MODEL_NAME, "gemini-3.1-flash-lite"] : FALLBACK_TEXT_MODELS;
+  const modelsToTry = params.preferQuality ? [MODEL_NAME, "gemini-3.1-flash-lite", "gemini-2.5-flash"] : FALLBACK_TEXT_MODELS;
 
   for (let i = 0; i < modelsToTry.length; i++) {
     const model = modelsToTry[i];

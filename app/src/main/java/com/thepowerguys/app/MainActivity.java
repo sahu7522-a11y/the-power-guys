@@ -65,6 +65,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -87,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private byte[] pendingImageBytes;
     private long lastBackPressTime = 0L;
     private final ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
-    private final ExecutorService apiExecutor = Executors.newFixedThreadPool(2);
+    private final ExecutorService apiExecutor = Executors.newFixedThreadPool(4);
     private volatile boolean updateInProgress = false;
 
     private final ActivityResultLauncher<Intent> fileChooserLauncher =
@@ -695,11 +696,16 @@ public class MainActivity extends AppCompatActivity {
 
         @JavascriptInterface
         public void nativeHttpJson(String reqId, String method, String url, String jsonBody) {
-            performNativeHttpJson(reqId, method, url, jsonBody);
+            performNativeHttpJson(reqId, method, url, null, jsonBody);
+        }
+
+        @JavascriptInterface
+        public void nativeHttpJsonWithHeaders(String reqId, String method, String url, String headersJson, String jsonBody) {
+            performNativeHttpJson(reqId, method, url, headersJson, jsonBody);
         }
     }
 
-    private void performNativeHttpJson(String reqId, String method, String rawUrl, String jsonBody) {
+    private void performNativeHttpJson(String reqId, String method, String rawUrl, @Nullable String headersJson, String jsonBody) {
         apiExecutor.execute(() -> {
             JSONObject result = new JSONObject();
             HttpURLConnection conn = null;
@@ -712,13 +718,44 @@ public class MainActivity extends AppCompatActivity {
                 conn = (HttpURLConnection) urlObj.openConnection();
                 conn.setInstanceFollowRedirects(false);
                 conn.setRequestMethod(safeMethod);
-                conn.setConnectTimeout(12000);
-                conn.setReadTimeout(22000);
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(30000);
                 conn.setRequestProperty("Accept", "application/json");
                 conn.setRequestProperty("User-Agent", "ThePowerGuys-Android/" + getCurrentNativeVersionName());
+
+                boolean hasCustomContentType = false;
+                if (headersJson != null && !headersJson.trim().isEmpty()) {
+                    try {
+                        JSONObject hdrObj = new JSONObject(headersJson);
+                        Iterator<String> keys = hdrObj.keys();
+                        while (keys.hasNext()) {
+                            String rawKey = keys.next();
+                            if (rawKey == null) continue;
+                            String cleanKey = rawKey.replace("\r", "").replace("\n", "").trim();
+                            String lowerKey = cleanKey.toLowerCase(Locale.ROOT);
+                            String canonicalKey = null;
+                            if ("authorization".equals(lowerKey)) canonicalKey = "Authorization";
+                            else if ("content-type".equals(lowerKey)) canonicalKey = "Content-Type";
+                            else if ("accept".equals(lowerKey)) canonicalKey = "Accept";
+                            else if ("http-referer".equals(lowerKey)) canonicalKey = "HTTP-Referer";
+                            else if ("x-title".equals(lowerKey)) canonicalKey = "X-Title";
+                            else if ("x-goog-api-key".equals(lowerKey)) canonicalKey = "x-goog-api-key";
+                            if (canonicalKey == null) continue;
+                            String rawVal = hdrObj.optString(rawKey, "");
+                            String cleanVal = rawVal.replace("\r", "").replace("\n", "").trim();
+                            if (cleanVal.isEmpty()) continue;
+                            conn.setRequestProperty(canonicalKey, cleanVal);
+                            if ("Content-Type".equals(canonicalKey)) hasCustomContentType = true;
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+
                 if ("POST".equals(safeMethod)) {
                     conn.setDoOutput(true);
-                    conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                    if (!hasCustomContentType) {
+                        conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                    }
                     byte[] payload = (jsonBody == null ? "{}" : jsonBody).getBytes(StandardCharsets.UTF_8);
                     try (OutputStream os = conn.getOutputStream()) {
                         os.write(payload);
@@ -738,7 +775,7 @@ public class MainActivity extends AppCompatActivity {
                         byte[] buf = new byte[8192];
                         int n;
                         int total = 0;
-                        while ((n = in.read(buf)) != -1 && total < 262144) {
+                        while ((n = in.read(buf)) != -1 && total < 524288) {
                             baos.write(buf, 0, n);
                             total += n;
                         }
@@ -752,12 +789,13 @@ public class MainActivity extends AppCompatActivity {
                 result.put("networkError", false);
             } catch (Exception e) {
                 try {
+                    String safeErr = e.getMessage() != null ? e.getMessage().replaceAll("([?&]key=)[^&\\s]+", "$1***") : "Network error";
                     result.put("ok", false);
                     result.put("status", 0);
                     result.put("body", "");
                     result.put("authRedirect", false);
                     result.put("networkError", true);
-                    result.put("error", e.getMessage() != null ? e.getMessage() : "Network error");
+                    result.put("error", safeErr);
                 } catch (Exception ignored) {
                 }
             } finally {

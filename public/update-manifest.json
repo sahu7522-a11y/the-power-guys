@@ -1,17 +1,17 @@
 {
-  "appVersion": "1.9.22",
-  "buildNumber": 19023,
+  "appVersion": "1.9.24",
+  "buildNumber": 19025,
   "minNativeVersionCode": 100000,
-  "apkVersionName": "1.9.22",
+  "apkVersionName": "1.9.23",
   "apkUrl": "",
   "bundlePath": "/api/app-update/bundle",
-  "bundleSha256": "8e1fc80772281899f80652a83631fca73f1549eaf73be7066b5a20c6db9969b0",
-  "bundleSize": 3029789,
-  "releaseNotesHi": "Ultra AI Assistant अब पूरी तरह Direct Client-Side fetch() पर चलता है — कोई Server, Proxy या Bridge नहीं। Gemini (default gemini-3.8-flash), Groq और OpenRouter सीधे Settings की API Key व Model से 30s टाइमआउट और साफ़ HTTP एरर के साथ चलेंगे।",
-  "releaseNotesEn": "Ultra AI Assistant now uses direct client-side fetch() only with zero server/proxy/bridge routing, gemini-3.8-flash default, 30s timeout, and exact HTTP status/error reporting.",
-  "updatedAt": "2026-12-07T13:45:42.038Z",
-  "releasedAt": "2026-12-07T10:10:32.134Z",
+  "bundleSha256": "db3f306292038f506fd6bd13036b53dc390521cbdde8f5fc54846aef4d896ded",
+  "bundleSize": 3041654,
+  "releaseNotesHi": "Android APK के लिए Native HTTP इंजन अपग्रेड: Groq, OpenRouter और Gemini बिना CORS/Proxy एरर के सीधे मोबाइल से तेज़ चलेंगे, साथ में ऑटो-फॉलबैक और Classic Gemini में डायरेक्ट AI सपोर्ट।",
+  "releaseNotesEn": "Upgraded Android APK Native HTTP engine: Groq, OpenRouter, and Gemini run directly on mobile with zero CORS/proxy errors, automatic model fallback, and direct AI fallback in Classic Gemini.",
+  "updatedAt": "2026-12-07T14:41:44.821Z",
+  "releasedAt": "2026-12-07T14:57:07.058Z",
   "notesHi": "Gemini ऑनलाइन कनेक्शन पूरी तरह फिक्स — ऐप खुलते ही तुरंत ऑटो-कनेक्ट, ऊपर हेडर में लाइव Online/Offline डॉट और Google Search कोटा 429 आने पर भी बिना रुके असली Gemini जवाब।",
   "notesEn": "Fixed Gemini instant online auto-connect on app startup, added live Online/Offline dot on header Gemini button, and added seamless fallback so Gemini always replies online smoothly.",
-  "releaseNotes": "Ultra AI Assistant now uses direct client-side fetch() only with zero server/proxy/bridge routing, gemini-3.8-flash default, 30s timeout, and exact HTTP status/error reporting."
+  "releaseNotes": "Added automatic Gemini direct-fetch fallback (gemini-2.5-flash / gemini-3.1-flash-lite / gemini-3.8-flash) on HTTP 503/404/429 high-demand spikes and auto-migrated stuck gemini-4-hydrogen settings."
 }

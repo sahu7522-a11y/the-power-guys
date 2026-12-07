@@ -89,15 +89,27 @@ const xmlText = fs.readFileSync(manifestXmlPath, "utf8");
 assert(!xmlText.includes("android.permission.REQUEST_INSTALL_PACKAGES"), "AndroidManifest.xml must NOT declare REQUEST_INSTALL_PACKAGES (triggers Play Protect Harmful app warning)");
 assert(!xmlText.includes("android.permission.READ_MEDIA_IMAGES"), "AndroidManifest.xml must NOT declare unused READ_MEDIA_IMAGES permission");
 assert(!xmlText.includes("android.permission.READ_EXTERNAL_STORAGE"), "AndroidManifest.xml must NOT declare unused READ_EXTERNAL_STORAGE permission");
+assert(!xmlText.includes("android.permission.ACCESS_FINE_LOCATION"), "AndroidManifest.xml must NOT declare ACCESS_FINE_LOCATION");
+assert(!xmlText.includes("android.permission.ACCESS_COARSE_LOCATION"), "AndroidManifest.xml must NOT declare ACCESS_COARSE_LOCATION");
+assert(!xmlText.includes("android.permission.CAMERA"), "AndroidManifest.xml must NOT declare CAMERA");
+assert(!xmlText.includes("android.permission.ACCESS_NETWORK_STATE"), "AndroidManifest.xml must NOT declare ACCESS_NETWORK_STATE");
+const declaredPerms = [...xmlText.matchAll(/<uses-permission\s+android:name="([^"]+)"\s*\/>/g)].map((m) => m[1]).sort();
+assert(
+  JSON.stringify(declaredPerms) === JSON.stringify(["android.permission.INTERNET", "android.permission.RECORD_AUDIO"]),
+  `AndroidManifest.xml must ONLY declare INTERNET and RECORD_AUDIO, found: ${JSON.stringify(declaredPerms)}`
+);
 assert(xmlText.includes('android:allowBackup="false"'), 'AndroidManifest.xml must enforce android:allowBackup="false"');
 assert(xmlText.includes('android:usesCleartextTraffic="false"'), 'AndroidManifest.xml must enforce android:usesCleartextTraffic="false"');
+assert(xmlText.includes('android:networkSecurityConfig="@xml/network_security_config"'), 'AndroidManifest.xml must reference @xml/network_security_config');
+const netSecText = fs.readFileSync(path.join(ROOT, "app/src/main/res/xml/network_security_config.xml"), "utf8");
+assert(netSecText.includes('cleartextTrafficPermitted="false"'), 'network_security_config.xml must enforce cleartextTrafficPermitted="false"');
 
 const gradleText = fs.readFileSync(buildGradlePath, "utf8");
 assert(
   gradleText.includes("29:F6:3E:88:D1:98:DE:AD:09:A4:20:65:3A:3C:46:12:1E:70:87:1F:FE:CA:E0:95:06:62:33:D7:44:B6:68:01"),
   "app/build.gradle lost fixed PKCS12 signing key fingerprint!"
 );
-assert(gradleText.includes("debuggable false"), "app/build.gradle release build must explicitly set debuggable false");
+assert(gradleText.includes("debuggable false") && gradleText.includes("jniDebuggable false"), "app/build.gradle release build must explicitly set debuggable false and jniDebuggable false");
 assert(gradleText.includes("enableV3Signing = true"), "app/build.gradle must enable APK Signature Scheme v3");
 
 const serverText = fs.readFileSync(serverPath, "utf8");
@@ -175,14 +187,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.23", "1.9.22") === 1, "semver 1.9.23 > 1.9.22 failed");
-assert(sandbox.tpgCompareSemver("1.10.0", "1.9.22") === 1, "semver 1.10.0 > 1.9.22 failed");
-assert(sandbox.tpgCompareSemver("1.9.22", "1.9.22") === 0, "semver 1.9.22 === 1.9.22 failed");
+assert(sandbox.tpgCompareSemver("1.9.25", "1.9.24") === 1, "semver 1.9.25 > 1.9.24 failed");
+assert(sandbox.tpgCompareSemver("1.10.0", "1.9.24") === 1, "semver 1.10.0 > 1.9.24 failed");
+assert(sandbox.tpgCompareSemver("1.9.24", "1.9.24") === 0, "semver 1.9.24 === 1.9.24 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.22", buildNumber: 19023, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.24", buildNumber: 19025, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.23", buildNumber: 19024, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.25", buildNumber: 19026, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
@@ -214,7 +226,11 @@ for (let i = 0; i < scriptBlocks.length; i++) {
 }
 
 assert(javaText.includes("public void nativeHttpJson("), "MainActivity.java missing nativeHttpJson bridge");
+assert(javaText.includes("public void nativeHttpJsonWithHeaders("), "MainActivity.java missing nativeHttpJsonWithHeaders bridge");
+assert(javaText.includes("setReadTimeout(30000)"), "MainActivity.java must set 30s read timeout for AI calls");
 assert(javaText.includes("window.onAndroidHttpResult"), "MainActivity.java missing onAndroidHttpResult callback");
+assert(htmlText.includes("function tpgNativeHttpJsonWithHeaders("), "index.html missing tpgNativeHttpJsonWithHeaders");
+assert(htmlText.includes("Standalone APK Direct AI Fallback"), "index.html missing Classic Gemini standalone APK direct AI fallback");
 let braceDepth = 0;
 let inStr = false;
 let inChr = false;
@@ -838,6 +854,10 @@ const upmSandbox = {
       return { ok: true, status: 200, text: async () => payload, json: async () => JSON.parse(payload) };
     }
     if (String(url).includes("generativelanguage.googleapis.com")) {
+      if (String(url).includes("gemini-4-hydrogen")) {
+        const errPayload = JSON.stringify({ error: { message: "This model is currently experiencing high demand." } });
+        return { ok: false, status: 503, text: async () => errPayload, json: async () => JSON.parse(errPayload) };
+      }
       const payload = JSON.stringify({ candidates: [{ content: { parts: [{ text: "Direct Gemini reply OK" }] } }] });
       return { ok: true, status: 200, text: async () => payload, json: async () => JSON.parse(payload) };
     }
@@ -853,7 +873,7 @@ vm.runInContext([
   'const UPM_AI_SYSTEM_PROMPT = "Test system prompt";',
   extractBalancedDecl(mainScript, "const UPM_AI_DEFAULTS =", "{", "}"),
   extractBalancedDecl(mainScript, "const UPM_AI_DEPRECATED_MODELS =", "{", "}"),
-  "var tpgUltraPowerOn = true; var upmAiSettings = Object.assign({}, UPM_AI_DEFAULTS); var upmAiSessions = []; var upmAiActiveSessionId = ''; var upmAiCurrentTab = 'chat'; var upmAiHistoryOpen = false; var upmAiBusy = false; var upmAiBusySince = 0; var upmAiRequestSeq = 0; var upmAiActiveAbort = null; var upmAiListening = false; var upmAiRecognition = null; var upmAiSpeakingMsgId = ''; var upmAiLastTransport = '';",
+  "var tpgUltraPowerOn = true; var upmAiSettings = Object.assign({}, UPM_AI_DEFAULTS); var upmAiSessions = []; var upmAiActiveSessionId = ''; var upmAiCurrentTab = 'chat'; var upmAiHistoryOpen = false; var upmAiBusy = false; var upmAiBusySince = 0; var upmAiRequestSeq = 0; var upmAiActiveAbort = null; var upmAiListening = false; var upmAiRecognition = null; var upmAiSpeakingMsgId = ''; var upmAiLastTransport = ''; var upmAiLastUsedModel = '';",
   extractFn(mainScript, "upmAiCleanKey"),
   extractFn(mainScript, "upmAiProviderMeta"),
   extractFn(mainScript, "upmAiGetActiveConfig"),
@@ -879,6 +899,10 @@ vm.runInContext([
   extractFn(mainScript, "upmAiSyncSendButton"),
   extractFn(mainScript, "upmAiCancelPending"),
   extractFn(mainScript, "upmAiHandleSendOrCancel"),
+  "const tpgNativeHttpPending = {};",
+  "window.onAndroidHttpResult = function(reqId, rawJson) { const r = tpgNativeHttpPending[reqId]; if (!r) return; delete tpgNativeHttpPending[reqId]; try { r(JSON.parse(rawJson || '{}')); } catch (e) { r({ ok: false, status: 0, body: '', networkError: true }); } };",
+  extractFn(mainScript, "tpgNativeHttpJson"),
+  extractFn(mainScript, "tpgNativeHttpJsonWithHeaders"),
   extractFn(mainScript, "upmAiWithHardTimeout"),
   extractFn(mainScript, "upmAiBuildDirectRequest"),
   extractFn(mainScript, "upmAiExtractProviderReply"),
@@ -932,6 +956,56 @@ assert(
   !upmFetchCalls.some((c) => String(c.url).includes("/api/upm-chat")),
   `Gemini must call exact direct URL with model & key from localStorage and zero server/proxy calls, got: ${geminiDirectCall?.url}`
 );
+
+// 3b. Verify automatic Gemini HTTP 503 high-demand fallback (gemini-4-hydrogen -> gemini-2.5-flash)
+upmSandbox.upmAiOnCustomModelInput("gemini", "gemini-4-hydrogen");
+await upmSandbox.upmAiSendMessage("Test 503 fallback");
+assert(
+  upmSandbox.upmAiLastUsedModel === "gemini-2.5-flash" &&
+  upmSandbox.upmAiGetActiveSession().messages[5].text === "Direct Gemini reply OK",
+  `HTTP 503 on gemini-4-hydrogen must automatically fall back to gemini-2.5-flash, got model="${upmSandbox.upmAiLastUsedModel}"`
+);
+upmSandbox.upmAiOnModelDropdownChange("gemini", "gemini-3.8-flash");
+
+// 3c. Verify Android APK Native HTTP Bridge routing (zero CORS) for Groq, OpenRouter, and Gemini
+const nativeBridgeCalls = [];
+upmSandbox.window.AndroidBridge = {
+  nativeHttpJsonWithHeaders: (reqId, method, url, headersJson, bodyStr) => {
+    nativeBridgeCalls.push({ method, url, headers: JSON.parse(headersJson || "{}"), bodyStr });
+    if (String(url).includes("api.groq.com")) {
+      upmSandbox.window.onAndroidHttpResult(reqId, JSON.stringify({
+        ok: true, status: 200, body: JSON.stringify({ choices: [{ message: { content: "APK Native Groq OK" } }] })
+      }));
+    } else if (String(url).includes("openrouter.ai")) {
+      upmSandbox.window.onAndroidHttpResult(reqId, JSON.stringify({
+        ok: true, status: 200, body: JSON.stringify({ choices: [{ message: { content: "APK Native OpenRouter OK" } }] })
+      }));
+    } else if (String(url).includes("generativelanguage.googleapis.com")) {
+      upmSandbox.window.onAndroidHttpResult(reqId, JSON.stringify({
+        ok: true, status: 200, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: "APK Native Gemini OK" }] } }] })
+      }));
+    }
+  }
+};
+const fetchCountBeforeApk = upmFetchCalls.length;
+upmSandbox.upmAiSwitchProvider("groq");
+const apkGroqReply = await upmSandbox.upmAiCallProviderApi(upmSandbox.upmAiGetActiveConfig(), [], "Hi APK Groq");
+assert(apkGroqReply === "APK Native Groq OK" && upmSandbox.upmAiLastTransport === "Android Native HTTP", "APK Native Groq failed");
+upmSandbox.upmAiSwitchProvider("openrouter");
+const apkOrReply = await upmSandbox.upmAiCallProviderApi(upmSandbox.upmAiGetActiveConfig(), [], "Hi APK OR");
+assert(apkOrReply === "APK Native OpenRouter OK" && upmSandbox.upmAiLastTransport === "Android Native HTTP", "APK Native OpenRouter failed");
+upmSandbox.upmAiSwitchProvider("gemini");
+const apkGemReply = await upmSandbox.upmAiCallProviderApi(upmSandbox.upmAiGetActiveConfig(), [], "Hi APK Gemini");
+assert(apkGemReply === "APK Native Gemini OK" && upmSandbox.upmAiLastTransport === "Android Native HTTP", "APK Native Gemini failed");
+assert(
+  upmFetchCalls.length === fetchCountBeforeApk &&
+  nativeBridgeCalls.length === 3 &&
+  nativeBridgeCalls[0].headers.Authorization === "Bearer gsk_test_123" &&
+  nativeBridgeCalls[1].headers.Authorization === "Bearer sk-or-test_456" &&
+  nativeBridgeCalls[1].headers["HTTP-Referer"] === "https://thepowerguys.app",
+  "Android APK mode must route all 3 AI providers via nativeHttpJsonWithHeaders with zero WebView CORS fetch calls"
+);
+delete upmSandbox.window.AndroidBridge;
 
 // 4. Verify clear HTTP status + real error message formatting (400 invalid key with key redaction, 404 model not found, 503 temporary model load)
 const formattedGem400 = upmSandbox.upmAiFormatErrorText(
