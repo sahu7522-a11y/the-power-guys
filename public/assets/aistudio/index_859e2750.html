@@ -12148,7 +12148,7 @@ const KEYS = {
                     ${hi ? "GitHub Fallback रिपॉजिटरी (owner/repo)" : "GitHub Fallback Repository (owner/repo)"}
                   </label>
                   <div class="flex gap-1.5">
-                    <input id="tpg-upd-gh-repo" type="text" placeholder="e.g. username/the-power-guys" value="${esc(typeof tpgReadUpdateMeta === "function" ? (tpgReadUpdateMeta().githubRepo || "") : "")}" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-[11px] font-bold" />
+                    <input id="tpg-upd-gh-repo" type="text" placeholder="e.g. sahu7522-a11y/the-power-guys" value="${esc(typeof tpgReadUpdateMeta === "function" ? (tpgReadUpdateMeta().githubRepo || (typeof TPG_APP_UPDATE_CONFIG !== "undefined" ? TPG_APP_UPDATE_CONFIG.defaultGithubRepo : "")) : "")}" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-[11px] font-bold" />
                     <button type="button" onclick="saveAppUpdateGithubRepo()" class="px-2.5 py-1.5 rounded-lg bg-sky-400 text-[#071836] font-black text-[11px]">
                       ${hi ? "सेव" : "Save"}
                     </button>
@@ -46662,7 +46662,7 @@ const KEYS = {
       buildNumber: 19029,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
-      defaultGithubRepo: "",
+      defaultGithubRepo: "sahu7522-a11y/the-power-guys",
       autoCheckCooldownMs: 30 * 60 * 1000,
       fetchTimeoutMs: 6500
     });
@@ -46800,6 +46800,19 @@ const KEYS = {
 
     async function tpgFetchJsonWithTimeout(url, timeoutMs) {
       const ms = timeoutMs || TPG_APP_UPDATE_CONFIG.fetchTimeoutMs;
+      const hasNative =
+        typeof tpgNativeHttpJsonWithHeaders === "function" &&
+        typeof window !== "undefined" &&
+        window.AndroidBridge &&
+        typeof window.AndroidBridge.nativeHttpJsonWithHeaders === "function";
+      if (hasNative && String(url || "").startsWith("https://")) {
+        try {
+          const nRes = await tpgNativeHttpJsonWithHeaders("GET", url, { "Accept": "application/json" }, "", ms);
+          if (nRes && nRes.ok && nRes.body) {
+            return JSON.parse(String(nRes.body));
+          }
+        } catch (e) {}
+      }
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, ms) : null;
       try {
@@ -46994,20 +47007,36 @@ const KEYS = {
       let manifest = null;
       let errMsg = "";
 
-      // Step 1: Primary App Server
-      try {
-        manifest = await tpgFetchManifestFromAppServer();
-      } catch (serverErr) {
-        errMsg = serverErr && serverErr.message ? serverErr.message : "App Server unreachable";
-        // Step 2: Automatic GitHub Fallback
-        const meta = tpgReadUpdateMeta();
-        const ghRepo = tpgNormalizeGithubRepo(meta.githubRepo || TPG_APP_UPDATE_CONFIG.defaultGithubRepo);
-        if (ghRepo) {
+      const meta = tpgReadUpdateMeta();
+      const ghRepo = tpgNormalizeGithubRepo(meta.githubRepo || TPG_APP_UPDATE_CONFIG.defaultGithubRepo);
+      const isAndroidApk = tpgGetNativeVersionInfo().isAndroid;
+
+      if (isAndroidApk && ghRepo) {
+        // Android APK: Check GitHub directly first (instant, zero-login, auto-synced on every push), fallback to App Server
+        try {
+          manifest = await tpgFetchManifestFromGithub(ghRepo);
+        } catch (ghErr) {
+          errMsg = ghErr && ghErr.message ? ghErr.message : "GitHub unreachable";
           try {
-            manifest = await tpgFetchManifestFromGithub(ghRepo);
+            manifest = await tpgFetchManifestFromAppServer();
             errMsg = "";
-          } catch (ghErr) {
-            errMsg = "App Server & GitHub fallback unreachable";
+          } catch (serverErr) {
+            errMsg = "GitHub & App Server unreachable";
+          }
+        }
+      } else {
+        // Web Preview: Primary App Server with automatic GitHub fallback
+        try {
+          manifest = await tpgFetchManifestFromAppServer();
+        } catch (serverErr) {
+          errMsg = serverErr && serverErr.message ? serverErr.message : "App Server unreachable";
+          if (ghRepo) {
+            try {
+              manifest = await tpgFetchManifestFromGithub(ghRepo);
+              errMsg = "";
+            } catch (ghErr) {
+              errMsg = "App Server & GitHub fallback unreachable";
+            }
           }
         }
       }
@@ -47195,7 +47224,7 @@ const KEYS = {
       }
       if (statusEl) {
         const srcLabel = (tpgUpdateRuntime.sourceUsed || meta.lastSource) === "github-fallback"
-          ? "GitHub Fallback"
+          ? "GitHub Direct"
           : "App Server";
         if (tpgUpdateRuntime.checking) {
           statusEl.textContent = hi ? "App Server (और ज़रूरत पड़ने पर GitHub Fallback) से लेटेस्ट वर्ज़न चेक किया जा रहा है..." : "Checking App Server (with automatic GitHub fallback) for updates...";
