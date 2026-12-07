@@ -1475,7 +1475,7 @@ CRITICAL HUMAN-LIKE QUALITY RULES:
 
       const defaultModels: Record<string, string> = {
         groq: "llama-3.3-70b-versatile",
-        openrouter: "meta-llama/llama-3.3-70b-instruct:free",
+        openrouter: "openrouter/free",
         gemini: "gemini-3.8-flash",
       };
       const rawModel = typeof body.model === "string" ? body.model.trim() : "";

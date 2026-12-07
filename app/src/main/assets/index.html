@@ -9349,12 +9349,12 @@
           </div>
           <label class="upm-field-lbl" for="upm-model-openrouter">OpenRouter :free Model (चुनें या नीचे लिखें)</label>
           <select id="upm-model-openrouter" class="upm-field-select" onchange="upmAiOnModelDropdownChange('openrouter', this.value)">
-            <option value="meta-llama/llama-3.3-70b-instruct:free">meta-llama/llama-3.3-70b-instruct:free (Default)</option>
-            <option value="openrouter/free">openrouter/free (Auto Best :free)</option>
-            <option value="google/gemma-3-27b-it:free">google/gemma-3-27b-it:free</option>
-            <option value="deepseek/deepseek-r1:free">deepseek/deepseek-r1:free</option>
-            <option value="qwen/qwen3-235b-a22b:free">qwen/qwen3-235b-a22b:free</option>
-            <option value="mistralai/mistral-small-3.1-24b-instruct:free">mistralai/mistral-small-3.1-24b-instruct:free</option>
+            <option value="openrouter/free">openrouter/free (Recommended · Auto Best :free)</option>
+            <option value="google/gemma-4-31b-it:free">google/gemma-4-31b-it:free</option>
+            <option value="google/gemma-4-26b-a4b-it:free">google/gemma-4-26b-a4b-it:free</option>
+            <option value="nvidia/nemotron-3.5-lightning:free">nvidia/nemotron-3.5-lightning:free</option>
+            <option value="nvidia/nemotron-3-ultra-550b-a55b:free">nvidia/nemotron-3-ultra-550b-a55b:free</option>
+            <option value="meta-llama/llama-3.3-70b-instruct:free">meta-llama/llama-3.3-70b-instruct:free</option>
             <option value="__custom__">✏️ Custom Model (नीचे लिखें)</option>
           </select>
           <input id="upm-custom-model-openrouter" type="text" autocomplete="off" spellcheck="false" class="upm-field-input" style="margin-top:6px;" placeholder="Custom OpenRouter model लिखें (e.g. openrouter/free)" oninput="upmAiOnCustomModelInput('openrouter', this.value)" />
@@ -45017,7 +45017,12 @@ const KEYS = {
     const UPM_AI_DEPRECATED_MODELS = {
       groq: ["llama-3.1-8b-instant", "gemma2-9b-it", "qwen-qwq-32b"],
       gemini: ["gemini-2.5-pro", "gemini-2.0-flash", "gemini-2.0-pro", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-pro"],
-      openrouter: []
+      openrouter: [
+        "mistralai/mistral-small-3.1-24b-instruct:free",
+        "google/gemma-3-27b-it:free",
+        "deepseek/deepseek-r1:free",
+        "qwen/qwen3-235b-a22b:free"
+      ]
     };
 
     let tpgUltraPowerOn = false;
@@ -45144,7 +45149,10 @@ const KEYS = {
               migrated = true;
             }
             if (!String(upmAiSettings.openrouterModel || "").trim()) {
-              upmAiSettings.openrouterModel = UPM_AI_DEFAULTS.openrouterModel;
+              upmAiSettings.openrouterModel = "openrouter/free";
+              migrated = true;
+            } else if (UPM_AI_DEPRECATED_MODELS.openrouter.includes(String(upmAiSettings.openrouterModel).trim())) {
+              upmAiSettings.openrouterModel = "openrouter/free";
               migrated = true;
             }
           }
@@ -45837,6 +45845,53 @@ const KEYS = {
             return parseResult(Boolean(legacyRes.ok), Number(legacyRes.status), String(legacyRes.body || ""), null);
           }
         }
+        // Web Preview fallback ONLY when direct fetch stalls/blocks in sandboxed mobile Chrome preview (Groq & OpenRouter only, never APK)
+        const isWebPreviewHost =
+          typeof window !== "undefined" &&
+          !window.AndroidBridge &&
+          window.location &&
+          window.location.protocol === "https:" &&
+          window.location.hostname &&
+          window.location.hostname !== "appassets.androidplatform.net" &&
+          (cfg.provider === "groq" || cfg.provider === "openrouter");
+        if (isWebPreviewHost && !Number(fetchErr?.status) && typeof fetch === "function") {
+          try {
+            const pCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+            const pTimer = pCtrl ? setTimeout(() => { try { pCtrl.abort(); } catch (e) {} }, 14000) : null;
+            try {
+              const pResp = await fetch("/api/upm-chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  provider: cfg.provider,
+                  apiKey: cfg.apiKey,
+                  model: cfg.model,
+                  systemPrompt: UPM_AI_SYSTEM_PROMPT,
+                  history: recent,
+                  userText
+                }),
+                cache: "no-store",
+                signal: pCtrl ? pCtrl.signal : undefined
+              });
+              const pRaw = await pResp.text().catch(() => "");
+              let pData = {};
+              try { pData = JSON.parse(pRaw || "{}"); } catch (e) {}
+              if (pResp.ok && pData && typeof pData.reply === "string" && pData.reply.trim()) {
+                upmAiLastTransport = "Preview Fallback";
+                return pData.reply.trim();
+              }
+              if (pResp.status >= 400 && pResp.status < 600 && pData && pData.error) {
+                const pe = new Error(String(pData.error));
+                pe.status = pResp.status;
+                throw pe;
+              }
+            } finally {
+              if (pTimer) clearTimeout(pTimer);
+            }
+          } catch (previewFallbackErr) {
+            if (Number(previewFallbackErr?.status) >= 400) throw previewFallbackErr;
+          }
+        }
         throw fetchErr;
       }
     }
@@ -45879,11 +45934,11 @@ const KEYS = {
         : "Direct Fetch";
       upmAiLastUsedModel = cfg.model;
 
-      // Automatic per-provider fallback pool on temporary 503 (high demand), 404 (deprecated), or 429 (free-tier spike)
+      // Automatic per-provider fallback pool on temporary 503 (high demand), 404 (removed), 429 (free-tier spike), or slow timeout
       const fallbackPool = cfg.provider === "gemini"
         ? [cfg.model, "gemini-2.5-flash", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
         : cfg.provider === "openrouter"
-        ? [cfg.model, "openrouter/free", "meta-llama/llama-3.3-70b-instruct:free", "google/gemma-3-27b-it:free"]
+        ? [cfg.model, "openrouter/free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3.5-lightning:free"]
         : [cfg.model, "llama-3.3-70b-versatile", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"];
 
       const modelsToTry = [];
@@ -45892,9 +45947,11 @@ const KEYS = {
         if (m && !modelsToTry.includes(m)) modelsToTry.push(m);
       }
 
+      const startSeq = upmAiRequestSeq;
       const deadline = Date.now() + 30000;
       let lastErr = null;
       for (let i = 0; i < modelsToTry.length; i++) {
+        if (upmAiRequestSeq !== startSeq) break;
         const candidateModel = modelsToTry[i];
         const remaining = deadline - Date.now();
         if (remaining < 3000) break;
@@ -45902,14 +45959,16 @@ const KEYS = {
         try {
           const reply = await upmAiWithHardTimeout(
             (sig) => upmAiCallDirectHttps(attemptCfg, recent, userText, sig),
-            Math.min(remaining, i === 0 ? 16000 : remaining)
+            Math.min(remaining, i === 0 ? 13000 : remaining)
           );
           upmAiLastUsedModel = candidateModel;
           return reply;
         } catch (err) {
           lastErr = err;
+          if (upmAiRequestSeq !== startSeq) throw err;
           const st = Number(err?.status || 0);
-          const canFallback = st === 503 || st === 404 || st === 429 || st === 500 || st === 502;
+          const isTimeout = err?.name === "AbortError";
+          const canFallback = st === 503 || st === 404 || st === 429 || st === 500 || st === 502 || (isTimeout && i < modelsToTry.length - 1);
           if (!canFallback) throw err;
         }
       }
@@ -46401,8 +46460,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.24",
-      buildNumber: 19025,
+      appVersion: "1.9.25",
+      buildNumber: 19026,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "",

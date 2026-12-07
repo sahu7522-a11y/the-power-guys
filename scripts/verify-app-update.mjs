@@ -187,14 +187,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.25", "1.9.24") === 1, "semver 1.9.25 > 1.9.24 failed");
-assert(sandbox.tpgCompareSemver("1.10.0", "1.9.24") === 1, "semver 1.10.0 > 1.9.24 failed");
-assert(sandbox.tpgCompareSemver("1.9.24", "1.9.24") === 0, "semver 1.9.24 === 1.9.24 failed");
+assert(sandbox.tpgCompareSemver("1.9.26", "1.9.25") === 1, "semver 1.9.26 > 1.9.25 failed");
+assert(sandbox.tpgCompareSemver("1.10.0", "1.9.25") === 1, "semver 1.10.0 > 1.9.25 failed");
+assert(sandbox.tpgCompareSemver("1.9.25", "1.9.25") === 0, "semver 1.9.25 === 1.9.25 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.24", buildNumber: 19025, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.25", buildNumber: 19026, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.25", buildNumber: 19026, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.26", buildNumber: 19027, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
@@ -821,7 +821,7 @@ assert(
 // Isolated VM behavioral verification for Ultra Power Mode AI Assistant (settings, deprecated model migration, custom models, provider switch, multi-provider API, relay non-JSON fail-fast, history save/restore/delete, Indian Female voice)
 const upmStore = new Map([
   ["tpg_pro_team", JSON.stringify([{ id: "classic_safe", name: "Ramesh" }])],
-  ["tpg_upm_ai_settings_v1", JSON.stringify({ provider: "groq", groqModel: "llama-3.1-8b-instant", geminiModel: "gemini-2.5-pro", openrouterModel: "meta-llama/llama-3.3-70b-instruct:free" })]
+  ["tpg_upm_ai_settings_v1", JSON.stringify({ provider: "groq", groqModel: "llama-3.1-8b-instant", geminiModel: "gemini-2.5-pro", openrouterModel: "mistralai/mistral-small-3.1-24b-instruct:free" })]
 ]);
 const upmFetchCalls = [];
 const upmMsgListeners = new Set();
@@ -917,6 +917,7 @@ vm.runInContext([
 upmSandbox.upmAiLoadState();
 assert(upmSandbox.upmAiSettings.groqModel === "llama-3.3-70b-versatile", "Deprecated llama-3.1-8b-instant must auto-migrate to llama-3.3-70b-versatile");
 assert(upmSandbox.upmAiSettings.geminiModel === "gemini-3.8-flash", "Deprecated gemini-2.5-pro must auto-migrate to gemini-3.8-flash");
+assert(upmSandbox.upmAiSettings.openrouterModel === "openrouter/free", "Removed mistralai/mistral-small-3.1-24b-instruct:free must auto-migrate to openrouter/free");
 
 upmSandbox.upmAiSettings.groqKey = "  gsk_test_123 \n";
 upmSandbox.upmAiSettings.openrouterKey = "sk-or-test_456";
