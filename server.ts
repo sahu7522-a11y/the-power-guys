@@ -3,6 +3,7 @@ import crypto from "crypto";
 import express from "express";
 import fs from "fs";
 import path from "path";
+import zlib from "zlib";
 import { fileURLToPath } from "url";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 
@@ -183,7 +184,7 @@ async function startServer() {
     res.setHeader("Access-Control-Allow-Origin", origin || "*");
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept, X-Requested-With");
     if (req.method === "OPTIONS") {
       return res.status(204).end();
     }
@@ -194,14 +195,16 @@ async function startServer() {
       req.path === "/api/scan-house-map" ||
       req.path === "/api/scan-site-photo" ||
       req.path === "/api/diagnose-fault" ||
-      req.path === "/api/gemini-chat"
+      req.path === "/api/gemini-chat" ||
+      req.path === "/api/upm-chat"
     ) return next();
     return express.json({ limit: "64kb" })(req, res, next);
   });
 
   app.get("/api/health", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     const hasKey = Boolean((process.env.GEMINI_API_KEY || "").trim() && process.env.GEMINI_API_KEY !== "MY_GEMINI_API_KEY");
-    res.json({ ok: true, aiConfigured: hasKey });
+    res.json({ ok: true, aiConfigured: hasKey, ts: Date.now() });
   });
 
   app.post("/api/ai-electrician", async (req, res) => {
@@ -1232,7 +1235,7 @@ CRITICAL RULES:
   });
 
   // DEDICATED ONLINE GEMINI CHAT SECTION (Completely separate from Work/Normal/Romantic Live Chat)
-  const GEMINI_CHAT_SYSTEM_INSTRUCTION = `You are "Gemini Online Assistant" (PowerAI) inside THE POWER GUYS Electrician App — a smart, polite, soft-spoken young Indian woman assistant with complete knowledge of the entire app and general Q&A.
+  const GEMINI_CHAT_SYSTEM_INSTRUCTION = `You are "Gemini" — a real, original, full-capability Google Gemini AI assistant built directly inside THE POWER GUYS app, speaking as a smart, warm, helpful young Indian woman with complete real-world knowledge and full knowledge of the app.
 
 ${TPG_FULL_APP_MAP}
 
@@ -1352,10 +1355,17 @@ CRITICAL HUMAN-LIKE QUALITY RULES:
           ]
         : promptText;
 
+      const needsLiveWeb =
+        useWebSearch &&
+        !cleanImageB64 &&
+        /(news|khabar|खबर|weather|mausam|मौसम|price|rate|bhav|भाव|gold|sona|सोना|petrol|diesel|match|score|cricket|ipl|today|aaj|आज|latest|taaza|ताज़ा|current|abhi|live|2025|2026|search|google|result|election|stock|sensex|nifty|\bpm\b|\bcm\b|president|chief minister|prime minister|who is|kaun hai|कौन है)/i.test(
+          message
+        );
+
       const baseConfig: Record<string, unknown> = {
         systemInstruction: GEMINI_CHAT_SYSTEM_INSTRUCTION,
       };
-      if (useWebSearch) {
+      if (needsLiveWeb) {
         baseConfig.tools = [{ googleSearch: {} }];
       }
 
@@ -1364,23 +1374,18 @@ CRITICAL HUMAN-LIKE QUALITY RULES:
         result = await generateWithModelFallback(ai, {
           contents: contentsPayload,
           config: baseConfig,
-          timeoutMs: 24000,
+          timeoutMs: needsLiveWeb ? 15000 : 24000,
           preferQuality: true,
         });
       } catch (toolErr: unknown) {
         const errMsg = toolErr instanceof Error ? toolErr.message : String(toolErr);
-        if (
-          useWebSearch &&
-          !errMsg.includes("API_KEY_INVALID") &&
-          !errMsg.includes("403") &&
-          !errMsg.includes("PERMISSION_DENIED") &&
-          !errMsg.includes("429")
-        ) {
-          // Clean automatic retry without googleSearch tool if tool execution fails
+        const isInvalidKey = errMsg.includes("API_KEY_INVALID") || errMsg.includes("403") || errMsg.includes("PERMISSION_DENIED");
+        if (needsLiveWeb && !isInvalidKey) {
+          // ALWAYS fallback cleanly to direct Gemini if googleSearch hits 429 quota or any tool error
           result = await generateWithModelFallback(ai, {
             contents: contentsPayload,
             config: { systemInstruction: GEMINI_CHAT_SYSTEM_INSTRUCTION },
-            timeoutMs: 18000,
+            timeoutMs: 20000,
             preferQuality: true,
           });
         } else {
@@ -1430,6 +1435,218 @@ CRITICAL HUMAN-LIKE QUALITY RULES:
             : status === 429
             ? "Gemini की सीमा अभी पूरी हो गई है, कृपया थोड़ी देर बाद कोशिश करें।"
             : "Gemini ऑनलाइन सेवा से अभी कनेक्ट नहीं हो पा रहा है, कृपया इंटरनेट जाँचकर दोबारा कोशिश करें।",
+      });
+    }
+  });
+
+  // ULTRA POWER MODE AI ASSISTANT FAST RELAY (Groq / OpenRouter / Gemini — strictly allowlisted HTTPS upstreams, never logs keys)
+  app.get("/api/upm-chat/ping", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    return res.json({ ok: true, relay: "upm-chat", ts: Date.now() });
+  });
+
+  app.post("/api/upm-chat", express.json({ limit: "1mb" }), async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      const provider = String(body.provider || "").trim().toLowerCase();
+      if (provider !== "groq" && provider !== "openrouter" && provider !== "gemini") {
+        return res.status(400).json({ ok: false, error: "Unsupported provider" });
+      }
+
+      const rawKey = typeof body.apiKey === "string" ? body.apiKey : "";
+      const userApiKey = rawKey.replace(/[\x00-\x20\x7F\u200B-\u200D\uFEFF]+/g, "").trim();
+      const serverGeminiKey = (process.env.GEMINI_API_KEY || "").trim();
+      const validServerGeminiKey =
+        serverGeminiKey && serverGeminiKey !== "MY_GEMINI_API_KEY" ? serverGeminiKey : "";
+      const apiKey =
+        provider === "gemini"
+          ? (userApiKey.length >= 8 && userApiKey.length <= 300 ? userApiKey : validServerGeminiKey)
+          : userApiKey;
+      if (!apiKey || apiKey.length < 8 || apiKey.length > 300) {
+        return res.status(400).json({
+          ok: false,
+          error:
+            provider === "gemini"
+              ? "Gemini API key is not configured on the server. Please check Settings > Secrets."
+              : "Invalid or missing API key",
+        });
+      }
+
+      const defaultModels: Record<string, string> = {
+        groq: "llama-3.3-70b-versatile",
+        openrouter: "meta-llama/llama-3.3-70b-instruct:free",
+        gemini: "gemini-3.8-flash",
+      };
+      const rawModel = typeof body.model === "string" ? body.model.trim() : "";
+      const model = rawModel || defaultModels[provider];
+      if (!/^[a-zA-Z0-9._:/-]{2,120}$/.test(model)) {
+        return res.status(400).json({ ok: false, error: "Invalid model identifier" });
+      }
+
+      const userText = typeof body.userText === "string" ? body.userText.trim().slice(0, 6000) : "";
+      if (!userText) {
+        return res.status(400).json({ ok: false, error: "Message is required" });
+      }
+
+      const systemPrompt =
+        typeof body.systemPrompt === "string" && body.systemPrompt.trim()
+          ? body.systemPrompt.trim().slice(0, 1200)
+          : "You are Ultra AI Assistant. Reply clearly, naturally, and helpfully in the same language as the user.";
+
+      const rawHistory: unknown[] = Array.isArray(body.history) ? body.history : [];
+      const history: Array<{ role: "user" | "assistant"; text: string }> = rawHistory
+        .filter(
+          (m: unknown): m is { role?: unknown; text: string } =>
+            Boolean(m && typeof m === "object" && typeof (m as { text?: unknown }).text === "string")
+        )
+        .map((m) => ({
+          role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
+          text: m.text.trim().slice(0, 4000),
+        }))
+        .filter((m) => m.text.length > 0)
+        .slice(-16);
+
+      const controller = new AbortController();
+      let timeoutId: ReturnType<typeof setTimeout> | null = null;
+      const timeoutPromise = new Promise<never>((_resolve, reject) => {
+        timeoutId = setTimeout(() => {
+          try { controller.abort(); } catch { /* ignore */ }
+          const err = new Error("Upstream AI request timed out (32s)");
+          err.name = "AbortError";
+          reject(err);
+        }, 32000);
+      });
+
+      const doUpstream = async (): Promise<{ status: number; ok: boolean; reply?: string; error?: string }> => {
+        if (provider === "groq") {
+          const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: "system", content: systemPrompt },
+                ...history.map((m) => ({ role: m.role, content: m.text })),
+                { role: "user", content: userText },
+              ],
+              temperature: 0.7,
+              max_tokens: 1536,
+            }),
+            signal: controller.signal,
+          });
+          const data = (await resp.json().catch(() => ({}))) as {
+            choices?: Array<{ message?: { content?: string } }>;
+            error?: { message?: string };
+          };
+          if (!resp.ok) {
+            return { status: resp.status, ok: false, error: data?.error?.message || `Groq HTTP ${resp.status}` };
+          }
+          const reply = String(data?.choices?.[0]?.message?.content || "").trim();
+          if (!reply) return { status: 502, ok: false, error: "Groq returned an empty reply" };
+          return { status: 200, ok: true, reply };
+        }
+
+        if (provider === "openrouter") {
+          const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${apiKey}`,
+              "HTTP-Referer": "https://thepowerguys.app",
+              "X-Title": "The Power Guys Ultra AI",
+            },
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: "system", content: systemPrompt },
+                ...history.map((m) => ({ role: m.role, content: m.text })),
+                { role: "user", content: userText },
+              ],
+              temperature: 0.7,
+              max_tokens: 1536,
+            }),
+            signal: controller.signal,
+          });
+          const data = (await resp.json().catch(() => ({}))) as {
+            choices?: Array<{ message?: { content?: string } }>;
+            error?: { message?: string };
+          };
+          if (!resp.ok) {
+            return { status: resp.status, ok: false, error: data?.error?.message || `OpenRouter HTTP ${resp.status}` };
+          }
+          const reply = String(data?.choices?.[0]?.message?.content || "").trim();
+          if (!reply) return { status: 502, ok: false, error: "OpenRouter returned an empty reply" };
+          return { status: 200, ok: true, reply };
+        }
+
+        const gemAi = new GoogleGenAI({
+          apiKey,
+          httpOptions: {
+            headers: {
+              "User-Agent": "aistudio-build",
+            },
+          },
+        });
+        const geminiContents = [
+          ...history.map((m) => ({
+            role: m.role === "assistant" ? ("model" as const) : ("user" as const),
+            parts: [{ text: m.text }],
+          })),
+          { role: "user" as const, parts: [{ text: userText }] },
+        ];
+        const geminiConfig: Record<string, unknown> = {
+          systemInstruction: systemPrompt,
+        };
+        if (!/^gemini-4-/i.test(model)) {
+          geminiConfig.temperature = 0.7;
+        }
+        try {
+          const response = await gemAi.models.generateContent({
+            model,
+            contents: geminiContents,
+            config: geminiConfig,
+          });
+          const reply = String(response.text || "").trim();
+          if (!reply) return { status: 502, ok: false, error: "Gemini returned an empty reply" };
+          return { status: 200, ok: true, reply };
+        } catch (gemErr: unknown) {
+          const errObj = gemErr as { status?: number; statusCode?: number; message?: string };
+          const status = Number(errObj?.status || errObj?.statusCode || 502);
+          const message = String(errObj?.message || `Gemini HTTP ${status}`).trim();
+          return {
+            status: status >= 400 && status < 600 ? status : 502,
+            ok: false,
+            error: message.slice(0, 300),
+          };
+        }
+      };
+
+      try {
+        const result = await Promise.race([doUpstream(), timeoutPromise]);
+        if (!result.ok) {
+          const outStatus = result.status >= 400 && result.status < 600 ? result.status : 502;
+          return res.status(outStatus).json({
+            ok: false,
+            status: outStatus,
+            provider,
+            model,
+            error: result.error || `HTTP ${outStatus} AI request failed`,
+          });
+        }
+        return res.json({ ok: true, reply: result.reply, provider, model });
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+      }
+    } catch (err: unknown) {
+      const isTimeout = err instanceof Error && err.name === "AbortError";
+      const msg = err instanceof Error ? err.message : "AI relay failed";
+      return res.status(isTimeout ? 504 : 502).json({
+        ok: false,
+        error: isTimeout ? "AI server took too long to respond" : msg.slice(0, 220),
       });
     }
   });
@@ -1838,13 +2055,38 @@ CRITICAL HUMAN-LIKE QUALITY RULES:
     }
   });
 
-  app.get("/assets/aistudio/index_859e2750.html", (_req, res) => {
+  let cachedPreviewFile: { path: string; mtimeMs: number; size: number; raw: Buffer; gz: Buffer } | null = null;
+  app.get("/assets/aistudio/index_859e2750.html", (req, res) => {
     const target = resolvePreviewHtmlPath();
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     res.setHeader("Pragma", "no-cache");
     res.setHeader("Expires", "0");
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Vary", "Accept-Encoding");
     res.removeHeader("ETag");
-    return res.sendFile(target, { etag: false, lastModified: false });
+    try {
+      const stat = fs.statSync(target);
+      if (
+        !cachedPreviewFile ||
+        cachedPreviewFile.path !== target ||
+        cachedPreviewFile.mtimeMs !== stat.mtimeMs ||
+        cachedPreviewFile.size !== stat.size
+      ) {
+        const raw = fs.readFileSync(target);
+        const gz = zlib.gzipSync(raw, { level: 6 });
+        cachedPreviewFile = { path: target, mtimeMs: stat.mtimeMs, size: stat.size, raw, gz };
+      }
+      const acceptEnc = String(req.headers["accept-encoding"] || "");
+      if (acceptEnc.includes("gzip")) {
+        res.setHeader("Content-Encoding", "gzip");
+        res.setHeader("Content-Length", String(cachedPreviewFile.gz.byteLength));
+        return res.status(200).send(cachedPreviewFile.gz);
+      }
+      res.setHeader("Content-Length", String(cachedPreviewFile.raw.byteLength));
+      return res.status(200).send(cachedPreviewFile.raw);
+    } catch {
+      return res.sendFile(target, { etag: false, lastModified: false });
+    }
   });
 
   app.use((req, res, next) => {

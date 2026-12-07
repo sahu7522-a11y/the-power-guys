@@ -175,14 +175,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.15", "1.9.14") === 1, "semver 1.9.15 > 1.9.14 failed");
-assert(sandbox.tpgCompareSemver("1.10.0", "1.9.14") === 1, "semver 1.10.0 > 1.9.14 failed");
-assert(sandbox.tpgCompareSemver("1.9.14", "1.9.14") === 0, "semver 1.9.14 === 1.9.14 failed");
+assert(sandbox.tpgCompareSemver("1.9.23", "1.9.22") === 1, "semver 1.9.23 > 1.9.22 failed");
+assert(sandbox.tpgCompareSemver("1.10.0", "1.9.22") === 1, "semver 1.10.0 > 1.9.22 failed");
+assert(sandbox.tpgCompareSemver("1.9.22", "1.9.22") === 0, "semver 1.9.22 === 1.9.22 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.14", buildNumber: 19015, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.22", buildNumber: 19023, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.15", buildNumber: 19016, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.23", buildNumber: 19024, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
@@ -746,17 +746,222 @@ assert(
   "Missing Ultra Power Mode isolated workspace, subtle toast, or isolated storage key"
 );
 
-// Gemini Multi-Chat Saved Sessions & History Drawer checks
+// Gemini Multi-Chat Saved Sessions & History Drawer + Instant Auto-Connect checks
 assert(
   htmlText.includes('id="gemai-history-btn"') &&
   htmlText.includes('id="gemai-history-drawer"') &&
+  htmlText.includes('id="hdr-gemini-dot"') &&
   htmlText.includes('const GEMAI_SESSIONS_KEY = "tpg_gemini_sessions_v1"') &&
   htmlText.includes("function gemAiNewChat(") &&
   htmlText.includes("function gemAiSwitchSession(") &&
   htmlText.includes("function gemAiDeleteSession(") &&
-  htmlText.includes("function gemAiToggleHistoryDrawer("),
-  "Missing Gemini multi-chat saved sessions or history drawer functions"
+  htmlText.includes("function gemAiToggleHistoryDrawer(") &&
+  htmlText.includes("function gemAiGetCandidateBases(") &&
+  htmlText.includes("function gemAiScheduleAutoConnect(") &&
+  serverText.includes("needsLiveWeb") &&
+  serverText.includes("if (needsLiveWeb && !isInvalidKey)"),
+  "Missing Gemini multi-chat saved sessions, startup auto-connect, or 429-resilient web search fallback"
 );
+
+// Ultra Power Mode AI Assistant checks (3 API keys, models, instant provider switcher, auto-saved history, voice Mic & Suno)
+assert(
+  htmlText.includes('id="upm-chat-view"') &&
+  htmlText.includes('id="upm-settings-view"') &&
+  htmlText.includes('id="upm-provider-select"') &&
+  htmlText.includes('id="upm-key-groq"') &&
+  htmlText.includes('id="upm-key-openrouter"') &&
+  htmlText.includes('id="upm-key-gemini"') &&
+  htmlText.includes('value="llama-3.3-70b-versatile"') &&
+  htmlText.includes('value="meta-llama/llama-3.3-70b-instruct:free"') &&
+  htmlText.includes('value="gemini-3.8-flash"') &&
+  !htmlText.includes('value="gemini-2.5-pro"') &&
+  !htmlText.includes('value="llama-3.1-8b-instant"') &&
+  htmlText.includes('id="upm-custom-model-groq"') &&
+  htmlText.includes('id="upm-custom-model-openrouter"') &&
+  htmlText.includes('id="upm-custom-model-gemini"') &&
+  htmlText.includes('id="upm-history-btn"') &&
+  htmlText.includes('id="upm-history-drawer"') &&
+  htmlText.includes('id="upm-new-chat-btn"') &&
+  htmlText.includes('id="upm-mic-btn"') &&
+  htmlText.includes('const UPM_AI_SETTINGS_KEY = "tpg_upm_ai_settings_v1"') &&
+  htmlText.includes('const UPM_AI_SESSIONS_KEY = "tpg_upm_ai_sessions_v1"') &&
+  htmlText.includes(":generateContent?key=") &&
+  !htmlText.includes("function upmAiCallRelayApi(") &&
+  !htmlText.includes("function upmAiCallParentBridge(") &&
+  !htmlText.includes("function upmAiCallNativeCloudRelay(") &&
+  !htmlText.includes("function upmAiCallDirectXhr(") &&
+  !fs.readFileSync(path.join(ROOT, "src/App.tsx"), "utf8").includes("TPG_UPM_CHAT_REQ") &&
+  htmlText.includes('id="upm-test-api-btn"') &&
+  htmlText.includes("function upmAiWithHardTimeout(") &&
+  htmlText.includes("function upmAiCancelPending(") &&
+  htmlText.includes("status === 503") &&
+  htmlText.includes("function upmAiFormatErrorText(") &&
+  htmlText.includes("function upmAiOnCustomModelInput(") &&
+  htmlText.includes("function upmAiPickIndianFemaleVoice(") &&
+  htmlText.includes("async function upmAiTestActiveConnection("),
+  "Missing Ultra Power Mode direct client-side fetch (no Bridge/Proxy/Server relay), gemini-3.8-flash default, HTTP 503 messaging, or Indian Female TTS"
+);
+
+// Isolated VM behavioral verification for Ultra Power Mode AI Assistant (settings, deprecated model migration, custom models, provider switch, multi-provider API, relay non-JSON fail-fast, history save/restore/delete, Indian Female voice)
+const upmStore = new Map([
+  ["tpg_pro_team", JSON.stringify([{ id: "classic_safe", name: "Ramesh" }])],
+  ["tpg_upm_ai_settings_v1", JSON.stringify({ provider: "groq", groqModel: "llama-3.1-8b-instant", geminiModel: "gemini-2.5-pro", openrouterModel: "meta-llama/llama-3.3-70b-instruct:free" })]
+]);
+const upmFetchCalls = [];
+const upmMsgListeners = new Set();
+const upmSandbox = {
+  console, Date, Math, JSON, Object, Number, String, Boolean, Array, Error, Promise,
+  encodeURIComponent,
+  setTimeout: () => 0,
+  clearTimeout: () => {},
+  navigator: { onLine: true },
+  document: { getElementById: () => null },
+  window: {
+    location: { protocol: "https:", hostname: "preview.example.com", origin: "https://preview.example.com" },
+    addEventListener: (ev, fn) => { if (ev === "message") upmMsgListeners.add(fn); },
+    removeEventListener: (ev, fn) => { if (ev === "message") upmMsgListeners.delete(fn); },
+    parent: null
+  },
+  localStorage: {
+    getItem: (k) => (upmStore.has(k) ? upmStore.get(k) : null),
+    setItem: (k, v) => upmStore.set(k, String(v)),
+    removeItem: (k) => upmStore.delete(k)
+  },
+  fetch: async (url, opts) => {
+    upmFetchCalls.push({ url, opts });
+    if (String(url).includes("api.groq.com")) {
+      const payload = JSON.stringify({ choices: [{ message: { content: "Groq reply OK" } }] });
+      return { ok: true, status: 200, text: async () => payload, json: async () => JSON.parse(payload) };
+    }
+    if (String(url).includes("openrouter.ai")) {
+      const payload = JSON.stringify({ choices: [{ message: { content: "OpenRouter reply OK" } }] });
+      return { ok: true, status: 200, text: async () => payload, json: async () => JSON.parse(payload) };
+    }
+    if (String(url).includes("generativelanguage.googleapis.com")) {
+      const payload = JSON.stringify({ candidates: [{ content: { parts: [{ text: "Direct Gemini reply OK" }] } }] });
+      return { ok: true, status: 200, text: async () => payload, json: async () => JSON.parse(payload) };
+    }
+    return { ok: false, status: 404, text: async () => "{}", json: async () => ({}) };
+  },
+  showUltraPowerToastText: () => {},
+  upmAiEscHtml: (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+};
+vm.createContext(upmSandbox);
+vm.runInContext([
+  'const UPM_AI_SETTINGS_KEY = "tpg_upm_ai_settings_v1";',
+  'const UPM_AI_SESSIONS_KEY = "tpg_upm_ai_sessions_v1";',
+  'const UPM_AI_SYSTEM_PROMPT = "Test system prompt";',
+  extractBalancedDecl(mainScript, "const UPM_AI_DEFAULTS =", "{", "}"),
+  extractBalancedDecl(mainScript, "const UPM_AI_DEPRECATED_MODELS =", "{", "}"),
+  "var tpgUltraPowerOn = true; var upmAiSettings = Object.assign({}, UPM_AI_DEFAULTS); var upmAiSessions = []; var upmAiActiveSessionId = ''; var upmAiCurrentTab = 'chat'; var upmAiHistoryOpen = false; var upmAiBusy = false; var upmAiBusySince = 0; var upmAiRequestSeq = 0; var upmAiActiveAbort = null; var upmAiListening = false; var upmAiRecognition = null; var upmAiSpeakingMsgId = ''; var upmAiLastTransport = '';",
+  extractFn(mainScript, "upmAiCleanKey"),
+  extractFn(mainScript, "upmAiProviderMeta"),
+  extractFn(mainScript, "upmAiGetActiveConfig"),
+  extractFn(mainScript, "upmAiCreateEmptySession"),
+  extractFn(mainScript, "upmAiPersistSettings"),
+  extractFn(mainScript, "upmAiPersistSessions"),
+  extractFn(mainScript, "upmAiLoadState"),
+  extractFn(mainScript, "upmAiGetActiveSession"),
+  extractFn(mainScript, "upmAiSyncModelPairUI"),
+  extractFn(mainScript, "upmAiUpdateHeaderModelLabel"),
+  extractFn(mainScript, "upmAiOnModelDropdownChange"),
+  extractFn(mainScript, "upmAiOnCustomModelInput"),
+  extractFn(mainScript, "upmAiSyncSettingsUI"),
+  extractFn(mainScript, "upmAiSwitchProvider"),
+  extractFn(mainScript, "upmAiSetTab"),
+  extractFn(mainScript, "upmAiUpdateHistoryBadge"),
+  extractFn(mainScript, "upmAiRenderHistoryList"),
+  extractFn(mainScript, "upmAiToggleHistoryDrawer"),
+  extractFn(mainScript, "upmAiNewChat"),
+  extractFn(mainScript, "upmAiSwitchSession"),
+  extractFn(mainScript, "upmAiDeleteSession"),
+  extractFn(mainScript, "upmAiRenderChat"),
+  extractFn(mainScript, "upmAiSyncSendButton"),
+  extractFn(mainScript, "upmAiCancelPending"),
+  extractFn(mainScript, "upmAiHandleSendOrCancel"),
+  extractFn(mainScript, "upmAiWithHardTimeout"),
+  extractFn(mainScript, "upmAiBuildDirectRequest"),
+  extractFn(mainScript, "upmAiExtractProviderReply"),
+  extractFn(mainScript, "upmAiCallDirectHttps"),
+  extractFn(mainScript, "upmAiFormatErrorText"),
+  extractFn(mainScript, "upmAiStopSpeech"),
+  extractFn(mainScript, "upmAiPickIndianFemaleVoice"),
+  extractFn(mainScript, "upmAiCallProviderApi"),
+  extractFn(mainScript, "upmAiSendMessage")
+].join("\n\n"), upmSandbox);
+
+upmSandbox.upmAiLoadState();
+assert(upmSandbox.upmAiSettings.groqModel === "llama-3.3-70b-versatile", "Deprecated llama-3.1-8b-instant must auto-migrate to llama-3.3-70b-versatile");
+assert(upmSandbox.upmAiSettings.geminiModel === "gemini-3.8-flash", "Deprecated gemini-2.5-pro must auto-migrate to gemini-3.8-flash");
+
+upmSandbox.upmAiSettings.groqKey = "  gsk_test_123 \n";
+upmSandbox.upmAiSettings.openrouterKey = "sk-or-test_456";
+upmSandbox.upmAiSettings.geminiKey = "AIzaTest789";
+upmSandbox.upmAiPersistSettings();
+assert(upmSandbox.upmAiGetActiveConfig().apiKey === "gsk_test_123", "upmAiCleanKey must strip pasted whitespace/newlines");
+
+// Test instant custom model typing + persistence
+upmSandbox.upmAiOnCustomModelInput("gemini", "gemini-2.5-flash");
+assert(upmSandbox.upmAiSettings.geminiModel === "gemini-2.5-flash" && JSON.parse(upmStore.get("tpg_upm_ai_settings_v1")).geminiModel === "gemini-2.5-flash", "Custom model input must auto-save immediately");
+upmSandbox.upmAiOnModelDropdownChange("gemini", "gemini-3.8-flash");
+assert(upmSandbox.upmAiSettings.geminiModel === "gemini-3.8-flash", "Dropdown selection must update and persist model immediately");
+
+// 1. Send message on Groq (direct client fetch, 30s timeout) -> auto-saves session with title
+await upmSandbox.upmAiSendMessage("MCB selection guide batao");
+const firstSessionId = upmSandbox.upmAiActiveSessionId;
+const firstSess = upmSandbox.upmAiGetActiveSession();
+assert(firstSess.title.includes("MCB selection guide") && firstSess.messages.length === 2 && firstSess.messages[1].text === "Groq reply OK" && upmSandbox.upmAiBusy === false && upmSandbox.upmAiLastTransport === "Direct Fetch", "Groq clean direct fetch or chat auto-save failed");
+
+// 2. Switch provider to OpenRouter + create New Chat -> keeps old chat in history
+upmSandbox.upmAiSwitchProvider("openrouter");
+upmSandbox.upmAiNewChat(false);
+assert(upmSandbox.upmAiActiveSessionId !== firstSessionId, "New Chat must create a distinct session");
+await upmSandbox.upmAiSendMessage("Hello OpenRouter");
+assert(upmSandbox.upmAiGetActiveSession().messages[1].text === "OpenRouter reply OK", "OpenRouter provider reply failed");
+
+// 3. Switch provider to Gemini (default gemini-3.8-flash) -> direct client-side fetch() with key from localStorage (zero proxy/server/bridge calls!)
+upmSandbox.upmAiSwitchProvider("gemini");
+upmSandbox.upmAiSwitchSession(firstSessionId);
+await upmSandbox.upmAiSendMessage("Continue with Gemini");
+const restoredSess = upmSandbox.upmAiGetActiveSession();
+assert(restoredSess.id === firstSessionId && restoredSess.messages.length === 4 && restoredSess.messages[3].text === "Direct Gemini reply OK", "Continuing old saved chat with direct Gemini fetch failed");
+const geminiDirectCall = upmFetchCalls.find((c) => String(c.url).includes("generativelanguage.googleapis.com"));
+assert(
+  geminiDirectCall &&
+  String(geminiDirectCall.url) === "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=AIzaTest789" &&
+  !upmFetchCalls.some((c) => String(c.url).includes("/api/upm-chat")),
+  `Gemini must call exact direct URL with model & key from localStorage and zero server/proxy calls, got: ${geminiDirectCall?.url}`
+);
+
+// 4. Verify clear HTTP status + real error message formatting (400 invalid key with key redaction, 404 model not found, 503 temporary model load)
+const formattedGem400 = upmSandbox.upmAiFormatErrorText(
+  { label: "Gemini", provider: "gemini", model: "gemini-3.8-flash", apiKey: "AIzaSecret123" },
+  Object.assign(new Error("API key not valid: AIzaSecret123"), { status: 400 })
+);
+assert(formattedGem400.includes("HTTP 400") && formattedGem400.includes("API key not valid") && !formattedGem400.includes("AIzaSecret123"), "400 error must display HTTP 400, real message, and redact raw API key");
+const formatted404 = upmSandbox.upmAiFormatErrorText(
+  { label: "Gemini", provider: "gemini", model: "bad-model" },
+  Object.assign(new Error("models/bad-model is not found for API version v1beta"), { status: 404 })
+);
+assert(formatted404.includes("HTTP 404") && formatted404.includes("models/bad-model is not found"), "404 error must display HTTP 404 and real upstream message");
+const formatted503 = upmSandbox.upmAiFormatErrorText(
+  { label: "Gemini", provider: "gemini", model: "gemini-3.8-flash" },
+  Object.assign(new Error("The model is overloaded. Please try again later."), { status: 503 })
+);
+assert(formatted503.includes("HTTP 503") && formatted503.includes("अस्थायी लोड"), "503 error must clearly inform user about temporary model load");
+
+// 5. Verify Indian Female TTS voice auto-selection prefers female over male
+const pickedVoice = upmSandbox.upmAiPickIndianFemaleVoice([
+  { name: "Microsoft Madhur Online (Natural) - Hindi (India)", lang: "hi-IN" },
+  { name: "Microsoft Swara Online (Natural) - Hindi (India)", lang: "hi-IN" },
+  { name: "Google US English", lang: "en-US" }
+]);
+assert(pickedVoice && pickedVoice.name.includes("Swara"), "Indian Female voice auto-select must prefer Swara over Madhur");
+
+// 6. Delete session + confirm classic app localStorage untouched
+upmSandbox.upmAiDeleteSession(firstSessionId);
+assert(!upmSandbox.upmAiSessions.some((s) => s.id === firstSessionId), "Delete chat session failed");
+assert(JSON.parse(upmStore.get("tpg_pro_team"))[0].name === "Ramesh", "Classic app localStorage was modified by Ultra Power Mode!");
 
 console.log(`ALL_VERIFIED_OK | v${manifest.appVersion} (build ${manifest.buildNumber}) | sha256=${liveSha.slice(0, 16)}... | size=${assetsBuf.byteLength} bytes`);
 

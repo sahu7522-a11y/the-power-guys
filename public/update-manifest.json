@@ -1,16 +1,17 @@
 {
-  "appVersion": "1.9.14",
-  "buildNumber": 19015,
+  "appVersion": "1.9.22",
+  "buildNumber": 19023,
   "minNativeVersionCode": 100000,
-  "apkVersionName": "1.9.12",
+  "apkVersionName": "1.9.22",
   "apkUrl": "",
   "bundlePath": "/api/app-update/bundle",
-  "bundleSha256": "53bbf347119e9018a6fd3abbc1036775cb6037a7e06d1d8311062794c7acf122",
-  "bundleSize": 2959446,
-  "releaseNotesHi": "जानू AI को और ज़्यादा इंसानी, हाज़िर-जवाब और समझदार बनाया गया — मूड/लगाव/जुड़ाव/नोक-झोंक/चॉइस/समय की सही समझ (ऑनलाइन + ऑफलाइन दोनों में) और 100% सुरक्षित पुराना डेटा।",
-  "releaseNotesEn": "Upgraded Jaanu AI with human-like emotional intelligence, quick wit (haazir-jawabi), 9-state mood radar, 16-turn context memory, and smart topic-mirroring replies (online + offline) with 100% preserved data.",
-  "updatedAt": "2026-12-06T07:40:19.976Z",
-  "releasedAt": "2026-12-06T08:21:09.478Z",
-  "notesHi": "Gemini AI में 🕘 Chats History ड्रॉअर जोड़ा गया — अब ➕ New दबाने पर पुरानी चैट डिलीट नहीं होगी, बल्कि सेव रहेगी और आप कभी भी किसी भी पुरानी चैट पर वापस जा सकते हैं।",
-  "notesEn": "Added 🕘 Chats History Drawer in Gemini AI — tapping ➕ New now preserves previous chats so you can switch back to any old conversation anytime."
+  "bundleSha256": "8e1fc80772281899f80652a83631fca73f1549eaf73be7066b5a20c6db9969b0",
+  "bundleSize": 3029789,
+  "releaseNotesHi": "Ultra AI Assistant अब पूरी तरह Direct Client-Side fetch() पर चलता है — कोई Server, Proxy या Bridge नहीं। Gemini (default gemini-3.8-flash), Groq और OpenRouter सीधे Settings की API Key व Model से 30s टाइमआउट और साफ़ HTTP एरर के साथ चलेंगे।",
+  "releaseNotesEn": "Ultra AI Assistant now uses direct client-side fetch() only with zero server/proxy/bridge routing, gemini-3.8-flash default, 30s timeout, and exact HTTP status/error reporting.",
+  "updatedAt": "2026-12-07T13:45:42.038Z",
+  "releasedAt": "2026-12-07T10:10:32.134Z",
+  "notesHi": "Gemini ऑनलाइन कनेक्शन पूरी तरह फिक्स — ऐप खुलते ही तुरंत ऑटो-कनेक्ट, ऊपर हेडर में लाइव Online/Offline डॉट और Google Search कोटा 429 आने पर भी बिना रुके असली Gemini जवाब।",
+  "notesEn": "Fixed Gemini instant online auto-connect on app startup, added live Online/Offline dot on header Gemini button, and added seamless fallback so Gemini always replies online smoothly.",
+  "releaseNotes": "Ultra AI Assistant now uses direct client-side fetch() only with zero server/proxy/bridge routing, gemini-3.8-flash default, 30s timeout, and exact HTTP status/error reporting."
 }

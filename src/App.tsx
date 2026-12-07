@@ -19,7 +19,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 
-const APP_PREVIEW_VERSION = 'v8.0';
+const APP_PREVIEW_VERSION = 'v8.1';
 
 interface ProjectFile {
   path: string;
@@ -250,9 +250,14 @@ export default function App() {
   const [activeView, setActiveView] = useState<'preview' | 'android'>('preview');
   const [frameMode, setFrameMode] = useState<'mobile' | 'full'>('mobile');
   const [reloadTick, setReloadTick] = useState<number>(() => Date.now());
+  const [iframeLoaded, setIframeLoaded] = useState<boolean>(false);
   const lastStampRef = useRef<number | null>(null);
   const [selectedFile, setSelectedFile] = useState<string>(PROJECT_FILES[0].path);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIframeLoaded(false);
+  }, [reloadTick, activeView]);
 
   useEffect(() => {
     if (activeView !== 'preview') return;
@@ -395,17 +400,32 @@ export default function App() {
       {activeView === 'preview' ? (
         <main className="flex-1 min-h-0 flex items-stretch justify-center p-0 sm:p-4">
           <div
-            className={`w-full h-full transition-all duration-200 bg-white overflow-hidden ${
+            className={`relative w-full h-full transition-all duration-200 bg-[#060f20] overflow-hidden ${
               frameMode === 'mobile'
                 ? 'max-w-[430px] sm:rounded-[2rem] sm:border-[6px] sm:border-slate-800 sm:shadow-2xl'
                 : 'max-w-5xl sm:rounded-2xl sm:border sm:border-white/15 shadow-2xl'
             }`}
           >
+            {!iframeLoaded && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#060f20] text-slate-200 px-6 text-center">
+                <div className="w-10 h-10 rounded-full border-2 border-amber-400/30 border-t-amber-400 animate-spin" />
+                <div className="text-sm font-bold text-amber-300">Loading Live App Preview...</div>
+                <button
+                  type="button"
+                  onClick={() => setReloadTick(Date.now())}
+                  className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold text-emerald-300 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Reload Preview
+                </button>
+              </div>
+            )}
             <iframe
               key={`${APP_PREVIEW_VERSION}-${reloadTick}`}
               src={`/assets/aistudio/index_859e2750.html?v=${APP_PREVIEW_VERSION}-${reloadTick}`}
               title="The Power Guys App Preview"
               allow="camera; microphone; geolocation; clipboard-write; fullscreen"
+              onLoad={() => setIframeLoaded(true)}
               className="w-full h-full border-0 bg-white"
             />
           </div>

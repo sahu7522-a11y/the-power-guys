@@ -4891,44 +4891,381 @@
     }
     .upm-overlay.is-open { display: flex; }
     .upm-topbar {
-      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
       background: linear-gradient(135deg, #172554 0%, #1e1b4b 55%, #0f172a 100%);
-      border-bottom: 1.5px solid rgba(250, 204, 21, 0.45);
+      border-bottom: 1.5px solid rgba(250, 204, 21, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .upm-topbar-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+    }
+    .upm-icon-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
       flex-shrink: 0;
     }
+    .upm-icon-btn:active { transform: scale(0.95); }
+    .upm-icon-btn.is-active {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.75);
+      color: #fde68a;
+    }
+    .upm-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: rgba(251, 191, 36, 0.25);
+      color: #fde68a;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .upm-subbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .upm-tabs {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .upm-tab-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .upm-tab-btn.is-active {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #0b1120;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+    .upm-provider-select {
+      flex: 1;
+      min-width: 0;
+      height: 31px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(99, 102, 241, 0.55);
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 800;
+      outline: none;
+    }
+    .upm-view {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .upm-view.is-active { display: flex; }
+    .upm-chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .upm-key-alert {
+      margin: 8px 12px 0;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .upm-key-alert button {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: none;
+      background: #f59e0b;
+      color: #0b1120;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .upm-msg {
+      max-width: 88%;
+      border-radius: 15px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .upm-msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+      font-weight: 600;
+    }
+    .upm-msg-ai {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #f1f5f9;
+      border-bottom-left-radius: 4px;
+    }
+    .upm-msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+    .upm-msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .upm-msg-action-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .upm-msg-action-btn.is-speaking {
+      background: rgba(245, 158, 11, 0.26);
+      border-color: #fbbf24;
+      color: #fde68a;
+    }
+    .upm-msg-body pre {
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+      overflow-x: auto;
+      font-size: 11.5px;
+      margin: 6px 0;
+    }
+    .upm-msg-body code {
+      background: rgba(15, 23, 42, 0.85);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 12px;
+      color: #fde68a;
+    }
+    .upm-composer {
+      padding: 9px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .upm-mic-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.95);
+      color: #e2e8f0;
+      font-size: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .upm-mic-btn.is-listening {
+      background: #dc2626;
+      border-color: #fca5a5;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.65);
+    }
+    .upm-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      max-height: 110px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      resize: none;
+      outline: none;
+    }
+    .upm-input:focus { border-color: #fbbf24; }
+    .upm-send-btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #0b1120;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .upm-send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .upm-body {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 13px calc(24px + env(safe-area-inset-bottom, 0px));
+      padding: 13px 12px calc(24px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
     .upm-card {
-      background: rgba(30, 41, 59, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 16px;
-      padding: 13px 14px;
-    }
-    .upm-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .upm-tile {
-      text-align: left;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.26);
       border-radius: 15px;
-      padding: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96));
+      padding: 13px;
+    }
+    .upm-field-lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .upm-key-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .upm-field-input, .upm-field-select {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      background: rgba(15, 23, 42, 0.92);
       color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+    }
+    .upm-field-input:focus, .upm-field-select:focus { border-color: #fbbf24; }
+    .upm-status-tag {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 9999px;
+    }
+    .upm-status-tag.is-ok {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+    .upm-status-tag.is-empty {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+    .upm-history-drawer {
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      background: rgba(2, 6, 23, 0.68);
+    }
+    .upm-history-drawer.is-open { display: flex; }
+    .upm-history-panel {
+      width: min(86vw, 340px);
+      height: 100%;
+      background: #0f172a;
+      border-right: 1.5px solid rgba(250, 204, 21, 0.4);
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 12px 0 32px rgba(0, 0, 0, 0.5);
+    }
+    .upm-history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .upm-history-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(30, 41, 59, 0.82);
       cursor: pointer;
     }
-    .upm-tile:active { transform: scale(0.98); }
+    .upm-history-item.is-active {
+      border-color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .upm-chip {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .upm-chip:active { transform: scale(0.97); }
 
     /* =========================================================================
        FULL BATTERY SAVER ENGINE (ECO DEFAULT ON + ULTRA OLED TRUE-BLACK MODE)
@@ -5096,6 +5433,7 @@
             >
               <span>✨</span>
               <span>Gemini</span>
+              <span id="hdr-gemini-dot" style="width:7px;height:7px;border-radius:9999px;background:#34d399;box-shadow:0 0 6px rgba(52,211,153,0.9);display:inline-block;flex-shrink:0;" aria-hidden="true"></span>
             </button>
 
             <button
@@ -8890,63 +9228,200 @@
   <div id="tpg-ultra-toast" class="tpg-ultra-toast" role="status" aria-live="polite"></div>
   <div id="ultra-power-overlay" class="upm-overlay" role="dialog" aria-modal="true" aria-labelledby="upm-title-el">
     <div class="upm-topbar">
-      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-        <div style="width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#f97316,#06b6d4);color:#0b1120;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(245,158,11,0.4);">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
-          </svg>
+      <div class="upm-topbar-row">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#f97316,#06b6d4);color:#0b1120;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 10px rgba(245,158,11,0.4);">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
+            </svg>
+          </div>
+          <div style="min-width:0;">
+            <div id="upm-title-el" style="font-size:14px;font-weight:900;color:#fef3c7;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ultra AI Assistant</div>
+            <div id="upm-active-model-label" style="font-size:10px;font-weight:700;color:#93c5fd;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Groq · llama-3.3-70b-versatile</div>
+          </div>
         </div>
-        <div style="min-width:0;">
-          <div id="upm-title-el" style="font-size:15px;font-weight:900;color:#fef3c7;line-height:1.15;">Ultra Power Mode</div>
-          <div style="font-size:10.5px;font-weight:700;color:#93c5fd;margin-top:2px;">New Features Workspace · Classic App 100% Safe</div>
+        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+          <button type="button" id="upm-history-btn" class="upm-icon-btn" onclick="upmAiToggleHistoryDrawer()" title="Purani Chats / History">
+            <span>🕘</span>
+            <span>History</span>
+            <span id="upm-history-badge" class="upm-badge">0</span>
+          </button>
+          <button type="button" id="upm-new-chat-btn" class="upm-icon-btn" onclick="upmAiNewChat()" title="New Chat / नई चैट" aria-label="New Chat">
+            <span style="font-size:15px;line-height:1;">➕</span>
+          </button>
+          <button
+            type="button"
+            id="upm-inner-switch-btn"
+            onclick="toggleUltraPowerMode()"
+            title="Turn OFF Ultra Power Mode"
+            aria-label="Turn OFF Ultra Power Mode"
+            aria-pressed="true"
+            class="hdr-ultra-switch is-on"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
+            </svg>
+          </button>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
-        <button
-          type="button"
-          id="upm-inner-switch-btn"
-          onclick="toggleUltraPowerMode()"
-          title="Turn OFF Ultra Power Mode"
-          aria-label="Turn OFF Ultra Power Mode"
-          aria-pressed="true"
-          class="hdr-ultra-switch is-on"
-        >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
-          </svg>
+
+      <div class="upm-subbar">
+        <div class="upm-tabs" role="tablist" aria-label="Ultra AI Sections">
+          <button type="button" id="upm-tab-chat" class="upm-tab-btn is-active" onclick="upmAiSetTab('chat')" role="tab" aria-selected="true">💬 AI Chat</button>
+          <button type="button" id="upm-tab-settings" class="upm-tab-btn" onclick="upmAiSetTab('settings')" role="tab" aria-selected="false">⚙️ Settings</button>
+        </div>
+        <select id="upm-provider-select" class="upm-provider-select" onchange="upmAiSwitchProvider(this.value)" aria-label="Select AI Provider">
+          <option value="groq">⚡ Groq</option>
+          <option value="openrouter">🌐 OpenRouter</option>
+          <option value="gemini">✦ Gemini</option>
+        </select>
+        <button type="button" id="upm-tts-btn" class="upm-icon-btn" onclick="upmAiToggleAutoSpeak()" title="Auto-Speak AI Reply" aria-label="Toggle Auto Speak">🔇</button>
+      </div>
+    </div>
+
+    <!-- AI CHAT VIEW -->
+    <div id="upm-chat-view" class="upm-view is-active">
+      <div id="upm-key-alert" class="upm-key-alert" style="display:none;">
+        <span id="upm-key-alert-text">API Key सेट नहीं है — चैट शुरू करने के लिए Settings में Key डालें।</span>
+        <button type="button" onclick="upmAiSetTab('settings')">⚙️ Key सेट करें</button>
+      </div>
+
+      <div id="upm-chat-feed" class="upm-chat-feed"></div>
+
+      <div class="upm-composer">
+        <button type="button" id="upm-mic-btn" class="upm-mic-btn" onclick="upmAiToggleMic()" title="बोलकर लिखें (Mic)" aria-label="Voice Input">🎤</button>
+        <textarea
+          id="upm-chat-input"
+          class="upm-input"
+          rows="1"
+          placeholder="कुछ भी पूछें या 🎤 से बोलकर लिखें..."
+          onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); upmAiSendMessage(); }"
+        ></textarea>
+        <button type="button" id="upm-send-btn" class="upm-send-btn" onclick="upmAiHandleSendOrCancel()">भेजें</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS VIEW (3 API KEYS + MODELS + PROVIDER + VOICE) -->
+    <div id="upm-settings-view" class="upm-view">
+      <div class="upm-body">
+        <div class="upm-card" style="background:linear-gradient(135deg,rgba(79,70,229,0.26),rgba(6,182,212,0.16));border-color:rgba(129,140,248,0.45);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <span style="font-size:13px;font-weight:900;color:#fef08a;">⚙️ Ultra AI Settings (localStorage Safe)</span>
+            <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:9999px;background:rgba(16,185,129,0.22);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">Classic Safe</span>
+          </div>
+          <div style="font-size:11.5px;line-height:1.45;color:#cbd5e1;font-weight:600;">
+            तीनों API Keys आपके फ़ोन के localStorage में सुरक्षित सेव होंगी। ऊपर के Dropdown से कभी भी Groq, OpenRouter या Gemini तुरंत बदलें।
+          </div>
+        </div>
+
+        <!-- GROQ SETTINGS CARD -->
+        <div class="upm-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span style="font-size:13px;font-weight:900;color:#fde68a;">⚡ Groq API</span>
+            <span id="upm-status-groq" class="upm-status-tag is-empty">Not Set</span>
+          </div>
+          <label class="upm-field-lbl" for="upm-key-groq">Groq API Key (gsk_...)</label>
+          <div class="upm-key-row">
+            <input id="upm-key-groq" type="password" autocomplete="off" spellcheck="false" class="upm-field-input" placeholder="gsk_..." />
+            <button type="button" class="upm-icon-btn" onclick="upmAiToggleKeyMask('upm-key-groq', this)" title="Show/Hide Key">👁️</button>
+          </div>
+          <label class="upm-field-lbl" for="upm-model-groq">Groq Model (चुनें या नीचे लिखें)</label>
+          <select id="upm-model-groq" class="upm-field-select" onchange="upmAiOnModelDropdownChange('groq', this.value)">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Default · Fast)</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">meta-llama/llama-4-scout-17b-16e-instruct</option>
+            <option value="meta-llama/llama-4-maverick-17b-128e-instruct">meta-llama/llama-4-maverick-17b-128e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+            <option value="__custom__">✏️ Custom Model (नीचे लिखें)</option>
+          </select>
+          <input id="upm-custom-model-groq" type="text" autocomplete="off" spellcheck="false" class="upm-field-input" style="margin-top:6px;" placeholder="Custom Groq model लिखें (e.g. llama-3.3-70b-versatile)" oninput="upmAiOnCustomModelInput('groq', this.value)" />
+        </div>
+
+        <!-- OPENROUTER SETTINGS CARD -->
+        <div class="upm-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span style="font-size:13px;font-weight:900;color:#93c5fd;">🌐 OpenRouter API (:free)</span>
+            <span id="upm-status-openrouter" class="upm-status-tag is-empty">Not Set</span>
+          </div>
+          <label class="upm-field-lbl" for="upm-key-openrouter">OpenRouter API Key (sk-or-...)</label>
+          <div class="upm-key-row">
+            <input id="upm-key-openrouter" type="password" autocomplete="off" spellcheck="false" class="upm-field-input" placeholder="sk-or-..." />
+            <button type="button" class="upm-icon-btn" onclick="upmAiToggleKeyMask('upm-key-openrouter', this)" title="Show/Hide Key">👁️</button>
+          </div>
+          <label class="upm-field-lbl" for="upm-model-openrouter">OpenRouter :free Model (चुनें या नीचे लिखें)</label>
+          <select id="upm-model-openrouter" class="upm-field-select" onchange="upmAiOnModelDropdownChange('openrouter', this.value)">
+            <option value="meta-llama/llama-3.3-70b-instruct:free">meta-llama/llama-3.3-70b-instruct:free (Default)</option>
+            <option value="openrouter/free">openrouter/free (Auto Best :free)</option>
+            <option value="google/gemma-3-27b-it:free">google/gemma-3-27b-it:free</option>
+            <option value="deepseek/deepseek-r1:free">deepseek/deepseek-r1:free</option>
+            <option value="qwen/qwen3-235b-a22b:free">qwen/qwen3-235b-a22b:free</option>
+            <option value="mistralai/mistral-small-3.1-24b-instruct:free">mistralai/mistral-small-3.1-24b-instruct:free</option>
+            <option value="__custom__">✏️ Custom Model (नीचे लिखें)</option>
+          </select>
+          <input id="upm-custom-model-openrouter" type="text" autocomplete="off" spellcheck="false" class="upm-field-input" style="margin-top:6px;" placeholder="Custom OpenRouter model लिखें (e.g. openrouter/free)" oninput="upmAiOnCustomModelInput('openrouter', this.value)" />
+        </div>
+
+        <!-- GEMINI SETTINGS CARD -->
+        <div class="upm-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span style="font-size:13px;font-weight:900;color:#c4b5fd;">✦ Google Gemini API</span>
+            <span id="upm-status-gemini" class="upm-status-tag is-empty">Not Set</span>
+          </div>
+          <label class="upm-field-lbl" for="upm-key-gemini">Gemini API Key (AIza...)</label>
+          <div class="upm-key-row">
+            <input id="upm-key-gemini" type="password" autocomplete="off" spellcheck="false" class="upm-field-input" placeholder="AIza..." />
+            <button type="button" class="upm-icon-btn" onclick="upmAiToggleKeyMask('upm-key-gemini', this)" title="Show/Hide Key">👁️</button>
+          </div>
+          <label class="upm-field-lbl" for="upm-model-gemini">Gemini Model (चुनें या नीचे लिखें)</label>
+          <select id="upm-model-gemini" class="upm-field-select" onchange="upmAiOnModelDropdownChange('gemini', this.value)">
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Default · Fast &amp; Smart)</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini 4 Flash)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Light &amp; Quick)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Stable)</option>
+            <option value="__custom__">✏️ Custom Model (नीचे लिखें)</option>
+          </select>
+          <input id="upm-custom-model-gemini" type="text" autocomplete="off" spellcheck="false" class="upm-field-input" style="margin-top:6px;" placeholder="Custom Gemini model लिखें (e.g. gemini-3.8-flash)" oninput="upmAiOnCustomModelInput('gemini', this.value)" />
+        </div>
+
+        <!-- ACTIVE PROVIDER & SAVE -->
+        <div class="upm-card">
+          <label class="upm-field-lbl" for="upm-settings-provider-select">Default Active Provider</label>
+          <select id="upm-settings-provider-select" class="upm-field-select" style="margin-bottom:10px;" onchange="upmAiSwitchProvider(this.value)">
+            <option value="groq">⚡ Groq (llama-3.3-70b-versatile)</option>
+            <option value="openrouter">🌐 OpenRouter (meta-llama/llama-3.3-70b-instruct:free)</option>
+            <option value="gemini">✦ Gemini (gemini-3.8-flash)</option>
+          </select>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:12px;cursor:pointer;">
+            <input id="upm-settings-autospeak" type="checkbox" style="width:16px;height:16px;accent-color:#f59e0b;" />
+            <span>🔊 AI जवाब आते ही अपने-आप बोलकर सुनाएँ (Auto-Speak)</span>
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="upm-save-settings-btn" onclick="upmAiSaveSettingsFromUI()" style="flex:1;min-width:130px;height:42px;border-radius:12px;border:none;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#0b1120;font-size:13px;font-weight:900;cursor:pointer;">💾 Save करें</button>
+            <button type="button" id="upm-test-api-btn" onclick="upmAiTestActiveConnection()" style="height:42px;padding:0 13px;border-radius:12px;border:1px solid rgba(56,189,248,0.45);background:rgba(14,116,144,0.28);color:#bae6fd;font-size:12.5px;font-weight:900;cursor:pointer;">🔌 API Test</button>
+            <button type="button" onclick="upmAiSetTab('chat')" style="height:42px;padding:0 13px;border-radius:12px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.9);color:#f8fafc;font-size:12.5px;font-weight:800;cursor:pointer;">💬 Chat</button>
+          </div>
+          <div id="upm-settings-saved-msg" style="display:none;margin-top:8px;font-size:11.5px;font-weight:800;color:#6ee7b7;text-align:center;line-height:1.45;"></div>
+        </div>
+
+        <button type="button" onclick="toggleUltraPowerMode()" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(251,191,36,0.35);background:rgba(15,23,42,0.85);color:#fde68a;font-size:12px;font-weight:800;cursor:pointer;">
+          🛡️ Classic App (पुराना ऐप) पर वापस जाएँ
         </button>
       </div>
     </div>
-    <div class="upm-body">
-      <div class="upm-card" style="background:linear-gradient(135deg,rgba(79,70,229,0.28),rgba(6,182,212,0.18));border-color:rgba(129,140,248,0.45);">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-          <span style="font-size:12.5px;font-weight:900;color:#fef08a;">⚡ अलग नया फ़ीचर ज़ोन तैयार है</span>
-          <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:9999px;background:rgba(16,185,129,0.22);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">Classic Safe</span>
-        </div>
-        <div style="font-size:12px;line-height:1.55;color:#cbd5e1;font-weight:600;">
-          आगे से जो भी नए फ़ीचर आप जुड़वाएँगे, वे सीधे इसी <b>Ultra Power Mode</b> में जुड़ेंगे — आपका पुराना ऐप, खाता, सामान लिस्ट, कोटेशन, SLD और जानू चैट 100% सुरक्षित व बिना छेड़छाड़ रहेगा।
-        </div>
-      </div>
 
-      <div class="upm-grid">
-        <button type="button" class="upm-tile" onclick="openGeminiOnlineView()">
-          <div style="font-size:20px;margin-bottom:6px;">✦</div>
-          <div style="font-size:13px;font-weight:900;color:#e0e7ff;">Original Gemini AI</div>
-          <div style="font-size:11px;font-weight:600;color:#94a3b8;margin-top:3px;line-height:1.35;">Live Web Search, Photo Analysis, Voice &amp; Offline App Brain</div>
-        </button>
-
-        <button type="button" class="upm-tile" onclick="toggleUltraPowerMode()">
-          <div style="font-size:20px;margin-bottom:6px;">🛡️</div>
-          <div style="font-size:13px;font-weight:900;color:#fde68a;">Classic App वापस</div>
-          <div style="font-size:11px;font-weight:600;color:#94a3b8;margin-top:3px;line-height:1.35;">तुरंत पुराने ऐप के सभी टैब और डेटा पर लौटें</div>
-        </button>
-      </div>
-
-      <div id="upm-future-modules-slot" class="upm-card" style="border-style:dashed;border-color:rgba(250,204,21,0.42);">
-        <div style="font-size:12.5px;font-weight:900;color:#fde68a;margin-bottom:5px;">🧩 Upcoming Ultra Power Modules</div>
-        <div style="font-size:11.5px;font-weight:600;color:#94a3b8;line-height:1.5;">
-          यह स्पेस आपके नए Ultra Power फ़ीचर्स के लिए आरक्षित है। जब भी आप कोई नया टूल या मॉड्यूल बनवाएँगे, वह बिना पुराने ऐप को छेड़े सीधे यहीं जुड़ जाएगा।
+    <!-- PURANI CHATS / HISTORY DRAWER -->
+    <div id="upm-history-drawer" class="upm-history-drawer" onclick="if(event.target===this) upmAiToggleHistoryDrawer(false);">
+      <div class="upm-history-panel">
+        <div style="padding:12px 13px;border-bottom:1px solid rgba(148,163,184,0.22);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="font-size:14px;font-weight:900;color:#fef3c7;">🕘 Purani Chats / History</div>
+            <div style="font-size:10.5px;font-weight:700;color:#94a3b8;margin-top:2px;">किसी भी चैट पर टैप करके आगे बात करें</div>
+          </div>
+          <button type="button" class="upm-icon-btn" onclick="upmAiToggleHistoryDrawer(false)" aria-label="Close History">✕</button>
         </div>
+        <div style="padding:10px 10px 4px;">
+          <button type="button" onclick="upmAiNewChat(true)" style="width:100%;height:38px;border-radius:11px;border:none;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#0b1120;font-size:12.5px;font-weight:900;cursor:pointer;">➕ नई चैट शुरू करें (New Chat)</button>
+        </div>
+        <div id="upm-history-list" class="upm-history-list"></div>
       </div>
     </div>
   </div>
@@ -12556,6 +13031,11 @@ const KEYS = {
         if (typeof onGemAiVoiceTranscript === "function") onGemAiVoiceTranscript(text);
         return;
       }
+      if (voiceTargetMode === "upm_ai") {
+        voiceTargetMode = "saman";
+        if (typeof onUpmAiVoiceTranscript === "function") onUpmAiVoiceTranscript(text);
+        return;
+      }
       if (voiceTargetMode === "photoscan") {
         voiceTargetMode = "saman";
         if (typeof onPhotoScanVoiceTranscript === "function") onPhotoScanVoiceTranscript(text);
@@ -12571,11 +13051,12 @@ const KEYS = {
     };
 
     window.onAndroidVoiceError = function(msg) {
-      if (voiceTargetMode === "ai" || voiceTargetMode === "smartai" || voiceTargetMode === "boardrough" || voiceTargetMode === "masterai" || voiceTargetMode === "fsai" || voiceTargetMode === "gemai" || voiceTargetMode === "photoscan" || voiceTargetMode === "feature_search") {
+      if (voiceTargetMode === "ai" || voiceTargetMode === "smartai" || voiceTargetMode === "boardrough" || voiceTargetMode === "masterai" || voiceTargetMode === "fsai" || voiceTargetMode === "gemai" || voiceTargetMode === "upm_ai" || voiceTargetMode === "photoscan" || voiceTargetMode === "feature_search") {
         const wasBr = voiceTargetMode === "boardrough";
         const wasMai = voiceTargetMode === "masterai";
         const wasFs = voiceTargetMode === "fsai";
         const wasGem = voiceTargetMode === "gemai";
+        const wasUpm = voiceTargetMode === "upm_ai";
         const wasPs = voiceTargetMode === "photoscan";
         const wasFsearch = voiceTargetMode === "feature_search";
         voiceTargetMode = "saman";
@@ -12583,6 +13064,7 @@ const KEYS = {
         if (wasMai && typeof setMasterAiVoiceUI === "function") setMasterAiVoiceUI(false);
         if (wasFs && typeof onFsAiVoiceError === "function") onFsAiVoiceError(msg);
         if (wasGem && typeof onGemAiVoiceError === "function") onGemAiVoiceError(msg);
+        if (wasUpm && typeof onUpmAiVoiceError === "function") onUpmAiVoiceError(msg);
         if (wasPs && typeof onPhotoScanVoiceError === "function") onPhotoScanVoiceError(msg);
         if (wasFsearch && typeof setFeatureSearchMicState === "function") setFeatureSearchMicState(false);
         showToast(msg || (currentLang === "hi" ? "वॉइस इनपुट रद्द हुआ" : "Voice input cancelled"), "error");
@@ -43350,6 +43832,7 @@ const KEYS = {
           try {
             const opts = {
               method,
+              cache: "no-store",
               headers: { "Accept": "application/json" },
               signal: ctrl ? ctrl.signal : undefined
             };
@@ -43425,18 +43908,36 @@ const KEYS = {
       }
     }
 
-    function gemAiGetEndpointBase() {
+    let gemAiResolvedBase = null;
+    let gemAiReconnectTimer = null;
+    let gemAiReconnectAttempts = 0;
+
+    function gemAiGetCandidateBases() {
       const proto = (window.location && window.location.protocol) || "";
       const host = (window.location && window.location.hostname) || "";
       const isPackagedWebView = proto === "file:" || proto === "content:" || host === "appassets.androidplatform.net" || host === "android_asset";
+      const list = [];
+      const addUnique = (v) => {
+        if (typeof v !== "string") return;
+        const clean = v.trim().replace(/\/+$/, "");
+        if (!list.includes(clean)) list.push(clean);
+      };
       if (!isPackagedWebView && (proto === "http:" || proto === "https:")) {
-        return "";
+        addUnique("");
       }
+      if (gemAiResolvedBase !== null) addUnique(gemAiResolvedBase);
       try {
         const custom = String(localStorage.getItem("tpg_gemini_server_base_v1") || "").trim().replace(/\/+$/, "");
-        if (custom && /^https?:\/\//i.test(custom)) return custom;
+        if (custom && /^https?:\/\//i.test(custom)) addUnique(custom);
       } catch (e) {}
-      return GEM_AI_DEFAULT_CLOUD_BASE;
+      addUnique(GEM_AI_DEFAULT_CLOUD_BASE);
+      return list;
+    }
+
+    function gemAiGetEndpointBase() {
+      if (gemAiResolvedBase !== null) return gemAiResolvedBase;
+      const candidates = gemAiGetCandidateBases();
+      return candidates.length ? candidates[0] : GEM_AI_DEFAULT_CLOUD_BASE;
     }
 
     function gemAiBuildCompactAppSummary() {
@@ -43450,6 +43951,22 @@ const KEYS = {
       }
     }
 
+    function gemAiScheduleAutoConnect(delayMs) {
+      if (gemAiReconnectTimer) {
+        try { clearTimeout(gemAiReconnectTimer); } catch (e) {}
+        gemAiReconnectTimer = null;
+      }
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+      if (gemAiConnState === "online" || gemAiReconnectAttempts >= 3) return;
+      gemAiReconnectTimer = setTimeout(() => {
+        gemAiReconnectTimer = null;
+        if (gemAiConnState !== "online" && (typeof navigator === "undefined" || navigator.onLine !== false)) {
+          gemAiReconnectAttempts++;
+          gemAiProbeServerHealth(false);
+        }
+      }, delayMs || 2500);
+    }
+
     async function gemAiProbeServerHealth(showFeedback) {
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
         gemAiConnState = "offline";
@@ -43457,30 +43974,41 @@ const KEYS = {
         gemAiUpdateNetStatus();
         return false;
       }
-      const base = gemAiGetEndpointBase();
-      const res = await tpgApiRequestJson("GET", `${base}/api/health`, null, 9000);
-      if (res.ok) {
-        if (res.data && res.data.aiConfigured === false) {
-          gemAiConnState = "config";
-          gemAiConnDetail = "GEMINI_API_KEY missing";
-        } else {
-          gemAiConnState = "online";
-          gemAiConnDetail = "";
-          if (showFeedback && typeof showToast === "function") {
-            showToast("✦ Gemini Online जुड़ गया!");
+      const candidates = gemAiGetCandidateBases();
+      let lastRes = null;
+      for (const base of candidates) {
+        const res = await tpgApiRequestJson("GET", `${base}/api/health?t=${Date.now()}`, null, 7500);
+        lastRes = res;
+        if (res && res.ok && res.data && res.data.ok === true) {
+          gemAiResolvedBase = base;
+          gemAiReconnectAttempts = 0;
+          if (gemAiReconnectTimer) {
+            try { clearTimeout(gemAiReconnectTimer); } catch (e) {}
+            gemAiReconnectTimer = null;
           }
+          if (res.data.aiConfigured === false) {
+            gemAiConnState = "config";
+            gemAiConnDetail = "GEMINI_API_KEY missing";
+          } else {
+            gemAiConnState = "online";
+            gemAiConnDetail = "";
+            if (showFeedback && typeof showToast === "function") {
+              showToast("🟢 Gemini Online जुड़ गया!");
+            }
+          }
+          gemAiUpdateNetStatus();
+          return true;
         }
-        gemAiUpdateNetStatus();
-        return true;
       }
-      if (res.status > 0) {
+      if (lastRes && lastRes.status > 0) {
         gemAiConnState = "unreachable";
-        gemAiConnDetail = res.authRedirect ? "Server Share Pending" : `HTTP ${res.status}`;
+        gemAiConnDetail = lastRes.authRedirect ? "Server Share Pending" : `HTTP ${lastRes.status}`;
       } else {
         gemAiConnState = "unreachable";
-        gemAiConnDetail = res.timeout ? "Timeout" : "Server";
+        gemAiConnDetail = (lastRes && lastRes.timeout) ? "Timeout" : "Server";
       }
       gemAiUpdateNetStatus();
+      gemAiScheduleAutoConnect(gemAiReconnectAttempts === 0 ? 2200 : 5000);
       return false;
     }
 
@@ -43858,6 +44386,7 @@ const KEYS = {
 
     function gemAiUpdateNetStatus() {
       const dot = document.getElementById("gemai-net-dot");
+      const hdrDot = document.getElementById("hdr-gemini-dot");
       const line = document.getElementById("gemai-status-line");
       const banner = document.getElementById("gemai-offline-banner");
       const bannerText = document.getElementById("gemai-banner-text");
@@ -43866,19 +44395,25 @@ const KEYS = {
       const effectiveState = isNetOffline ? "offline" : gemAiConnState;
       const isHardDown = effectiveState === "offline" || effectiveState === "config" || effectiveState === "unreachable";
       if (dot) dot.classList.toggle("is-offline", isHardDown);
+      if (hdrDot) {
+        hdrDot.style.background = effectiveState === "online" ? "#34d399" : (effectiveState === "offline" ? "#f59e0b" : "#38bdf8");
+        hdrDot.style.boxShadow = effectiveState === "online"
+          ? "0 0 7px rgba(52,211,153,0.95)"
+          : (effectiveState === "offline" ? "0 0 6px rgba(245,158,11,0.85)" : "0 0 6px rgba(56,189,248,0.85)");
+      }
       if (line) {
         if (effectiveState === "online") {
           line.textContent = gemAiWebSearchOn
-            ? "Online · Gemini + Live Web Search + Photo"
-            : "Online · Original Gemini AI + Photo";
+            ? "🟢 Online · Gemini जुड़ा है (Web + Photo + AI)"
+            : "🟢 Online · Gemini जुड़ा है (Fast Direct AI)";
         } else if (effectiveState === "config") {
           line.textContent = "Server जुड़ा है · GEMINI_API_KEY कॉन्फ़िगर नहीं है";
         } else if (effectiveState === "offline") {
-          line.textContent = "Offline · ऐप के सभी फीचर्स और लोकल AI चालू हैं";
+          line.textContent = "🟠 Offline · ऐप के सभी फीचर्स और लोकल AI चालू हैं";
         } else if (effectiveState === "unreachable") {
-          line.textContent = "Reconnecting · Offline ऐप फीचर्स तैयार हैं";
+          line.textContent = "🟠 Offline Backup · ऑनलाइन सर्वर से दोबारा जुड़ रहा है";
         } else {
-          line.textContent = "Online · Web Search, Photo & Full Gemini AI";
+          line.textContent = "🔵 Connecting · Gemini सर्वर से जुड़ रहा है...";
         }
       }
       if (banner) {
@@ -43888,9 +44423,9 @@ const KEYS = {
           if (effectiveState === "config") {
             bannerText.textContent = "⚙️ सर्वर पर GEMINI_API_KEY सेट नहीं है — लोकल ऐप फीचर्स चालू हैं।";
           } else if (effectiveState === "offline") {
-            bannerText.textContent = "📡 इंटरनेट बंद है — Offline में ऐप के सभी फीचर्स, हिसाब, सामान व कैलकुलेटर यहीं चलेंगे।";
+            bannerText.textContent = "🟠 Offline मोड — ऐप के सभी फीचर्स, हिसाब, सामान व कैलकुलेटर बिना इंटरनेट के चलेंगे।";
           } else if (effectiveState === "unreachable") {
-            bannerText.textContent = "🔄 Online सर्वर से जुड़ने में समय लग रहा है — Offline ऐप फीचर्स चालू हैं।";
+            bannerText.textContent = "🔄 Online सर्वर जुड़ रहा है — तब तक Offline ऐप फीचर्स पूरी तरह चालू हैं।";
           }
         }
       }
@@ -44225,7 +44760,7 @@ const KEYS = {
           .slice(-17, -1)
           .map(m => ({ role: m.role, text: m.text }));
 
-        const apiBase = gemAiGetEndpointBase();
+        let apiBase = gemAiGetEndpointBase();
         const payload = {
           message: text,
           lang: gemLang === "en" ? "en" : "hi",
@@ -44240,9 +44775,13 @@ const KEYS = {
         }
 
         let res = await tpgApiRequestJson("POST", `${apiBase}/api/gemini-chat`, payload, 25000);
-        // Automatic single retry on transient network/timeout (e.g. Cloud Run cold start)
-        if ((!res || (!res.ok && (res.timeout || res.networkError || res.status === 502 || res.status === 504))) && navigator.onLine !== false) {
-          res = await tpgApiRequestJson("POST", `${apiBase}/api/gemini-chat`, { ...payload, useWebSearch: false }, 18000);
+        // Automatic single retry on transient timeout/429/502/504/network error (re-resolves best endpoint + direct Gemini)
+        if ((!res || (!res.ok && (res.timeout || res.networkError || res.status === 429 || res.status === 502 || res.status === 504))) && navigator.onLine !== false) {
+          if (res && (res.timeout || res.networkError)) {
+            await gemAiProbeServerHealth(false);
+            apiBase = gemAiGetEndpointBase();
+          }
+          res = await tpgApiRequestJson("POST", `${apiBase}/api/gemini-chat`, { ...payload, useWebSearch: false }, 20000);
         }
 
         if (res && res.ok && res.data && res.data.reply) {
@@ -44334,21 +44873,1101 @@ const KEYS = {
     }
 
     // =========================================================================
-    // ULTRA POWER MODE — ICON-ONLY HEADER SWITCH & ISOLATED NEW-FEATURES WORKSPACE
-    // Preserves 100% of classic app data & UI without any interference
+    // ULTRA POWER MODE — MULTI-PROVIDER AI ASSISTANT (GROQ / OPENROUTER / GEMINI)
+    // 100% Isolated localStorage keys · Zero interference with classic app data
     // =========================================================================
     const ULTRA_POWER_KEY = "tpg_ultra_power_mode_v1";
+    const UPM_AI_SETTINGS_KEY = "tpg_upm_ai_settings_v1";
+    const UPM_AI_SESSIONS_KEY = "tpg_upm_ai_sessions_v1";
+    const UPM_AI_SYSTEM_PROMPT = "You are Ultra AI Assistant inside The Power Guys app. Reply clearly, naturally, and helpfully in the same language as the user (Hindi, Hinglish, or English). Keep answers accurate, well-structured, and practical.";
+
+    const UPM_AI_DEFAULTS = {
+      provider: "groq",
+      groqKey: "",
+      groqModel: "llama-3.3-70b-versatile",
+      openrouterKey: "",
+      openrouterModel: "meta-llama/llama-3.3-70b-instruct:free",
+      geminiKey: "",
+      geminiModel: "gemini-3.8-flash",
+      autoSpeak: false
+    };
+
+    const UPM_AI_DEPRECATED_MODELS = {
+      groq: ["llama-3.1-8b-instant", "gemma2-9b-it", "qwen-qwq-32b"],
+      gemini: ["gemini-2.5-pro", "gemini-2.0-flash", "gemini-2.0-pro", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-pro"],
+      openrouter: []
+    };
+
     let tpgUltraPowerOn = false;
     let tpgUltraToastTimer = null;
+    let upmAiSettings = Object.assign({}, UPM_AI_DEFAULTS);
+    let upmAiSessions = [];
+    let upmAiActiveSessionId = "";
+    let upmAiCurrentTab = "chat";
+    let upmAiHistoryOpen = false;
+    let upmAiBusy = false;
+    let upmAiBusySince = 0;
+    let upmAiRequestSeq = 0;
+    let upmAiActiveAbort = null;
+    let upmAiListening = false;
+    let upmAiRecognition = null;
+    let upmAiSpeakingMsgId = "";
 
-    (function initUltraPowerMode() {
-      try {
-        tpgUltraPowerOn = localStorage.getItem(ULTRA_POWER_KEY) === "1";
-      } catch (e) {
-        tpgUltraPowerOn = false;
+    function upmAiCleanKey(raw) {
+      return String(raw ?? "").replace(/[\x00-\x20\x7F\u200B-\u200D\uFEFF]+/g, "").trim();
+    }
+
+    function upmAiEscHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function upmAiFormatRichText(rawText) {
+      const txt = String(rawText ?? "");
+      if (typeof gemAiFormatMarkdown === "function") {
+        try { return gemAiFormatMarkdown(txt); } catch (e) {}
       }
-      syncUltraPowerSwitchUI();
-    })();
+      const escaped = upmAiEscHtml(txt);
+      return escaped
+        .replace(/```([\s\S]*?)```/g, (_m, code) => `<pre><code>${code.trim()}</code></pre>`)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+    }
+
+    function upmAiProviderMeta(provider) {
+      if (provider === "openrouter") {
+        return { id: "openrouter", label: "OpenRouter", icon: "🌐", keyField: "openrouterKey", modelField: "openrouterModel" };
+      }
+      if (provider === "gemini") {
+        return { id: "gemini", label: "Gemini", icon: "✦", keyField: "geminiKey", modelField: "geminiModel" };
+      }
+      return { id: "groq", label: "Groq", icon: "⚡", keyField: "groqKey", modelField: "groqModel" };
+    }
+
+    function upmAiGetActiveConfig() {
+      const meta = upmAiProviderMeta(upmAiSettings.provider);
+      const apiKey = upmAiCleanKey(upmAiSettings[meta.keyField] || "");
+      const model = String(upmAiSettings[meta.modelField] || UPM_AI_DEFAULTS[meta.modelField]).trim();
+      return { provider: meta.id, label: meta.label, icon: meta.icon, apiKey, model };
+    }
+
+    function upmAiCreateEmptySession() {
+      const now = Date.now();
+      const cfg = upmAiGetActiveConfig();
+      return {
+        id: "upm_chat_" + now + "_" + Math.random().toString(36).slice(2, 7),
+        title: "नई चैट",
+        provider: cfg.provider,
+        model: cfg.model,
+        createdAt: now,
+        updatedAt: now,
+        messages: []
+      };
+    }
+
+    function upmAiPersistSettings() {
+      try {
+        localStorage.setItem(UPM_AI_SETTINGS_KEY, JSON.stringify(upmAiSettings));
+      } catch (e) {}
+    }
+
+    function upmAiPersistSessions() {
+      try {
+        const clean = upmAiSessions.slice(0, 40).map((s) => ({
+          id: String(s.id || ""),
+          title: String(s.title || "नई चैट").slice(0, 80),
+          provider: String(s.provider || upmAiSettings.provider || "groq"),
+          model: String(s.model || ""),
+          createdAt: Number(s.createdAt) || Date.now(),
+          updatedAt: Number(s.updatedAt) || Date.now(),
+          messages: Array.isArray(s.messages) ? s.messages.slice(-60) : []
+        }));
+        localStorage.setItem(UPM_AI_SESSIONS_KEY, JSON.stringify({
+          activeId: upmAiActiveSessionId,
+          sessions: clean
+        }));
+      } catch (e) {}
+    }
+
+    function upmAiLoadState() {
+      let migrated = false;
+      try {
+        const rawSet = localStorage.getItem(UPM_AI_SETTINGS_KEY);
+        if (rawSet) {
+          const parsed = JSON.parse(rawSet);
+          if (parsed && typeof parsed === "object") {
+            upmAiSettings = Object.assign({}, UPM_AI_DEFAULTS, parsed);
+            if (!["groq", "openrouter", "gemini"].includes(upmAiSettings.provider)) {
+              upmAiSettings.provider = "groq";
+              migrated = true;
+            }
+            if (!String(upmAiSettings.groqModel || "").trim() || UPM_AI_DEPRECATED_MODELS.groq.includes(String(upmAiSettings.groqModel).trim())) {
+              upmAiSettings.groqModel = UPM_AI_DEFAULTS.groqModel;
+              migrated = true;
+            }
+            if (!String(upmAiSettings.geminiModel || "").trim() || UPM_AI_DEPRECATED_MODELS.gemini.includes(String(upmAiSettings.geminiModel).trim())) {
+              upmAiSettings.geminiModel = UPM_AI_DEFAULTS.geminiModel;
+              migrated = true;
+            }
+            if (!String(upmAiSettings.openrouterModel || "").trim()) {
+              upmAiSettings.openrouterModel = UPM_AI_DEFAULTS.openrouterModel;
+              migrated = true;
+            }
+          }
+        }
+      } catch (e) {
+        upmAiSettings = Object.assign({}, UPM_AI_DEFAULTS);
+      }
+      if (migrated) upmAiPersistSettings();
+
+      try {
+        const rawHist = localStorage.getItem(UPM_AI_SESSIONS_KEY);
+        if (rawHist) {
+          const parsed = JSON.parse(rawHist);
+          if (parsed && Array.isArray(parsed.sessions)) {
+            upmAiSessions = parsed.sessions.filter((s) => s && typeof s.id === "string" && Array.isArray(s.messages));
+            upmAiActiveSessionId = typeof parsed.activeId === "string" ? parsed.activeId : "";
+          }
+        }
+      } catch (e) {
+        upmAiSessions = [];
+        upmAiActiveSessionId = "";
+      }
+
+      if (!upmAiSessions.length) {
+        const fresh = upmAiCreateEmptySession();
+        upmAiSessions = [fresh];
+        upmAiActiveSessionId = fresh.id;
+      } else if (!upmAiSessions.some((s) => s.id === upmAiActiveSessionId)) {
+        upmAiActiveSessionId = upmAiSessions[0].id;
+      }
+    }
+
+    function upmAiGetActiveSession() {
+      let s = upmAiSessions.find((item) => item.id === upmAiActiveSessionId);
+      if (!s) {
+        s = upmAiCreateEmptySession();
+        upmAiSessions.unshift(s);
+        upmAiActiveSessionId = s.id;
+      }
+      return s;
+    }
+
+    function upmAiFormatDateTime(ts) {
+      try {
+        const d = new Date(Number(ts) || Date.now());
+        const now = new Date();
+        const timeStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+        if (sameDay) return "आज " + timeStr;
+        const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        const isYest = d.getFullYear() === yest.getFullYear() && d.getMonth() === yest.getMonth() && d.getDate() === yest.getDate();
+        if (isYest) return "कल " + timeStr;
+        return d.toLocaleDateString([], { day: "2-digit", month: "short" }) + ", " + timeStr;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function upmAiSyncModelPairUI(provider, modelVal, skipCustomInput) {
+      const sel = document.getElementById("upm-model-" + provider);
+      const cust = document.getElementById("upm-custom-model-" + provider);
+      const clean = String(modelVal || "").trim();
+      if (sel) {
+        const hasOpt = Array.from(sel.options || []).some((opt) => opt.value === clean && opt.value !== "__custom__");
+        sel.value = hasOpt ? clean : "__custom__";
+      }
+      if (cust && !skipCustomInput) {
+        cust.value = clean;
+      }
+    }
+
+    function upmAiUpdateHeaderModelLabel() {
+      const cfg = upmAiGetActiveConfig();
+      const lbl = document.getElementById("upm-active-model-label");
+      if (lbl) lbl.textContent = `${cfg.icon} ${cfg.label} · ${cfg.model}`;
+    }
+
+    function upmAiOnModelDropdownChange(provider, selectedVal) {
+      const meta = upmAiProviderMeta(provider);
+      if (selectedVal === "__custom__") {
+        const cust = document.getElementById("upm-custom-model-" + meta.id);
+        if (cust) cust.focus();
+        return;
+      }
+      const clean = String(selectedVal || "").trim() || UPM_AI_DEFAULTS[meta.modelField];
+      upmAiSettings[meta.modelField] = clean;
+      upmAiPersistSettings();
+      upmAiSyncModelPairUI(meta.id, clean, false);
+      upmAiUpdateHeaderModelLabel();
+      showUltraPowerToastText(`${meta.icon} Model: ${clean.split("/").pop()}`);
+    }
+
+    function upmAiOnCustomModelInput(provider, typedVal) {
+      const meta = upmAiProviderMeta(provider);
+      const clean = String(typedVal || "").trim();
+      upmAiSettings[meta.modelField] = clean || UPM_AI_DEFAULTS[meta.modelField];
+      upmAiPersistSettings();
+      upmAiSyncModelPairUI(meta.id, upmAiSettings[meta.modelField], true);
+      upmAiUpdateHeaderModelLabel();
+    }
+
+    function upmAiSyncSettingsUI() {
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal("upm-key-groq", upmAiSettings.groqKey || "");
+      setVal("upm-key-openrouter", upmAiSettings.openrouterKey || "");
+      setVal("upm-key-gemini", upmAiSettings.geminiKey || "");
+      upmAiSyncModelPairUI("groq", upmAiSettings.groqModel || UPM_AI_DEFAULTS.groqModel, false);
+      upmAiSyncModelPairUI("openrouter", upmAiSettings.openrouterModel || UPM_AI_DEFAULTS.openrouterModel, false);
+      upmAiSyncModelPairUI("gemini", upmAiSettings.geminiModel || UPM_AI_DEFAULTS.geminiModel, false);
+      setVal("upm-provider-select", upmAiSettings.provider || "groq");
+      setVal("upm-settings-provider-select", upmAiSettings.provider || "groq");
+
+      const autoChk = document.getElementById("upm-settings-autospeak");
+      if (autoChk) autoChk.checked = Boolean(upmAiSettings.autoSpeak);
+
+      const ttsBtn = document.getElementById("upm-tts-btn");
+      if (ttsBtn) {
+        ttsBtn.textContent = upmAiSettings.autoSpeak ? "🔊" : "🔇";
+        ttsBtn.classList.toggle("is-active", Boolean(upmAiSettings.autoSpeak));
+      }
+
+      const updateTag = (elId, keyVal) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const ok = Boolean(String(keyVal || "").trim());
+        el.textContent = ok ? "✅ Saved" : "Not Set";
+        el.className = "upm-status-tag " + (ok ? "is-ok" : "is-empty");
+      };
+      updateTag("upm-status-groq", upmAiSettings.groqKey);
+      updateTag("upm-status-openrouter", upmAiSettings.openrouterKey);
+      updateTag("upm-status-gemini", upmAiSettings.geminiKey);
+
+      upmAiUpdateHeaderModelLabel();
+
+      const cfg = upmAiGetActiveConfig();
+      const alertBox = document.getElementById("upm-key-alert");
+      const alertTxt = document.getElementById("upm-key-alert-text");
+      if (alertBox && alertTxt) {
+        if (!cfg.apiKey) {
+          alertTxt.textContent = `${cfg.label} API Key सेट नहीं है — चैट के लिए Settings में Key डालें।`;
+          alertBox.style.display = "flex";
+        } else {
+          alertBox.style.display = "none";
+        }
+      }
+    }
+
+    function upmAiSaveSettingsFromUI(silentToast) {
+      const readVal = (id, fallback) => {
+        const el = document.getElementById(id);
+        return el ? String(el.value || "").trim() : fallback;
+      };
+      const readModel = (provider, fallback) => {
+        const customVal = readVal("upm-custom-model-" + provider, "");
+        if (customVal) return customVal;
+        const dropVal = readVal("upm-model-" + provider, "");
+        if (dropVal && dropVal !== "__custom__") return dropVal;
+        return fallback;
+      };
+      const prov = readVal("upm-settings-provider-select", upmAiSettings.provider);
+      upmAiSettings.provider = ["groq", "openrouter", "gemini"].includes(prov) ? prov : "groq";
+      upmAiSettings.groqKey = upmAiCleanKey(readVal("upm-key-groq", upmAiSettings.groqKey));
+      upmAiSettings.groqModel = readModel("groq", UPM_AI_DEFAULTS.groqModel);
+      upmAiSettings.openrouterKey = upmAiCleanKey(readVal("upm-key-openrouter", upmAiSettings.openrouterKey));
+      upmAiSettings.openrouterModel = readModel("openrouter", UPM_AI_DEFAULTS.openrouterModel);
+      upmAiSettings.geminiKey = upmAiCleanKey(readVal("upm-key-gemini", upmAiSettings.geminiKey));
+      upmAiSettings.geminiModel = readModel("gemini", UPM_AI_DEFAULTS.geminiModel);
+
+      const autoChk = document.getElementById("upm-settings-autospeak");
+      if (autoChk) upmAiSettings.autoSpeak = Boolean(autoChk.checked);
+
+      upmAiPersistSettings();
+      upmAiSyncSettingsUI();
+
+      if (!silentToast) {
+        const msgEl = document.getElementById("upm-settings-saved-msg");
+        if (msgEl) {
+          msgEl.style.color = "#6ee7b7";
+          msgEl.textContent = "✅ तीनों API Keys और Models localStorage में सेव हो गए!";
+          msgEl.style.display = "block";
+          setTimeout(() => { if (msgEl && msgEl.textContent.startsWith("✅ तीनों")) msgEl.style.display = "none"; }, 2800);
+        }
+        showUltraPowerToastText("✅ Ultra AI Settings Saved");
+      }
+    }
+
+    async function upmAiTestActiveConnection() {
+      upmAiSaveSettingsFromUI(true);
+      const cfg = upmAiGetActiveConfig();
+      const msgEl = document.getElementById("upm-settings-saved-msg");
+      const testBtn = document.getElementById("upm-test-api-btn");
+      if (!cfg.apiKey) {
+        if (msgEl) {
+          msgEl.style.color = "#fcd34d";
+          msgEl.textContent = `⚠️ पहले ${cfg.label} API Key डालें और फिर Test करें।`;
+          msgEl.style.display = "block";
+        }
+        return;
+      }
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (msgEl) {
+          msgEl.style.color = "#fca5a5";
+          msgEl.textContent = "📡 इंटरनेट बंद है — ऑनलाइन होने पर Test करें।";
+          msgEl.style.display = "block";
+        }
+        return;
+      }
+      if (testBtn) {
+        testBtn.disabled = true;
+        testBtn.textContent = "⏳ Testing...";
+      }
+      if (msgEl) {
+        msgEl.style.color = "#93c5fd";
+        msgEl.textContent = `⏳ ${cfg.label} (${cfg.model}) से कनेक्शन जाँच रहा है...`;
+        msgEl.style.display = "block";
+      }
+      const started = Date.now();
+      try {
+        await upmAiCallProviderApi(cfg, [], "Reply with OK only.");
+        const elapsed = Math.max(1, Date.now() - started);
+        const via = upmAiLastTransport ? ` · ${upmAiLastTransport}` : "";
+        if (msgEl) {
+          msgEl.style.color = "#6ee7b7";
+          msgEl.textContent = `✅ ${cfg.label} जुड़ गया (${elapsed}ms${via}) — अब चैट तेज़ी से चलेगी!`;
+          msgEl.style.display = "block";
+        }
+        showUltraPowerToastText(`✅ ${cfg.label} Connected (${elapsed}ms)`);
+      } catch (err) {
+        const pretty = upmAiFormatErrorText(cfg, err);
+        if (msgEl) {
+          msgEl.style.color = "#fca5a5";
+          msgEl.textContent = pretty;
+          msgEl.style.display = "block";
+        }
+      } finally {
+        if (testBtn) {
+          testBtn.disabled = false;
+          testBtn.textContent = "🔌 API Test";
+        }
+      }
+    }
+
+    function upmAiSwitchProvider(provider) {
+      if (upmAiBusy) upmAiCancelPending(true);
+      const normalized = ["groq", "openrouter", "gemini"].includes(provider) ? provider : "groq";
+      upmAiSettings.provider = normalized;
+      upmAiPersistSettings();
+      upmAiSyncSettingsUI();
+      const meta = upmAiProviderMeta(normalized);
+      showUltraPowerToastText(`${meta.icon} Provider: ${meta.label}`);
+    }
+
+    function upmAiToggleAutoSpeak() {
+      upmAiSettings.autoSpeak = !upmAiSettings.autoSpeak;
+      if (!upmAiSettings.autoSpeak) upmAiStopSpeech();
+      upmAiPersistSettings();
+      upmAiSyncSettingsUI();
+      showUltraPowerToastText(upmAiSettings.autoSpeak ? "🔊 Auto-Speak ON" : "🔇 Auto-Speak OFF");
+    }
+
+    function upmAiToggleKeyMask(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      if (btn) btn.textContent = show ? "🙈" : "👁️";
+    }
+
+    function upmAiSetTab(tab) {
+      upmAiCurrentTab = tab === "settings" ? "settings" : "chat";
+      const chatView = document.getElementById("upm-chat-view");
+      const setView = document.getElementById("upm-settings-view");
+      const chatBtn = document.getElementById("upm-tab-chat");
+      const setBtn = document.getElementById("upm-tab-settings");
+      if (chatView) chatView.classList.toggle("is-active", upmAiCurrentTab === "chat");
+      if (setView) setView.classList.toggle("is-active", upmAiCurrentTab === "settings");
+      if (chatBtn) {
+        chatBtn.classList.toggle("is-active", upmAiCurrentTab === "chat");
+        chatBtn.setAttribute("aria-selected", upmAiCurrentTab === "chat" ? "true" : "false");
+      }
+      if (setBtn) {
+        setBtn.classList.toggle("is-active", upmAiCurrentTab === "settings");
+        setBtn.setAttribute("aria-selected", upmAiCurrentTab === "settings" ? "true" : "false");
+      }
+      upmAiSyncSettingsUI();
+      if (upmAiCurrentTab === "chat") upmAiRenderChat();
+    }
+
+    function upmAiUpdateHistoryBadge() {
+      const savedCount = upmAiSessions.filter((s) => s.messages && s.messages.length > 0).length;
+      const badge = document.getElementById("upm-history-badge");
+      if (badge) badge.textContent = String(savedCount);
+    }
+
+    function upmAiRenderHistoryList() {
+      upmAiUpdateHistoryBadge();
+      const list = document.getElementById("upm-history-list");
+      if (!list) return;
+      const ordered = upmAiSessions.slice().sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+      const nonEmpty = ordered.filter((s) => (s.messages && s.messages.length > 0) || s.id === upmAiActiveSessionId);
+      if (!nonEmpty.length) {
+        list.innerHTML = `<div style="padding:20px 12px;text-align:center;color:#94a3b8;font-size:12px;font-weight:700;">अभी कोई पुरानी चैट सेव नहीं है।</div>`;
+        return;
+      }
+      list.innerHTML = nonEmpty.map((s) => {
+        const isActive = s.id === upmAiActiveSessionId;
+        const count = Array.isArray(s.messages) ? s.messages.length : 0;
+        const meta = upmAiProviderMeta(s.provider);
+        const title = upmAiEscHtml(s.title || "नई चैट");
+        const dt = upmAiEscHtml(upmAiFormatDateTime(s.updatedAt || s.createdAt));
+        const sid = upmAiEscHtml(s.id);
+        return `
+          <div class="upm-history-item ${isActive ? "is-active" : ""}" onclick="upmAiSwitchSession('${sid}')">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12.5px;font-weight:800;color:${isActive ? "#fef08a" : "#f8fafc"};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${title}</div>
+              <div style="font-size:10.5px;font-weight:700;color:#94a3b8;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span>${meta.icon} ${meta.label}</span>
+                <span>·</span>
+                <span>${count} msg</span>
+                <span>·</span>
+                <span>${dt}</span>
+              </div>
+            </div>
+            <button type="button" class="upm-icon-btn" style="height:30px;min-width:30px;padding:0;border-color:rgba(248,113,113,0.4);color:#fca5a5;" onclick="event.stopPropagation(); upmAiDeleteSession('${sid}');" title="Delete Chat" aria-label="Delete Chat">🗑️</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function upmAiToggleHistoryDrawer(forceState) {
+      upmAiHistoryOpen = typeof forceState === "boolean" ? forceState : !upmAiHistoryOpen;
+      const drawer = document.getElementById("upm-history-drawer");
+      if (drawer) drawer.classList.toggle("is-open", upmAiHistoryOpen);
+      if (upmAiHistoryOpen) upmAiRenderHistoryList();
+    }
+
+    function upmAiNewChat(closeDrawer) {
+      if (upmAiBusy) upmAiCancelPending(true);
+      upmAiStopSpeech();
+      // Drop any untouched empty session before creating a fresh one so history stays clean
+      upmAiSessions = upmAiSessions.filter((s) => s.messages && s.messages.length > 0);
+      const fresh = upmAiCreateEmptySession();
+      upmAiSessions.unshift(fresh);
+      upmAiActiveSessionId = fresh.id;
+      upmAiPersistSessions();
+      if (closeDrawer || upmAiHistoryOpen) upmAiToggleHistoryDrawer(false);
+      upmAiSetTab("chat");
+      upmAiRenderHistoryList();
+      showUltraPowerToastText("➕ नई चैट शुरू हुई");
+    }
+
+    function upmAiSwitchSession(sessionId) {
+      const target = upmAiSessions.find((s) => s.id === sessionId);
+      if (!target) return;
+      if (upmAiBusy) upmAiCancelPending(true);
+      upmAiStopSpeech();
+      upmAiActiveSessionId = target.id;
+      upmAiPersistSessions();
+      upmAiToggleHistoryDrawer(false);
+      upmAiSetTab("chat");
+      upmAiRenderHistoryList();
+    }
+
+    function upmAiDeleteSession(sessionId) {
+      const idx = upmAiSessions.findIndex((s) => s.id === sessionId);
+      if (idx < 0) return;
+      upmAiSessions.splice(idx, 1);
+      if (!upmAiSessions.length) {
+        const fresh = upmAiCreateEmptySession();
+        upmAiSessions.push(fresh);
+        upmAiActiveSessionId = fresh.id;
+      } else if (upmAiActiveSessionId === sessionId) {
+        upmAiActiveSessionId = upmAiSessions[0].id;
+      }
+      upmAiPersistSessions();
+      upmAiRenderHistoryList();
+      upmAiRenderChat();
+      showUltraPowerToastText("🗑️ चैट डिलीट हो गई");
+    }
+
+    function upmAiRenderChat() {
+      upmAiUpdateHistoryBadge();
+      const feed = document.getElementById("upm-chat-feed");
+      if (!feed) return;
+      const sess = upmAiGetActiveSession();
+      const cfg = upmAiGetActiveConfig();
+
+      if (!sess.messages.length) {
+        feed.innerHTML = `
+          <div class="upm-card" style="margin:auto 0;background:linear-gradient(135deg,rgba(30,41,59,0.95),rgba(15,23,42,0.95));border-color:rgba(251,191,36,0.34);">
+            <div style="font-size:15px;font-weight:900;color:#fef3c7;margin-bottom:5px;">⚡ Ultra AI Assistant तैयार है</div>
+            <div style="font-size:12px;line-height:1.5;color:#cbd5e1;font-weight:600;margin-bottom:11px;">
+              अभी सक्रिय Provider: <b>${upmAiEscHtml(cfg.icon + " " + cfg.label)}</b> (<code>${upmAiEscHtml(cfg.model)}</code>)।
+              आप टाइप करके या 🎤 Mic से बोलकर कुछ भी पूछ सकते हैं — हर चैट अपने-आप History में सेव होगी।
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;">
+              <button type="button" class="upm-chip" onclick="upmAiQuickPrompt('3-Phase aur Single-Phase MCB selection ka aasan guide batao')">⚡ Electrical Guide</button>
+              <button type="button" class="upm-chip" onclick="upmAiQuickPrompt('Customer ko payment reminder ke liye polite WhatsApp message likho')">💬 WhatsApp Draft</button>
+              <button type="button" class="upm-chip" onclick="upmAiQuickPrompt('Aaj ke din ko productive banane ke 5 practical tips do')">🧠 Smart Tips</button>
+              <button type="button" class="upm-chip" onclick="upmAiSetTab('settings')">⚙️ API Keys सेट करें</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const parts = sess.messages.map((m) => {
+        const isUser = m.role === "user";
+        const timeStr = upmAiEscHtml(upmAiFormatDateTime(m.ts));
+        if (isUser) {
+          return `
+            <div class="upm-msg upm-msg-user">
+              <div style="font-size:10px;opacity:0.8;margin-bottom:3px;text-align:right;">आप · ${timeStr}</div>
+              <div>${upmAiEscHtml(m.text).replace(/\n/g, "<br>")}</div>
+            </div>
+          `;
+        }
+        const pMeta = upmAiProviderMeta(m.provider);
+        const speaking = upmAiSpeakingMsgId === m.id;
+        const mid = upmAiEscHtml(m.id);
+        return `
+          <div class="upm-msg upm-msg-ai">
+            <div class="upm-msg-meta">
+              <span>${pMeta.icon} ${upmAiEscHtml(pMeta.label)}${m.model ? " · " + upmAiEscHtml(m.model.split("/").pop()) : ""}</span>
+              <span style="color:#94a3b8;">${timeStr}</span>
+            </div>
+            <div class="upm-msg-body">${upmAiFormatRichText(m.text)}</div>
+            <div class="upm-msg-actions">
+              <button type="button" class="upm-msg-action-btn ${speaking ? "is-speaking" : ""}" onclick="upmAiSpeakMessage('${mid}')">${speaking ? "⏹️ रोकें" : "🔊 सुनो"}</button>
+              <button type="button" class="upm-msg-action-btn" onclick="upmAiCopyMessage('${mid}')">📋 Copy</button>
+            </div>
+          </div>
+        `;
+      });
+
+      if (upmAiBusy) {
+        parts.push(`
+          <div class="upm-msg upm-msg-ai" style="opacity:0.92;">
+            <div class="upm-msg-meta">
+              <span>${cfg.icon} ${upmAiEscHtml(cfg.label)} सोच रहा है...</span>
+              <button type="button" class="upm-msg-action-btn" style="padding:2px 8px;border-color:rgba(248,113,113,0.55);color:#fca5a5;" onclick="upmAiCancelPending()">⏹️ रोकें</button>
+            </div>
+            <div style="font-size:12.5px;color:#cbd5e1;font-weight:700;">⏳ जवाब तैयार हो रहा है...</div>
+          </div>
+        `);
+      }
+
+      feed.innerHTML = parts.join("");
+      feed.scrollTop = feed.scrollHeight;
+      upmAiSyncSendButton();
+    }
+
+    function upmAiSyncSendButton() {
+      const sendBtn = document.getElementById("upm-send-btn");
+      if (!sendBtn) return;
+      sendBtn.disabled = false;
+      if (upmAiBusy) {
+        sendBtn.textContent = "⏹️ रोकें";
+        sendBtn.style.background = "linear-gradient(135deg,#dc2626,#b91c1c)";
+        sendBtn.style.color = "#ffffff";
+      } else {
+        sendBtn.textContent = "भेजें";
+        sendBtn.style.background = "";
+        sendBtn.style.color = "";
+      }
+    }
+
+    function upmAiCancelPending(silent) {
+      upmAiRequestSeq += 1;
+      if (upmAiActiveAbort) {
+        try { upmAiActiveAbort.abort(); } catch (e) {}
+        upmAiActiveAbort = null;
+      }
+      upmAiBusy = false;
+      upmAiBusySince = 0;
+      upmAiSyncSendButton();
+      upmAiRenderChat();
+      if (!silent) showUltraPowerToastText("⏹️ रिक्वेस्ट रोक दी गई — अब दोबारा भेज सकते हैं");
+    }
+
+    function upmAiHandleSendOrCancel() {
+      if (upmAiBusy) {
+        upmAiCancelPending(false);
+        return;
+      }
+      upmAiSendMessage();
+    }
+
+    function upmAiQuickPrompt(text) {
+      const inp = document.getElementById("upm-chat-input");
+      if (inp) inp.value = text;
+      upmAiSendMessage(text);
+    }
+
+    let upmAiLastTransport = "";
+
+    function upmAiWithHardTimeout(workFactory, timeoutMs) {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      upmAiActiveAbort = controller;
+      let timerId = null;
+      const timeoutPromise = new Promise((_resolve, reject) => {
+        timerId = setTimeout(() => {
+          try { if (controller) controller.abort(); } catch (e) {}
+          const err = new Error("Request timed out");
+          err.name = "AbortError";
+          reject(err);
+        }, timeoutMs);
+      });
+      return Promise.race([
+        Promise.resolve().then(() => workFactory(controller ? controller.signal : undefined)),
+        timeoutPromise
+      ]).finally(() => {
+        if (timerId) clearTimeout(timerId);
+        if (upmAiActiveAbort === controller) upmAiActiveAbort = null;
+      });
+    }
+
+    function upmAiBuildDirectRequest(cfg, recent, userText) {
+      if (cfg.provider === "groq") {
+        return {
+          url: "https://api.groq.com/openai/v1/chat/completions",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + cfg.apiKey
+          },
+          body: JSON.stringify({
+            model: cfg.model,
+            messages: [
+              { role: "system", content: UPM_AI_SYSTEM_PROMPT },
+              ...recent.map((m) => ({ role: m.role, content: m.text })),
+              { role: "user", content: userText }
+            ],
+            temperature: 0.7,
+            max_tokens: 1536
+          })
+        };
+      }
+      if (cfg.provider === "openrouter") {
+        return {
+          url: "https://openrouter.ai/api/v1/chat/completions",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + cfg.apiKey,
+            "HTTP-Referer": "https://thepowerguys.app",
+            "X-Title": "The Power Guys Ultra AI"
+          },
+          body: JSON.stringify({
+            model: cfg.model,
+            messages: [
+              { role: "system", content: UPM_AI_SYSTEM_PROMPT },
+              ...recent.map((m) => ({ role: m.role, content: m.text })),
+              { role: "user", content: userText }
+            ],
+            temperature: 0.7,
+            max_tokens: 1536
+          })
+        };
+      }
+      const geminiBody = {
+        systemInstruction: { parts: [{ text: UPM_AI_SYSTEM_PROMPT }] },
+        contents: [
+          ...recent.map((m) => ({
+            role: m.role === "assistant" ? "model" : "user",
+            parts: [{ text: m.text }]
+          })),
+          { role: "user", parts: [{ text: userText }] }
+        ]
+      };
+      if (!/^gemini-4-/i.test(cfg.model)) {
+        geminiBody.generationConfig = { temperature: 0.7, maxOutputTokens: 2048 };
+      }
+      return {
+        url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(geminiBody)
+      };
+    }
+
+    function upmAiExtractProviderReply(cfg, data, rawText) {
+      let obj = data && typeof data === "object" ? data : {};
+      const trimmed = String(rawText || "").trim();
+      const looksHtml = /^<!doctype\s+html|^<html\b|^<head\b|^<body\b/i.test(trimmed);
+      if (Object.keys(obj).length === 0 && trimmed && !looksHtml && (trimmed.startsWith("{") || trimmed.startsWith("["))) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (parsed && typeof parsed === "object") obj = parsed;
+        } catch (e) {}
+      }
+      if (typeof obj.reply === "string" && obj.reply.trim()) return obj.reply.trim();
+      if (typeof obj.text === "string" && obj.text.trim()) return obj.text.trim();
+      if (typeof obj.output === "string" && obj.output.trim()) return obj.output.trim();
+      if (cfg && cfg.provider === "gemini") {
+        const partsArr = obj?.candidates?.[0]?.content?.parts || [];
+        const gTxt = partsArr.map((p) => String(p?.text || "")).join("").trim();
+        if (gTxt) return gTxt;
+      }
+      const oaiTxt = String(obj?.choices?.[0]?.message?.content || obj?.choices?.[0]?.text || "").trim();
+      if (oaiTxt) return oaiTxt;
+      const gFallback = (obj?.candidates?.[0]?.content?.parts || []).map((p) => String(p?.text || "")).join("").trim();
+      if (gFallback) return gFallback;
+      if (trimmed && !looksHtml && !trimmed.startsWith("{") && !trimmed.startsWith("[")) return trimmed;
+      return "";
+    }
+
+    async function upmAiCallDirectHttps(cfg, recent, userText, signal) {
+      const spec = upmAiBuildDirectRequest(cfg, recent, userText);
+      const resp = await fetch(spec.url, {
+        method: "POST",
+        headers: spec.headers,
+        body: spec.body,
+        cache: "no-store",
+        signal
+      });
+      const rawText = typeof resp.text === "function" ? await resp.text().catch(() => "") : "";
+      let data = {};
+      if (rawText) {
+        try {
+          const parsed = JSON.parse(rawText);
+          if (parsed && typeof parsed === "object") data = parsed;
+        } catch (e) {}
+      } else if (typeof resp.json === "function") {
+        data = await resp.json().catch(() => ({}));
+      }
+      if (!resp.ok) {
+        let errMsg = (typeof data?.error === "string" ? data.error : data?.error?.message) || rawText.trim().slice(0, 260) || `${cfg.label} HTTP ${resp.status}`;
+        if (cfg.apiKey && errMsg.includes(cfg.apiKey)) errMsg = errMsg.split(cfg.apiKey).join("***");
+        const e = new Error(errMsg);
+        e.status = resp.status;
+        throw e;
+      }
+      const reply = upmAiExtractProviderReply(cfg, data, rawText);
+      if (!reply) throw new Error(`${cfg.label} से खाली जवाब मिला।`);
+      return reply;
+    }
+
+    function upmAiFormatErrorText(cfg, err) {
+      const status = Number(err?.status || 0);
+      let rawMsg = String(err?.message || "").trim();
+      if (cfg && cfg.apiKey && rawMsg.includes(cfg.apiKey)) rawMsg = rawMsg.split(cfg.apiKey).join("***");
+      const lower = rawMsg.toLowerCase();
+      const statusTag = status > 0 ? `HTTP ${status}` : (err?.name === "AbortError" ? "Timeout 30s" : "Network");
+      const detailLine = rawMsg ? `\nविवरण: ${rawMsg.slice(0, 260)}` : "";
+
+      if (status === 401 || status === 403 || (status === 400 && (lower.includes("api key") || lower.includes("api_key") || lower.includes("invalid key")))) {
+        return `🔑 ${cfg.label} API Key एरर (${statusTag}): कृपया ⚙️ Settings में सही Key डालकर Save करें।${detailLine}`;
+      }
+      if (status === 404) {
+        return `🔍 ${cfg.label} मॉडल नहीं मिला (HTTP 404 · ${cfg.model}): कृपया ⚙️ Settings में दूसरा Model चुनें या Custom Model बॉक्स में सही मॉडल नाम लिखें।${detailLine}`;
+      }
+      if (status === 429) {
+        return `🚦 ${cfg.label} रेट लिमिट (HTTP 429): अभी इस मॉडल की फ्री लिमिट पूरी हो गई है। थोड़ी देर बाद कोशिश करें या ऊपर से दूसरा Provider/Model चुनें।${detailLine}`;
+      }
+      if (status === 503) {
+        return `⏳ ${cfg.label} मॉडल पर अभी अस्थायी लोड है (HTTP 503 · ${cfg.model})। कृपया कुछ सेकंड बाद दोबारा कोशिश करें या ⚙️ Settings में दूसरा Model / Provider चुनें।${detailLine}`;
+      }
+      if (status >= 400 && status < 600) {
+        return `⚠️ ${cfg.label} एरर (HTTP ${status} · ${cfg.model})${detailLine || ": रिक्वेस्ट असफल हुई।"}`;
+      }
+      if (err?.name === "AbortError") {
+        return `⏱️ ${cfg.label} Timeout (30s · ${cfg.model}): सर्वर से समय पर जवाब नहीं मिला। कृपया नेटवर्क जाँचें या दूसरा Model/Provider चुनें।${detailLine}`;
+      }
+      return `⚠️ ${cfg.label} एरर (${statusTag} · ${cfg.model}): ${rawMsg.slice(0, 240) || "कनेक्शन में समस्या आई।"}`;
+    }
+
+    async function upmAiCallProviderApi(cfg, historyMessages, userText) {
+      const recent = (Array.isArray(historyMessages) ? historyMessages : [])
+        .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string" && m.text.trim())
+        .slice(-16);
+      upmAiLastTransport = "Direct Fetch";
+      return await upmAiWithHardTimeout((sig) => upmAiCallDirectHttps(cfg, recent, userText, sig), 30000);
+    }
+
+    async function upmAiSendMessage(overrideText) {
+      // Self-heal if a previous request was suspended by mobile OS for >70s
+      if (upmAiBusy) {
+        if (upmAiBusySince && Date.now() - upmAiBusySince > 70000) {
+          upmAiCancelPending(true);
+        } else {
+          return;
+        }
+      }
+      const inp = document.getElementById("upm-chat-input");
+      const text = String(overrideText !== undefined ? overrideText : (inp ? inp.value : "")).trim();
+      if (!text) return;
+
+      const cfg = upmAiGetActiveConfig();
+      if (!cfg.apiKey) {
+        showUltraPowerToastText(`⚠️ पहले ${cfg.label} API Key Settings में डालें`);
+        upmAiSetTab("settings");
+        return;
+      }
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        showUltraPowerToastText("📡 इंटरनेट बंद है — ऑनलाइन होने पर कोशिश करें");
+        return;
+      }
+
+      if (inp) inp.value = "";
+      upmAiStopSpeech();
+
+      const sess = upmAiGetActiveSession();
+      const prevMessages = sess.messages.slice();
+      const now = Date.now();
+      if (!sess.messages.length || sess.title === "नई चैट") {
+        sess.title = text.replace(/\s+/g, " ").slice(0, 56);
+      }
+      sess.provider = cfg.provider;
+      sess.model = cfg.model;
+      sess.updatedAt = now;
+      sess.messages.push({
+        id: "um_" + now + "_" + Math.random().toString(36).slice(2, 6),
+        role: "user",
+        text,
+        ts: now
+      });
+      upmAiPersistSessions();
+      upmAiRequestSeq += 1;
+      const mySeq = upmAiRequestSeq;
+      upmAiBusy = true;
+      upmAiBusySince = now;
+      upmAiRenderChat();
+
+      let aiReplyText = "";
+      try {
+        aiReplyText = await upmAiCallProviderApi(cfg, prevMessages, text);
+      } catch (err) {
+        if (mySeq !== upmAiRequestSeq) return;
+        aiReplyText = upmAiFormatErrorText(cfg, err);
+      } finally {
+        if (mySeq !== upmAiRequestSeq) return;
+        const replyTs = Date.now();
+        const replyMsg = {
+          id: "am_" + replyTs + "_" + Math.random().toString(36).slice(2, 6),
+          role: "assistant",
+          text: aiReplyText || `⚠️ ${cfg.label} से जवाब नहीं मिला। कृपया दोबारा कोशिश करें।`,
+          provider: cfg.provider,
+          model: cfg.model,
+          ts: replyTs
+        };
+        sess.messages.push(replyMsg);
+        sess.updatedAt = replyTs;
+        upmAiBusy = false;
+        upmAiBusySince = 0;
+        upmAiPersistSessions();
+        upmAiRenderChat();
+        if (upmAiHistoryOpen) upmAiRenderHistoryList();
+        if (upmAiSettings.autoSpeak && aiReplyText && !aiReplyText.startsWith("⚠️") && !aiReplyText.startsWith("🔑") && !aiReplyText.startsWith("⏱️") && !aiReplyText.startsWith("🚦")) {
+          upmAiSpeakMessage(replyMsg.id);
+        }
+      }
+    }
+
+    function upmAiSetMicUI(isListening) {
+      upmAiListening = Boolean(isListening);
+      const btn = document.getElementById("upm-mic-btn");
+      if (btn) {
+        btn.classList.toggle("is-listening", upmAiListening);
+        btn.textContent = upmAiListening ? "⏹️" : "🎤";
+      }
+    }
+
+    function upmAiApplyVoiceText(spoken) {
+      const clean = String(spoken || "").trim();
+      upmAiSetMicUI(false);
+      if (!clean) return;
+      const inp = document.getElementById("upm-chat-input");
+      if (inp) {
+        inp.value = inp.value.trim() ? (inp.value.trim() + " " + clean) : clean;
+        inp.focus();
+      }
+      showUltraPowerToastText("🎤 बोलकर लिख दिया गया");
+    }
+
+    function onUpmAiVoiceTranscript(text) {
+      upmAiApplyVoiceText(text);
+    }
+
+    function onUpmAiVoiceError() {
+      upmAiSetMicUI(false);
+    }
+
+    function upmAiToggleMic() {
+      if (upmAiListening) {
+        try { if (upmAiRecognition) upmAiRecognition.stop(); } catch (e) {}
+        upmAiSetMicUI(false);
+        return;
+      }
+      upmAiStopSpeech();
+      if (window.AndroidBridge && typeof window.AndroidBridge.startVoiceInput === "function") {
+        voiceTargetMode = "upm_ai";
+        upmAiSetMicUI(true);
+        try {
+          window.AndroidBridge.startVoiceInput("hi-IN");
+        } catch (e) {
+          upmAiSetMicUI(false);
+          showUltraPowerToastText("🎤 Voice शुरू नहीं हो सका");
+        }
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showUltraPowerToastText("🎤 इस ब्राउज़र में Mic Voice उपलब्ध नहीं है");
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = "hi-IN";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        rec.onresult = (ev) => {
+          const transcript = ev?.results?.[0]?.[0]?.transcript || "";
+          upmAiApplyVoiceText(transcript);
+        };
+        rec.onerror = () => upmAiSetMicUI(false);
+        rec.onend = () => upmAiSetMicUI(false);
+        upmAiRecognition = rec;
+        upmAiSetMicUI(true);
+        rec.start();
+      } catch (e) {
+        upmAiSetMicUI(false);
+      }
+    }
+
+    function upmAiStripForSpeech(text) {
+      return String(text || "")
+        .replace(/```[\s\S]*?```/g, " code block ")
+        .replace(/[`*_#>~|[\]]+/g, " ")
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function upmAiStopSpeech() {
+      upmAiSpeakingMsgId = "";
+      try { if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.stopSpeaking === "function") {
+          window.AndroidBridge.stopSpeaking();
+        }
+      } catch (e) {}
+      if (tpgUltraPowerOn && upmAiCurrentTab === "chat") upmAiRenderChat();
+    }
+
+    function upmAiPickIndianFemaleVoice(voices) {
+      const list = Array.isArray(voices) ? voices : [];
+      if (!list.length) return null;
+      const femaleRx = /(swara|lekha|aditi|kavya|heera|kalpana|priya|shruti|ananya|neerja|meera|raveena|female|woman|google हिन्दी|google hindi|hi-in-x-hia|hi-in-x-hid|hi-in-x-hie)/i;
+      const maleRx = /(madhur|hemant|prabhat|ravi|rishabh|male|man|hi-in-x-hib|hi-in-x-hic)/i;
+      const naturalRx = /(neural|natural|wavenet|online|google)/i;
+      let best = null;
+      let bestScore = -999;
+      for (const v of list) {
+        const lang = String(v?.lang || "");
+        const name = String(v?.name || "");
+        const isHiIn = /^hi[-_]IN$/i.test(lang);
+        const isHi = /^hi\b/i.test(lang);
+        const isEnIn = /^en[-_]IN$/i.test(lang);
+        if (!isHiIn && !isHi && !isEnIn) continue;
+        let score = isHiIn ? 100 : (isHi ? 75 : 40);
+        if (femaleRx.test(name)) score += 60;
+        if (naturalRx.test(name)) score += 25;
+        if (maleRx.test(name)) score -= 80;
+        if (score > bestScore) {
+          bestScore = score;
+          best = v;
+        }
+      }
+      return best;
+    }
+
+    function upmAiSpeakMessage(msgId) {
+      if (upmAiSpeakingMsgId && upmAiSpeakingMsgId === msgId) {
+        upmAiStopSpeech();
+        return;
+      }
+      const sess = upmAiGetActiveSession();
+      const msg = sess.messages.find((m) => m.id === msgId);
+      if (!msg || !msg.text) return;
+      const clean = upmAiStripForSpeech(msg.text);
+      if (!clean) return;
+
+      upmAiStopSpeech();
+      upmAiSpeakingMsgId = msgId;
+      upmAiRenderChat();
+
+      if (typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+        try {
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang = "hi-IN";
+          utter.rate = 0.98;
+          utter.pitch = 1.06;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const indianFemale = upmAiPickIndianFemaleVoice(voices);
+          if (indianFemale) {
+            utter.voice = indianFemale;
+            if (indianFemale.lang) utter.lang = indianFemale.lang;
+          }
+          utter.onend = () => {
+            if (upmAiSpeakingMsgId === msgId) {
+              upmAiSpeakingMsgId = "";
+              upmAiRenderChat();
+            }
+          };
+          utter.onerror = () => {
+            if (upmAiSpeakingMsgId === msgId) {
+              upmAiSpeakingMsgId = "";
+              upmAiRenderChat();
+            }
+          };
+          window.speechSynthesis.speak(utter);
+          return;
+        } catch (e) {}
+      }
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function") {
+        try {
+          window.AndroidBridge.speak(clean.slice(0, 1200), "hi-IN");
+          return;
+        } catch (e) {}
+      }
+      upmAiSpeakingMsgId = "";
+      upmAiRenderChat();
+    }
+
+    function upmAiCopyMessage(msgId) {
+      const sess = upmAiGetActiveSession();
+      const msg = sess.messages.find((m) => m.id === msgId);
+      if (!msg || !msg.text) return;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(msg.text).then(() => showUltraPowerToastText("📋 जवाब कॉपी हो गया")).catch(() => {});
+      }
+    }
+
+    function showUltraPowerToastText(msg) {
+      const el = document.getElementById("tpg-ultra-toast");
+      if (!el) return;
+      if (tpgUltraToastTimer) {
+        try { clearTimeout(tpgUltraToastTimer); } catch (e) {}
+        tpgUltraToastTimer = null;
+      }
+      el.textContent = String(msg || "");
+      el.classList.add("is-show");
+      tpgUltraToastTimer = setTimeout(() => {
+        el.classList.remove("is-show");
+        tpgUltraToastTimer = null;
+      }, 1700);
+    }
+
+    function showUltraPowerToast(isOn) {
+      showUltraPowerToastText(isOn ? "⚡ Ultra Power Mode ON" : "Ultra Power Mode OFF");
+    }
 
     function syncUltraPowerSwitchUI() {
       const hdrBtn = document.getElementById("hdr-ultra-power-btn");
@@ -44358,44 +45977,65 @@ const KEYS = {
       }
       const ov = document.getElementById("ultra-power-overlay");
       if (ov) ov.classList.toggle("is-open", tpgUltraPowerOn);
-    }
-
-    function showUltraPowerToast(isOn) {
-      const el = document.getElementById("tpg-ultra-toast");
-      if (!el) return;
-      if (tpgUltraToastTimer) {
-        try { clearTimeout(tpgUltraToastTimer); } catch (e) {}
-        tpgUltraToastTimer = null;
+      if (tpgUltraPowerOn) {
+        upmAiSyncSettingsUI();
+        upmAiRenderChat();
+        upmAiRenderHistoryList();
       }
-      el.textContent = isOn ? "⚡ Ultra Power Mode ON" : "Ultra Power Mode OFF";
-      el.classList.add("is-show");
-      tpgUltraToastTimer = setTimeout(() => {
-        el.classList.remove("is-show");
-        tpgUltraToastTimer = null;
-      }, 1700);
     }
 
     function toggleUltraPowerMode() {
       tpgUltraPowerOn = !tpgUltraPowerOn;
       try { localStorage.setItem(ULTRA_POWER_KEY, tpgUltraPowerOn ? "1" : "0"); } catch (e) {}
+      if (!tpgUltraPowerOn) {
+        if (upmAiBusy) upmAiCancelPending(true);
+        upmAiStopSpeech();
+        if (upmAiHistoryOpen) upmAiToggleHistoryDrawer(false);
+      }
       syncUltraPowerSwitchUI();
       showUltraPowerToast(tpgUltraPowerOn);
     }
 
+    (function initUltraPowerMode() {
+      upmAiLoadState();
+      try {
+        tpgUltraPowerOn = localStorage.getItem(ULTRA_POWER_KEY) === "1";
+      } catch (e) {
+        tpgUltraPowerOn = false;
+      }
+      syncUltraPowerSwitchUI();
+    })();
+
     window.addEventListener("online", () => {
       gemAiConnState = "ready";
-      if (gemAiOpen) gemAiProbeServerHealth(false);
+      gemAiReconnectAttempts = 0;
+      gemAiUpdateNetStatus();
+      gemAiProbeServerHealth(false);
     });
     window.addEventListener("offline", () => {
       gemAiConnState = "offline";
-      if (gemAiOpen) gemAiUpdateNetStatus();
+      gemAiUpdateNetStatus();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && gemAiConnState !== "online" && (typeof navigator === "undefined" || navigator.onLine !== false)) {
+        gemAiReconnectAttempts = 0;
+        gemAiProbeServerHealth(false);
+      }
     });
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (gemAiOpen) closeGeminiOnlineView();
+        if (gemAiHistoryOpen) gemAiToggleHistoryDrawer(false);
+        else if (gemAiOpen) closeGeminiOnlineView();
+        else if (upmAiHistoryOpen) upmAiToggleHistoryDrawer(false);
         else if (tpgUltraPowerOn) toggleUltraPowerMode();
       }
     });
+
+    // INSTANT AUTO-CONNECT ON APP OPEN: silently warm up & connect Gemini immediately at startup!
+    setTimeout(() => {
+      gemAiUpdateNetStatus();
+      gemAiProbeServerHealth(false);
+    }, 150);
 
     // =========================================================================
     // FULL BATTERY SAVER ENGINE & AUTO-SLEEP MANAGER (ZERO IDLE / BG DRAIN)
@@ -44471,10 +46111,17 @@ const KEYS = {
       try { if (typeof stopStockScannerCamera === "function") stopStockScannerCamera(); } catch (e) {}
       try { if (typeof stopFsAiLiveAndAudio === "function") stopFsAiLiveAndAudio(); } catch (e) {}
       try { if (typeof gemAiStopSpeech === "function") gemAiStopSpeech(); } catch (e) {}
+      try { if (typeof upmAiStopSpeech === "function") upmAiStopSpeech(); } catch (e) {}
       try {
         if (gemAiRecognition && gemAiListening) {
           gemAiRecognition.stop();
           gemAiListening = false;
+        }
+      } catch (e) {}
+      try {
+        if (upmAiRecognition && upmAiListening) {
+          upmAiRecognition.stop();
+          upmAiSetMicUI(false);
         }
       } catch (e) {}
     }
@@ -44527,8 +46174,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.14",
-      buildNumber: 19015,
+      appVersion: "1.9.22",
+      buildNumber: 19023,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "",
