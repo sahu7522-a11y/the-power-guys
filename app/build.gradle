@@ -3,9 +3,9 @@ plugins {
 }
 
 def envRunNumber = System.getenv('GITHUB_RUN_NUMBER')
-def fallbackEpochCode = ((System.currentTimeMillis() / 60000L) - 28400000L).toInteger()
-def resolvedVersionCode = (project.findProperty('appVersionCode') ?: Math.max(100000, fallbackEpochCode)).toInteger()
-def resolvedVersionName = (project.findProperty('appVersionName') ?: (envRunNumber ? "1.9.${envRunNumber}" : "1.9.26")).toString()
+def fallbackEpochCode = Math.max(3000000, ((System.currentTimeMillis() / 60000L) - 27000000L).toInteger())
+def resolvedVersionCode = (project.findProperty('appVersionCode') ?: fallbackEpochCode).toInteger()
+def resolvedVersionName = (project.findProperty('appVersionName') ?: (envRunNumber ? "1.9.${envRunNumber}" : "1.9.27")).toString()
 
 // Fixed PKCS12 signing key (SHA-256: 29:F6:3E:88:D1:98:DE:AD:09:A4:20:65:3A:3C:46:12:1E:70:87:1F:FE:CA:E0:95:06:62:33:D7:44:B6:68:01)
 // Embedded directly inside app/build.gradle so CI NEVER generates a random key even if .b64 files are skipped.

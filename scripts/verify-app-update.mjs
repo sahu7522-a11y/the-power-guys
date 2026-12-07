@@ -187,14 +187,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.27", "1.9.26") === 1, "semver 1.9.27 > 1.9.26 failed");
-assert(sandbox.tpgCompareSemver("1.10.0", "1.9.26") === 1, "semver 1.10.0 > 1.9.26 failed");
-assert(sandbox.tpgCompareSemver("1.9.26", "1.9.26") === 0, "semver 1.9.26 === 1.9.26 failed");
+assert(sandbox.tpgCompareSemver("1.9.28", "1.9.27") === 1, "semver 1.9.28 > 1.9.27 failed");
+assert(sandbox.tpgCompareSemver("1.10.0", "1.9.27") === 1, "semver 1.10.0 > 1.9.27 failed");
+assert(sandbox.tpgCompareSemver("1.9.27", "1.9.27") === 0, "semver 1.9.27 === 1.9.27 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.26", buildNumber: 19027, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.27", buildNumber: 19028, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.27", buildNumber: 19028, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.28", buildNumber: 19029, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
@@ -911,6 +911,8 @@ vm.runInContext([
   extractFn(mainScript, "upmAiFormatErrorText"),
   extractFn(mainScript, "upmAiStopSpeech"),
   extractFn(mainScript, "upmAiPickIndianFemaleVoice"),
+  "const upmAiLiveModelsCache = {};",
+  extractFn(mainScript, "upmAiDiscoverLiveModels"),
   extractFn(mainScript, "upmAiCallProviderApi"),
   extractFn(mainScript, "upmAiSendMessage")
 ].join("\n\n"), upmSandbox);

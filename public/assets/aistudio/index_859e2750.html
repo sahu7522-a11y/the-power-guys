@@ -9373,10 +9373,12 @@
           </div>
           <label class="upm-field-lbl" for="upm-model-gemini">Gemini Model (चुनें या नीचे लिखें)</label>
           <select id="upm-model-gemini" class="upm-field-select" onchange="upmAiOnModelDropdownChange('gemini', this.value)">
-            <option value="gemini-3.8-flash">gemini-3.8-flash (Default · Fast &amp; Smart)</option>
-            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini 4 Flash)</option>
-            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Light &amp; Quick)</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Stable)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended · Stable &amp; Fast)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Super Fast)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (Backup Stable)</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (Gemini 3 Preview)</option>
+            <option value="gemini-3.1-flash-lite-preview">gemini-3.1-flash-lite-preview (Gemini 3.1 Lite)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Auto-Fallback Enabled)</option>
             <option value="__custom__">✏️ Custom Model (नीचे लिखें)</option>
           </select>
           <input id="upm-custom-model-gemini" type="text" autocomplete="off" spellcheck="false" class="upm-field-input" style="margin-top:6px;" placeholder="Custom Gemini model लिखें (e.g. gemini-3.8-flash)" oninput="upmAiOnCustomModelInput('gemini', this.value)" />
@@ -45954,6 +45956,93 @@ const KEYS = {
       return `⚠️ ${cfg.label} एरर (${statusTag} · ${cfg.model}): ${rawMsg.slice(0, 240) || "कनेक्शन में समस्या आई।"}`;
     }
 
+    const upmAiLiveModelsCache = {};
+
+    async function upmAiDiscoverLiveModels(cfg) {
+      if (!cfg || !cfg.apiKey || (cfg.provider !== "groq" && cfg.provider !== "gemini")) return [];
+      const cacheKey = cfg.provider + ":" + cfg.apiKey.slice(0, 6) + ":" + cfg.apiKey.slice(-4);
+      const cached = upmAiLiveModelsCache[cacheKey];
+      if (cached && Date.now() - cached.ts < 10 * 60 * 1000 && Array.isArray(cached.models)) {
+        return cached.models.slice();
+      }
+      const url = cfg.provider === "groq"
+        ? "https://api.groq.com/openai/v1/models"
+        : `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cfg.apiKey)}`;
+      const headers = cfg.provider === "groq"
+        ? { "Authorization": "Bearer " + cfg.apiKey, "Accept": "application/json" }
+        : { "Accept": "application/json" };
+
+      let rawBody = "";
+      try {
+        const hasNative =
+          typeof tpgNativeHttpJsonWithHeaders === "function" &&
+          typeof window !== "undefined" &&
+          window.AndroidBridge &&
+          typeof window.AndroidBridge.nativeHttpJsonWithHeaders === "function";
+        if (hasNative) {
+          const nRes = await tpgNativeHttpJsonWithHeaders("GET", url, headers, "", 6000);
+          if (nRes && nRes.ok && nRes.body) rawBody = String(nRes.body);
+        } else if (typeof fetch === "function") {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const tId = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 6000) : null;
+          try {
+            const r = await fetch(url, { method: "GET", headers, cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+            if (r && r.ok) rawBody = await r.text().catch(() => "");
+          } finally {
+            if (tId) clearTimeout(tId);
+          }
+        }
+      } catch (e) {
+        return [];
+      }
+      if (!rawBody) return [];
+      let parsed = null;
+      try { parsed = JSON.parse(rawBody); } catch (e) { return []; }
+      let discovered = [];
+      if (cfg.provider === "groq" && parsed && Array.isArray(parsed.data)) {
+        const rawIds = parsed.data
+          .map((m) => String(m && m.id ? m.id : "").trim())
+          .filter((id) => id && !/whisper|tts|playai|orpheus|guard|safeguard|embed|prompt-guard|distil-whisper/i.test(id));
+        const rank = (id) => {
+          const l = id.toLowerCase();
+          if (l === "llama-3.3-70b-versatile") return 1;
+          if (l === "llama-3.1-8b-instant") return 2;
+          if (l.includes("llama-4-scout")) return 3;
+          if (l.includes("llama-4-maverick")) return 4;
+          if (l.includes("gpt-oss-120b")) return 5;
+          if (l.includes("gpt-oss-20b")) return 6;
+          if (l.includes("llama")) return 7;
+          if (l.includes("qwen")) return 8;
+          if (l.includes("gemma")) return 9;
+          return 20;
+        };
+        discovered = rawIds.sort((a, b) => rank(a) - rank(b)).slice(0, 6);
+      } else if (cfg.provider === "gemini" && parsed && Array.isArray(parsed.models)) {
+        const rawIds = parsed.models
+          .filter((m) => m && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map((m) => String(m.name || "").replace(/^models\//i, "").trim())
+          .filter((id) => id && /^gemini-/i.test(id) && !/embedding|imagen|veo|tts|audio|robotics|computer-use|aqa|vision|exp-0|thinking-exp/i.test(id));
+        const rank = (id) => {
+          const l = id.toLowerCase();
+          if (l === "gemini-2.5-flash") return 1;
+          if (l === "gemini-2.5-flash-lite") return 2;
+          if (l === "gemini-2.0-flash") return 3;
+          if (l === "gemini-3-flash-preview") return 4;
+          if (l === "gemini-3.1-flash-lite-preview") return 5;
+          if (l.includes("2.5-flash")) return 6;
+          if (l.includes("2.0-flash")) return 7;
+          if (l.includes("flash")) return 8;
+          if (l.includes("2.5-pro")) return 12;
+          return 20;
+        };
+        discovered = rawIds.sort((a, b) => rank(a) - rank(b)).slice(0, 6);
+      }
+      if (discovered.length) {
+        upmAiLiveModelsCache[cacheKey] = { ts: Date.now(), models: discovered.slice() };
+      }
+      return discovered;
+    }
+
     async function upmAiCallProviderApi(cfg, historyMessages, userText) {
       const recent = (Array.isArray(historyMessages) ? historyMessages : [])
         .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string" && m.text.trim())
@@ -45964,44 +46053,68 @@ const KEYS = {
       upmAiLastUsedModel = cfg.model;
 
       // Automatic per-provider fallback pool on temporary 503 (high demand), 404 (removed), 429 (free-tier spike), or slow timeout
+      // OpenRouter working pool preserved untouched; Groq & Gemini use verified live IDs + dynamic /models discovery
       const fallbackPool = cfg.provider === "gemini"
-        ? [cfg.model, "gemini-2.5-flash", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+        ? [cfg.model, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-3-flash-preview", "gemini-3.1-flash-lite-preview"]
         : cfg.provider === "openrouter"
         ? [cfg.model, "openrouter/free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3.5-lightning:free"]
-        : [cfg.model, "llama-3.3-70b-versatile", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"];
+        : [cfg.model, "llama-3.3-70b-versatile", "llama-3.1-8b-instant", "meta-llama/llama-4-scout-17b-16e-instruct"];
 
       const modelsToTry = [];
-      for (let i = 0; i < fallbackPool.length; i++) {
-        const m = String(fallbackPool[i] || "").trim();
-        if (m && !modelsToTry.includes(m)) modelsToTry.push(m);
-      }
+      const addUniqueModel = (m) => {
+        const clean = String(m || "").trim();
+        if (clean && !modelsToTry.includes(clean)) modelsToTry.push(clean);
+      };
+      for (let i = 0; i < fallbackPool.length; i++) addUniqueModel(fallbackPool[i]);
 
       const startSeq = upmAiRequestSeq;
       const deadline = Date.now() + 30000;
+      let primaryErr = null;
       let lastErr = null;
+      let discoveredOnce = false;
+
       for (let i = 0; i < modelsToTry.length; i++) {
         if (upmAiRequestSeq !== startSeq) break;
         const candidateModel = modelsToTry[i];
         const remaining = deadline - Date.now();
-        if (remaining < 3000) break;
+        if (remaining < 2500) break;
         const attemptCfg = Object.assign({}, cfg, { model: candidateModel });
         try {
           const reply = await upmAiWithHardTimeout(
             (sig) => upmAiCallDirectHttps(attemptCfg, recent, userText, sig),
-            Math.min(remaining, i === 0 ? 15000 : remaining)
+            Math.min(remaining, i === 0 ? 14000 : 12000)
           );
           upmAiLastUsedModel = candidateModel;
           return reply;
         } catch (err) {
+          if (i === 0) primaryErr = err;
           lastErr = err;
           if (upmAiRequestSeq !== startSeq) throw err;
           const st = Number(err?.status || 0);
+          const lowerMsg = String(err?.message || "").toLowerCase();
+          const isAuthKeyErr = st === 401 || st === 403 || (st === 400 && (lowerMsg.includes("api key") || lowerMsg.includes("api_key") || lowerMsg.includes("invalid key") || lowerMsg.includes("invalid_api_key")));
+          if (isAuthKeyErr) throw err;
           const isTimeout = err?.name === "AbortError";
-          const canFallback = st === 503 || st === 404 || st === 429 || st === 500 || st === 502 || (isTimeout && i < modelsToTry.length - 1);
+          const canFallback = st === 503 || st === 404 || st === 429 || st === 500 || st === 502 || st === 400 || (isTimeout && i < modelsToTry.length - 1);
           if (!canFallback) throw err;
+
+          // On first failure for Groq or Gemini, auto-discover the user's OWN live enabled models from /models API!
+          if (!discoveredOnce && (cfg.provider === "groq" || cfg.provider === "gemini") && (deadline - Date.now()) > 6000) {
+            discoveredOnce = true;
+            try {
+              const liveModels = await upmAiDiscoverLiveModels(cfg);
+              if (liveModels && liveModels.length) {
+                const insertPos = i + 1;
+                const toInsert = liveModels.filter((m) => !modelsToTry.includes(m));
+                if (toInsert.length) {
+                  modelsToTry.splice(insertPos, 0, ...toInsert);
+                }
+              }
+            } catch (e) {}
+          }
         }
       }
-      throw lastErr || new Error(`${cfg.label} request failed`);
+      throw primaryErr || lastErr || new Error(`${cfg.label} request failed`);
     }
 
     async function upmAiSendMessage(overrideText) {
@@ -46489,8 +46602,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.26",
-      buildNumber: 19027,
+      appVersion: "1.9.27",
+      buildNumber: 19028,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "",
