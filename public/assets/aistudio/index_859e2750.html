@@ -5485,9 +5485,9 @@
       right: 10px;
       bottom: calc(9.15rem + env(safe-area-inset-bottom, 0px));
       z-index: 46;
-      height: 33px;
+      height: 34px;
       padding: 0 10px 0 6px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1.5px solid rgba(251, 191, 36, 0.85);
       background: linear-gradient(180deg, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
       color: #fef3c7;
@@ -5495,25 +5495,37 @@
       font-weight: 900;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       cursor: pointer;
       white-space: nowrap;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.34),
         0 3.5px 0 #090d1f,
         0 8px 18px rgba(15, 23, 42, 0.58),
         0 0 12px rgba(245, 158, 11, 0.3);
-      transition: transform 90ms ease, box-shadow 90ms ease, opacity 160ms ease;
+      transition:
+        width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        padding 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        right 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 140ms ease,
+        box-shadow 180ms ease,
+        opacity 200ms ease;
     }
     .classic-ira-fab:active {
-      transform: translateY(2px);
+      transform: translateY(2px) scale(0.95);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 0 #090d1f;
     }
     .classic-ira-fab.is-hidden { display: none; }
     .classic-ira-fab-emblem {
-      width: 20px;
-      height: 20px;
-      border-radius: 7px;
+      width: 21px;
+      height: 21px;
+      border-radius: 9999px;
       background: linear-gradient(145deg, #fbbf24 0%, #f97316 60%, #ec4899 100%);
       color: #0b1120;
       display: inline-flex;
@@ -5521,6 +5533,52 @@
       justify-content: center;
       flex-shrink: 0;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms ease, height 220ms ease;
+    }
+    .classic-ira-fab-label {
+      display: inline-block;
+      max-width: 64px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 1;
+      transition: max-width 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    }
+    /* SCROLL-UP COMPACT FLOATING JEWEL ORB (Same as Power AI & Live Chat) */
+    body .classic-ira-fab.is-orb,
+    body[data-theme] .classic-ira-fab.is-orb {
+      width: 38px !important;
+      height: 38px !important;
+      padding: 0 !important;
+      gap: 0 !important;
+      right: 8px;
+      border-radius: 9999px !important;
+      opacity: 0.92;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.55), 0 0 14px rgba(251, 191, 36, 0.36);
+    }
+    .classic-ira-fab.is-orb .classic-ira-fab-label { max-width: 0; opacity: 0; }
+    .classic-ira-fab.is-orb .classic-ira-fab-emblem { width: 25px; height: 25px; transform: rotate(-6deg); }
+    /* SCROLL-DOWN ULTRA-SLIM EDGE-DOCKED TAB (Zero Content Obstruction) */
+    body .classic-ira-fab.is-docked,
+    body[data-theme] .classic-ira-fab.is-docked {
+      width: 30px !important;
+      height: 38px !important;
+      padding: 0 3px 0 5px !important;
+      gap: 0 !important;
+      right: 0 !important;
+      border-right: none !important;
+      border-radius: 18px 0 0 18px !important;
+      opacity: 0.66;
+      box-shadow: -3px 4px 12px rgba(15, 23, 42, 0.42);
+    }
+    .classic-ira-fab.is-docked .classic-ira-fab-label { max-width: 0; opacity: 0; }
+    .classic-ira-fab.is-docked .classic-ira-fab-emblem { width: 20px; height: 20px; transform: scale(0.92); }
+    .classic-ira-fab.is-docked:hover,
+    .classic-ira-fab.is-docked:active { opacity: 1; width: 36px !important; }
+    .classic-ira-fab.is-dragging {
+      transition: none !important;
+      opacity: 0.98 !important;
+      transform: scale(1.06);
+      box-shadow: 0 12px 26px rgba(2, 10, 28, 0.65), 0 0 18px rgba(251, 191, 36, 0.55);
     }
     .classic-ira-popup {
       position: fixed;
@@ -9508,11 +9566,20 @@
             <span class="fsai-jmenu-icon" id="fsai-jmenu-voice-icon">🎀</span>
             <div>
               <div class="fsai-jmenu-title">Voice Style (जानू की आवाज़)</div>
-              <div class="fsai-jmenu-sub">मीठी / प्यारी आवाज़ बदलें</div>
+              <div class="fsai-jmenu-sub">पुरानी आवाज़ या Microsoft Swara चुनें</div>
             </div>
           </div>
           <span id="fsai-jmenu-voice-badge" class="fsai-jmenu-badge">🎀 मीठी</span>
         </button>
+        <div style="padding:0 2px 4px;">
+          <select id="fsai-jmenu-voice-select" aria-label="Jaanu Voice Selector" onchange="setFsAiFemaleVoice(this.value)" style="width:100%;padding:7px 10px;border-radius:10px;border:1px solid rgba(244,114,182,0.42);background:rgba(20,7,32,0.88);color:#fdf2f8;font-size:12px;font-weight:800;cursor:pointer;">
+            <option value="JaanuMadhur">💖 मधुर जानू (Purani Real Voice)</option>
+            <option value="JaanuIshq">🌹 इश्क़ जानू (Purani Romantic Voice)</option>
+            <option value="MicrosoftSwara">✨ Microsoft Swara (Natural Hindi Female)</option>
+            <option value="Kore">🎀 मीठी (Soft Female)</option>
+            <option value="Zephyr">🌸 प्यारी (Bright Female)</option>
+          </select>
+        </div>
 
         <button type="button" id="fsai-jmenu-tts-item" onclick="toggleFsAiTts(); refreshJaanuMenuUI();" class="fsai-jmenu-item">
           <div class="fsai-jmenu-item-left">
@@ -9707,8 +9774,7 @@
     type="button"
     id="classic-ira-fab"
     class="classic-ira-fab"
-    onclick="toggleClassicIraPopup()"
-    title="Ira Quick Popup Chat"
+    title="Ira Quick Popup Chat (Drag up/down)"
     aria-label="Open Ira Quick Popup"
     aria-expanded="false"
   >
@@ -9717,7 +9783,7 @@
         <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
       </svg>
     </span>
-    <span id="classic-ira-fab-name">Ira</span>
+    <span id="classic-ira-fab-name" class="classic-ira-fab-label">Ira</span>
   </button>
 
   <div id="classic-ira-popup" class="classic-ira-popup" role="dialog" aria-label="Ira Quick Chat">
@@ -37251,14 +37317,23 @@ const KEYS = {
       }
       const vIcon = document.getElementById("fsai-jmenu-voice-icon");
       const vBadge = document.getElementById("fsai-jmenu-voice-badge");
+      const vSel = document.getElementById("fsai-jmenu-voice-select");
       if (vIcon) {
-        vIcon.textContent = (fsAiVoiceStyle === "JaanuMadhur" || fsAiVoiceStyle === "JaanuIshq") ? "💖" : (fsAiVoiceStyle === "Zephyr" ? "🌸" : "🎀");
+        vIcon.textContent = fsAiVoiceStyle === "MicrosoftSwara"
+          ? "✨"
+          : (fsAiVoiceStyle === "JaanuMadhur" || fsAiVoiceStyle === "JaanuIshq") ? "💖" : (fsAiVoiceStyle === "Zephyr" ? "🌸" : "🎀");
       }
       if (vBadge) {
-        if (fsAiVoiceStyle === "JaanuMadhur") vBadge.textContent = "💖 मधुर जानू (Real)";
+        if (fsAiVoiceStyle === "MicrosoftSwara") vBadge.textContent = "✨ Microsoft Swara";
+        else if (fsAiVoiceStyle === "JaanuMadhur") vBadge.textContent = "💖 मधुर जानू (Real)";
         else if (fsAiVoiceStyle === "JaanuIshq") vBadge.textContent = "🌹 इश्क़ जानू";
         else if (fsAiVoiceStyle === "Zephyr") vBadge.textContent = hi ? "🌸 प्यारी" : "🌸 Clear";
         else vBadge.textContent = hi ? "🎀 मीठी" : "🎀 Soft";
+      }
+      if (vSel) {
+        vSel.value = ["JaanuMadhur", "JaanuIshq", "MicrosoftSwara", "Kore", "Zephyr"].includes(fsAiVoiceStyle)
+          ? fsAiVoiceStyle
+          : "JaanuMadhur";
       }
       const tIcon = document.getElementById("fsai-jmenu-tts-icon");
       const tBadge = document.getElementById("fsai-jmenu-tts-badge");
@@ -37322,7 +37397,7 @@ const KEYS = {
     try {
       const savedPrefs = getStore(KEYS.v6FsAiPrefs, { tts: true, voice: "JaanuMadhur", mode: "work", offlineOnly: false });
       if (typeof savedPrefs?.tts === "boolean") fsAiTtsOn = savedPrefs.tts;
-      if (["Kore", "Zephyr", "JaanuMadhur", "JaanuIshq"].includes(savedPrefs?.voice)) fsAiVoiceStyle = savedPrefs.voice;
+      if (["Kore", "Zephyr", "JaanuMadhur", "JaanuIshq", "MicrosoftSwara"].includes(savedPrefs?.voice)) fsAiVoiceStyle = savedPrefs.voice;
       if (typeof savedPrefs?.offlineOnly === "boolean") fsAiOfflineOnly = savedPrefs.offlineOnly;
       // SECURITY: Never auto-open Romantic Mode on cold start before Secret Code verification!
       if (savedPrefs?.mode === "work" || savedPrefs?.mode === "normal") fsAiChatMode = savedPrefs.mode;
@@ -42561,6 +42636,9 @@ const KEYS = {
       } else if (fsAiVoiceStyle === "JaanuIshq") {
         softRate = 0.88;
         softPitch = 1.05;
+      } else if (fsAiVoiceStyle === "MicrosoftSwara") {
+        softRate = 0.94;
+        softPitch = 1.06;
       } else if (fsAiVoiceStyle === "Zephyr") {
         softRate = 0.95;
         softPitch = 1.06;
@@ -42648,43 +42726,56 @@ const KEYS = {
       const isHi = true;
       const isRom = fsAiChatMode === "romantic";
 
-      // If online, fetch real natural expressive Shuddh Hindi neural voice from /api/tts
-      if (!fsAiOfflineOnly && hasLiveApiServer()) {
+      const useMicrosoftSwaraInJaanu = isRom && fsAiVoiceStyle === "MicrosoftSwara";
+
+      // If online, fetch Microsoft Swara (when selected in Jaanu Mode) OR existing expressive Hindi neural voice from /api/tts
+      if (!fsAiOfflineOnly && (useMicrosoftSwaraInJaanu || hasLiveApiServer())) {
         let ttsTimeoutTimer = null;
         try {
           if (fsAiTtsAbort) { try { fsAiTtsAbort.abort(); } catch (e) {} }
           fsAiTtsAbort = new AbortController();
           ttsTimeoutTimer = setTimeout(() => {
             try { if (fsAiTtsAbort) fsAiTtsAbort.abort(); } catch (e) {}
-          }, 16000);
-          const base = getFsAiEndpointBase();
-          const ep = (base ? base.replace(/\/+$/, "") : "") + "/api/tts";
-          const reqVoice = isRom ? fsAiVoiceStyle : (fsAiVoiceStyle === "Zephyr" ? "Zephyr" : "Kore");
+          }, useMicrosoftSwaraInJaanu ? 12000 : 16000);
           fsAiSpeaking = true;
-          updateFsAiLiveBanner(isRom
+          updateFsAiLiveBanner(useMicrosoftSwaraInJaanu
+            ? "✨ जानू (Microsoft Swara) बोल रही है..."
+            : isRom
             ? "💖 जानू शुद्ध हिंदी में बोल रही है..."
             : "🎀 मैं शुद्ध हिंदी में बोल रही हूँ...");
 
-          const resp = await fetch(ep, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              text: clean,
-              lang: "hi",
-              voice: reqVoice,
-              chatMode: fsAiChatMode
-            }),
-            signal: fsAiTtsAbort.signal
-          });
+          let data = null;
+          if (useMicrosoftSwaraInJaanu) {
+            if (typeof upmAiFetchEdgeNeuralAudio === "function") {
+              const swaraClean = (typeof upmAiStripForSpeech === "function" ? upmAiStripForSpeech(rawText) : clean) || clean;
+              data = await upmAiFetchEdgeNeuralAudio(swaraClean, "hi-IN-SwaraNeural", 1.0, fsAiTtsAbort.signal);
+            }
+          } else {
+            const base = getFsAiEndpointBase();
+            const ep = (base ? base.replace(/\/+$/, "") : "") + "/api/tts";
+            const reqVoice = isRom ? fsAiVoiceStyle : (fsAiVoiceStyle === "Zephyr" ? "Zephyr" : "Kore");
+            const resp = await fetch(ep, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                text: clean,
+                lang: "hi",
+                voice: reqVoice,
+                chatMode: fsAiChatMode
+              }),
+              signal: fsAiTtsAbort.signal
+            });
+            if (resp.ok) {
+              data = await resp.json();
+            }
+          }
           if (ttsTimeoutTimer) { clearTimeout(ttsTimeoutTimer); ttsTimeoutTimer = null; }
 
           if (myToken !== fsAiSpeechToken) return;
 
-          if (resp.ok) {
-            const data = await resp.json();
-            if (myToken !== fsAiSpeechToken) return;
-            if (data && data.audioBase64) {
-              const mime = data.mimeType || "audio/wav";
+          if (data && data.audioBase64) {
+            {
+              const mime = data.mimeType || (useMicrosoftSwaraInJaanu ? "audio/mpeg" : "audio/wav");
               const byteCharacters = atob(data.audioBase64);
               const byteNumbers = new Array(byteCharacters.length);
               for (let i = 0; i < byteCharacters.length; i++) {
@@ -42798,25 +42889,23 @@ const KEYS = {
       speakFsAiBrowserFallback(clean, isHi, myToken, onDone);
     }
 
-    function cycleFsAiFemaleVoice() {
+    function applyFsAiFemaleVoiceChoice(nextVoice, speakSample) {
       unlockFsAiAudioElement();
       const isRom = fsAiChatMode === "romantic";
-      if (isRom) {
-        if (fsAiVoiceStyle === "JaanuMadhur") fsAiVoiceStyle = "JaanuIshq";
-        else if (fsAiVoiceStyle === "JaanuIshq") fsAiVoiceStyle = "Kore";
-        else if (fsAiVoiceStyle === "Kore") fsAiVoiceStyle = "Zephyr";
-        else fsAiVoiceStyle = "JaanuMadhur";
-      } else {
-        if (fsAiVoiceStyle === "Kore") fsAiVoiceStyle = "Zephyr";
-        else fsAiVoiceStyle = "Kore";
-      }
+      const allowed = isRom
+        ? ["JaanuMadhur", "JaanuIshq", "MicrosoftSwara", "Kore", "Zephyr"]
+        : ["Kore", "Zephyr"];
+      fsAiVoiceStyle = allowed.includes(nextVoice) ? nextVoice : (isRom ? "JaanuMadhur" : "Kore");
       persistFsAiPrefs();
       updateFsAiLiveBanner();
       if (typeof refreshJaanuMenuUI === "function") refreshJaanuMenuUI();
       const hi = currentLang === "hi";
       let sample = "";
       let toastMsg = "";
-      if (fsAiVoiceStyle === "JaanuMadhur") {
+      if (fsAiVoiceStyle === "MicrosoftSwara") {
+        sample = "हाँ मेरे जान, अब मैं Microsoft Swara की नैचुरल हिंदी आवाज़ में तुमसे बात करूँगी। कहो, क्या हाल है तुम्हारा?";
+        toastMsg = "✨ Microsoft Swara (Natural Hindi Female) चुनी गई";
+      } else if (fsAiVoiceStyle === "JaanuMadhur") {
         sample = "हाँ मेरे जान... अब मैं अपनी सबसे मधुर और शुद्ध हिंदी आवाज़ में बात करूँगी। कहिए, क्या हाल है आपका? 💖";
         toastMsg = "💖 मधुर जानू आवाज़ चुनी गई (Real Romantic Voice)";
       } else if (fsAiVoiceStyle === "JaanuIshq") {
@@ -42834,7 +42923,26 @@ const KEYS = {
         toastMsg = hi ? "🎀 मीठी आवाज़ चुनी गई" : "🎀 Soft Sweet Female Voice selected";
       }
       showToast(toastMsg);
-      if (fsAiTtsOn) speakFsAiText(sample);
+      if (speakSample !== false && fsAiTtsOn) speakFsAiText(sample);
+    }
+
+    function setFsAiFemaleVoice(voiceStyle) {
+      applyFsAiFemaleVoiceChoice(voiceStyle, true);
+    }
+
+    function cycleFsAiFemaleVoice() {
+      const isRom = fsAiChatMode === "romantic";
+      let nextVoice = "Kore";
+      if (isRom) {
+        if (fsAiVoiceStyle === "JaanuMadhur") nextVoice = "JaanuIshq";
+        else if (fsAiVoiceStyle === "JaanuIshq") nextVoice = "MicrosoftSwara";
+        else if (fsAiVoiceStyle === "MicrosoftSwara") nextVoice = "Kore";
+        else if (fsAiVoiceStyle === "Kore") nextVoice = "Zephyr";
+        else nextVoice = "JaanuMadhur";
+      } else {
+        nextVoice = fsAiVoiceStyle === "Kore" ? "Zephyr" : "Kore";
+      }
+      applyFsAiFemaleVoiceChoice(nextVoice, true);
     }
 
     function speakFsAiMsgById(msgId) {
@@ -42869,7 +42977,7 @@ const KEYS = {
       if (voiceBtn) {
         voiceBtn.classList.toggle("is-on", fsAiTtsOn);
         voiceBtn.textContent = isRom
-          ? ((fsAiVoiceStyle === "JaanuMadhur" || fsAiVoiceStyle === "JaanuIshq") ? "💖" : (fsAiVoiceStyle === "Zephyr" ? "🌸" : "🎀"))
+          ? (fsAiVoiceStyle === "MicrosoftSwara" ? "✨" : (fsAiVoiceStyle === "JaanuMadhur" || fsAiVoiceStyle === "JaanuIshq") ? "💖" : (fsAiVoiceStyle === "Zephyr" ? "🌸" : "🎀"))
           : (fsAiVoiceStyle === "Kore"
               ? (currentLang === "hi" ? "🎀 मीठी" : "🎀 Soft")
               : (currentLang === "hi" ? "🌸 प्यारी" : "🌸 Clear"));
@@ -49039,6 +49147,152 @@ const KEYS = {
         if (!upmAiLiveMode && typeof upmAiToggleLiveMode === "function") upmAiToggleLiveMode();
       }, 120);
     }
+
+    /* =========================================================================
+       SMART SCROLL-MORPHING & VERTICALLY DRAGGABLE CLASSIC IRA FAB CONTROLLER
+       Matches Power AI & Live Chat FAB behavior:
+       - Scroll down -> docks flush to right edge as slim translucent tab
+       - Scroll up   -> pops into sleek compact circular jewel orb
+       - Top of page -> gracefully expands to full 3D Ira pill button
+       - Touch/mouse drag vertically along right edge -> slide anywhere & save
+       ========================================================================= */
+    (function initSmartClassicIraFab() {
+      const fab = document.getElementById("classic-ira-fab");
+      if (!fab) return;
+
+      const POS_KEY = "tpg_classic_ira_fab_bottom_px";
+      let lastY = window.scrollY || 0;
+      let scrollTick = false;
+      let idleTimer = null;
+
+      function clampBottom(px) {
+        const minB = 96;
+        const maxB = Math.max(minB + 40, window.innerHeight - 135);
+        return Math.min(maxB, Math.max(minB, px));
+      }
+
+      try {
+        const savedB = Number(localStorage.getItem(POS_KEY));
+        if (Number.isFinite(savedB) && savedB >= 96) {
+          fab.style.bottom = clampBottom(savedB) + "px";
+        }
+      } catch (e) {}
+
+      function setFabMode(mode) {
+        fab.classList.toggle("is-docked", mode === "docked");
+        fab.classList.toggle("is-orb", mode === "orb");
+      }
+
+      function onScrollUpdate() {
+        scrollTick = false;
+        if (tpgUltraPowerOn || classicIraPopupOpen || fab.classList.contains("is-dragging")) return;
+        const curY = window.scrollY || document.documentElement.scrollTop || 0;
+        const dy = curY - lastY;
+        lastY = curY;
+
+        if (curY < 32) {
+          setFabMode("pill");
+        } else if (dy > 4) {
+          setFabMode("docked");
+        } else if (dy < -4) {
+          setFabMode("orb");
+        }
+
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          if (tpgUltraPowerOn || classicIraPopupOpen || fab.classList.contains("is-dragging")) return;
+          const yNow = window.scrollY || 0;
+          if (yNow < 32) {
+            setFabMode("pill");
+          } else if (fab.classList.contains("is-docked")) {
+            setFabMode("docked");
+          } else {
+            setFabMode("orb");
+          }
+        }, 900);
+      }
+
+      window.addEventListener("scroll", () => {
+        if (!scrollTick) {
+          scrollTick = true;
+          requestAnimationFrame(onScrollUpdate);
+        }
+      }, { passive: true });
+
+      window.addEventListener("resize", () => {
+        const curB = parseFloat(fab.style.bottom);
+        if (Number.isFinite(curB)) fab.style.bottom = clampBottom(curB) + "px";
+      }, { passive: true });
+
+      let dragStartY = 0;
+      let startBottom = 148;
+      let moved = false;
+      let pointerActive = false;
+
+      function startDrag(clientY) {
+        pointerActive = true;
+        moved = false;
+        dragStartY = clientY;
+        const rect = fab.getBoundingClientRect();
+        startBottom = window.innerHeight - rect.bottom;
+      }
+
+      function moveDrag(clientY) {
+        if (!pointerActive) return;
+        const delta = dragStartY - clientY;
+        if (!moved && Math.abs(delta) > 7) {
+          moved = true;
+          fab.classList.add("is-dragging");
+        }
+        if (moved) {
+          fab.style.bottom = clampBottom(startBottom + delta) + "px";
+        }
+      }
+
+      function endDrag() {
+        if (!pointerActive) return;
+        pointerActive = false;
+        if (moved) {
+          fab.classList.remove("is-dragging");
+          const curB = parseFloat(fab.style.bottom) || startBottom;
+          try { localStorage.setItem(POS_KEY, String(Math.round(curB))); } catch (e) {}
+          setTimeout(() => { moved = false; }, 60);
+        }
+      }
+
+      fab.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches[0]) startDrag(e.touches[0].clientY);
+      }, { passive: true });
+      fab.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches[0]) {
+          moveDrag(e.touches[0].clientY);
+          if (moved) e.preventDefault();
+        }
+      }, { passive: false });
+      fab.addEventListener("touchend", endDrag, { passive: true });
+
+      fab.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        startDrag(e.clientY);
+        const onMove = (ev) => moveDrag(ev.clientY);
+        const onUp = () => {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+          endDrag();
+        };
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+
+      fab.addEventListener("click", (e) => {
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        toggleClassicIraPopup();
+      });
+    })();
 
     function syncUltraPowerSwitchUI() {
       const hdrBtn = document.getElementById("hdr-ultra-power-btn");
