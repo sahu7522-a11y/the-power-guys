@@ -9366,6 +9366,7 @@
         </div>
         <button type="button" id="fsai-conn-toggle" onclick="toggleFsAiOfflineOnly()" class="fsai-conn-toggle" title="Switch Online / Offline Mode">🌐 Online</button>
         <button type="button" id="fsai-rom-panic-btn" onclick="instantExitRomanticToSafeMode('work')" class="fsai-rom-panic-btn" title="One-Tap Instant Switch to Safe Work Mode">⚡ Safe</button>
+        <button type="button" id="fsai-live-settings-btn" onclick="openFsAiLiveSettingsModal()" class="fsai-rom-lock-btn is-visible" title="Live Chat AI Settings (Work / Normal / 0000)">⚙️</button>
         <button type="button" id="fsai-rom-lock-btn" onclick="openRomanticLockModal('manage')" class="fsai-rom-lock-btn" title="Jaanu Settings">⚙️</button>
         <button type="button" id="fsai-clear-mode-btn" onclick="clearFsAiChat()" class="fsai-clear-mode-btn" title="Clear Current Mode Chat">🗑️ Clear</button>
       </div>
@@ -9539,6 +9540,42 @@
     </div>
   </div>
 
+  <!-- LIVE CHAT AI SETTINGS MODAL (STRICTLY FOR WORK, NORMAL & 0000 DUMMY MODE ONLY — NEVER TOUCHES IRA SETTINGS OR PRIVATE JAANU) -->
+  <div id="fsai-live-ai-settings-modal" class="fsai-romlock-overlay" role="dialog" aria-modal="true" aria-label="Live Chat AI Settings" onclick="if(event.target===this) closeFsAiLiveSettingsModal();">
+    <div class="fsai-romlock-card" style="background:linear-gradient(160deg,#0b132b,#111d3a 58%,#172554);border:1px solid rgba(56,189,248,0.42);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <div style="font-size:14.5px;font-weight:900;color:#e0f2fe;">⚙️ Live Chat Settings</div>
+        <button type="button" onclick="closeFsAiLiveSettingsModal()" style="width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.1);color:#fff;font-weight:900;cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:11px;color:#bae6fd;line-height:1.45;margin-bottom:10px;">
+        सिर्फ़ Live Chat के <b>Work</b>, <b>Normal</b> और <b>0000 Dummy Mode</b> के लिए (Main Ira Settings व प्राइवेट Jaanu सेटिंग्स से पूरी तरह अलग)।
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <label for="fsai-live-ai-provider" style="font-size:11.5px;font-weight:800;color:#e0f2fe;white-space:nowrap;">Live Chat Provider:</label>
+        <select id="fsai-live-ai-provider" onchange="tpgSaveFsAiLiveProvider(this.value)" style="flex:1;padding:7px 9px;border-radius:9px;border:1px solid rgba(56,189,248,0.52);background:rgba(15,23,42,0.94);color:#f0f9ff;font-size:11.5px;font-weight:800;cursor:pointer;">
+          <option value="default">⚡ Default (Server + Offline)</option>
+          <option value="openai">🤖 OpenAI (GPT Direct API)</option>
+        </select>
+      </div>
+      <div style="background:rgba(15,23,42,0.62);border:1px solid rgba(52,211,153,0.42);border-radius:11px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="font-size:11.5px;font-weight:900;color:#6ee7b7;">🤖 OpenAI API Settings</div>
+          <button type="button" id="fsai-live-openai-eye-btn" onclick="tpgToggleFsAiLiveKeyVis()" style="padding:3px 8px;border-radius:7px;border:1px solid rgba(52,211,153,0.42);background:rgba(255,255,255,0.08);color:#a7f3d0;font-size:10.5px;font-weight:800;cursor:pointer;">👁️ Show</button>
+        </div>
+        <input id="fsai-live-openai-key" type="password" autocomplete="off" spellcheck="false" placeholder="OpenAI API Key (sk-proj-...)" class="fsai-romlock-input" style="font-size:12px;padding:8px 10px;" />
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="fsai-live-openai-model" type="text" autocomplete="off" spellcheck="false" placeholder="OpenAI Model (gpt-4o-mini)" class="fsai-romlock-input" style="flex:1;font-size:11.5px;padding:8px 10px;" />
+          <button type="button" id="fsai-live-test-openai-btn" onclick="tpgTestFsAiLiveOpenAi()" style="padding:8px 10px;border-radius:9px;border:1px solid rgba(52,211,153,0.65);background:rgba(6,78,59,0.78);color:#a7f3d0;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">🧪 Test OpenAI</button>
+        </div>
+        <div style="font-size:10.5px;color:#94a3b8;line-height:1.35;">
+          Endpoint: https://api.openai.com/v1/chat/completions · Models: gpt-4o-mini, gpt-4.1-mini, gpt-4o
+        </div>
+      </div>
+      <div id="fsai-live-openai-status" style="display:none;margin-bottom:8px;font-size:11px;font-weight:800;border-radius:8px;padding:7px 9px;line-height:1.4;"></div>
+      <button type="button" id="fsai-live-ai-save-btn" onclick="tpgSaveFsAiLiveSettingsFromUI()" class="fsai-romlock-btn-primary" style="width:100%;padding:9px 12px;font-size:12px;background:linear-gradient(135deg,#0284c7,#10b981);">💾 Save Live Chat Settings</button>
+    </div>
+  </div>
+
   <!-- JAANU MODE LABELED MENU SHEET (ALL SECONDARY TOOLS + 5 THEMES WITH CLEAR NAMES) -->
   <div id="fsai-jaanu-menu-modal" class="fsai-jmenu-overlay" role="dialog" aria-modal="true" aria-label="Jaanu Menu" onclick="if(event.target===this) closeJaanuMenu();">
     <div class="fsai-jmenu-sheet">
@@ -9630,6 +9667,17 @@
             </div>
           </div>
           <span class="fsai-jmenu-badge">PIN</span>
+        </button>
+
+        <button type="button" id="fsai-jmenu-live-ai-settings-item" onclick="closeJaanuMenu(); openFsAiLiveSettingsModal();" class="fsai-jmenu-item" style="display:none;border-color:rgba(52,211,153,0.45);">
+          <div class="fsai-jmenu-item-left">
+            <span class="fsai-jmenu-icon">🤖</span>
+            <div>
+              <div class="fsai-jmenu-title">Live Chat AI Settings (OpenAI)</div>
+              <div class="fsai-jmenu-sub">Work / Normal / 0000 मोड के लिए OpenAI Key व Model</div>
+            </div>
+          </div>
+          <span class="fsai-jmenu-badge is-green">OpenAI</span>
         </button>
 
         <button type="button" onclick="closeJaanuMenu(); openRomanticLockModal('manage');" class="fsai-jmenu-item">
@@ -37366,6 +37414,286 @@ const KEYS = {
     }
 
     // =========================================================================
+    // LIVE CHAT AI SETTINGS — OPENAI PROVIDER (WORK, NORMAL & 0000 DUMMY ONLY)
+    // Strictly isolated: NEVER touches Main Ira Settings or 0376 Original Jaanu!
+    // =========================================================================
+    const TPG_LIVE_AI_KEYS = {
+      provider: "tpg_live_chat_ai_provider_v1",
+      openaiKey: "tpg_live_chat_openai_key_v1",
+      openaiModel: "tpg_live_chat_openai_model_v1"
+    };
+    const TPG_LIVE_AI_DEFAULTS = {
+      provider: "default",
+      openaiModel: "gpt-4o-mini",
+      openaiEndpoint: "https://api.openai.com/v1/chat/completions"
+    };
+    let tpgFsAiLiveShowKey = false;
+
+    function tpgCleanLiveAiVal(v) {
+      return String(v || "").replace(/[\r\n]+/g, "").trim();
+    }
+
+    function tpgCleanLiveOpenAiKey(v) {
+      return tpgCleanLiveAiVal(v).replace(/^Bearer\s+/i, "").trim();
+    }
+
+    function tpgReadFsAiLiveSettings() {
+      const getItem = (k, fb) => {
+        try {
+          const val = localStorage.getItem(k);
+          if (val === null || val === undefined) return fb;
+          return tpgCleanLiveAiVal(val);
+        } catch (e) {
+          return fb;
+        }
+      };
+      const rawProv = getItem(TPG_LIVE_AI_KEYS.provider, TPG_LIVE_AI_DEFAULTS.provider).toLowerCase();
+      const provider = rawProv === "openai" ? "openai" : "default";
+      const openaiKey = tpgCleanLiveOpenAiKey(getItem(TPG_LIVE_AI_KEYS.openaiKey, ""));
+      const openaiModel = getItem(TPG_LIVE_AI_KEYS.openaiModel, TPG_LIVE_AI_DEFAULTS.openaiModel) || TPG_LIVE_AI_DEFAULTS.openaiModel;
+      return { provider, openaiKey, openaiModel };
+    }
+
+    function tpgSetFsAiLiveStatus(ok, msg) {
+      const el = document.getElementById("fsai-live-openai-status");
+      if (!el) return;
+      if (!msg) {
+        el.style.display = "none";
+        el.textContent = "";
+        return;
+      }
+      el.style.display = "block";
+      el.style.color = ok ? "#a7f3d0" : "#fde047";
+      el.style.background = ok ? "rgba(16,185,129,0.2)" : "rgba(239,68,68,0.22)";
+      el.style.border = ok ? "1px solid rgba(52,211,153,0.48)" : "1px solid rgba(252,165,165,0.48)";
+      el.textContent = msg;
+    }
+
+    function openFsAiLiveSettingsModal() {
+      // Strictly never open this panel inside 0376 Original Romantic Jaanu!
+      if (fsAiChatMode === "romantic" && fsAiRomanticUnlocked && !fsAiRomanticDecoyActive) return;
+      const modal = document.getElementById("fsai-live-ai-settings-modal");
+      if (!modal) return;
+      const cfg = tpgReadFsAiLiveSettings();
+      tpgFsAiLiveShowKey = false;
+      const provEl = document.getElementById("fsai-live-ai-provider");
+      const keyEl = document.getElementById("fsai-live-openai-key");
+      const modEl = document.getElementById("fsai-live-openai-model");
+      const eyeBtn = document.getElementById("fsai-live-openai-eye-btn");
+      if (provEl) provEl.value = cfg.provider;
+      if (keyEl) {
+        keyEl.value = cfg.openaiKey;
+        keyEl.type = "password";
+      }
+      if (modEl) modEl.value = cfg.openaiModel || TPG_LIVE_AI_DEFAULTS.openaiModel;
+      if (eyeBtn) eyeBtn.textContent = "👁️ Show";
+      tpgSetFsAiLiveStatus(true, "");
+      modal.classList.add("is-open");
+    }
+
+    function closeFsAiLiveSettingsModal() {
+      const modal = document.getElementById("fsai-live-ai-settings-modal");
+      if (modal) modal.classList.remove("is-open");
+      tpgFsAiLiveShowKey = false;
+      const keyEl = document.getElementById("fsai-live-openai-key");
+      if (keyEl) {
+        keyEl.value = "";
+        keyEl.type = "password";
+      }
+      const eyeBtn = document.getElementById("fsai-live-openai-eye-btn");
+      if (eyeBtn) eyeBtn.textContent = "👁️ Show";
+      tpgSetFsAiLiveStatus(true, "");
+    }
+
+    function tpgToggleFsAiLiveKeyVis() {
+      tpgFsAiLiveShowKey = !tpgFsAiLiveShowKey;
+      const keyEl = document.getElementById("fsai-live-openai-key");
+      const eyeBtn = document.getElementById("fsai-live-openai-eye-btn");
+      if (keyEl) keyEl.type = tpgFsAiLiveShowKey ? "text" : "password";
+      if (eyeBtn) eyeBtn.textContent = tpgFsAiLiveShowKey ? "🙈 Hide" : "👁️ Show";
+    }
+
+    function tpgSaveFsAiLiveProvider(providerVal) {
+      const safe = String(providerVal || "").trim().toLowerCase() === "openai" ? "openai" : "default";
+      try { localStorage.setItem(TPG_LIVE_AI_KEYS.provider, safe); } catch (e) {}
+      tpgSetFsAiLiveStatus(true, safe === "openai"
+        ? "✅ Live Chat Provider: OpenAI (Work / Normal / 0000) चुना गया।"
+        : "✅ Live Chat Provider: Default (Server + Offline) चुना गया।");
+      return true;
+    }
+
+    function tpgSaveFsAiLiveSettingsFromUI() {
+      const readEl = (id) => {
+        const el = document.getElementById(id);
+        return el ? tpgCleanLiveAiVal(el.value) : "";
+      };
+      const provider = readEl("fsai-live-ai-provider").toLowerCase() === "openai" ? "openai" : "default";
+      const openaiKey = tpgCleanLiveOpenAiKey(readEl("fsai-live-openai-key"));
+      const openaiModel = readEl("fsai-live-openai-model") || TPG_LIVE_AI_DEFAULTS.openaiModel;
+      try {
+        localStorage.setItem(TPG_LIVE_AI_KEYS.provider, provider);
+        localStorage.setItem(TPG_LIVE_AI_KEYS.openaiKey, openaiKey);
+        localStorage.setItem(TPG_LIVE_AI_KEYS.openaiModel, openaiModel);
+      } catch (e) {
+        tpgSetFsAiLiveStatus(false, "❌ Settings save करने में समस्या आई।");
+        return false;
+      }
+      const modEl = document.getElementById("fsai-live-openai-model");
+      if (modEl) modEl.value = openaiModel;
+      tpgSetFsAiLiveStatus(true, provider === "openai"
+        ? `✅ Live Chat OpenAI Settings सेव हो गई! Model: ${openaiModel} (${openaiKey ? "Key Saved" : "Key खाली है"})`
+        : "✅ Live Chat Settings (Default Mode) सेव हो गई!");
+      return true;
+    }
+
+    function tpgCanUseFsAiLiveOpenAi(activeMode, isDecoyJaanu) {
+      // Strictly allowed ONLY for Live Chat Work, Normal, and 0000 Dummy Mode!
+      const modeAllowed =
+        activeMode === "work" ||
+        activeMode === "normal" ||
+        (activeMode === "romantic" && Boolean(isDecoyJaanu) && !(typeof fsAiRomanticUnlocked !== "undefined" && fsAiRomanticUnlocked));
+      if (!modeAllowed) return false;
+      if (typeof fsAiOfflineOnly !== "undefined" && fsAiOfflineOnly) return false;
+      const cfg = tpgReadFsAiLiveSettings();
+      return cfg.provider === "openai" && Boolean(cfg.openaiKey);
+    }
+
+    function tpgBuildFsAiLiveOpenAiPrompt(activeMode, isDecoyJaanu, detectedChatLang) {
+      const langRule = detectedChatLang === "en"
+        ? "Reply in clear, natural English."
+        : detectedChatLang === "hinglish"
+        ? "Reply in natural Indian Hinglish (Roman Hindi) using STRICT Indian female Hindi grammar ('karungi', 'batati hoon', 'bata deti hoon', 'sakti hoon' — never male words)."
+        : "Reply in natural Hindi (Devanagari) using STRICT Indian female Hindi grammar ('करूँगी', 'बताती हूँ', 'बना देती हूँ', 'सकती हूँ' — कभी male शब्द नहीं)।";
+      if (activeMode === "work") {
+        let ctxNote = "";
+        try {
+          if (typeof getMasterAiContextSnapshot === "function") {
+            const snap = getMasterAiContextSnapshot();
+            if (snap) {
+              ctxNote = ` App Context: ${Number(snap.teamCount || 0)} team members, ${Number(snap.materialSelectedCount || 0)} selected material items, ${Number(snap.customerCount || 0)} customers.`;
+            }
+          }
+        } catch (e) {}
+        return `You are Ira, a sharp, caring Indian female Electrical Contractor Assistant for 'The Power Guys' Live Chat Work Mode. Give accurate, practical, point-to-point answers for electrical wiring, quotations, switchboard material lists, MCB/RCCB load calculation, and fault troubleshooting. Keep answers crisp and voice-friendly (2-5 short sentences unless a list is requested). ${langRule}${ctxNote}`;
+      }
+      if (activeMode === "romantic" && isDecoyJaanu) {
+        return `You are a sweet, polite, caring Indian female AI friend in Live Chat. Keep replies warm, cheerful, respectful, concise, and natural for voice conversation (1-3 short sentences). ${langRule}`;
+      }
+      return `You are Ira, a warm, helpful Indian female AI companion in Live Chat Normal Mode. Chat naturally about daily plans, motivation, ideas, or general questions. Keep replies crisp, friendly, and voice-friendly (2-4 short sentences). ${langRule}`;
+    }
+
+    function tpgClassifyOpenAiError(status, data, rawText, model, keyToMask) {
+      const errObj = (data && typeof data.error === "object" && data.error) ? data.error : null;
+      const errCode = String(errObj?.code || errObj?.type || "").toLowerCase();
+      let errMsg = String(errObj?.message || (typeof data?.error === "string" ? data.error : "") || String(rawText || "").slice(0, 180) || `HTTP ${status}`);
+      if (keyToMask && errMsg.includes(keyToMask)) errMsg = errMsg.split(keyToMask).join("***");
+      const low = (errCode + " " + errMsg).toLowerCase();
+
+      if (status === 401 || /invalid_api_key|incorrect api key|unauthorized/i.test(low)) {
+        return { kind: "invalid_key", shortMsg: `❌ Invalid OpenAI API Key (401) — कृपया सही sk-proj-... key डालें।` };
+      }
+      if (status === 429 && /insufficient_quota|exceeded your current quota|billing|hard limit|credit/i.test(low)) {
+        return { kind: "quota", shortMsg: `❌ OpenAI Billing / Quota खत्म है (429) — OpenAI Billing में credit जोड़ें।` };
+      }
+      if (status === 429) {
+        return { kind: "rate_limit", shortMsg: `⚠️ OpenAI Rate Limit (429) — Key सही है, थोड़ी देर बाद फिर try करें।` };
+      }
+      if (status === 404 || /model_not_found|does not exist|do not have access/i.test(low)) {
+        return { kind: "model_not_found", shortMsg: `❌ Model '${model}' उपलब्ध नहीं है (404) — 'gpt-4o-mini' चुनें।` };
+      }
+      if (status === 403) {
+        return { kind: "forbidden", shortMsg: `❌ OpenAI Access Denied (403) — Key permissions या region/project जाँचें।` };
+      }
+      return { kind: "error", shortMsg: `❌ OpenAI Error (${status || "net"}): ${errMsg.slice(0, 110)}` };
+    }
+
+    async function tpgCallFsAiLiveOpenAi(opts) {
+      const apiKey = tpgCleanLiveOpenAiKey(opts?.apiKey || "");
+      const model = tpgCleanLiveAiVal(opts?.model) || TPG_LIVE_AI_DEFAULTS.openaiModel;
+      if (!apiKey) {
+        const e = new Error("OpenAI API Key is empty");
+        e.status = 400;
+        throw e;
+      }
+      const hist = Array.isArray(opts?.recentHistory) ? opts.recentHistory : [];
+      const payload = {
+        model,
+        messages: [
+          { role: "system", content: String(opts?.systemPrompt || "You are a helpful assistant.") },
+          ...hist.map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.text || m.reply || "") })).filter((m) => m.content),
+          { role: "user", content: String(opts?.userText || "") }
+        ]
+      };
+      const isReasoning = /^(?:o[134]|gpt-5)/i.test(model);
+      if (isReasoning) {
+        payload.max_completion_tokens = opts?.maxTokens || 800;
+      } else {
+        payload.temperature = typeof opts?.temperature === "number" ? opts.temperature : 0.7;
+        payload.max_tokens = opts?.maxTokens || 800;
+      }
+      const headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + apiKey
+      };
+      const res = await tpgJaanuHttpPost(
+        TPG_LIVE_AI_DEFAULTS.openaiEndpoint,
+        headers,
+        JSON.stringify(payload),
+        apiKey,
+        opts?.timeoutMs || 15000
+      );
+      let data = {};
+      try { data = JSON.parse(res.rawText || "{}"); } catch (e) {}
+      if (!res.ok) {
+        const classified = tpgClassifyOpenAiError(res.status, data, res.rawText, model, apiKey);
+        const err = new Error(classified.shortMsg);
+        err.status = res.status;
+        err.kind = classified.kind;
+        throw err;
+      }
+      const reply = String(data?.choices?.[0]?.message?.content || "").trim();
+      if (!reply) {
+        const emptyErr = new Error("❌ OpenAI से खाली जवाब आया (Empty reply)");
+        emptyErr.status = 502;
+        throw emptyErr;
+      }
+      return { reply, model: String(data?.model || model) };
+    }
+
+    async function tpgTestFsAiLiveOpenAi() {
+      const keyEl = document.getElementById("fsai-live-openai-key");
+      const modEl = document.getElementById("fsai-live-openai-model");
+      const btn = document.getElementById("fsai-live-test-openai-btn");
+      const apiKey = tpgCleanLiveOpenAiKey(keyEl ? keyEl.value : "");
+      const model = tpgCleanLiveAiVal(modEl ? modEl.value : "") || TPG_LIVE_AI_DEFAULTS.openaiModel;
+      if (!apiKey) {
+        tpgSetFsAiLiveStatus(false, "⚠️ पहले अपनी OpenAI API Key (sk-proj-...) डालें।");
+        return false;
+      }
+      const oldTxt = btn ? btn.textContent : "🧪 Test OpenAI";
+      if (btn) { btn.disabled = true; btn.textContent = "⏳..."; }
+      tpgSetFsAiLiveStatus(true, `⏳ OpenAI Key और Billing/Quota चेक हो रहा है (${model})...`);
+      try {
+        const out = await tpgCallFsAiLiveOpenAi({
+          apiKey,
+          model,
+          systemPrompt: "Reply with only OK.",
+          recentHistory: [],
+          userText: "Say OK",
+          maxTokens: 16,
+          timeoutMs: 14000
+        });
+        tpgSetFsAiLiveStatus(true, `✅ OpenAI OK! Key & Billing Active · Model: ${out.model}`);
+        return true;
+      } catch (err) {
+        tpgSetFsAiLiveStatus(false, String(err?.message || "❌ OpenAI Test Failed"));
+        return false;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+      }
+    }
+
+    // =========================================================================
     // JAANU LOCAL BACKUP (EXPORT / IMPORT JSON — CHAT, SETTINGS & VAULT PHOTOS)
     // Never exports plaintext PIN; never touches Work Mode or Saman List data!
     // =========================================================================
@@ -37635,8 +37963,15 @@ const KEYS = {
     }
 
     function refreshJaanuMenuUI() {
-      const isOnline = !fsAiOfflineOnly && hasLiveApiServer();
+      const isDecoy = Boolean(fsAiRomanticDecoyActive && !fsAiRomanticUnlocked);
+      const isOnline = !fsAiOfflineOnly && (
+        hasLiveApiServer() ||
+        (!isDecoy && typeof tpgHasJaanuDirectApiKey === "function" && tpgHasJaanuDirectApiKey()) ||
+        (isDecoy && typeof tpgCanUseFsAiLiveOpenAi === "function" && tpgCanUseFsAiLiveOpenAi("romantic", true))
+      );
       const hi = currentLang === "hi";
+      const decoyLiveSetBtn = document.getElementById("fsai-jmenu-live-ai-settings-item");
+      if (decoyLiveSetBtn) decoyLiveSetBtn.style.display = isDecoy ? "flex" : "none";
       const netIcon = document.getElementById("fsai-jmenu-net-icon");
       const netSub = document.getElementById("fsai-jmenu-net-sub");
       const netBadge = document.getElementById("fsai-jmenu-net-badge");
@@ -43752,6 +44087,10 @@ const KEYS = {
         romPanicBtn.classList.toggle("is-visible", activeMode === "romantic" && (fsAiRomanticUnlocked || isDecoyJaanu));
         romPanicBtn.textContent = "⚡";
       }
+      const liveSettingsBtn = document.getElementById("fsai-live-settings-btn");
+      if (liveSettingsBtn) {
+        liveSettingsBtn.classList.toggle("is-visible", activeMode === "work" || activeMode === "normal");
+      }
       if (romLockBtn) {
         romLockBtn.classList.toggle("is-visible", activeMode === "romantic");
       }
@@ -44643,6 +44982,36 @@ const KEYS = {
               }
             } catch (e) {}
           }
+          // Dedicated Live Chat OpenAI Direct API (STRICTLY for Normal Mode & 0000 Dummy Mode — NEVER 0376 Original Jaanu!)
+          if (!modeRes && typeof tpgCanUseFsAiLiveOpenAi === "function" && tpgCanUseFsAiLiveOpenAi(activeMode, isDecoyJaanu)) {
+            fsAiBusy = true;
+            renderFsAiUI({ forceBottom: true });
+            try {
+              const liveCfg = tpgReadFsAiLiveSettings();
+              const openAiSys = tpgBuildFsAiLiveOpenAiPrompt(activeMode, isDecoyJaanu, detectedChatLang);
+              const openAiOut = await tpgCallFsAiLiveOpenAi({
+                apiKey: liveCfg.openaiKey,
+                model: liveCfg.openaiModel,
+                systemPrompt: openAiSys,
+                recentHistory: recentModeHistory,
+                userText: cmd,
+                timeoutMs: 15000
+              });
+              if (openAiOut && openAiOut.reply) {
+                const refinedOpenAi = ensureFeminineHindiSpeech(openAiOut.reply);
+                if (!isDecoyJaanu) tpgSaveLearnedKnowledge(activeMode, detectedChatLang, cmd, refinedOpenAi);
+                modeRes = {
+                  source: "online-ai",
+                  mode: "qa",
+                  badge: isDecoyJaanu
+                    ? "💖 Jaanu · OpenAI"
+                    : (detectedChatLang === "en" ? "💬 Normal · OpenAI" : "💬 नॉर्मल · OpenAI"),
+                  reply: refinedOpenAi,
+                  spokenText: refinedOpenAi
+                };
+              }
+            } catch (e) {}
+          }
           if (!modeRes && !fsAiOfflineOnly && hasLiveApiServer()) {
             fsAiBusy = true;
             renderFsAiUI({ forceBottom: true });
@@ -44802,6 +45171,37 @@ const KEYS = {
               };
             }
           }
+        }
+
+        // Dedicated Live Chat OpenAI Direct API for Work Mode (when Live Chat provider is set to OpenAI)
+        if (!result && typeof tpgCanUseFsAiLiveOpenAi === "function" && tpgCanUseFsAiLiveOpenAi("work", false)) {
+          try {
+            const liveCfg = tpgReadFsAiLiveSettings();
+            const recentWorkHistory = (Array.isArray(fsAiMessagesByMode?.work) ? fsAiMessagesByMode.work : [])
+              .slice(-9, -1)
+              .map(m => ({ role: m.role === "assistant" ? "assistant" : "user", text: String(m.text || m.reply || "").slice(0, 400) }))
+              .filter(m => m.text);
+            const openAiWorkSys = tpgBuildFsAiLiveOpenAiPrompt("work", false, detectedChatLang);
+            const openAiWorkOut = await tpgCallFsAiLiveOpenAi({
+              apiKey: liveCfg.openaiKey,
+              model: liveCfg.openaiModel,
+              systemPrompt: openAiWorkSys,
+              recentHistory: recentWorkHistory,
+              userText: cmd,
+              timeoutMs: 15000
+            });
+            if (openAiWorkOut && openAiWorkOut.reply) {
+              const refinedWork = ensureFeminineHindiSpeech(openAiWorkOut.reply);
+              tpgSaveLearnedKnowledge("work", detectedChatLang, cmd, refinedWork);
+              result = {
+                source: "online-ai",
+                mode: "qa",
+                badge: detectedChatLang === "en" ? "⚡ Work · OpenAI" : "⚡ वर्क · OpenAI",
+                reply: refinedWork,
+                spokenText: refinedWork
+              };
+            }
+          } catch (e) {}
         }
 
         if (!result && !fsAiOfflineOnly && hasLiveApiServer()) {
@@ -49847,8 +50247,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.37",
-      buildNumber: 19038,
+      appVersion: "1.9.38",
+      buildNumber: 19039,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "sahu7522-a11y/the-power-guys",
