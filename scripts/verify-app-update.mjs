@@ -72,6 +72,7 @@ const requiredJavaMarkers = [
   "tryServeValidatedOtaIndex",
   "public String getAppVersionInfo()",
   "public void applyOtaUpdate(",
+  "public void applyOtaUpdateWithAuth(",
   "public void downloadAndInstallApk(",
   "public void resetOtaToBundled()",
   "currentNativeCode > baseNativeCode",
@@ -187,14 +188,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.31", "1.9.30") === 1, "semver 1.9.31 > 1.9.30 failed");
-assert(sandbox.tpgCompareSemver("1.10.0", "1.9.30") === 1, "semver 1.10.0 > 1.9.30 failed");
-assert(sandbox.tpgCompareSemver("1.9.30", "1.9.30") === 0, "semver 1.9.30 === 1.9.30 failed");
+assert(sandbox.tpgCompareSemver("1.9.33", "1.9.32") === 1, "semver 1.9.33 > 1.9.32 failed");
+assert(sandbox.tpgCompareSemver("1.10.0", "1.9.32") === 1, "semver 1.10.0 > 1.9.32 failed");
+assert(sandbox.tpgCompareSemver("1.9.32", "1.9.32") === 0, "semver 1.9.32 === 1.9.32 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.30", buildNumber: 19031, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.32", buildNumber: 19033, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.31", buildNumber: 19032, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.33", buildNumber: 19034, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
@@ -839,8 +840,27 @@ assert(
   htmlText.includes("function upmAiToggleLiveMode(") &&
   htmlText.includes("function upmAiStopLiveAll(") &&
   htmlText.includes("function upmAiHandleSpeechEnded(") &&
+  htmlText.includes("function saveAppUpdateGithubToken(") &&
+  htmlText.includes("GITHUB_PRIVATE_404:") &&
+  htmlText.includes('id="upm-title-el"') &&
+  htmlText.includes('id="upm-settings-title-el"') &&
+  htmlText.includes('id="upm-mode-kaam"') &&
+  htmlText.includes('id="upm-mode-baatchit"') &&
+  htmlText.includes('id="upm-api-pin-card"') &&
+  htmlText.includes('id="upm-api-lock-shield"') &&
+  htmlText.includes('id="upm-photo-btn"') &&
+  htmlText.includes('id="upm-attach-bar"') &&
+  htmlText.includes('class="upm-quick-chips"') &&
+  htmlText.includes("function upmAiSetPersonaMode(") &&
+  htmlText.includes("function upmAiSetApiPin(") &&
+  htmlText.includes("function upmAiUnlockApiKeys(") &&
+  htmlText.includes("function upmAiLockApiKeys(") &&
+  htmlText.includes("function upmAiCallGeminiVision(") &&
+  htmlText.includes("function upmAiGenerateImageWithGemini(") &&
+  htmlText.includes("function upmAiShareMsgWhatsApp(") &&
+  htmlText.includes("function upmAiDownloadMessageImage(") &&
   htmlText.includes("async function upmAiTestActiveConnection("),
-  "Missing Ira AI header/name, Voice Settings, Live बात controls, Microsoft Swara/Neerja Neural TTS, direct client-side fetch, HTTP 503 messaging, or Indian Female TTS"
+  "Missing Ira exact name, Dual-Mode persona, 4-digit API PIN lock, Photo Vision/Image Gen, Shortcut Chips, WhatsApp Share, Live बात, Voice Settings, or direct client-side fetch"
 );
 
 // Isolated VM behavioral verification for Ultra Power Mode AI Assistant (settings, deprecated model migration, custom models, provider switch, multi-provider API, relay non-JSON fail-fast, history save/restore/delete, Indian Female voice)
@@ -895,15 +915,29 @@ vm.createContext(upmSandbox);
 vm.runInContext([
   'const UPM_AI_SETTINGS_KEY = "tpg_upm_ai_settings_v1";',
   'const UPM_AI_SESSIONS_KEY = "tpg_upm_ai_sessions_v1";',
+  'const UPM_AI_API_PIN_KEY = "tpg_upm_api_pin_v1";',
   'const UPM_AI_SYSTEM_PROMPT = "Test system prompt";',
   extractBalancedDecl(mainScript, "const UPM_AI_DEFAULTS =", "{", "}"),
   extractBalancedDecl(mainScript, "const UPM_AI_DEPRECATED_MODELS =", "{", "}"),
-  "var tpgUltraPowerOn = true; var upmAiSettings = Object.assign({}, UPM_AI_DEFAULTS); var upmAiSessions = []; var upmAiActiveSessionId = ''; var upmAiCurrentTab = 'chat'; var upmAiHistoryOpen = false; var upmAiBusy = false; var upmAiBusySince = 0; var upmAiRequestSeq = 0; var upmAiActiveAbort = null; var upmAiListening = false; var upmAiRecognition = null; var upmAiSpeakingMsgId = ''; var upmAiSpeechSeq = 0; var upmAiActiveAudio = null; var upmAiTtsAbort = null; var upmAiNativeTtsFallbackTimer = null; var upmAiLiveMode = false; var upmAiLiveState = 'idle'; var upmAiLiveSeq = 0; var upmAiLivePauseTimer = null; var upmAiLiveResumeTimer = null; var upmAiLiveDraft = ''; var upmAiLiveSilentRetries = 0; const UPM_AI_LIVE_PAUSE_MS = 1500; const UPM_AI_LIVE_RESUME_DELAY_MS = 500; var upmAiLastTransport = ''; var upmAiLastUsedModel = ''; var voiceTargetMode = 'saman';",
+  "var tpgUltraPowerOn = true; var upmAiSettings = Object.assign({}, UPM_AI_DEFAULTS); var upmAiSessions = []; var upmAiActiveSessionId = ''; var upmAiCurrentTab = 'chat'; var upmAiHistoryOpen = false; var upmAiBusy = false; var upmAiBusySince = 0; var upmAiRequestSeq = 0; var upmAiActiveAbort = null; var upmAiListening = false; var upmAiRecognition = null; var upmAiSpeakingMsgId = ''; var upmAiSpeechSeq = 0; var upmAiActiveAudio = null; var upmAiTtsAbort = null; var upmAiNativeTtsFallbackTimer = null; var upmAiLiveMode = false; var upmAiLiveState = 'idle'; var upmAiLiveSeq = 0; var upmAiLivePauseTimer = null; var upmAiLiveResumeTimer = null; var upmAiLiveDraft = ''; var upmAiLiveSilentRetries = 0; var upmAiApiUnlocked = false; var upmAiPendingPhoto = null; var upmAiMediaCache = {}; const UPM_AI_LIVE_PAUSE_MS = 1500; const UPM_AI_LIVE_RESUME_DELAY_MS = 500; var upmAiLastTransport = ''; var upmAiLastUsedModel = ''; var voiceTargetMode = 'saman';",
   extractFn(mainScript, "upmAiGetAssistantName"),
   extractFn(mainScript, "upmAiGetHeaderTitle"),
+  extractFn(mainScript, "upmAiGetPersonaMode"),
   extractFn(mainScript, "upmAiGetSystemPrompt"),
   extractFn(mainScript, "upmAiClampVoiceRate"),
   extractFn(mainScript, "upmAiUpdateHeaderTitleUI"),
+  extractFn(mainScript, "upmAiSyncPersonaModeUI"),
+  extractFn(mainScript, "upmAiSetPersonaMode"),
+  extractFn(mainScript, "upmAiPinDigest"),
+  extractFn(mainScript, "upmAiReadApiPinHash"),
+  extractFn(mainScript, "upmAiHasApiPin"),
+  extractFn(mainScript, "upmAiIsApiLocked"),
+  extractFn(mainScript, "upmAiSetApiPin"),
+  extractFn(mainScript, "upmAiUnlockApiKeys"),
+  extractFn(mainScript, "upmAiLockApiKeys"),
+  extractFn(mainScript, "upmAiChangeApiPin"),
+  extractFn(mainScript, "upmAiRemoveApiPin"),
+  extractFn(mainScript, "upmAiSyncApiPinUI"),
   extractFn(mainScript, "upmAiOnAssistantNameInput"),
   extractFn(mainScript, "upmAiOnVoiceModeChange"),
   extractFn(mainScript, "upmAiOnVoiceRateInput"),
@@ -920,6 +954,7 @@ vm.runInContext([
   extractFn(mainScript, "upmAiOnModelDropdownChange"),
   extractFn(mainScript, "upmAiOnCustomModelInput"),
   extractFn(mainScript, "upmAiSyncSettingsUI"),
+  extractFn(mainScript, "upmAiSaveSettingsFromUI"),
   extractFn(mainScript, "upmAiSwitchProvider"),
   extractFn(mainScript, "upmAiToggleAutoSpeak"),
   extractFn(mainScript, "upmAiSetTab"),
@@ -961,6 +996,12 @@ vm.runInContext([
   extractFn(mainScript, "upmAiStopSpeech"),
   extractFn(mainScript, "upmAiHandleSpeechEnded"),
   extractFn(mainScript, "upmAiPickIndianFemaleVoice"),
+  extractFn(mainScript, "upmAiIsImageGenIntent"),
+  extractFn(mainScript, "upmAiClearPendingPhoto"),
+  extractFn(mainScript, "upmAiShowPendingPhotoUI"),
+  extractFn(mainScript, "upmAiCallGeminiVision"),
+  extractFn(mainScript, "upmAiGenerateImageWithGemini"),
+  extractFn(mainScript, "upmAiFormatForWhatsApp"),
   "const upmAiLiveModelsCache = {};",
   extractFn(mainScript, "upmAiDiscoverLiveModels"),
   extractFn(mainScript, "upmAiCallProviderApi"),
@@ -1102,13 +1143,52 @@ const formatted503 = upmSandbox.upmAiFormatErrorText(
 );
 assert(formatted503.includes("HTTP 503") && formatted503.includes("अस्थायी लोड"), "503 error must clearly inform user about temporary model load");
 
-// 5. Verify Ira AI identity, strict female prompt, speech sanitizer, Microsoft Swara/Neerja routing, speed clamping, and Indian Female TTS fallback
-assert(upmSandbox.upmAiGetHeaderTitle() === "Ira AI", "Default header title must be 'Ira AI'");
-const iraPrompt = upmSandbox.upmAiGetSystemPrompt();
-assert(iraPrompt.includes("Ira") && iraPrompt.includes("karungi") && iraPrompt.includes("batati hoon") && iraPrompt.includes("NEVER use masculine"), "Ira system prompt must enforce strict feminine Indian Hindi/Hinglish grammar");
+// 5. Verify exact Ira identity (NO auto 'AI' suffix), Dual-Mode Caring Girlfriend Persona, 4-Digit API Key PIN Lock, Photo/ImageGen & WhatsApp formatter, speech sanitizer, Microsoft Swara/Neerja routing, speed clamping
+assert(upmSandbox.upmAiGetHeaderTitle() === "Ira", `Default header title must be exact 'Ira' without 'AI' suffix, got: "${upmSandbox.upmAiGetHeaderTitle()}"`);
+assert(upmSandbox.upmAiGetPersonaMode() === "kaam", "Default persona mode must be 'kaam' (Kaam Mode)");
+const kaamPrompt = upmSandbox.upmAiGetSystemPrompt();
+assert(kaamPrompt.includes("Ira") && kaamPrompt.includes("KAAM MODE") && kaamPrompt.includes("karungi") && kaamPrompt.includes("batati hoon") && kaamPrompt.includes("NEVER use masculine"), "Kaam Mode system prompt must enforce caring girlfriend warmth with zero extra chatter & strict feminine grammar");
+upmSandbox.upmAiSetPersonaMode("baatchit");
+assert(upmSandbox.upmAiGetPersonaMode() === "baatchit", "Switching to 'baatchit' mode failed");
+const baatchitPrompt = upmSandbox.upmAiGetSystemPrompt();
+assert(baatchitPrompt.includes("BAATCHIT MODE") && baatchitPrompt.includes("karungi") && baatchitPrompt.includes("NEVER use masculine"), "Baatchit Mode system prompt must include caring girlfriend affection & strict feminine grammar");
+upmSandbox.upmAiSetPersonaMode("kaam");
 upmSandbox.upmAiOnAssistantNameInput("Diya");
-assert(upmSandbox.upmAiGetHeaderTitle() === "Diya AI" && upmSandbox.upmAiGetSystemPrompt().includes("Diya"), "Editable assistant name must update header & system prompt immediately");
+assert(upmSandbox.upmAiGetHeaderTitle() === "Diya" && upmSandbox.upmAiGetSystemPrompt().includes("Diya"), "Editable assistant name must show exact 'Diya' (no 'AI' suffix) and update system prompt");
 upmSandbox.upmAiOnAssistantNameInput("Ira");
+
+// 5a. Verify 4-Digit API Key PIN Lock (hash storage, lock/unlock, write-protection while locked, background API access stays active)
+assert(upmSandbox.upmAiHasApiPin() === false && upmSandbox.upmAiIsApiLocked() === false, "API PIN should start unset/unlocked");
+const badPinSet = upmSandbox.upmAiSetApiPin("12", "12");
+assert(badPinSet.ok === false, "Non-4-digit PIN must be rejected");
+const pinSetRes = upmSandbox.upmAiSetApiPin("2580", "2580");
+assert(pinSetRes.ok === true && upmSandbox.upmAiHasApiPin() === true && upmSandbox.upmAiIsApiLocked() === true, "Setting 4-digit PIN must lock API keys immediately");
+assert(upmStore.get("tpg_upm_api_pin_v1") && !upmStore.get("tpg_upm_api_pin_v1").includes("2580"), "Stored API PIN must be hashed, never plaintext");
+assert(upmSandbox.upmAiUnlockApiKeys("0000") === false && upmSandbox.upmAiIsApiLocked() === true, "Wrong PIN must NOT unlock API keys");
+// While locked, active config must still provide saved keys for chat/voice/image features
+upmSandbox.upmAiSwitchProvider("gemini");
+assert(upmSandbox.upmAiGetActiveConfig().apiKey === "AIzaTest789", "Locked PIN must NOT break background API key usage for chat/voice/image");
+// While locked, attempting to save settings (even when DOM key inputs are scrubbed to "") must NOT clear/overwrite API keys
+const origGetEl = upmSandbox.document.getElementById;
+upmSandbox.document.getElementById = (id) => (["upm-key-groq", "upm-key-openrouter", "upm-key-gemini"].includes(id) ? { value: "", type: "password" } : null);
+upmSandbox.upmAiSaveSettingsFromUI(true);
+upmSandbox.document.getElementById = origGetEl;
+assert(upmSandbox.upmAiCleanKey(upmSandbox.upmAiSettings.geminiKey) === "AIzaTest789" && upmSandbox.upmAiCleanKey(upmSandbox.upmAiSettings.groqKey) === "gsk_test_123", "Locked API keys must never be overwritten by save settings");
+// Unlock with correct PIN, change PIN, then lock again
+assert(upmSandbox.upmAiUnlockApiKeys("2580") === true && upmSandbox.upmAiIsApiLocked() === false, "Correct 4-digit PIN must unlock API keys");
+assert(upmSandbox.upmAiChangeApiPin("9999", "1357", "1357").ok === false, "Change PIN must reject wrong old PIN");
+assert(upmSandbox.upmAiChangeApiPin("2580", "1357", "1357").ok === true, "Change PIN with valid old PIN must succeed");
+upmSandbox.upmAiLockApiKeys(true);
+assert(upmSandbox.upmAiIsApiLocked() === true && upmSandbox.upmAiUnlockApiKeys("1357") === true, "Re-locked API keys must unlock with new PIN");
+assert(upmSandbox.upmAiRemoveApiPin("1357").ok === true && upmSandbox.upmAiHasApiPin() === false, "Removing PIN with valid current PIN must succeed");
+
+// 5a-2. Verify Photo Generate intent detector & WhatsApp clean formatter
+assert(upmSandbox.upmAiIsImageGenIntent("Photo banao: modern warm LED ceiling lighting") === true, "Image gen intent must detect 'Photo banao'");
+assert(upmSandbox.upmAiIsImageGenIntent("The Power Guys ka visiting poster banao") === true, "Image gen intent must detect 'poster banao'");
+assert(upmSandbox.upmAiIsImageGenIntent("32A MCB kitne load par lagti hai?") === false, "Normal electrical question must NOT trigger image gen");
+const waFormatted = upmSandbox.upmAiFormatForWhatsApp("## **Estimate Ready**\n- 1.5mm Wire\n`Rate: 1500`");
+assert(waFormatted.includes("*Estimate Ready*") && !waFormatted.includes("##") && !waFormatted.includes("`"), `WhatsApp formatter must clean markdown cleanly, got: ${waFormatted}`);
+
 const strippedSpeech = upmSandbox.upmAiStripForSpeech("⚡ **नमस्ते!** #Ira 😊 Main `test` karungi https://example.com");
 assert(strippedSpeech.includes("नमस्ते") && !strippedSpeech.includes("**") && !strippedSpeech.includes("#") && !strippedSpeech.includes("⚡") && !strippedSpeech.includes("😊"), `Speech sanitizer must strip emojis/markdown/urls, got: ${strippedSpeech}`);
 assert(upmSandbox.upmAiResolveEdgeVoice("Main aapki madad karungi", "swara") === "hi-IN-SwaraNeural", "Hinglish must use hi-IN-SwaraNeural");

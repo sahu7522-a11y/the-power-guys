@@ -711,7 +711,12 @@ public class MainActivity extends AppCompatActivity {
 
         @JavascriptInterface
         public void applyOtaUpdate(String bundleUrl, String targetVersion, int targetBuildNumber, String expectedSha256) {
-            startNativeOtaUpdate(bundleUrl, targetVersion, targetBuildNumber, expectedSha256);
+            startNativeOtaUpdate(bundleUrl, targetVersion, targetBuildNumber, expectedSha256, null);
+        }
+
+        @JavascriptInterface
+        public void applyOtaUpdateWithAuth(String bundleUrl, String targetVersion, int targetBuildNumber, String expectedSha256, String authToken) {
+            startNativeOtaUpdate(bundleUrl, targetVersion, targetBuildNumber, expectedSha256, authToken);
         }
 
         @JavascriptInterface
@@ -831,7 +836,7 @@ public class MainActivity extends AppCompatActivity {
                             byte[] buf = new byte[8192];
                             int n;
                             int total = 0;
-                            while ((n = in.read(buf)) != -1 && total < 524288) {
+                            while ((n = in.read(buf)) != -1 && total < 8388608) {
                                 baos.write(buf, 0, n);
                                 total += n;
                             }
@@ -1026,8 +1031,23 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private HttpURLConnection openHttpsWithRedirects(String rawUrl) throws Exception {
+    private static boolean isGithubAuthHost(String urlStr) {
+        try {
+            String host = new URL(urlStr).getHost();
+            if (host == null) return false;
+            String h = host.toLowerCase(Locale.ROOT);
+            return h.equals("github.com")
+                    || h.equals("api.github.com")
+                    || h.equals("raw.githubusercontent.com")
+                    || h.endsWith(".github.com");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private HttpURLConnection openHttpsWithRedirects(String rawUrl, @Nullable String authToken) throws Exception {
         String currentUrl = rawUrl;
+        String cleanToken = authToken == null ? "" : authToken.replace("\r", "").replace("\n", "").trim();
         for (int hops = 0; hops < 6; hops++) {
             if (currentUrl == null || !currentUrl.startsWith("https://")) {
                 throw new IllegalArgumentException("Only HTTPS update URLs are allowed");
@@ -1038,6 +1058,9 @@ public class MainActivity extends AppCompatActivity {
             conn.setReadTimeout(30000);
             conn.setRequestProperty("Cache-Control", "no-cache");
             conn.setRequestProperty("User-Agent", "ThePowerGuys-Android/" + getCurrentNativeVersionName());
+            if (!cleanToken.isEmpty() && isGithubAuthHost(currentUrl)) {
+                conn.setRequestProperty("Authorization", "Bearer " + cleanToken);
+            }
             int code = conn.getResponseCode();
             if (code == HttpURLConnection.HTTP_MOVED_PERM
                     || code == HttpURLConnection.HTTP_MOVED_TEMP
@@ -1056,7 +1079,7 @@ public class MainActivity extends AppCompatActivity {
         throw new IllegalStateException("Too many redirects while downloading update");
     }
 
-    private void startNativeOtaUpdate(String bundleUrl, String targetVersion, int targetBuildNumber, String expectedSha256) {
+    private void startNativeOtaUpdate(String bundleUrl, String targetVersion, int targetBuildNumber, String expectedSha256, @Nullable String authToken) {
         if (updateInProgress) {
             notifyJsOtaComplete(false, "Update is already running.", targetVersion, targetBuildNumber);
             return;
@@ -1074,7 +1097,7 @@ public class MainActivity extends AppCompatActivity {
             HttpURLConnection conn = null;
             try {
                 notifyJsUpdateProgress(8, "connecting");
-                conn = openHttpsWithRedirects(bundleUrl.trim());
+                conn = openHttpsWithRedirects(bundleUrl.trim(), authToken);
                 int code = conn.getResponseCode();
                 if (code < 200 || code >= 300) {
                     throw new IllegalStateException("Server returned HTTP " + code);

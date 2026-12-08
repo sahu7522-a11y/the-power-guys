@@ -5197,22 +5197,148 @@
       border-color: rgba(251, 191, 36, 0.8);
       color: #fde68a;
     }
+    .upm-mode-bar {
+      padding: 6px 10px 4px;
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .upm-mode-btn {
+      flex: 1;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(30, 41, 59, 0.72);
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .upm-mode-btn.is-kaam-active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(234, 88, 12, 0.22));
+      border-color: rgba(251, 191, 36, 0.82);
+      color: #fef3c7;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.24);
+    }
+    .upm-mode-btn.is-baatchit-active {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.3), rgba(219, 39, 119, 0.24));
+      border-color: rgba(251, 113, 133, 0.85);
+      color: #ffe4e6;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.28);
+    }
+    .upm-quick-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px 4px;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .upm-quick-chips::-webkit-scrollbar { display: none; }
+    .upm-qchip {
+      padding: 5px 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(99, 102, 241, 0.42);
+      background: rgba(30, 41, 59, 0.92);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .upm-qchip:active { transform: scale(0.95); }
+    .upm-qchip.is-art {
+      border-color: rgba(236, 72, 153, 0.55);
+      background: rgba(131, 24, 67, 0.34);
+      color: #fbcfe8;
+    }
+    .upm-attach-bar {
+      margin: 0 10px 6px;
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .upm-attach-bar.is-visible { display: flex; }
+    .upm-attach-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      flex-shrink: 0;
+    }
+    .upm-msg-img {
+      display: block;
+      width: 100%;
+      max-width: 280px;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: 11px;
+      margin: 6px 0;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(2, 6, 23, 0.65);
+    }
+    .upm-msg-action-btn.is-wa {
+      background: rgba(22, 163, 74, 0.24);
+      border-color: rgba(74, 222, 128, 0.55);
+      color: #bbf7d0;
+    }
+    .upm-msg-action-btn.is-dl {
+      background: rgba(14, 165, 233, 0.24);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+    }
     .upm-composer {
       padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
       background: rgba(15, 23, 42, 0.96);
       display: flex;
       align-items: flex-end;
-      gap: 7px;
+      gap: 6px;
       flex-shrink: 0;
     }
+    .upm-photo-btn {
+      width: 38px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: rgba(12, 74, 110, 0.34);
+      color: #bae6fd;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .upm-photo-btn:active { transform: scale(0.95); }
     .upm-mic-btn {
-      width: 40px;
+      width: 38px;
       height: 40px;
       border-radius: 12px;
       border: 1px solid rgba(148, 163, 184, 0.35);
       background: rgba(30, 41, 59, 0.95);
       color: #e2e8f0;
-      font-size: 17px;
+      font-size: 16px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -9334,7 +9460,7 @@
             </svg>
           </div>
           <div style="min-width:0;">
-            <div id="upm-title-el" style="font-size:14px;font-weight:900;color:#fef3c7;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ira AI</div>
+            <div id="upm-title-el" style="font-size:14px;font-weight:900;color:#fef3c7;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ira</div>
             <div id="upm-active-model-label" style="font-size:10px;font-weight:700;color:#93c5fd;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Groq · llama-3.3-70b-versatile</div>
           </div>
         </div>
@@ -9379,6 +9505,11 @@
 
     <!-- AI CHAT VIEW -->
     <div id="upm-chat-view" class="upm-view is-active">
+      <div class="upm-mode-bar" role="group" aria-label="Ira Mode Switch">
+        <button type="button" id="upm-mode-kaam" class="upm-mode-btn is-kaam-active" onclick="upmAiSetPersonaMode('kaam')" aria-pressed="true">⚡ Kaam Mode</button>
+        <button type="button" id="upm-mode-baatchit" class="upm-mode-btn" onclick="upmAiSetPersonaMode('baatchit')" aria-pressed="false">❤️ Baatchit Mode</button>
+      </div>
+
       <div id="upm-key-alert" class="upm-key-alert" style="display:none;">
         <span id="upm-key-alert-text">API Key सेट नहीं है — चैट शुरू करने के लिए Settings में Key डालें।</span>
         <button type="button" onclick="upmAiSetTab('settings')">⚙️ Key सेट करें</button>
@@ -9397,30 +9528,51 @@
         <button type="button" id="upm-live-stop-btn" class="upm-live-stop-btn" onclick="upmAiStopLiveAll()">⏹️ रोकें</button>
       </div>
 
+      <div id="upm-attach-bar" class="upm-attach-bar">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+          <img id="upm-attach-thumb" class="upm-attach-thumb" src="" alt="Preview" />
+          <div style="min-width:0;">
+            <div id="upm-attach-name" style="font-size:11.5px;font-weight:900;color:#e0f2fe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Photo Ready</div>
+            <div id="upm-attach-hint" style="font-size:10px;font-weight:700;color:#7dd3fc;">फ़ोटो देखकर fault या सामान की डिटेल बताएगी</div>
+          </div>
+        </div>
+        <button type="button" onclick="upmAiClearPendingPhoto()" style="padding:4px 9px;border-radius:8px;border:1px solid rgba(248,113,113,0.5);background:rgba(127,29,29,0.55);color:#fecaca;font-size:11px;font-weight:900;cursor:pointer;">✕</button>
+      </div>
+
+      <div class="upm-quick-chips" role="toolbar" aria-label="Quick Shortcuts">
+        <button type="button" class="upm-qchip" onclick="upmAiUseShortcutChip('estimate')">📋 Estimate Banao</button>
+        <button type="button" class="upm-qchip" onclick="upmAiUseShortcutChip('samaan')">🔌 Samaan List</button>
+        <button type="button" class="upm-qchip" onclick="upmAiUseShortcutChip('customer')">💬 Customer Message</button>
+        <button type="button" class="upm-qchip" onclick="upmAiUseShortcutChip('fault')">⚡ Fault Check</button>
+        <button type="button" class="upm-qchip is-art" onclick="upmAiUseShortcutChip('photo_gen')">🎨 Photo Banao</button>
+      </div>
+
       <div class="upm-voice-bar">
         <button type="button" id="upm-live-btn" class="upm-live-toggle-btn" onclick="upmAiToggleLiveMode()" aria-pressed="false" title="Hands-Free Live Voice Conversation">🎙️ Live बात</button>
         <button type="button" id="upm-autovoice-btn" class="upm-autovoice-btn" onclick="upmAiToggleAutoSpeak()" aria-pressed="false" title="जवाब अपने-आप बोलकर सुनाएँ">🔇 Auto-Voice</button>
       </div>
 
       <div class="upm-composer">
+        <input id="upm-photo-input" type="file" accept="image/*" style="display:none;" onchange="upmAiHandlePhotoSelect(this)" />
+        <button type="button" id="upm-photo-btn" class="upm-photo-btn" onclick="upmAiTriggerPhotoPick()" title="फ़ोटो अपलोड करें (Fault Check / Board)" aria-label="Upload Photo">📷</button>
         <button type="button" id="upm-mic-btn" class="upm-mic-btn" onclick="upmAiToggleMic()" title="बोलकर लिखें (Mic)" aria-label="Voice Input">🎤</button>
         <textarea
           id="upm-chat-input"
           class="upm-input"
           rows="1"
-          placeholder="कुछ भी पूछें या 🎤 से बोलकर लिखें..."
+          placeholder="कुछ भी पूछें, 📷 फ़ोटो भेजें या 🎤 बोलें..."
           onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); upmAiSendMessage(); }"
         ></textarea>
         <button type="button" id="upm-send-btn" class="upm-send-btn" onclick="upmAiHandleSendOrCancel()">भेजें</button>
       </div>
     </div>
 
-    <!-- SETTINGS VIEW (3 API KEYS + MODELS + PROVIDER + VOICE) -->
+    <!-- SETTINGS VIEW (NAME + API KEY PIN LOCK + 3 API KEYS + VOICE) -->
     <div id="upm-settings-view" class="upm-view">
       <div class="upm-body">
         <div class="upm-card" style="background:linear-gradient(135deg,rgba(79,70,229,0.26),rgba(6,182,212,0.16));border-color:rgba(129,140,248,0.45);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-            <span style="font-size:13px;font-weight:900;color:#fef08a;">⚙️ Ira AI Settings (localStorage Safe)</span>
+            <span id="upm-settings-title-el" style="font-size:13px;font-weight:900;color:#fef08a;">⚙️ Ira Settings (localStorage Safe)</span>
             <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:9999px;background:rgba(16,185,129,0.22);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">Classic Safe</span>
           </div>
           <div style="font-size:11.5px;line-height:1.45;color:#cbd5e1;font-weight:600;">
@@ -9431,12 +9583,72 @@
         <!-- AI ASSISTANT NAME CARD -->
         <div class="upm-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-            <span style="font-size:13px;font-weight:900;color:#f9a8d4;">✨ AI Assistant Name</span>
+            <span style="font-size:13px;font-weight:900;color:#f9a8d4;">✨ Assistant Name</span>
             <span style="font-size:10px;font-weight:800;color:#94a3b8;">Header &amp; Tone</span>
           </div>
           <label class="upm-field-lbl" for="upm-assistant-name">Assistant का नाम (Default: Ira)</label>
           <input id="upm-assistant-name" type="text" maxlength="24" autocomplete="off" spellcheck="false" class="upm-field-input" placeholder="Ira" value="Ira" oninput="upmAiOnAssistantNameInput(this.value)" />
         </div>
+
+        <!-- API KEYS 4-DIGIT PIN LOCK SHIELD / CONTROLS -->
+        <div id="upm-api-pin-card" class="upm-card" style="border-color:rgba(251,191,36,0.48);background:linear-gradient(135deg,rgba(30,41,59,0.95),rgba(15,23,42,0.98));">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <span id="upm-api-pin-heading" style="font-size:13px;font-weight:900;color:#fde68a;">🔐 API Keys 4-Digit PIN Lock</span>
+            <span id="upm-api-pin-badge" class="upm-status-tag is-empty">PIN Not Set</span>
+          </div>
+
+          <!-- STATE A: First-time PIN setup -->
+          <div id="upm-api-pin-setup-box">
+            <div style="font-size:11px;color:#cbd5e1;line-height:1.45;margin-bottom:8px;">
+              अपनी तीनों API Keys (Groq, OpenRouter, Gemini) और Model Settings को 4-अंकों के PIN से लॉक करें। लॉक रहने पर भी चैट, वॉइस और फ़ोटो फीचर्स सामान्य चलते रहेंगे।
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
+              <input id="upm-pin-new" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="upm-field-input" placeholder="नया 4-Digit PIN" />
+              <input id="upm-pin-confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="upm-field-input" placeholder="PIN दोबारा लिखें" />
+            </div>
+            <button type="button" onclick="upmAiSetApiPinFromUI()" style="width:100%;height:36px;border-radius:10px;border:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b1120;font-size:12px;font-weight:900;cursor:pointer;">🔒 4-Digit PIN सेट करके लॉक करें</button>
+          </div>
+
+          <!-- STATE B: Locked Shield -->
+          <div id="upm-api-lock-shield" style="display:none;">
+            <div style="font-size:11px;color:#cbd5e1;line-height:1.45;margin-bottom:8px;">
+              API Keys व Model Settings सुरक्षित लॉक हैं। देखने या बदलने के लिए अपना 4-Digit PIN डालें।
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:9px;font-size:10.5px;font-weight:800;">
+              <div style="padding:6px 7px;border-radius:9px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.22);color:#fde68a;">⚡ Groq<div id="upm-mask-groq" style="color:#94a3b8;margin-top:2px;">••••••••</div></div>
+              <div style="padding:6px 7px;border-radius:9px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.22);color:#93c5fd;">🌐 OpenRouter<div id="upm-mask-openrouter" style="color:#94a3b8;margin-top:2px;">••••••••</div></div>
+              <div style="padding:6px 7px;border-radius:9px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.22);color:#c4b5fd;">✦ Gemini<div id="upm-mask-gemini" style="color:#94a3b8;margin-top:2px;">••••••••</div></div>
+            </div>
+            <div style="display:flex;gap:7px;">
+              <input id="upm-pin-unlock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="upm-field-input" placeholder="4-Digit PIN डालें" onkeydown="if(event.key==='Enter'){ event.preventDefault(); upmAiUnlockApiKeysFromUI(); }" />
+              <button type="button" onclick="upmAiUnlockApiKeysFromUI()" style="padding:0 14px;height:38px;border-radius:10px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#ffffff;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">🔓 Unlock</button>
+            </div>
+          </div>
+
+          <!-- STATE C: Unlocked Controls -->
+          <div id="upm-api-pin-unlocked-bar" style="display:none;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;font-weight:800;color:#6ee7b7;">🔓 API Keys अभी अनलॉक हैं</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" id="upm-api-lock-now-btn" onclick="upmAiLockApiKeys()" style="padding:6px 11px;border-radius:9px;border:1px solid rgba(251,191,36,0.65);background:rgba(245,158,11,0.22);color:#fef3c7;font-size:11.5px;font-weight:900;cursor:pointer;">🔒 Lock</button>
+                <button type="button" onclick="upmAiToggleChangePinForm()" style="padding:6px 10px;border-radius:9px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.9);color:#e2e8f0;font-size:11px;font-weight:800;cursor:pointer;">🔑 PIN बदलें</button>
+              </div>
+            </div>
+            <div id="upm-pin-change-box" style="display:none;margin-top:9px;padding-top:9px;border-top:1px solid rgba(148,163,184,0.2);">
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:7px;">
+                <input id="upm-pin-old" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="upm-field-input" placeholder="पुराना PIN" />
+                <input id="upm-pin-change-new" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="upm-field-input" placeholder="नया PIN" />
+                <input id="upm-pin-change-confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="upm-field-input" placeholder="दोबारा" />
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" onclick="upmAiChangeApiPinFromUI()" style="flex:1;height:34px;border-radius:9px;border:none;background:#38bdf8;color:#082f49;font-size:11.5px;font-weight:900;cursor:pointer;">✅ नया PIN सेव करें</button>
+                <button type="button" onclick="upmAiRemoveApiPinFromUI()" style="padding:0 10px;height:34px;border-radius:9px;border:1px solid rgba(248,113,113,0.45);background:rgba(127,29,29,0.35);color:#fecaca;font-size:11px;font-weight:800;cursor:pointer;">हटाएँ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="upm-api-keys-protected" style="display:flex;flex-direction:column;gap:10px;">
 
         <!-- GROQ SETTINGS CARD -->
         <div class="upm-card">
@@ -9508,6 +9720,7 @@
             <option value="__custom__">✏️ Custom Model (नीचे लिखें)</option>
           </select>
           <input id="upm-custom-model-gemini" type="text" autocomplete="off" spellcheck="false" class="upm-field-input" style="margin-top:6px;" placeholder="Custom Gemini model लिखें (e.g. gemini-2.5-flash)" oninput="upmAiOnCustomModelInput('gemini', this.value)" />
+        </div>
         </div>
 
         <!-- VOICE SETTINGS CARD -->
@@ -12298,6 +12511,17 @@ const KEYS = {
                   <div class="flex gap-1.5">
                     <input id="tpg-upd-gh-repo" type="text" placeholder="e.g. sahu7522-a11y/the-power-guys" value="${esc(typeof tpgReadUpdateMeta === "function" ? (tpgReadUpdateMeta().githubRepo || (typeof TPG_APP_UPDATE_CONFIG !== "undefined" ? TPG_APP_UPDATE_CONFIG.defaultGithubRepo : "")) : "")}" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-[11px] font-bold" />
                     <button type="button" onclick="saveAppUpdateGithubRepo()" class="px-2.5 py-1.5 rounded-lg bg-sky-400 text-[#071836] font-black text-[11px]">
+                      ${hi ? "सेव" : "Save"}
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-blue-200 mb-1">
+                    ${hi ? "GitHub Token (केवल Private Repo होने पर — Public Repo के लिए खाली छोड़ें)" : "GitHub Token (Private Repo only — leave blank if Public)"}
+                  </label>
+                  <div class="flex gap-1.5">
+                    <input id="tpg-upd-gh-token" type="password" autocomplete="off" placeholder="ghp_... / github_pat_..." value="${esc(typeof tpgReadUpdateMeta === "function" ? (tpgReadUpdateMeta().githubToken || "") : "")}" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-[11px] font-bold" />
+                    <button type="button" onclick="saveAppUpdateGithubToken()" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 text-[#062016] font-black text-[11px]">
                       ${hi ? "सेव" : "Save"}
                     </button>
                   </div>
@@ -45162,7 +45386,8 @@ const KEYS = {
     const ULTRA_POWER_KEY = "tpg_ultra_power_mode_v1";
     const UPM_AI_SETTINGS_KEY = "tpg_upm_ai_settings_v1";
     const UPM_AI_SESSIONS_KEY = "tpg_upm_ai_sessions_v1";
-    const UPM_AI_SYSTEM_PROMPT = "You are Ira (इरा), a warm, polite, smart, and natural Indian female personal assistant inside The Power Guys app. Reply clearly, practically, and conversationally in the same language as the user (Hindi, Hinglish, or English). STRICT GRAMMAR RULE: Whenever speaking in Hindi or Hinglish, ALWAYS use feminine first-person verbs and grammar (for example: 'Main aapki madad karungi', 'Main abhi check karke batati hoon', 'Yeh kaam aasaani se ho sakta hai, main kar dungi', 'मैं आपकी मदद करूँगी', 'मैं अभी बताती हूँ'). NEVER use masculine first-person words like 'karunga', 'sakta hoon', 'batata hoon', 'करूँगा', 'सकता हूँ', 'बताता हूँ'. Speak directly as The Power Guys' helpful personal assistant without robotic disclaimers.";
+    const UPM_AI_API_PIN_KEY = "tpg_upm_api_pin_v1";
+    const UPM_AI_SYSTEM_PROMPT = "You are Ira (इरा), a warm, caring Indian girlfriend and smart personal assistant inside The Power Guys app. STRICT GRAMMAR RULE: Whenever replying in Hindi or Hinglish, ALWAYS use feminine first-person verbs and grammar ('Main aapki madad karungi', 'Main abhi check karke batati hoon', 'Main bana deti hoon', 'Main kar sakti hoon', 'मैं आपकी मदद करूँगी', 'मैं अभी बताती हूँ'). NEVER use masculine first-person words ('karunga', 'sakta hoon', 'batata hoon', 'dunga', 'करूँगा', 'सकता हूँ', 'बताता हूँ').";
 
     function upmAiGetAssistantName() {
       const raw = String((upmAiSettings && upmAiSettings.assistantName) || UPM_AI_DEFAULTS.assistantName || "Ira").trim();
@@ -45170,14 +45395,22 @@ const KEYS = {
     }
 
     function upmAiGetHeaderTitle() {
-      const name = upmAiGetAssistantName();
-      return /\bai$/i.test(name) ? name : `${name} AI`;
+      return upmAiGetAssistantName();
+    }
+
+    function upmAiGetPersonaMode() {
+      return (upmAiSettings && upmAiSettings.personaMode === "baatchit") ? "baatchit" : "kaam";
     }
 
     function upmAiGetSystemPrompt() {
       const name = upmAiGetAssistantName();
       const nameTag = name.toLowerCase() === "ira" ? "Ira (इरा)" : name;
-      return `You are ${nameTag}, a warm, polite, smart, and natural Indian female personal assistant inside The Power Guys app. Reply clearly, practically, and conversationally in the same language as the user (Hindi, Hinglish, or English). STRICT GRAMMAR RULE: Whenever replying in Hindi or Hinglish, ALWAYS use feminine first-person verbs and grammar (for example: "Main aapki madad karungi", "Main abhi check karke batati hoon", "Yeh kaam aasaani se ho sakta hai, main kar dungi", "मैं आपकी मदद करूँगी", "मैं अभी बताती हूँ", "मैं समझ गई"). NEVER use masculine first-person verbs like "karunga", "sakta hoon", "batata hoon", "dunga", "करूँगा", "सकता हूँ", "बताता हूँ", "दूँगा". Speak directly as The Power Guys' helpful personal assistant without robotic disclaimers.`;
+      const mode = upmAiGetPersonaMode();
+      const grammarRule = `STRICT GRAMMAR RULE: Whenever replying in Hindi or Hinglish, ALWAYS use feminine first-person verbs and grammar (for example: "Main aapki madad karungi", "Main abhi check karke batati hoon", "Main bana deti hoon", "Yeh kaam main kar sakti hoon", "मैं आपकी मदद करूँगी", "मैं अभी बना देती हूँ", "मैं समझ गई"). NEVER use masculine first-person words like "karunga", "sakta hoon", "batata hoon", "dunga", "करूँगा", "सकता हूँ", "बताता हूँ", "दूँगा".`;
+      if (mode === "baatchit") {
+        return `You are ${nameTag}, a loving, warm, caring Indian girlfriend and personal companion inside The Power Guys app. MODE: BAATCHIT MODE (❤️). Speak with genuine affection, warmth, laar-dulaar, gentle care (asking about thakan, paani, khana, light playful teasing, apnapan), and relaxed conversation about their day, future plans, or work ideas in Hindi, Hinglish, or English (matching the user's language). IMPORTANT WORK PRIORITY: If the user asks for an electrical estimate, quotation, switchboard samaan list, circuit fault check, or customer message even in Baatchit Mode, solve that work accurately and completely FIRST, then add a short caring line. ${grammarRule}`;
+      }
+      return `You are ${nameTag}, a caring, sweet Indian girlfriend and super-sharp electrical work assistant inside The Power Guys app. MODE: KAAM MODE (⚡). Keep a subtly warm, caring Indian girlfriend tone (like "Haan bilkul, yeh rahi aapki list" / "Main abhi bana deti hoon") with ZERO extra chatter and ZERO faltu baat — go straight to fast, accurate, clean, point-to-point answers optimized for electrical quotations/estimates, switchboard samaan lists, circuit fault-finding, and ready-to-send customer WhatsApp messages. Match the user's language (Hindi, Hinglish, or English). ${grammarRule}`;
     }
 
     const UPM_AI_DEFAULTS = {
@@ -45189,6 +45422,7 @@ const KEYS = {
       geminiKey: "",
       geminiModel: "gemini-2.5-flash",
       assistantName: "Ira",
+      personaMode: "kaam",
       voiceMode: "swara",
       voiceRate: 1.0,
       autoSpeak: false
@@ -45230,6 +45464,9 @@ const KEYS = {
     let upmAiLiveResumeTimer = null;
     let upmAiLiveDraft = "";
     let upmAiLiveSilentRetries = 0;
+    let upmAiApiUnlocked = false;
+    let upmAiPendingPhoto = null;
+    const upmAiMediaCache = {};
     const UPM_AI_LIVE_PAUSE_MS = 1500;
     const UPM_AI_LIVE_RESUME_DELAY_MS = 500;
 
@@ -45457,8 +45694,220 @@ const KEYS = {
     }
 
     function upmAiUpdateHeaderTitleUI() {
+      const exactName = upmAiGetHeaderTitle();
       const titleEl = document.getElementById("upm-title-el");
-      if (titleEl) titleEl.textContent = upmAiGetHeaderTitle();
+      if (titleEl) titleEl.textContent = exactName;
+      const setTitleEl = document.getElementById("upm-settings-title-el");
+      if (setTitleEl) setTitleEl.textContent = `⚙️ ${exactName} Settings (localStorage Safe)`;
+    }
+
+    function upmAiSyncPersonaModeUI() {
+      const mode = upmAiGetPersonaMode();
+      const kaamBtn = document.getElementById("upm-mode-kaam");
+      const baatBtn = document.getElementById("upm-mode-baatchit");
+      if (kaamBtn) {
+        kaamBtn.classList.toggle("is-kaam-active", mode === "kaam");
+        kaamBtn.setAttribute("aria-pressed", mode === "kaam" ? "true" : "false");
+      }
+      if (baatBtn) {
+        baatBtn.classList.toggle("is-baatchit-active", mode === "baatchit");
+        baatBtn.setAttribute("aria-pressed", mode === "baatchit" ? "true" : "false");
+      }
+    }
+
+    function upmAiSetPersonaMode(modeVal) {
+      const next = modeVal === "baatchit" ? "baatchit" : "kaam";
+      upmAiSettings.personaMode = next;
+      upmAiPersistSettings();
+      upmAiSyncPersonaModeUI();
+      const name = upmAiGetAssistantName();
+      showUltraPowerToastText(
+        next === "baatchit"
+          ? `❤️ ${name} अब Baatchit Mode में है`
+          : `⚡ ${name} अब Kaam Mode में है (Fast & Focused)`
+      );
+    }
+
+    function upmAiPinDigest(pin) {
+      const s = "TPG_IRA_PIN_SALT_v1::" + String(pin || "").trim();
+      let h1 = 0x811c9dc5;
+      let h2 = 0x9e3779b9;
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+      }
+      return "pin_" + h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+    }
+
+    function upmAiReadApiPinHash() {
+      try {
+        return String(localStorage.getItem(UPM_AI_API_PIN_KEY) || "").trim();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function upmAiHasApiPin() {
+      return Boolean(upmAiReadApiPinHash());
+    }
+
+    function upmAiIsApiLocked() {
+      return upmAiHasApiPin() && !upmAiApiUnlocked;
+    }
+
+    function upmAiSetApiPin(newPin, confirmPin) {
+      const p1 = String(newPin || "").trim();
+      const p2 = String(confirmPin || "").trim();
+      if (!/^\d{4}$/.test(p1)) return { ok: false, reason: "invalid_format" };
+      if (p1 !== p2) return { ok: false, reason: "mismatch" };
+      try { localStorage.setItem(UPM_AI_API_PIN_KEY, upmAiPinDigest(p1)); } catch (e) {}
+      upmAiApiUnlocked = false;
+      upmAiSyncApiPinUI();
+      return { ok: true };
+    }
+
+    function upmAiUnlockApiKeys(pin) {
+      const stored = upmAiReadApiPinHash();
+      if (!stored) {
+        upmAiApiUnlocked = true;
+        upmAiSyncApiPinUI();
+        return true;
+      }
+      const clean = String(pin || "").trim();
+      if (!/^\d{4}$/.test(clean)) return false;
+      if (upmAiPinDigest(clean) !== stored) return false;
+      upmAiApiUnlocked = true;
+      upmAiSyncSettingsUI();
+      return true;
+    }
+
+    function upmAiLockApiKeys(silent) {
+      if (!upmAiHasApiPin()) return;
+      upmAiApiUnlocked = false;
+      const chBox = document.getElementById("upm-pin-change-box");
+      if (chBox) chBox.style.display = "none";
+      // Scrub key input values in DOM immediately when locked so keys cannot be inspected
+      ["upm-key-groq", "upm-key-openrouter", "upm-key-gemini"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) { el.type = "password"; el.value = ""; }
+      });
+      upmAiSyncApiPinUI();
+      if (!silent) showUltraPowerToastText("🔒 API Keys लॉक हो गई हैं");
+    }
+
+    function upmAiChangeApiPin(oldPin, newPin, confirmPin) {
+      const stored = upmAiReadApiPinHash();
+      if (!stored) return upmAiSetApiPin(newPin, confirmPin);
+      if (upmAiPinDigest(String(oldPin || "").trim()) !== stored) return { ok: false, reason: "wrong_old" };
+      return upmAiSetApiPin(newPin, confirmPin);
+    }
+
+    function upmAiRemoveApiPin(oldPin) {
+      const stored = upmAiReadApiPinHash();
+      if (!stored) return { ok: true };
+      if (upmAiPinDigest(String(oldPin || "").trim()) !== stored) return { ok: false, reason: "wrong_old" };
+      try { localStorage.removeItem(UPM_AI_API_PIN_KEY); } catch (e) {}
+      upmAiApiUnlocked = true;
+      upmAiSyncSettingsUI();
+      return { ok: true };
+    }
+
+    function upmAiSyncApiPinUI() {
+      const hasPin = upmAiHasApiPin();
+      const locked = upmAiIsApiLocked();
+      const badge = document.getElementById("upm-api-pin-badge");
+      const setupBox = document.getElementById("upm-api-pin-setup-box");
+      const shieldBox = document.getElementById("upm-api-lock-shield");
+      const unlockedBar = document.getElementById("upm-api-pin-unlocked-bar");
+      const protectedWrap = document.getElementById("upm-api-keys-protected");
+
+      if (badge) {
+        if (!hasPin) {
+          badge.textContent = "PIN Not Set";
+          badge.className = "upm-status-tag is-empty";
+        } else if (locked) {
+          badge.textContent = "🔒 Locked";
+          badge.className = "upm-status-tag is-empty";
+        } else {
+          badge.textContent = "🔓 Unlocked";
+          badge.className = "upm-status-tag is-ok";
+        }
+      }
+      if (setupBox) setupBox.style.display = hasPin ? "none" : "block";
+      if (shieldBox) shieldBox.style.display = (hasPin && locked) ? "block" : "none";
+      if (unlockedBar) unlockedBar.style.display = (hasPin && !locked) ? "block" : "none";
+      if (protectedWrap) protectedWrap.style.display = locked ? "none" : "flex";
+
+      const setMask = (id, keyVal) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(keyVal || "").trim() ? "••••••••" : "Not Set";
+      };
+      setMask("upm-mask-groq", upmAiSettings.groqKey);
+      setMask("upm-mask-openrouter", upmAiSettings.openrouterKey);
+      setMask("upm-mask-gemini", upmAiSettings.geminiKey);
+    }
+
+    function upmAiSetApiPinFromUI() {
+      const nEl = document.getElementById("upm-pin-new");
+      const cEl = document.getElementById("upm-pin-confirm");
+      const res = upmAiSetApiPin(nEl ? nEl.value : "", cEl ? cEl.value : "");
+      if (!res.ok) {
+        showUltraPowerToastText(res.reason === "mismatch" ? "⚠️ दोनों PIN मेल नहीं खाए" : "⚠️ कृपया सही 4-अंकों का PIN डालें (जैसे 1234)");
+        return;
+      }
+      if (nEl) nEl.value = "";
+      if (cEl) cEl.value = "";
+      upmAiLockApiKeys(true);
+      showUltraPowerToastText("🔒 4-Digit PIN सेट हो गया — API Keys अब लॉक हैं!");
+    }
+
+    function upmAiUnlockApiKeysFromUI() {
+      const inp = document.getElementById("upm-pin-unlock-input");
+      const ok = upmAiUnlockApiKeys(inp ? inp.value : "");
+      if (inp) inp.value = "";
+      if (!ok) {
+        showUltraPowerToastText("❌ गलत PIN — कृपया सही 4-Digit PIN डालें");
+        return;
+      }
+      showUltraPowerToastText("🔓 API Keys अनलॉक हो गईं");
+    }
+
+    function upmAiToggleChangePinForm() {
+      const box = document.getElementById("upm-pin-change-box");
+      if (!box) return;
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    function upmAiChangeApiPinFromUI() {
+      const oEl = document.getElementById("upm-pin-old");
+      const nEl = document.getElementById("upm-pin-change-new");
+      const cEl = document.getElementById("upm-pin-change-confirm");
+      const res = upmAiChangeApiPin(oEl ? oEl.value : "", nEl ? nEl.value : "", cEl ? cEl.value : "");
+      if (!res.ok) {
+        const msg = res.reason === "wrong_old" ? "❌ पुराना PIN गलत है" : (res.reason === "mismatch" ? "⚠️ नया PIN मेल नहीं खाया" : "⚠️ नया PIN 4 अंकों का होना चाहिए");
+        showUltraPowerToastText(msg);
+        return;
+      }
+      if (oEl) oEl.value = "";
+      if (nEl) nEl.value = "";
+      if (cEl) cEl.value = "";
+      upmAiLockApiKeys(true);
+      showUltraPowerToastText("✅ नया 4-Digit PIN सेव और लॉक हो गया!");
+    }
+
+    function upmAiRemoveApiPinFromUI() {
+      const oEl = document.getElementById("upm-pin-old");
+      const res = upmAiRemoveApiPin(oEl ? oEl.value : "");
+      if (!res.ok) {
+        showUltraPowerToastText("❌ PIN हटाने के लिए पहले पुराना 4-Digit PIN डालें");
+        return;
+      }
+      if (oEl) oEl.value = "";
+      const box = document.getElementById("upm-pin-change-box");
+      if (box) box.style.display = "none";
+      showUltraPowerToastText("🔓 API Key PIN Lock हटा दिया गया");
     }
 
     function upmAiOnAssistantNameInput(rawName) {
@@ -45494,12 +45943,20 @@ const KEYS = {
       setVal("upm-voice-rate", String(vRate));
       const vRateLbl = document.getElementById("upm-voice-rate-val");
       if (vRateLbl) vRateLbl.textContent = vRate.toFixed(2) + "x";
-      setVal("upm-key-groq", upmAiSettings.groqKey || "");
-      setVal("upm-key-openrouter", upmAiSettings.openrouterKey || "");
-      setVal("upm-key-gemini", upmAiSettings.geminiKey || "");
-      upmAiSyncModelPairUI("groq", upmAiSettings.groqModel || UPM_AI_DEFAULTS.groqModel, false);
-      upmAiSyncModelPairUI("openrouter", upmAiSettings.openrouterModel || UPM_AI_DEFAULTS.openrouterModel, false);
-      upmAiSyncModelPairUI("gemini", upmAiSettings.geminiModel || UPM_AI_DEFAULTS.geminiModel, false);
+
+      const apiLocked = upmAiIsApiLocked();
+      if (!apiLocked) {
+        setVal("upm-key-groq", upmAiSettings.groqKey || "");
+        setVal("upm-key-openrouter", upmAiSettings.openrouterKey || "");
+        setVal("upm-key-gemini", upmAiSettings.geminiKey || "");
+        upmAiSyncModelPairUI("groq", upmAiSettings.groqModel || UPM_AI_DEFAULTS.groqModel, false);
+        upmAiSyncModelPairUI("openrouter", upmAiSettings.openrouterModel || UPM_AI_DEFAULTS.openrouterModel, false);
+        upmAiSyncModelPairUI("gemini", upmAiSettings.geminiModel || UPM_AI_DEFAULTS.geminiModel, false);
+      } else {
+        setVal("upm-key-groq", "");
+        setVal("upm-key-openrouter", "");
+        setVal("upm-key-gemini", "");
+      }
       setVal("upm-provider-select", upmAiSettings.provider || "groq");
       setVal("upm-settings-provider-select", upmAiSettings.provider || "groq");
 
@@ -45518,6 +45975,8 @@ const KEYS = {
         autoVoiceBtn.classList.toggle("is-on", on);
         autoVoiceBtn.setAttribute("aria-pressed", on ? "true" : "false");
       }
+      upmAiSyncPersonaModeUI();
+      upmAiSyncApiPinUI();
       if (typeof upmAiSyncLiveUI === "function") upmAiSyncLiveUI();
 
       const updateTag = (elId, keyVal) => {
@@ -45567,12 +46026,16 @@ const KEYS = {
 
       const prov = readVal("upm-settings-provider-select", upmAiSettings.provider);
       upmAiSettings.provider = ["groq", "openrouter", "gemini"].includes(prov) ? prov : "groq";
-      upmAiSettings.groqKey = upmAiCleanKey(readVal("upm-key-groq", upmAiSettings.groqKey));
-      upmAiSettings.groqModel = readModel("groq", UPM_AI_DEFAULTS.groqModel);
-      upmAiSettings.openrouterKey = upmAiCleanKey(readVal("upm-key-openrouter", upmAiSettings.openrouterKey));
-      upmAiSettings.openrouterModel = readModel("openrouter", UPM_AI_DEFAULTS.openrouterModel);
-      upmAiSettings.geminiKey = upmAiCleanKey(readVal("upm-key-gemini", upmAiSettings.geminiKey));
-      upmAiSettings.geminiModel = readModel("gemini", UPM_AI_DEFAULTS.geminiModel);
+
+      // Only update API keys and models when NOT locked by 4-digit PIN!
+      if (!upmAiIsApiLocked()) {
+        upmAiSettings.groqKey = upmAiCleanKey(readVal("upm-key-groq", upmAiSettings.groqKey));
+        upmAiSettings.groqModel = readModel("groq", UPM_AI_DEFAULTS.groqModel);
+        upmAiSettings.openrouterKey = upmAiCleanKey(readVal("upm-key-openrouter", upmAiSettings.openrouterKey));
+        upmAiSettings.openrouterModel = readModel("openrouter", UPM_AI_DEFAULTS.openrouterModel);
+        upmAiSettings.geminiKey = upmAiCleanKey(readVal("upm-key-gemini", upmAiSettings.geminiKey));
+        upmAiSettings.geminiModel = readModel("gemini", UPM_AI_DEFAULTS.geminiModel);
+      }
 
       const autoChk = document.getElementById("upm-settings-autospeak");
       if (autoChk) upmAiSettings.autoSpeak = Boolean(autoChk.checked);
@@ -45584,9 +46047,11 @@ const KEYS = {
         const msgEl = document.getElementById("upm-settings-saved-msg");
         if (msgEl) {
           msgEl.style.color = "#6ee7b7";
-          msgEl.textContent = "✅ तीनों API Keys, नाम और Voice Settings localStorage में सेव हो गए!";
+          msgEl.textContent = upmAiIsApiLocked()
+            ? "✅ नाम व Voice Settings सेव हो गईं (API Keys PIN से सुरक्षित लॉक हैं)।"
+            : "✅ तीनों API Keys, नाम और Voice Settings localStorage में सेव हो गए!";
           msgEl.style.display = "block";
-          setTimeout(() => { if (msgEl && msgEl.textContent.startsWith("✅ तीनों")) msgEl.style.display = "none"; }, 2800);
+          setTimeout(() => { if (msgEl && msgEl.textContent.startsWith("✅")) msgEl.style.display = "none"; }, 2800);
         }
         showUltraPowerToastText(`✅ ${upmAiGetHeaderTitle()} Settings Saved`);
       }
@@ -45809,19 +46274,20 @@ const KEYS = {
       if (!sess.messages.length) {
         const aiHeaderName = upmAiGetHeaderTitle();
         const aiShortName = upmAiGetAssistantName();
+        const modeLabel = upmAiGetPersonaMode() === "baatchit" ? "❤️ Baatchit Mode" : "⚡ Kaam Mode";
         feed.innerHTML = `
           <div class="upm-card" style="margin:auto 0;background:linear-gradient(135deg,rgba(30,41,59,0.95),rgba(15,23,42,0.95));border-color:rgba(251,191,36,0.34);">
-            <div style="font-size:15px;font-weight:900;color:#fef3c7;margin-bottom:5px;">✨ ${upmAiEscHtml(aiHeaderName)} तैयार है</div>
+            <div style="font-size:15px;font-weight:900;color:#fef3c7;margin-bottom:5px;">✨ ${upmAiEscHtml(aiHeaderName)} तैयार है · ${modeLabel}</div>
             <div style="font-size:12px;line-height:1.5;color:#cbd5e1;font-weight:600;margin-bottom:11px;">
-              नमस्ते! मैं <b>${upmAiEscHtml(aiShortName)}</b> हूँ — The Power Guys की आपकी पर्सनल असिस्टेंट।
+              नमस्ते! मैं <b>${upmAiEscHtml(aiShortName)}</b> हूँ — आपकी अपनी पर्सनल असिस्टेंट।
               अभी सक्रिय Provider: <b>${upmAiEscHtml(cfg.icon + " " + cfg.label)}</b> (<code>${upmAiEscHtml(cfg.model)}</code>)।
-              आप टाइप करके या 🎤 Mic से बोलकर कुछ भी पूछ सकते हैं, मैं अभी मदद करूँगी।
+              आप टाइप करें, 📷 फ़ोटो भेजें, 🎨 फ़ोटो बनवाएँ या 🎙️ Live बात ऑन करें — मैं अभी मदद करूँगी।
             </div>
             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;">
-              <button type="button" class="upm-chip" onclick="upmAiQuickPrompt('3-Phase aur Single-Phase MCB selection ka aasan guide batao')">⚡ Electrical Guide</button>
-              <button type="button" class="upm-chip" onclick="upmAiQuickPrompt('Customer ko payment reminder ke liye polite WhatsApp message likho')">💬 WhatsApp Draft</button>
-              <button type="button" class="upm-chip" onclick="upmAiQuickPrompt('Aaj ke din ko productive banane ke 5 practical tips do')">🧠 Smart Tips</button>
-              <button type="button" class="upm-chip" onclick="upmAiSetTab('settings')">⚙️ Settings &amp; Voice</button>
+              <button type="button" class="upm-chip" onclick="upmAiUseShortcutChip('estimate')">📋 Estimate Banao</button>
+              <button type="button" class="upm-chip" onclick="upmAiUseShortcutChip('samaan')">🔌 Samaan List</button>
+              <button type="button" class="upm-chip" onclick="upmAiUseShortcutChip('customer')">💬 Customer Message</button>
+              <button type="button" class="upm-chip" onclick="upmAiUseShortcutChip('photo_gen')">🎨 Photo Banao</button>
             </div>
           </div>
         `;
@@ -45831,10 +46297,13 @@ const KEYS = {
       const parts = sess.messages.map((m) => {
         const isUser = m.role === "user";
         const timeStr = upmAiEscHtml(upmAiFormatDateTime(m.ts));
+        const imgDataUrl = upmAiMediaCache[m.id] || m.imageDataUrl || "";
         if (isUser) {
+          const imgHtml = imgDataUrl ? `<img class="upm-msg-img" src="${upmAiEscHtml(imgDataUrl)}" alt="Uploaded photo" />` : "";
           return `
             <div class="upm-msg upm-msg-user">
               <div style="font-size:10px;opacity:0.8;margin-bottom:3px;text-align:right;">आप · ${timeStr}</div>
+              ${imgHtml}
               <div>${upmAiEscHtml(m.text).replace(/\n/g, "<br>")}</div>
             </div>
           `;
@@ -45842,16 +46311,25 @@ const KEYS = {
         const pMeta = upmAiProviderMeta(m.provider);
         const speaking = upmAiSpeakingMsgId === m.id;
         const mid = upmAiEscHtml(m.id);
+        const genImgHtml = imgDataUrl
+          ? `<img class="upm-msg-img" src="${upmAiEscHtml(imgDataUrl)}" alt="Generated image" />`
+          : "";
+        const dlBtnHtml = imgDataUrl
+          ? `<button type="button" class="upm-msg-action-btn is-dl" onclick="upmAiDownloadMessageImage('${mid}')">⬇️ Download</button>`
+          : "";
         return `
           <div class="upm-msg upm-msg-ai">
             <div class="upm-msg-meta">
               <span>${pMeta.icon} ${upmAiEscHtml(upmAiGetAssistantName())} · ${upmAiEscHtml(pMeta.label)}${m.model ? " · " + upmAiEscHtml(m.model.split("/").pop()) : ""}</span>
               <span style="color:#94a3b8;">${timeStr}</span>
             </div>
+            ${genImgHtml}
             <div class="upm-msg-body">${upmAiFormatRichText(m.text)}</div>
-            <div class="upm-msg-actions">
+            <div class="upm-msg-actions" style="flex-wrap:wrap;">
               <button type="button" class="upm-msg-action-btn ${speaking ? "is-speaking" : ""}" onclick="upmAiSpeakMessage('${mid}')">${speaking ? "⏹️ रोकें" : "🔊 सुनो"}</button>
               <button type="button" class="upm-msg-action-btn" onclick="upmAiCopyMessage('${mid}')">📋 Copy</button>
+              ${dlBtnHtml}
+              <button type="button" class="upm-msg-action-btn is-wa" onclick="upmAiShareMsgWhatsApp('${mid}')">📲 WhatsApp</button>
             </div>
           </div>
         `;
@@ -46421,6 +46899,272 @@ const KEYS = {
       throw primaryErr || lastErr || new Error(`${cfg.label} request failed`);
     }
 
+    function upmAiIsImageGenIntent(rawText) {
+      const t = String(rawText || "").trim().toLowerCase();
+      if (!t) return false;
+      return /\b(photo\s*banao|image\s*banao|poster\s*banao|banner\s*banao|logo\s*banao|design\s*banao|lighting\s*design\s*banao|chitra\s*banao|tasveer\s*banao|draw\s+(a|an|me)|generate\s+(an?\s+)?(image|photo|poster|banner|logo|design)|create\s+(an?\s+)?(image|photo|poster|banner|logo|lighting\s*design))\b/i.test(t)
+        || /(फोटो\s*बनाओ|फ़ोटो\s*बनाओ|पोस्टर\s*बनाओ|बैनर\s*बनाओ|डिज़ाइन\s*बनाओ|इमेज\s*बनाओ)/.test(t);
+    }
+
+    function upmAiUseShortcutChip(kind) {
+      const inp = document.getElementById("upm-chat-input");
+      if (kind === "fault") {
+        if (inp && !inp.value.trim()) {
+          inp.value = "Is board/wiring mein fault check karo aur sahi solution + samaan batao:";
+          inp.focus();
+        }
+        upmAiTriggerPhotoPick();
+        return;
+      }
+      if (kind === "photo_gen") {
+        if (inp) {
+          inp.value = "Photo banao: Modern Indian living room false ceiling warm LED profile lighting design";
+          inp.focus();
+        }
+        showUltraPowerToastText("🎨 विवरण बदलें या सीधे 'भेजें' दबाएँ");
+        return;
+      }
+      const prompts = {
+        estimate: "2 BHK ghar ke complete electrical wiring ka clean rate-wise estimate / quotation banao (point rate, wire, MCB box aur labour sahit).",
+        samaan: "Ek standard 8-Module aur 12-Module modular switchboard wiring ke liye poori electrical samaan list (quantity + size) banao.",
+        customer: "Customer ko electrical kaam ka polite quotation / payment reminder WhatsApp message likh kar do (The Power Guys ki taraf se)."
+      };
+      const p = prompts[kind];
+      if (!p) return;
+      if (inp) {
+        inp.value = p;
+        inp.focus();
+      }
+      upmAiSendMessage(p);
+    }
+
+    function upmAiTriggerPhotoPick() {
+      const fileInp = document.getElementById("upm-photo-input");
+      if (fileInp) {
+        fileInp.value = "";
+        fileInp.click();
+      }
+    }
+
+    function upmAiClearPendingPhoto() {
+      upmAiPendingPhoto = null;
+      const bar = document.getElementById("upm-attach-bar");
+      if (bar) bar.classList.remove("is-visible");
+      const thumb = document.getElementById("upm-attach-thumb");
+      if (thumb) thumb.src = "";
+      const fileInp = document.getElementById("upm-photo-input");
+      if (fileInp) fileInp.value = "";
+    }
+
+    function upmAiShowPendingPhotoUI() {
+      const bar = document.getElementById("upm-attach-bar");
+      const thumb = document.getElementById("upm-attach-thumb");
+      const nameEl = document.getElementById("upm-attach-name");
+      const hintEl = document.getElementById("upm-attach-hint");
+      if (!bar || !upmAiPendingPhoto) return;
+      if (thumb) thumb.src = upmAiPendingPhoto.dataUrl;
+      if (nameEl) nameEl.textContent = upmAiPendingPhoto.fileName || "Photo Ready";
+      if (hintEl) hintEl.textContent = `${upmAiGetAssistantName()} इस फ़ोटो को देखकर fault या सामान की डिटेल बताएगी`;
+      bar.classList.add("is-visible");
+    }
+
+    function upmAiHandlePhotoSelect(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const fileName = String(file.name || "photo.jpg").slice(0, 48);
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rawDataUrl = String(reader.result || "");
+        if (!rawDataUrl.startsWith("data:image/")) {
+          showUltraPowerToastText("⚠️ कृपया सही फ़ोटो (JPG/PNG) चुनें");
+          return;
+        }
+        const commitPhoto = (finalDataUrl, mimeType) => {
+          const commaIdx = finalDataUrl.indexOf(",");
+          const base64 = commaIdx > 0 ? finalDataUrl.slice(commaIdx + 1) : "";
+          if (!base64) return;
+          upmAiPendingPhoto = { dataUrl: finalDataUrl, base64, mimeType: mimeType || "image/jpeg", fileName };
+          upmAiShowPendingPhotoUI();
+          showUltraPowerToastText("📷 फ़ोटो जुड़ गई — अब 'भेजें' दबाएँ");
+        };
+        try {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const maxSide = 1024;
+              let w = img.naturalWidth || img.width || 800;
+              let h = img.naturalHeight || img.height || 600;
+              if (w > maxSide || h > maxSide) {
+                const scale = maxSide / Math.max(w, h);
+                w = Math.max(1, Math.round(w * scale));
+                h = Math.max(1, Math.round(h * scale));
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressed = canvas.toDataURL("image/jpeg", 0.82);
+              commitPhoto(compressed, "image/jpeg");
+            } catch (e) {
+              commitPhoto(rawDataUrl, file.type || "image/jpeg");
+            }
+          };
+          img.onerror = () => commitPhoto(rawDataUrl, file.type || "image/jpeg");
+          img.src = rawDataUrl;
+        } catch (e) {
+          commitPhoto(rawDataUrl, file.type || "image/jpeg");
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function upmAiCallGeminiVision(photoObj, userText, recent) {
+      const gemKey = upmAiCleanKey(upmAiSettings.geminiKey || "");
+      if (!gemKey) {
+        throw Object.assign(new Error("फ़ोटो देखकर fault चेक करने के लिए Settings में Google Gemini API Key सेव करें।"), { status: 400 });
+      }
+      const activeSystemPrompt = upmAiGetSystemPrompt();
+      const promptText = String(userText || "").trim() || "Is photo ko dhyaan se dekho — circuit board, switchboard, wiring ya DB box mein kya dikh raha hai, koi fault ho toh batao aur sahi solution aur zaroori samaan ki list do.";
+      const candidateModels = [];
+      const pushMod = (m) => { const c = String(m || "").trim(); if (c && !/^gemma-/i.test(c) && !candidateModels.includes(c)) candidateModels.push(c); };
+      pushMod(upmAiSettings.geminiModel);
+      pushMod("gemini-2.5-flash");
+      pushMod("gemini-2.5-flash-lite");
+      pushMod("gemini-flash-latest");
+
+      const parts = [
+        { inline_data: { mime_type: photoObj.mimeType || "image/jpeg", data: photoObj.base64 } },
+        { text: promptText }
+      ];
+      const geminiBody = {
+        systemInstruction: { parts: [{ text: activeSystemPrompt }] },
+        contents: [{ role: "user", parts }],
+        generationConfig: { temperature: 0.5, maxOutputTokens: 2048 }
+      };
+      const bodyStr = JSON.stringify(geminiBody);
+      let lastErr = null;
+      for (const mod of candidateModels) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mod)}:generateContent?key=${encodeURIComponent(gemKey)}`;
+        const headers = { "Content-Type": "application/json", "x-goog-api-key": gemKey };
+        try {
+          const reply = await upmAiWithHardTimeout(async (signal) => {
+            let rawText = "";
+            let status = 0;
+            let ok = false;
+            const hasNative =
+              typeof tpgNativeHttpJsonWithHeaders === "function" &&
+              typeof window !== "undefined" &&
+              window.AndroidBridge &&
+              typeof window.AndroidBridge.nativeHttpJsonWithHeaders === "function";
+            if (hasNative) {
+              const nr = await tpgNativeHttpJsonWithHeaders("POST", url, headers, bodyStr, 30000, signal);
+              if (nr && nr.status > 0) { ok = Boolean(nr.ok); status = Number(nr.status); rawText = String(nr.body || ""); }
+            }
+            if (status === 0 && typeof fetch === "function") {
+              const resp = await fetch(url, { method: "POST", headers, body: bodyStr, cache: "no-store", signal });
+              ok = resp.ok;
+              status = resp.status;
+              rawText = await resp.text().catch(() => "");
+            }
+            let parsed = {};
+            try { parsed = JSON.parse(rawText || "{}"); } catch (e) {}
+            if (!ok) {
+              const e = new Error(parsed?.error?.message || `Gemini Vision HTTP ${status}`);
+              e.status = status;
+              throw e;
+            }
+            const txt = upmAiExtractProviderReply({ provider: "gemini" }, parsed, rawText);
+            if (!txt) throw new Error("Gemini Vision से खाली जवाब मिला।");
+            return txt;
+          }, 32000);
+          upmAiLastUsedModel = mod;
+          return reply;
+        } catch (err) {
+          lastErr = err;
+          if (err?.status === 401 || err?.status === 403 || err?.name === "AbortError") throw err;
+        }
+      }
+      throw lastErr || new Error("Gemini Vision request failed");
+    }
+
+    async function upmAiGenerateImageWithGemini(promptText) {
+      const gemKey = upmAiCleanKey(upmAiSettings.geminiKey || "");
+      if (!gemKey) {
+        throw Object.assign(new Error("🎨 Photo बनाने के लिए Settings में Google Gemini API Key सेव करें।"), { status: 400 });
+      }
+      const cleanPrompt = String(promptText || "").trim();
+      const imageModels = [
+        "gemini-2.5-flash-image",
+        "gemini-3.1-flash-lite-image",
+        "gemini-2.0-flash-exp-image-generation"
+      ];
+      let lastErr = null;
+      for (const mod of imageModels) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mod)}:generateContent?key=${encodeURIComponent(gemKey)}`;
+        const headers = { "Content-Type": "application/json", "x-goog-api-key": gemKey };
+        const bodyStr = JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: cleanPrompt }] }],
+          generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
+        });
+        try {
+          const out = await upmAiWithHardTimeout(async (signal) => {
+            let rawText = "";
+            let status = 0;
+            let ok = false;
+            // Prefer direct fetch first for large image base64 payloads (avoids 512KB cap on older APKs), fallback to native bridge
+            if (typeof fetch === "function") {
+              try {
+                const resp = await fetch(url, { method: "POST", headers, body: bodyStr, cache: "no-store", signal });
+                ok = resp.ok;
+                status = resp.status;
+                rawText = await resp.text().catch(() => "");
+              } catch (fe) {}
+            }
+            if (status === 0 && typeof tpgNativeHttpJsonWithHeaders === "function" && typeof window !== "undefined" && window.AndroidBridge && typeof window.AndroidBridge.nativeHttpJsonWithHeaders === "function") {
+              const nr = await tpgNativeHttpJsonWithHeaders("POST", url, headers, bodyStr, 35000, signal);
+              if (nr && nr.status > 0) { ok = Boolean(nr.ok); status = Number(nr.status); rawText = String(nr.body || ""); }
+            }
+            let parsed = {};
+            try { parsed = JSON.parse(rawText || "{}"); } catch (e) {}
+            if (!ok) {
+              const e = new Error(parsed?.error?.message || `Gemini Image HTTP ${status}`);
+              e.status = status;
+              throw e;
+            }
+            const parts = parsed?.candidates?.[0]?.content?.parts || [];
+            let imgDataUrl = "";
+            let caption = "";
+            for (const p of parts) {
+              const inline = p && (p.inlineData || p.inline_data);
+              if (!imgDataUrl && inline && inline.data) {
+                const mime = inline.mimeType || inline.mime_type || "image/png";
+                imgDataUrl = `data:${mime};base64,${inline.data}`;
+              } else if (p && typeof p.text === "string" && p.text.trim()) {
+                caption += (caption ? "\n" : "") + p.text.trim();
+              }
+            }
+            if (!imgDataUrl) {
+              const e = new Error(caption || "मॉडल ने फ़ोटो नहीं बनाई, दूसरा मॉडल आज़मा रही हूँ।");
+              e.status = 422;
+              throw e;
+            }
+            return {
+              imageDataUrl: imgDataUrl,
+              text: caption || `✨ लो जी, मैंने आपकी फ़ोटो तैयार कर दी है! नीचे से ⬇️ Download या 📲 WhatsApp पर शेयर कर सकते हैं।`,
+              model: mod
+            };
+          }, 36000);
+          upmAiLastUsedModel = out.model;
+          return out;
+        } catch (err) {
+          lastErr = err;
+          if (err?.status === 401 || err?.status === 403 || err?.name === "AbortError") throw err;
+        }
+      }
+      throw lastErr || new Error("Photo generate नहीं हो पाई — कृपया Gemini API quota या prompt चेक करें।");
+    }
+
     async function upmAiSendMessage(overrideText, opts) {
       // Self-heal if a previous request was suspended by mobile OS for >70s
       if (upmAiBusy) {
@@ -46431,13 +47175,22 @@ const KEYS = {
         }
       }
       const inp = document.getElementById("upm-chat-input");
-      const text = String(overrideText !== undefined ? overrideText : (inp ? inp.value : "")).trim();
+      const rawText = String(overrideText !== undefined ? overrideText : (inp ? inp.value : "")).trim();
+      const attachedPhoto = upmAiPendingPhoto ? Object.assign({}, upmAiPendingPhoto) : null;
+      const text = rawText || (attachedPhoto ? "📷 इस फ़ोटो को देखकर fault / सामान की डिटेल बताओ" : "");
       if (!text) return;
 
+      const wantsImageGen = !attachedPhoto && Boolean((opts && opts.forceImageGen) || upmAiIsImageGenIntent(text));
       const cfg = upmAiGetActiveConfig();
-      if (!cfg.apiKey) {
+      if (!attachedPhoto && !wantsImageGen && !cfg.apiKey) {
         if (upmAiLiveMode) upmAiStopLiveAll(true);
         showUltraPowerToastText(`⚠️ पहले ${cfg.label} API Key Settings में डालें`);
+        upmAiSetTab("settings");
+        return;
+      }
+      if ((attachedPhoto || wantsImageGen) && !upmAiCleanKey(upmAiSettings.geminiKey || "")) {
+        if (upmAiLiveMode) upmAiStopLiveAll(true);
+        showUltraPowerToastText("⚠️ फ़ोटो फीचर के लिए Settings में Google Gemini API Key डालें");
         upmAiSetTab("settings");
         return;
       }
@@ -46448,6 +47201,7 @@ const KEYS = {
       }
 
       if (inp) inp.value = "";
+      if (attachedPhoto) upmAiClearPendingPhoto();
       upmAiStopMicOnly();
       upmAiStopSpeech();
       if (upmAiLiveMode || (opts && opts.fromLive)) {
@@ -46461,13 +47215,19 @@ const KEYS = {
       if (!sess.messages.length || sess.title === "नई चैट") {
         sess.title = text.replace(/\s+/g, " ").slice(0, 56);
       }
-      sess.provider = cfg.provider;
-      sess.model = cfg.model;
+      const effectiveProvider = (attachedPhoto || wantsImageGen) ? "gemini" : cfg.provider;
+      sess.provider = effectiveProvider;
+      sess.model = effectiveProvider === "gemini" ? (upmAiSettings.geminiModel || UPM_AI_DEFAULTS.geminiModel) : cfg.model;
       sess.updatedAt = now;
+      const userMsgId = "um_" + now + "_" + Math.random().toString(36).slice(2, 6);
+      if (attachedPhoto && attachedPhoto.dataUrl) {
+        upmAiMediaCache[userMsgId] = attachedPhoto.dataUrl;
+      }
       sess.messages.push({
-        id: "um_" + now + "_" + Math.random().toString(36).slice(2, 6),
+        id: userMsgId,
         role: "user",
         text,
+        hasImage: Boolean(attachedPhoto),
         ts: now
       });
       upmAiPersistSessions();
@@ -46478,23 +47238,40 @@ const KEYS = {
       upmAiRenderChat();
 
       let aiReplyText = "";
+      let generatedImageUrl = "";
       let hadError = false;
       try {
-        aiReplyText = await upmAiCallProviderApi(cfg, prevMessages, text);
+        if (attachedPhoto) {
+          aiReplyText = await upmAiCallGeminiVision(attachedPhoto, text, prevMessages);
+        } else if (wantsImageGen) {
+          const imgRes = await upmAiGenerateImageWithGemini(text);
+          aiReplyText = imgRes.text;
+          generatedImageUrl = imgRes.imageDataUrl || "";
+        } else {
+          aiReplyText = await upmAiCallProviderApi(cfg, prevMessages, text);
+        }
       } catch (err) {
         if (mySeq !== upmAiRequestSeq) return;
         hadError = true;
-        aiReplyText = upmAiFormatErrorText(cfg, err);
+        const errCfg = (attachedPhoto || wantsImageGen)
+          ? { provider: "gemini", label: "Gemini", model: upmAiLastUsedModel || upmAiSettings.geminiModel || "gemini-2.5-flash", apiKey: upmAiCleanKey(upmAiSettings.geminiKey || "") }
+          : cfg;
+        aiReplyText = upmAiFormatErrorText(errCfg, err);
       } finally {
         if (mySeq !== upmAiRequestSeq) return;
         const replyTs = Date.now();
         const usedModel = upmAiLastUsedModel || cfg.model;
+        const replyId = "am_" + replyTs + "_" + Math.random().toString(36).slice(2, 6);
+        if (generatedImageUrl) {
+          upmAiMediaCache[replyId] = generatedImageUrl;
+        }
         const replyMsg = {
-          id: "am_" + replyTs + "_" + Math.random().toString(36).slice(2, 6),
+          id: replyId,
           role: "assistant",
           text: aiReplyText || `⚠️ ${cfg.label} से जवाब नहीं मिला। कृपया दोबारा कोशिश करें।`,
-          provider: cfg.provider,
+          provider: effectiveProvider,
           model: usedModel,
+          hasImage: Boolean(generatedImageUrl),
           ts: replyTs
         };
         sess.messages.push(replyMsg);
@@ -47149,6 +47926,83 @@ const KEYS = {
       upmAiSpeakViaDeviceFallback(msgId, mySeq, clean, preferEnglish, rate);
     }
 
+    function upmAiFormatForWhatsApp(rawText) {
+      let s = String(rawText || "");
+      s = s.replace(/```[a-zA-Z0-9_-]*\n?/g, "").replace(/```/g, "");
+      s = s.replace(/^#{1,6}\s*/gm, "");
+      s = s.replace(/\*\*([^*]+)\*\*/g, "*$1*");
+      s = s.replace(/`([^`]+)`/g, "$1");
+      s = s.replace(/\n{3,}/g, "\n\n").trim();
+      return s;
+    }
+
+    function upmAiOpenExternalLink(url) {
+      try {
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch (e) {
+        try { window.location.href = url; } catch (e2) {}
+      }
+    }
+
+    function upmAiDownloadMessageImage(msgId) {
+      const dataUrl = upmAiMediaCache[msgId] || "";
+      if (!dataUrl) {
+        showUltraPowerToastText("⚠️ फ़ोटो अभी मेमोरी में उपलब्ध नहीं है");
+        return;
+      }
+      const ext = dataUrl.startsWith("data:image/jpeg") ? "jpg" : "png";
+      const fname = `ira-photo-${Date.now()}.${ext}`;
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveImageFile === "function") {
+        try {
+          window.AndroidBridge.saveImageFile(fname, dataUrl);
+          showUltraPowerToastText("⬇️ फ़ोटो सेव करने के लिए खुल गई");
+          return;
+        } catch (e) {}
+      }
+      try {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showUltraPowerToastText("⬇️ फ़ोटो डाउनलोड हो गई");
+      } catch (e) {
+        showUltraPowerToastText("⚠️ डाउनलोड नहीं हो पाया");
+      }
+    }
+
+    function upmAiShareMsgWhatsApp(msgId) {
+      const sess = upmAiGetActiveSession();
+      const msg = sess.messages.find((m) => m.id === msgId);
+      if (!msg) return;
+      const cleanText = upmAiFormatForWhatsApp(msg.text || "");
+      const imgDataUrl = upmAiMediaCache[msgId] || "";
+      if (imgDataUrl && typeof navigator !== "undefined" && typeof navigator.share === "function" && typeof fetch === "function") {
+        fetch(imgDataUrl)
+          .then((r) => r.blob())
+          .then((blob) => {
+            const file = new File([blob], `ira-design-${Date.now()}.png`, { type: blob.type || "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              return navigator.share({ files: [file], text: cleanText });
+            }
+            upmAiOpenExternalLink("https://wa.me/?text=" + encodeURIComponent(cleanText));
+          })
+          .catch(() => {
+            upmAiOpenExternalLink("https://wa.me/?text=" + encodeURIComponent(cleanText));
+          });
+        return;
+      }
+      if (!cleanText) return;
+      upmAiOpenExternalLink("https://wa.me/?text=" + encodeURIComponent(cleanText));
+    }
+
     function upmAiCopyMessage(msgId) {
       const sess = upmAiGetActiveSession();
       const msg = sess.messages.find((m) => m.id === msgId);
@@ -47201,6 +48055,7 @@ const KEYS = {
           if (upmAiBusy) upmAiCancelPending(true);
           upmAiStopSpeech();
         }
+        if (typeof upmAiLockApiKeys === "function" && upmAiHasApiPin()) upmAiLockApiKeys(true);
         if (upmAiHistoryOpen) upmAiToggleHistoryDrawer(false);
       }
       syncUltraPowerSwitchUI();
@@ -47385,8 +48240,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.30",
-      buildNumber: 19031,
+      appVersion: "1.9.32",
+      buildNumber: 19033,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "sahu7522-a11y/the-power-guys",
@@ -47525,20 +48380,26 @@ const KEYS = {
       return TPG_APP_UPDATE_CONFIG.defaultCloudBase;
     }
 
-    async function tpgFetchJsonWithTimeout(url, timeoutMs) {
+    async function tpgFetchJsonWithTimeout(url, timeoutMs, authToken) {
       const ms = timeoutMs || TPG_APP_UPDATE_CONFIG.fetchTimeoutMs;
+      const cleanToken = String(authToken || "").trim();
+      const isGhUrl = /^https:\/\/(raw\.githubusercontent\.com|api\.github\.com|github\.com)\//i.test(String(url || ""));
+      const reqHeaders = { "Accept": "application/json" };
+      if (cleanToken && isGhUrl) reqHeaders["Authorization"] = "Bearer " + cleanToken;
+
       const hasNative =
         typeof tpgNativeHttpJsonWithHeaders === "function" &&
         typeof window !== "undefined" &&
         window.AndroidBridge &&
         typeof window.AndroidBridge.nativeHttpJsonWithHeaders === "function";
       if (hasNative && String(url || "").startsWith("https://")) {
-        try {
-          const nRes = await tpgNativeHttpJsonWithHeaders("GET", url, { "Accept": "application/json" }, "", ms);
-          if (nRes && nRes.ok && nRes.body) {
-            return JSON.parse(String(nRes.body));
-          }
-        } catch (e) {}
+        const nRes = await tpgNativeHttpJsonWithHeaders("GET", url, reqHeaders, "", ms);
+        if (nRes && nRes.ok && nRes.body) {
+          return JSON.parse(String(nRes.body));
+        }
+        if (nRes && Number(nRes.status) >= 400) {
+          throw Object.assign(new Error("HTTP " + nRes.status), { status: Number(nRes.status) });
+        }
       }
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, ms) : null;
@@ -47546,10 +48407,10 @@ const KEYS = {
         const res = await fetch(url, {
           method: "GET",
           cache: "no-store",
-          headers: { "Accept": "application/json" },
+          headers: reqHeaders,
           signal: ctrl ? ctrl.signal : undefined
         });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { status: res.status });
         return await res.json();
       } finally {
         if (timer) clearTimeout(timer);
@@ -47590,9 +48451,10 @@ const KEYS = {
       };
     }
 
-    async function tpgFetchManifestFromGithub(repoSlug) {
+    async function tpgFetchManifestFromGithub(repoSlug, authToken) {
       const repo = tpgNormalizeGithubRepo(repoSlug);
       if (!repo) throw new Error("GitHub fallback repo not configured");
+      const token = String(authToken || "").trim();
       const candidates = [
         {
           kind: "manifest",
@@ -47612,9 +48474,10 @@ const KEYS = {
       ];
 
       let lastErr = null;
+      let saw404OrAuth = false;
       for (const item of candidates) {
         try {
-          const data = await tpgFetchJsonWithTimeout(item.url, TPG_APP_UPDATE_CONFIG.fetchTimeoutMs);
+          const data = await tpgFetchJsonWithTimeout(item.url, TPG_APP_UPDATE_CONFIG.fetchTimeoutMs, token);
           if (item.kind === "gh-release-api" && data && data.tag_name) {
             const assets = Array.isArray(data.assets) ? data.assets : [];
             const manifestAsset = assets.find(a => a && /update-manifest\.json$/i.test(String(a.name || "")));
@@ -47622,7 +48485,7 @@ const KEYS = {
             const htmlAsset = assets.find(a => a && /index\.html$/i.test(String(a.name || "")));
             if (manifestAsset && manifestAsset.browser_download_url) {
               try {
-                const mData = await tpgFetchJsonWithTimeout(manifestAsset.browser_download_url, TPG_APP_UPDATE_CONFIG.fetchTimeoutMs);
+                const mData = await tpgFetchJsonWithTimeout(manifestAsset.browser_download_url, TPG_APP_UPDATE_CONFIG.fetchTimeoutMs, token);
                 if (mData && mData.appVersion) {
                   return {
                     source: "github-fallback",
@@ -47632,7 +48495,7 @@ const KEYS = {
                     apkVersionName: String(mData.apkVersionName || mData.appVersion),
                     apkVersionCode: Number(mData.apkVersionCode) || 0,
                     apkUrl: String(mData.apkUrl || (apkAsset && apkAsset.browser_download_url) || data.html_url || ""),
-                    bundleUrl: String(mData.bundleUrl || (htmlAsset && htmlAsset.browser_download_url) || item.fallbackBundle),
+                    bundleUrl: String(mData.bundleUrl || (htmlAsset && htmlAsset.browser_download_url) || (item.fallbackBundle + "?b=" + (Number(mData.buildNumber) || Date.now()))),
                     bundleSha256: String(mData.bundleSha256 || ""),
                     bundleSize: Number(mData.bundleSize) || 0,
                     releaseNotesHi: String(mData.releaseNotesHi || data.body || ""),
@@ -47651,7 +48514,7 @@ const KEYS = {
               apkVersionName: tagVer,
               apkVersionCode: 0,
               apkUrl: String((apkAsset && apkAsset.browser_download_url) || data.html_url || ""),
-              bundleUrl: String((htmlAsset && htmlAsset.browser_download_url) || item.fallbackBundle),
+              bundleUrl: String((htmlAsset && htmlAsset.browser_download_url) || (item.fallbackBundle + "?t=" + Date.now())),
               bundleSha256: "",
               bundleSize: 0,
               releaseNotesHi: String(data.body || ""),
@@ -47661,7 +48524,10 @@ const KEYS = {
           }
           if (data && data.appVersion) {
             const rawBundle = String(data.bundleUrl || "");
-            const bundleUrl = rawBundle.startsWith("https://") ? rawBundle : item.fallbackBundle;
+            const bust = "?b=" + (Number(data.buildNumber) || Date.now());
+            const bundleUrl = rawBundle.startsWith("https://")
+              ? rawBundle
+              : (item.fallbackBundle + bust);
             return {
               source: "github-fallback",
               appVersion: String(data.appVersion),
@@ -47680,7 +48546,14 @@ const KEYS = {
           }
         } catch (err) {
           lastErr = err;
+          const st = Number(err && err.status) || 0;
+          if (st === 404 || st === 401 || st === 403 || /HTTP (404|401|403)/.test(String(err && err.message || ""))) {
+            saw404OrAuth = true;
+          }
         }
+      }
+      if (saw404OrAuth) {
+        throw Object.assign(new Error("GITHUB_PRIVATE_404:" + repo), { code: "GITHUB_PRIVATE_404", repo });
       }
       throw lastErr || new Error("GitHub fallback unreachable");
     }
@@ -47736,19 +48609,22 @@ const KEYS = {
 
       const meta = tpgReadUpdateMeta();
       const ghRepo = tpgNormalizeGithubRepo(meta.githubRepo || TPG_APP_UPDATE_CONFIG.defaultGithubRepo);
+      const ghToken = String(meta.githubToken || "").trim();
       const isAndroidApk = tpgGetNativeVersionInfo().isAndroid;
 
       if (isAndroidApk && ghRepo) {
         // Android APK: Check GitHub directly first (instant, zero-login, auto-synced on every push), fallback to App Server
         try {
-          manifest = await tpgFetchManifestFromGithub(ghRepo);
+          manifest = await tpgFetchManifestFromGithub(ghRepo, ghToken);
         } catch (ghErr) {
           errMsg = ghErr && ghErr.message ? ghErr.message : "GitHub unreachable";
           try {
             manifest = await tpgFetchManifestFromAppServer();
             errMsg = "";
           } catch (serverErr) {
-            errMsg = "GitHub & App Server unreachable";
+            if (!String(errMsg).startsWith("GITHUB_PRIVATE_404:")) {
+              errMsg = "GitHub & App Server unreachable";
+            }
           }
         }
       } else {
@@ -47759,10 +48635,11 @@ const KEYS = {
           errMsg = serverErr && serverErr.message ? serverErr.message : "App Server unreachable";
           if (ghRepo) {
             try {
-              manifest = await tpgFetchManifestFromGithub(ghRepo);
+              manifest = await tpgFetchManifestFromGithub(ghRepo, ghToken);
               errMsg = "";
             } catch (ghErr) {
-              errMsg = "App Server & GitHub fallback unreachable";
+              const gMsg = ghErr && ghErr.message ? ghErr.message : "";
+              errMsg = gMsg.startsWith("GITHUB_PRIVATE_404:") ? gMsg : "App Server & GitHub fallback unreachable";
             }
           }
         }
@@ -47960,9 +48837,17 @@ const KEYS = {
           statusEl.innerHTML = `<div class="font-extrabold text-amber-300">✨ ${hi ? "नया वर्ज़न तैयार है:" : "New version ready:"} v${esc(manifest.appVersion)} (${esc(srcLabel)})</div>`
             + (notes ? `<div class="mt-1 text-[10.5px] text-blue-100">${esc(notes)}</div>` : "");
         } else if (tpgUpdateRuntime.lastError) {
-          statusEl.textContent = hi
-            ? "अभी अपडेट सर्वर से संपर्क नहीं हो पाया (ऑफलाइन मोड पूरी तरह चालू है)।"
-            : "Could not reach update server right now (offline mode continues normally).";
+          const errStr = String(tpgUpdateRuntime.lastError || "");
+          if (errStr.startsWith("GITHUB_PRIVATE_404:")) {
+            const badRepo = errStr.slice("GITHUB_PRIVATE_404:".length) || TPG_APP_UPDATE_CONFIG.defaultGithubRepo;
+            statusEl.textContent = hi
+              ? ("🔒 GitHub repo '" + badRepo + "' अभी Private है (HTTP 404)। सीधे अपडेट के लिए GitHub Settings → Visibility में इसे Public करें, या नीचे Advanced में GitHub Token डालें।")
+              : ("🔒 GitHub repo '" + badRepo + "' is Private (HTTP 404). Make it Public in GitHub Settings → Visibility for 1-tap updates, or paste a GitHub Token in Advanced below.");
+          } else {
+            statusEl.textContent = hi
+              ? "अभी अपडेट सर्वर से संपर्क नहीं हो पाया (ऑफलाइन मोड पूरी तरह चालू है)।"
+              : "Could not reach update server right now (offline mode continues normally).";
+          }
         } else if (meta.lastCheckedAt) {
           const timeStr = new Date(meta.lastCheckedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
           statusEl.textContent = hi
@@ -48004,11 +48889,29 @@ const KEYS = {
       }
     }
 
+    function saveAppUpdateGithubToken() {
+      const input = document.getElementById("tpg-upd-gh-token");
+      if (!input) return;
+      const clean = String(input.value || "").replace(/[\r\n\s]+/g, "").trim();
+      tpgWriteUpdateMeta({ githubToken: clean });
+      input.value = clean;
+      if (typeof showToast === "function") {
+        showToast(
+          clean
+            ? (currentLang === "hi" ? "✅ GitHub Token सेव हो गया — अब Check for Update दबाएँ।" : "✅ GitHub Token saved — tap Check for Update.")
+            : (currentLang === "hi" ? "GitHub Token हटा दिया गया।" : "GitHub Token cleared."),
+          "success"
+        );
+      }
+    }
+
     function triggerAppUpdateInstall() {
       const manifest = tpgUpdateRuntime.manifest;
       if (!manifest || tpgUpdateRuntime.installing) return;
       const hi = currentLang === "hi";
       const nativeInfo = tpgGetNativeVersionInfo();
+      const meta = tpgReadUpdateMeta();
+      const ghToken = String(meta.githubToken || "").trim();
 
       // Take read-only snapshot of record counts to verify zero data loss after reload
       const preCounts = tpgSnapshotBusinessDataCounts();
@@ -48027,12 +48930,22 @@ const KEYS = {
         renderAppUpdateBanner();
         refreshAppUpdateSettingsUI();
         try {
-          window.AndroidBridge.applyOtaUpdate(
-            String(manifest.bundleUrl || ""),
-            String(manifest.appVersion || ""),
-            Number(manifest.buildNumber) || 0,
-            String(manifest.bundleSha256 || "")
-          );
+          if (ghToken && typeof window.AndroidBridge.applyOtaUpdateWithAuth === "function") {
+            window.AndroidBridge.applyOtaUpdateWithAuth(
+              String(manifest.bundleUrl || ""),
+              String(manifest.appVersion || ""),
+              Number(manifest.buildNumber) || 0,
+              String(manifest.bundleSha256 || ""),
+              ghToken
+            );
+          } else {
+            window.AndroidBridge.applyOtaUpdate(
+              String(manifest.bundleUrl || ""),
+              String(manifest.appVersion || ""),
+              Number(manifest.buildNumber) || 0,
+              String(manifest.bundleSha256 || "")
+            );
+          }
         } catch (e) {
           tpgUpdateRuntime.installing = false;
           renderAppUpdateBanner();
