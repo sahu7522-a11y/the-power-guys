@@ -9478,7 +9478,7 @@
             <div style="font-size:11px;font-weight:900;color:#e9d5ff;">🌐 OpenRouter API Key (1 Slot)</div>
             <input id="fsai-jaanu-openrouter-key" type="password" autocomplete="off" spellcheck="false" placeholder="OpenRouter API Key (sk-or-...)" class="fsai-romlock-input" style="font-size:12px;padding:7px 9px;" />
             <div style="display:flex;gap:6px;align-items:center;">
-              <input id="fsai-jaanu-openrouter-model" type="text" autocomplete="off" spellcheck="false" placeholder="OpenRouter Model (e.g. meta-llama/llama-3.3-70b-instruct:free)" class="fsai-romlock-input" style="flex:1;font-size:11.5px;padding:7px 9px;" />
+              <input id="fsai-jaanu-openrouter-model" type="text" autocomplete="off" spellcheck="false" placeholder="OpenRouter Model (e.g. openrouter/free)" class="fsai-romlock-input" style="flex:1;font-size:11.5px;padding:7px 9px;" />
               <button type="button" id="fsai-jaanu-test-openrouter-btn" onclick="tpgTestJaanuApiProvider('openrouter')" style="padding:7px 10px;border-radius:9px;border:1px solid rgba(192,132,252,0.6);background:rgba(88,28,135,0.65);color:#f3e8ff;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">🧪 Test</button>
             </div>
           </div>
@@ -36542,7 +36542,12 @@ const KEYS = {
       provider: "gemini",
       geminiModel: "gemini-2.5-flash",
       groqModel: "llama-3.3-70b-versatile",
-      openrouterModel: "meta-llama/llama-3.3-70b-instruct:free"
+      openrouterModel: "openrouter/free"
+    };
+    const TPG_JAANU_DEPRECATED_MODELS = {
+      gemini: ["gemini-1.5-flash", "gemini-1.5-pro", "gemini-pro", "gemini-1.0-pro", "gemini-4-hydrogen"],
+      groq: ["llama3-8b-8192", "llama3-70b-8192", "mixtral-8x7b-32768", "gemma-7b-it", "gemma2-9b-it"],
+      openrouter: ["meta-llama/llama-3.3-70b-instruct:free", "google/gemini-2.0-flash-exp:free", "deepseek/deepseek-r1:free", "qwen/qwen-2.5-72b-instruct:free"]
     };
     let tpgJaanuApiShowKeys = false;
 
@@ -36551,7 +36556,25 @@ const KEYS = {
     }
 
     function tpgCleanJaanuApiVal(v) {
-      return String(v || "").replace(/[\r\n\t]+/g, "").trim();
+      return String(v || "").replace(/[\r\n\t]+/g, "").replace(/^["'`]+|["'`]+$/g, "").trim();
+    }
+
+    function tpgCleanJaanuApiKey(v) {
+      return tpgCleanJaanuApiVal(v).replace(/^bearer\s+/i, "").trim();
+    }
+
+    function tpgNormalizeJaanuModel(provider, rawModel) {
+      let m = tpgCleanJaanuApiVal(rawModel);
+      if (provider === "gemini") m = m.replace(/^models\//i, "").trim();
+      const dep = TPG_JAANU_DEPRECATED_MODELS[provider] || [];
+      if (!m || dep.includes(m)) {
+        return provider === "groq"
+          ? TPG_JAANU_API_DEFAULTS.groqModel
+          : provider === "openrouter"
+          ? TPG_JAANU_API_DEFAULTS.openrouterModel
+          : TPG_JAANU_API_DEFAULTS.geminiModel;
+      }
+      return m;
     }
 
     function tpgReadJaanuApiSettings() {
@@ -36566,16 +36589,19 @@ const KEYS = {
       };
       const rawProv = getItem(TPG_JAANU_API_KEYS.provider, TPG_JAANU_API_DEFAULTS.provider).toLowerCase();
       const provider = (rawProv === "groq" || rawProv === "openrouter" || rawProv === "gemini") ? rawProv : "gemini";
+      const gMod = tpgNormalizeJaanuModel("gemini", getItem(TPG_JAANU_API_KEYS.geminiModel, TPG_JAANU_API_DEFAULTS.geminiModel));
+      const qMod = tpgNormalizeJaanuModel("groq", getItem(TPG_JAANU_API_KEYS.groqModel, TPG_JAANU_API_DEFAULTS.groqModel));
+      const oMod = tpgNormalizeJaanuModel("openrouter", getItem(TPG_JAANU_API_KEYS.openrouterModel, TPG_JAANU_API_DEFAULTS.openrouterModel));
       return {
         provider,
-        geminiKey1: getItem(TPG_JAANU_API_KEYS.geminiKey1, ""),
-        geminiKey2: getItem(TPG_JAANU_API_KEYS.geminiKey2, ""),
-        geminiKey3: getItem(TPG_JAANU_API_KEYS.geminiKey3, ""),
-        geminiModel: getItem(TPG_JAANU_API_KEYS.geminiModel, TPG_JAANU_API_DEFAULTS.geminiModel) || TPG_JAANU_API_DEFAULTS.geminiModel,
-        groqKey: getItem(TPG_JAANU_API_KEYS.groqKey, ""),
-        groqModel: getItem(TPG_JAANU_API_KEYS.groqModel, TPG_JAANU_API_DEFAULTS.groqModel) || TPG_JAANU_API_DEFAULTS.groqModel,
-        openrouterKey: getItem(TPG_JAANU_API_KEYS.openrouterKey, ""),
-        openrouterModel: getItem(TPG_JAANU_API_KEYS.openrouterModel, TPG_JAANU_API_DEFAULTS.openrouterModel) || TPG_JAANU_API_DEFAULTS.openrouterModel
+        geminiKey1: tpgCleanJaanuApiKey(getItem(TPG_JAANU_API_KEYS.geminiKey1, "")),
+        geminiKey2: tpgCleanJaanuApiKey(getItem(TPG_JAANU_API_KEYS.geminiKey2, "")),
+        geminiKey3: tpgCleanJaanuApiKey(getItem(TPG_JAANU_API_KEYS.geminiKey3, "")),
+        geminiModel: gMod,
+        groqKey: tpgCleanJaanuApiKey(getItem(TPG_JAANU_API_KEYS.groqKey, "")),
+        groqModel: qMod,
+        openrouterKey: tpgCleanJaanuApiKey(getItem(TPG_JAANU_API_KEYS.openrouterKey, "")),
+        openrouterModel: oMod
       };
     }
 
@@ -36681,14 +36707,14 @@ const KEYS = {
       };
       const rawProv = readEl("fsai-jaanu-api-provider").toLowerCase();
       const provider = (rawProv === "groq" || rawProv === "openrouter" || rawProv === "gemini") ? rawProv : "gemini";
-      const g1 = readEl("fsai-jaanu-gemini-key-1");
-      const g2 = readEl("fsai-jaanu-gemini-key-2");
-      const g3 = readEl("fsai-jaanu-gemini-key-3");
-      const gMod = readEl("fsai-jaanu-gemini-model") || TPG_JAANU_API_DEFAULTS.geminiModel;
-      const qKey = readEl("fsai-jaanu-groq-key");
-      const qMod = readEl("fsai-jaanu-groq-model") || TPG_JAANU_API_DEFAULTS.groqModel;
-      const oKey = readEl("fsai-jaanu-openrouter-key");
-      const oMod = readEl("fsai-jaanu-openrouter-model") || TPG_JAANU_API_DEFAULTS.openrouterModel;
+      const g1 = tpgCleanJaanuApiKey(readEl("fsai-jaanu-gemini-key-1"));
+      const g2 = tpgCleanJaanuApiKey(readEl("fsai-jaanu-gemini-key-2"));
+      const g3 = tpgCleanJaanuApiKey(readEl("fsai-jaanu-gemini-key-3"));
+      const gMod = tpgNormalizeJaanuModel("gemini", readEl("fsai-jaanu-gemini-model"));
+      const qKey = tpgCleanJaanuApiKey(readEl("fsai-jaanu-groq-key"));
+      const qMod = tpgNormalizeJaanuModel("groq", readEl("fsai-jaanu-groq-model"));
+      const oKey = tpgCleanJaanuApiKey(readEl("fsai-jaanu-openrouter-key"));
+      const oMod = tpgNormalizeJaanuModel("openrouter", readEl("fsai-jaanu-openrouter-model"));
       try {
         localStorage.setItem(TPG_JAANU_API_KEYS.provider, provider);
         localStorage.setItem(TPG_JAANU_API_KEYS.geminiKey1, g1);
@@ -36795,8 +36821,8 @@ const KEYS = {
     }
 
     async function tpgJaanuInvokeSingleProvider(provider, apiKey, model, systemPrompt, recentHistory, userText, timeoutMs) {
-      const cleanKey = tpgCleanJaanuApiVal(apiKey);
-      const cleanModel = tpgCleanJaanuApiVal(model) || (provider === "groq" ? TPG_JAANU_API_DEFAULTS.groqModel : provider === "openrouter" ? TPG_JAANU_API_DEFAULTS.openrouterModel : TPG_JAANU_API_DEFAULTS.geminiModel);
+      const cleanKey = tpgCleanJaanuApiKey(apiKey);
+      const cleanModel = tpgNormalizeJaanuModel(provider, model);
       if (!cleanKey) {
         const e = new Error("API key empty");
         e.status = 400;
@@ -36852,7 +36878,7 @@ const KEYS = {
         bodyStr = JSON.stringify(gBody);
       }
 
-      const res = await tpgJaanuHttpPost(url, headers, bodyStr, cleanKey, timeoutMs || 18000);
+      const res = await tpgJaanuHttpPost(url, headers, bodyStr, cleanKey, timeoutMs || 16000);
       let data = {};
       try { data = JSON.parse(res.rawText || "{}"); } catch (e) {}
       if (!res.ok) {
@@ -36880,6 +36906,92 @@ const KEYS = {
       return { reply, model: cleanModel };
     }
 
+    function tpgAutoHealJaanuSavedModel(provider, workingModel) {
+      if (!tpgIsOriginalJaanuUnlocked() || !workingModel) return;
+      const keyName = provider === "groq"
+        ? TPG_JAANU_API_KEYS.groqModel
+        : provider === "openrouter"
+        ? TPG_JAANU_API_KEYS.openrouterModel
+        : TPG_JAANU_API_KEYS.geminiModel;
+      const inputId = provider === "groq"
+        ? "fsai-jaanu-groq-model"
+        : provider === "openrouter"
+        ? "fsai-jaanu-openrouter-model"
+        : "fsai-jaanu-gemini-model";
+      try { localStorage.setItem(keyName, workingModel); } catch (e) {}
+      const inp = document.getElementById(inputId);
+      if (inp) inp.value = workingModel;
+    }
+
+    async function tpgJaanuInvokeWithModelFallback(provider, apiKey, requestedModel, systemPrompt, recentHistory, userText, timeoutMs) {
+      const cleanKey = tpgCleanJaanuApiKey(apiKey);
+      const firstModel = tpgNormalizeJaanuModel(provider, requestedModel);
+      const basePool = provider === "gemini"
+        ? [firstModel, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-3-flash-preview", "gemma-3-27b-it", "gemma-3-12b-it"]
+        : provider === "openrouter"
+        ? [firstModel, "openrouter/free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3.5-lightning:free"]
+        : [firstModel, "llama-3.3-70b-versatile", "llama-3.1-8b-instant", "meta-llama/llama-4-scout-17b-16e-instruct"];
+
+      const modelsToTry = [];
+      for (let i = 0; i < basePool.length; i++) {
+        const m = String(basePool[i] || "").trim();
+        if (m && !modelsToTry.includes(m)) modelsToTry.push(m);
+      }
+
+      const deadline = Date.now() + (provider === "gemini" ? 26000 : 24000);
+      let primaryErr = null;
+      let lastErr = null;
+      let lastNon404Err = null;
+      let discoveredOnce = false;
+
+      for (let i = 0; i < modelsToTry.length; i++) {
+        const candidateModel = modelsToTry[i];
+        const remaining = deadline - Date.now();
+        if (remaining < 2000) break;
+        try {
+          const out = await tpgJaanuInvokeSingleProvider(
+            provider,
+            cleanKey,
+            candidateModel,
+            systemPrompt,
+            recentHistory,
+            userText,
+            Math.min(remaining, timeoutMs || 14000)
+          );
+          if (i > 0 && Number(primaryErr?.status) === 404 && out && out.model) {
+            tpgAutoHealJaanuSavedModel(provider, out.model);
+          }
+          return out;
+        } catch (err) {
+          if (i === 0) primaryErr = err;
+          lastErr = err;
+          const st = Number(err?.status || 0);
+          if (st !== 404) lastNon404Err = err;
+          const lowerMsg = String(err?.message || "").toLowerCase();
+          const isAuthKeyErr = st === 401 || st === 403 || (st === 400 && (lowerMsg.includes("api key") || lowerMsg.includes("api_key") || lowerMsg.includes("invalid key") || lowerMsg.includes("invalid_api_key")));
+          if (isAuthKeyErr) throw err;
+          // For Gemini, if quota (429) is exhausted on this key, jump quickly to next Gemini Key slot (Key 2 / Key 3)!
+          if (provider === "gemini" && st === 429 && i >= 1) throw err;
+          const canRetryModel = st === 404 || st === 503 || st === 500 || st === 502 || st === 400 || st === 429;
+          if (!canRetryModel) throw err;
+
+          // Auto-discover user's OWN live enabled models from /models API on first 404/error (just like Ira!)
+          if (!discoveredOnce && (provider === "gemini" || provider === "groq") && typeof upmAiDiscoverLiveModels === "function" && (deadline - Date.now()) > 4500) {
+            discoveredOnce = true;
+            try {
+              const liveModels = await upmAiDiscoverLiveModels({ provider, apiKey: cleanKey });
+              if (Array.isArray(liveModels) && liveModels.length) {
+                const toInsert = liveModels.filter((m) => m && !modelsToTry.includes(m));
+                if (toInsert.length) modelsToTry.splice(i + 1, 0, ...toInsert);
+              }
+            } catch (e) {}
+          }
+        }
+      }
+      if (Number(primaryErr?.status) === 404 && lastNon404Err) throw lastNon404Err;
+      throw primaryErr || lastErr || new Error(`${provider.toUpperCase()} request failed`);
+    }
+
     async function tpgCallJaanuDirectAi(userText, detectedChatLang, recentHistory, activeReplyTo, memorySummary) {
       if (!tpgIsOriginalJaanuUnlocked()) return null;
       const cfg = tpgReadJaanuApiSettings();
@@ -36893,23 +37005,21 @@ const KEYS = {
           { slot: 3, key: cfg.geminiKey3 }
         ].filter((s) => Boolean(s.key));
         if (!slots.length) return null;
-        let lastErr = null;
         for (let i = 0; i < slots.length; i++) {
           const item = slots[i];
           try {
-            const out = await tpgJaanuInvokeSingleProvider("gemini", item.key, cfg.geminiModel, sysPrompt, recentHistory, userText, 18000);
+            const out = await tpgJaanuInvokeWithModelFallback("gemini", item.key, cfg.geminiModel, sysPrompt, recentHistory, userText, 14000);
             if (out && out.reply) {
               return {
                 reply: out.reply,
                 provider: "gemini",
                 model: out.model,
                 keySlot: item.slot,
-                badge: detectedChatLang === "en" ? `💖 Jaanu · Gemini K${item.slot}` : `💖 Jaanu · Gemini K${item.slot}`
+                badge: `💖 Jaanu · Gemini K${item.slot}`
               };
             }
           } catch (err) {
-            lastErr = err;
-            // Automatically continue to Key 2 and then Key 3 on any error / quota limit (429, 403, 5xx, network)
+            // Automatically continue to Key 2 and then Key 3 on any error / quota limit (429, 403, 404, 5xx, network)
           }
         }
         return null;
@@ -36918,7 +37028,7 @@ const KEYS = {
       if (cfg.provider === "groq") {
         if (!cfg.groqKey) return null;
         try {
-          const out = await tpgJaanuInvokeSingleProvider("groq", cfg.groqKey, cfg.groqModel, sysPrompt, recentHistory, userText, 18000);
+          const out = await tpgJaanuInvokeWithModelFallback("groq", cfg.groqKey, cfg.groqModel, sysPrompt, recentHistory, userText, 14000);
           if (out && out.reply) {
             return {
               reply: out.reply,
@@ -36934,7 +37044,7 @@ const KEYS = {
       if (cfg.provider === "openrouter") {
         if (!cfg.openrouterKey) return null;
         try {
-          const out = await tpgJaanuInvokeSingleProvider("openrouter", cfg.openrouterKey, cfg.openrouterModel, sysPrompt, recentHistory, userText, 18000);
+          const out = await tpgJaanuInvokeWithModelFallback("openrouter", cfg.openrouterKey, cfg.openrouterModel, sysPrompt, recentHistory, userText, 14000);
           if (out && out.reply) {
             return {
               reply: out.reply,
@@ -36968,11 +37078,11 @@ const KEYS = {
       try {
         const pingSys = "Reply with only the word OK.";
         if (provider === "gemini") {
-          const model = readEl("fsai-jaanu-gemini-model") || TPG_JAANU_API_DEFAULTS.geminiModel;
+          const model = tpgNormalizeJaanuModel("gemini", readEl("fsai-jaanu-gemini-model"));
           const slots = [
-            { slot: 1, key: readEl("fsai-jaanu-gemini-key-1") },
-            { slot: 2, key: readEl("fsai-jaanu-gemini-key-2") },
-            { slot: 3, key: readEl("fsai-jaanu-gemini-key-3") }
+            { slot: 1, key: tpgCleanJaanuApiKey(readEl("fsai-jaanu-gemini-key-1")) },
+            { slot: 2, key: tpgCleanJaanuApiKey(readEl("fsai-jaanu-gemini-key-2")) },
+            { slot: 3, key: tpgCleanJaanuApiKey(readEl("fsai-jaanu-gemini-key-3")) }
           ].filter((s) => Boolean(s.key));
           if (!slots.length) {
             tpgSetJaanuApiStatus(false, "⚠️ Kam se kam Gemini Key 1 dalein test karne ke liye.");
@@ -36982,7 +37092,7 @@ const KEYS = {
           for (let i = 0; i < slots.length; i++) {
             const s = slots[i];
             try {
-              const res = await tpgJaanuInvokeSingleProvider("gemini", s.key, model, pingSys, [], "Say OK", 15000);
+              const res = await tpgJaanuInvokeWithModelFallback("gemini", s.key, model, pingSys, [], "Say OK", 14000);
               const fallbackNote = failNotes.length ? ` (Fallback after ${failNotes.join(", ")})` : "";
               tpgSetJaanuApiStatus(true, `✅ Gemini Key ${s.slot} OK! Model: ${res.model}${fallbackNote}`);
               return true;
@@ -36995,25 +37105,25 @@ const KEYS = {
         }
 
         if (provider === "groq") {
-          const key = readEl("fsai-jaanu-groq-key");
-          const model = readEl("fsai-jaanu-groq-model") || TPG_JAANU_API_DEFAULTS.groqModel;
+          const key = tpgCleanJaanuApiKey(readEl("fsai-jaanu-groq-key"));
+          const model = tpgNormalizeJaanuModel("groq", readEl("fsai-jaanu-groq-model"));
           if (!key) {
             tpgSetJaanuApiStatus(false, "⚠️ Groq API Key khali hai.");
             return false;
           }
-          const res = await tpgJaanuInvokeSingleProvider("groq", key, model, pingSys, [], "Say OK", 15000);
+          const res = await tpgJaanuInvokeWithModelFallback("groq", key, model, pingSys, [], "Say OK", 14000);
           tpgSetJaanuApiStatus(true, `✅ Groq Key OK! Model: ${res.model}`);
           return true;
         }
 
         if (provider === "openrouter") {
-          const key = readEl("fsai-jaanu-openrouter-key");
-          const model = readEl("fsai-jaanu-openrouter-model") || TPG_JAANU_API_DEFAULTS.openrouterModel;
+          const key = tpgCleanJaanuApiKey(readEl("fsai-jaanu-openrouter-key"));
+          const model = tpgNormalizeJaanuModel("openrouter", readEl("fsai-jaanu-openrouter-model"));
           if (!key) {
             tpgSetJaanuApiStatus(false, "⚠️ OpenRouter API Key khali hai.");
             return false;
           }
-          const res = await tpgJaanuInvokeSingleProvider("openrouter", key, model, pingSys, [], "Say OK", 15000);
+          const res = await tpgJaanuInvokeWithModelFallback("openrouter", key, model, pingSys, [], "Say OK", 14000);
           tpgSetJaanuApiStatus(true, `✅ OpenRouter Key OK! Model: ${res.model}`);
           return true;
         }
@@ -49508,8 +49618,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.35",
-      buildNumber: 19036,
+      appVersion: "1.9.36",
+      buildNumber: 19037,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "sahu7522-a11y/the-power-guys",
