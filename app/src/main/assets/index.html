@@ -9451,6 +9451,7 @@
               <option value="gemini">✦ Gemini (3-Key Auto Fallback)</option>
               <option value="groq">⚡ Groq</option>
               <option value="openrouter">🌐 OpenRouter</option>
+              <option value="nararouter">🚀 NaraRouter (Multi-Key Auto-Rotate)</option>
             </select>
           </div>
 
@@ -9480,6 +9481,17 @@
             <div style="display:flex;gap:6px;align-items:center;">
               <input id="fsai-jaanu-openrouter-model" type="text" autocomplete="off" spellcheck="false" placeholder="OpenRouter Model (e.g. openrouter/free)" class="fsai-romlock-input" style="flex:1;font-size:11.5px;padding:7px 9px;" />
               <button type="button" id="fsai-jaanu-test-openrouter-btn" onclick="tpgTestJaanuApiProvider('openrouter')" style="padding:7px 10px;border-radius:9px;border:1px solid rgba(192,132,252,0.6);background:rgba(88,28,135,0.65);color:#f3e8ff;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">🧪 Test</button>
+            </div>
+          </div>
+
+          <div style="background:rgba(15,23,42,0.56);border:1px solid rgba(52,211,153,0.42);border-radius:10px;padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-size:11px;font-weight:900;color:#6ee7b7;">🚀 NaraRouter (Multi-Key Auto-Rotate · DeepSeek + GLM Backup)</div>
+            <input id="fsai-jaanu-nara-base-url" type="text" autocomplete="off" spellcheck="false" placeholder="Base URL (https://router.bynara.id/v1)" class="fsai-romlock-input" style="font-size:11.5px;padding:7px 9px;" />
+            <textarea id="fsai-jaanu-nara-keys" rows="3" autocomplete="off" spellcheck="false" placeholder="NaraRouter API Keys (हर लाइन में एक sk-nry-... key डालें)" class="fsai-romlock-input" style="font-size:11.5px;padding:7px 9px;resize:vertical;line-height:1.4;font-family:monospace;-webkit-text-security:disc;"></textarea>
+            <input id="fsai-jaanu-nara-model-primary" type="text" autocomplete="off" spellcheck="false" placeholder="Primary Model (deepseek-v4.1-flash-abliterated)" class="fsai-romlock-input" style="font-size:11.5px;padding:7px 9px;" />
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="fsai-jaanu-nara-model-backup" type="text" autocomplete="off" spellcheck="false" placeholder="Backup Model (glm-5.3-flash-abliterated)" class="fsai-romlock-input" style="flex:1;font-size:11.5px;padding:7px 9px;" />
+              <button type="button" id="fsai-jaanu-test-nararouter-btn" onclick="tpgTestJaanuApiProvider('nararouter')" style="padding:7px 10px;border-radius:9px;border:1px solid rgba(52,211,153,0.62);background:rgba(6,78,59,0.72);color:#a7f3d0;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">🧪 Test NaraRouter</button>
             </div>
           </div>
 
@@ -36536,13 +36548,20 @@ const KEYS = {
       groqKey: "tpg_jaanu_groq_key_v1",
       groqModel: "tpg_jaanu_groq_model_v1",
       openrouterKey: "tpg_jaanu_openrouter_key_v1",
-      openrouterModel: "tpg_jaanu_openrouter_model_v1"
+      openrouterModel: "tpg_jaanu_openrouter_model_v1",
+      naraBaseUrl: "tpg_jaanu_nara_base_url_v1",
+      naraKeys: "tpg_jaanu_nara_keys_v1",
+      naraModelPrimary: "tpg_jaanu_nara_model_primary_v1",
+      naraModelBackup: "tpg_jaanu_nara_model_backup_v1"
     };
     const TPG_JAANU_API_DEFAULTS = {
       provider: "gemini",
       geminiModel: "gemini-2.5-flash",
       groqModel: "llama-3.3-70b-versatile",
-      openrouterModel: "openrouter/free"
+      openrouterModel: "openrouter/free",
+      naraBaseUrl: "https://router.bynara.id/v1",
+      naraModelPrimary: "deepseek-v4.1-flash-abliterated",
+      naraModelBackup: "glm-5.3-flash-abliterated"
     };
     const TPG_JAANU_DEPRECATED_MODELS = {
       gemini: ["gemini-1.5-flash", "gemini-1.5-pro", "gemini-pro", "gemini-1.0-pro", "gemini-4-hydrogen"],
@@ -36563,6 +36582,26 @@ const KEYS = {
       return tpgCleanJaanuApiVal(v).replace(/^bearer\s+/i, "").trim();
     }
 
+    function tpgParseJaanuNaraKeys(rawText) {
+      const seen = new Set();
+      const out = [];
+      String(rawText || "").split(/\r?\n/).forEach((line) => {
+        const k = tpgCleanJaanuApiKey(line);
+        if (k && !seen.has(k)) {
+          seen.add(k);
+          out.push(k);
+        }
+      });
+      return out;
+    }
+
+    function tpgNormalizeNaraBaseUrl(rawUrl) {
+      let u = tpgCleanJaanuApiVal(rawUrl).replace(/\/+$/, "");
+      if (!u) return TPG_JAANU_API_DEFAULTS.naraBaseUrl;
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      return u;
+    }
+
     function tpgNormalizeJaanuModel(provider, rawModel) {
       let m = tpgCleanJaanuApiVal(rawModel);
       if (provider === "gemini") m = m.replace(/^models\//i, "").trim();
@@ -36572,6 +36611,8 @@ const KEYS = {
           ? TPG_JAANU_API_DEFAULTS.groqModel
           : provider === "openrouter"
           ? TPG_JAANU_API_DEFAULTS.openrouterModel
+          : provider === "nararouter"
+          ? TPG_JAANU_API_DEFAULTS.naraModelPrimary
           : TPG_JAANU_API_DEFAULTS.geminiModel;
       }
       return m;
@@ -36579,19 +36620,25 @@ const KEYS = {
 
     function tpgReadJaanuApiSettings() {
       if (!tpgIsOriginalJaanuUnlocked()) return null;
-      const getItem = (k, fallback) => {
+      const getItem = (k, fallback, preserveLines) => {
         try {
           const val = localStorage.getItem(k);
-          return val !== null && val !== undefined ? tpgCleanJaanuApiVal(val) : fallback;
+          if (val === null || val === undefined) return fallback;
+          return preserveLines ? String(val) : tpgCleanJaanuApiVal(val);
         } catch (e) {
           return fallback;
         }
       };
       const rawProv = getItem(TPG_JAANU_API_KEYS.provider, TPG_JAANU_API_DEFAULTS.provider).toLowerCase();
-      const provider = (rawProv === "groq" || rawProv === "openrouter" || rawProv === "gemini") ? rawProv : "gemini";
+      const provider = (rawProv === "groq" || rawProv === "openrouter" || rawProv === "gemini" || rawProv === "nararouter") ? rawProv : "gemini";
       const gMod = tpgNormalizeJaanuModel("gemini", getItem(TPG_JAANU_API_KEYS.geminiModel, TPG_JAANU_API_DEFAULTS.geminiModel));
       const qMod = tpgNormalizeJaanuModel("groq", getItem(TPG_JAANU_API_KEYS.groqModel, TPG_JAANU_API_DEFAULTS.groqModel));
       const oMod = tpgNormalizeJaanuModel("openrouter", getItem(TPG_JAANU_API_KEYS.openrouterModel, TPG_JAANU_API_DEFAULTS.openrouterModel));
+      const naraBaseUrl = tpgNormalizeNaraBaseUrl(getItem(TPG_JAANU_API_KEYS.naraBaseUrl, TPG_JAANU_API_DEFAULTS.naraBaseUrl));
+      const naraKeysRaw = getItem(TPG_JAANU_API_KEYS.naraKeys, "", true);
+      const naraKeysList = tpgParseJaanuNaraKeys(naraKeysRaw);
+      const naraModelPrimary = tpgCleanJaanuApiVal(getItem(TPG_JAANU_API_KEYS.naraModelPrimary, TPG_JAANU_API_DEFAULTS.naraModelPrimary)) || TPG_JAANU_API_DEFAULTS.naraModelPrimary;
+      const naraModelBackup = tpgCleanJaanuApiVal(getItem(TPG_JAANU_API_KEYS.naraModelBackup, TPG_JAANU_API_DEFAULTS.naraModelBackup)) || TPG_JAANU_API_DEFAULTS.naraModelBackup;
       return {
         provider,
         geminiKey1: tpgCleanJaanuApiKey(getItem(TPG_JAANU_API_KEYS.geminiKey1, "")),
@@ -36601,7 +36648,12 @@ const KEYS = {
         groqKey: tpgCleanJaanuApiKey(getItem(TPG_JAANU_API_KEYS.groqKey, "")),
         groqModel: qMod,
         openrouterKey: tpgCleanJaanuApiKey(getItem(TPG_JAANU_API_KEYS.openrouterKey, "")),
-        openrouterModel: oMod
+        openrouterModel: oMod,
+        naraBaseUrl,
+        naraKeysRaw: naraKeysList.join("\n"),
+        naraKeysList,
+        naraModelPrimary,
+        naraModelBackup
       };
     }
 
@@ -36636,6 +36688,11 @@ const KEYS = {
           el.type = "password";
         }
       });
+      const naraKeysEl = document.getElementById("fsai-jaanu-nara-keys");
+      if (naraKeysEl) {
+        naraKeysEl.value = "";
+        naraKeysEl.style.webkitTextSecurity = "disc";
+      }
       const eyeBtn = document.getElementById("fsai-jaanu-api-eye-btn");
       if (eyeBtn) eyeBtn.textContent = "👁️ Show";
       const sec = document.getElementById("fsai-jaanu-api-section");
@@ -36668,6 +36725,10 @@ const KEYS = {
       setVal("fsai-jaanu-groq-model", cfg.groqModel);
       setVal("fsai-jaanu-openrouter-key", cfg.openrouterKey);
       setVal("fsai-jaanu-openrouter-model", cfg.openrouterModel);
+      setVal("fsai-jaanu-nara-base-url", cfg.naraBaseUrl);
+      setVal("fsai-jaanu-nara-keys", cfg.naraKeysRaw);
+      setVal("fsai-jaanu-nara-model-primary", cfg.naraModelPrimary);
+      setVal("fsai-jaanu-nara-model-backup", cfg.naraModelBackup);
       tpgSetJaanuApiStatus(true, "");
     }
 
@@ -36685,6 +36746,8 @@ const KEYS = {
         const el = document.getElementById(id);
         if (el) el.type = t;
       });
+      const naraKeysEl = document.getElementById("fsai-jaanu-nara-keys");
+      if (naraKeysEl) naraKeysEl.style.webkitTextSecurity = tpgJaanuApiShowKeys ? "none" : "disc";
       const eyeBtn = document.getElementById("fsai-jaanu-api-eye-btn");
       if (eyeBtn) eyeBtn.textContent = tpgJaanuApiShowKeys ? "🙈 Hide" : "👁️ Show";
     }
@@ -36692,21 +36755,28 @@ const KEYS = {
     function tpgSaveJaanuActiveProvider(providerVal) {
       if (!tpgIsOriginalJaanuUnlocked()) return false;
       const p = String(providerVal || "").trim().toLowerCase();
-      const safe = (p === "groq" || p === "openrouter" || p === "gemini") ? p : "gemini";
+      const safe = (p === "groq" || p === "openrouter" || p === "gemini" || p === "nararouter") ? p : "gemini";
       try { localStorage.setItem(TPG_JAANU_API_KEYS.provider, safe); } catch (e) {}
-      const lbl = safe === "gemini" ? "Gemini (3-Key Fallback)" : safe === "groq" ? "Groq" : "OpenRouter";
+      const lbl = safe === "gemini"
+        ? "Gemini (3-Key Fallback)"
+        : safe === "groq"
+        ? "Groq"
+        : safe === "nararouter"
+        ? "NaraRouter (Multi-Key Auto-Rotate)"
+        : "OpenRouter";
       tpgSetJaanuApiStatus(true, `✅ Jaanu Active Provider: ${lbl}`);
       return true;
     }
 
     function tpgSaveJaanuApiSettingsFromUI() {
       if (!tpgIsOriginalJaanuUnlocked()) return false;
-      const readEl = (id) => {
+      const readEl = (id, preserveLines) => {
         const el = document.getElementById(id);
-        return el ? tpgCleanJaanuApiVal(el.value) : "";
+        if (!el) return "";
+        return preserveLines ? String(el.value || "") : tpgCleanJaanuApiVal(el.value);
       };
       const rawProv = readEl("fsai-jaanu-api-provider").toLowerCase();
-      const provider = (rawProv === "groq" || rawProv === "openrouter" || rawProv === "gemini") ? rawProv : "gemini";
+      const provider = (rawProv === "groq" || rawProv === "openrouter" || rawProv === "gemini" || rawProv === "nararouter") ? rawProv : "gemini";
       const g1 = tpgCleanJaanuApiKey(readEl("fsai-jaanu-gemini-key-1"));
       const g2 = tpgCleanJaanuApiKey(readEl("fsai-jaanu-gemini-key-2"));
       const g3 = tpgCleanJaanuApiKey(readEl("fsai-jaanu-gemini-key-3"));
@@ -36715,6 +36785,10 @@ const KEYS = {
       const qMod = tpgNormalizeJaanuModel("groq", readEl("fsai-jaanu-groq-model"));
       const oKey = tpgCleanJaanuApiKey(readEl("fsai-jaanu-openrouter-key"));
       const oMod = tpgNormalizeJaanuModel("openrouter", readEl("fsai-jaanu-openrouter-model"));
+      const naraBaseUrl = tpgNormalizeNaraBaseUrl(readEl("fsai-jaanu-nara-base-url"));
+      const naraKeysList = tpgParseJaanuNaraKeys(readEl("fsai-jaanu-nara-keys", true));
+      const naraModelPrimary = tpgCleanJaanuApiVal(readEl("fsai-jaanu-nara-model-primary")) || TPG_JAANU_API_DEFAULTS.naraModelPrimary;
+      const naraModelBackup = tpgCleanJaanuApiVal(readEl("fsai-jaanu-nara-model-backup")) || TPG_JAANU_API_DEFAULTS.naraModelBackup;
       try {
         localStorage.setItem(TPG_JAANU_API_KEYS.provider, provider);
         localStorage.setItem(TPG_JAANU_API_KEYS.geminiKey1, g1);
@@ -36725,12 +36799,16 @@ const KEYS = {
         localStorage.setItem(TPG_JAANU_API_KEYS.groqModel, qMod);
         localStorage.setItem(TPG_JAANU_API_KEYS.openrouterKey, oKey);
         localStorage.setItem(TPG_JAANU_API_KEYS.openrouterModel, oMod);
+        localStorage.setItem(TPG_JAANU_API_KEYS.naraBaseUrl, naraBaseUrl);
+        localStorage.setItem(TPG_JAANU_API_KEYS.naraKeys, naraKeysList.join("\n"));
+        localStorage.setItem(TPG_JAANU_API_KEYS.naraModelPrimary, naraModelPrimary);
+        localStorage.setItem(TPG_JAANU_API_KEYS.naraModelBackup, naraModelBackup);
       } catch (e) {
         tpgSetJaanuApiStatus(false, "⚠️ API keys save nahi ho payi (storage error).");
         return false;
       }
       const gCount = [g1, g2, g3].filter(Boolean).length;
-      tpgSetJaanuApiStatus(true, `✅ Saved! Active: ${provider.toUpperCase()} · Gemini Keys: ${gCount}/3 · Groq: ${qKey ? "Set" : "Empty"} · OpenRouter: ${oKey ? "Set" : "Empty"}`);
+      tpgSetJaanuApiStatus(true, `✅ Saved! Active: ${provider.toUpperCase()} · Gemini: ${gCount}/3 · Groq: ${qKey ? "Set" : "Empty"} · OR: ${oKey ? "Set" : "Empty"} · Nara: ${naraKeysList.length} keys`);
       if (typeof showToast === "function") showToast("🔑 Jaanu API Settings Saved");
       return true;
     }
@@ -36741,6 +36819,7 @@ const KEYS = {
       if (cfg.provider === "gemini") return Boolean(cfg.geminiKey1 || cfg.geminiKey2 || cfg.geminiKey3);
       if (cfg.provider === "groq") return Boolean(cfg.groqKey);
       if (cfg.provider === "openrouter") return Boolean(cfg.openrouterKey);
+      if (cfg.provider === "nararouter") return Boolean(cfg.naraKeysList && cfg.naraKeysList.length > 0);
       return false;
     }
 
@@ -37056,19 +37135,144 @@ const KEYS = {
         } catch (err) {}
         return null;
       }
+
+      if (cfg.provider === "nararouter") {
+        if (!cfg.naraKeysList || !cfg.naraKeysList.length) return null;
+        try {
+          const out = await tpgCallJaanuNaraRouter({
+            baseUrl: cfg.naraBaseUrl,
+            keys: cfg.naraKeysList,
+            primaryModel: cfg.naraModelPrimary,
+            backupModel: cfg.naraModelBackup,
+            systemPrompt: sysPrompt,
+            recentHistory,
+            userText,
+            timeoutMs: 16000
+          });
+          if (out && out.reply) {
+            return {
+              reply: out.reply,
+              provider: "nararouter",
+              model: out.model,
+              keyIndex: out.keyIndex,
+              badge: `💖 Jaanu · NaraRouter K${out.keyIndex}`
+            };
+          }
+        } catch (err) {}
+        return null;
+      }
       return null;
+    }
+
+    async function tpgInvokeJaanuNaraOnce(baseUrl, apiKey, model, systemPrompt, recentHistory, userText, timeoutMs) {
+      const cleanKey = tpgCleanJaanuApiKey(apiKey);
+      const cleanBase = tpgNormalizeNaraBaseUrl(baseUrl);
+      const endpoint = /\/chat\/completions$/i.test(cleanBase) ? cleanBase : `${cleanBase}/chat/completions`;
+      const cleanModel = tpgCleanJaanuApiVal(model) || TPG_JAANU_API_DEFAULTS.naraModelPrimary;
+      const hist = Array.isArray(recentHistory) ? recentHistory : [];
+      const headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + cleanKey
+      };
+      const bodyStr = JSON.stringify({
+        model: cleanModel,
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...hist.map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.text || "") })).filter((m) => m.content),
+          { role: "user", content: String(userText || "") }
+        ],
+        temperature: 0.75,
+        max_tokens: 1024
+      });
+      const res = await tpgJaanuHttpPost(endpoint, headers, bodyStr, cleanKey, timeoutMs || 16000);
+      let data = {};
+      try { data = JSON.parse(res.rawText || "{}"); } catch (e) {}
+      if (!res.ok) {
+        let errMsg = (typeof data?.error === "string" ? data.error : data?.error?.message) || String(res.rawText || "").slice(0, 220) || `HTTP ${res.status}`;
+        if (cleanKey && errMsg.includes(cleanKey)) errMsg = errMsg.split(cleanKey).join("***");
+        const err = new Error(errMsg);
+        err.status = res.status;
+        throw err;
+      }
+      const reply = String(data?.choices?.[0]?.message?.content || data?.choices?.[0]?.text || "").trim();
+      if (!reply) {
+        const emptyErr = new Error("Empty reply from NaraRouter");
+        emptyErr.status = 502;
+        throw emptyErr;
+      }
+      return { reply, model: cleanModel };
+    }
+
+    async function tpgCallJaanuNaraRouter(opts) {
+      if (!tpgIsOriginalJaanuUnlocked()) return null;
+      const keys = Array.isArray(opts?.keys) ? opts.keys.filter(Boolean) : [];
+      if (!keys.length) {
+        const e = new Error("No NaraRouter API keys configured");
+        e.status = 400;
+        throw e;
+      }
+      const baseUrl = tpgNormalizeNaraBaseUrl(opts?.baseUrl || TPG_JAANU_API_DEFAULTS.naraBaseUrl);
+      const primary = tpgCleanJaanuApiVal(opts?.primaryModel) || TPG_JAANU_API_DEFAULTS.naraModelPrimary;
+      const backup = tpgCleanJaanuApiVal(opts?.backupModel) || TPG_JAANU_API_DEFAULTS.naraModelBackup;
+      const models = primary === backup ? [primary] : [primary, backup];
+      const failNotes = [];
+      let lastErr = null;
+
+      for (let ki = 0; ki < keys.length; ki++) {
+        const apiKey = keys[ki];
+        for (let mi = 0; mi < models.length; mi++) {
+          const mod = models[mi];
+          try {
+            const out = await tpgInvokeJaanuNaraOnce(
+              baseUrl,
+              apiKey,
+              mod,
+              opts.systemPrompt,
+              opts.recentHistory,
+              opts.userText,
+              opts.timeoutMs || 16000
+            );
+            return {
+              reply: out.reply,
+              model: out.model,
+              keyIndex: ki + 1,
+              usedBackupModel: mi > 0,
+              failNotes
+            };
+          } catch (err) {
+            lastErr = err;
+            const st = Number(err?.status || 0);
+            const low = String(err?.message || "").toLowerCase();
+            failNotes.push(`K${ki + 1}/${mi === 0 ? "P" : "B"}:${st || "err"}`);
+            const isKeyOrBalanceErr =
+              st === 401 ||
+              st === 402 ||
+              st === 403 ||
+              st === 429 ||
+              /balance|credit|quota|insufficient|rate.?limit|limit|unauthorized|invalid.?key|expired|payment/i.test(low);
+            // If key balance/quota/auth failed, skip backup model on this key and immediately rotate to next line's key!
+            if (isKeyOrBalanceErr) break;
+          }
+        }
+      }
+      const finalErr = lastErr || new Error("All NaraRouter keys failed");
+      finalErr.failNotes = failNotes;
+      throw finalErr;
     }
 
     async function tpgTestJaanuApiProvider(provider) {
       if (!tpgIsOriginalJaanuUnlocked()) return false;
-      const readEl = (id) => {
+      const readEl = (id, preserveLines) => {
         const el = document.getElementById(id);
-        return el ? tpgCleanJaanuApiVal(el.value) : "";
+        if (!el) return "";
+        return preserveLines ? String(el.value || "") : tpgCleanJaanuApiVal(el.value);
       };
       const btnId = provider === "gemini"
         ? "fsai-jaanu-test-gemini-btn"
         : provider === "groq"
         ? "fsai-jaanu-test-groq-btn"
+        : provider === "nararouter"
+        ? "fsai-jaanu-test-nararouter-btn"
         : "fsai-jaanu-test-openrouter-btn";
       const btn = document.getElementById(btnId);
       const oldTxt = btn ? btn.textContent : "🧪 Test";
@@ -37127,8 +37331,33 @@ const KEYS = {
           tpgSetJaanuApiStatus(true, `✅ OpenRouter Key OK! Model: ${res.model}`);
           return true;
         }
+
+        if (provider === "nararouter") {
+          const baseUrl = tpgNormalizeNaraBaseUrl(readEl("fsai-jaanu-nara-base-url"));
+          const keys = tpgParseJaanuNaraKeys(readEl("fsai-jaanu-nara-keys", true));
+          const primaryModel = readEl("fsai-jaanu-nara-model-primary") || TPG_JAANU_API_DEFAULTS.naraModelPrimary;
+          const backupModel = readEl("fsai-jaanu-nara-model-backup") || TPG_JAANU_API_DEFAULTS.naraModelBackup;
+          if (!keys.length) {
+            tpgSetJaanuApiStatus(false, "⚠️ Kam se kam 1 NaraRouter key (sk-nry-...) paste karein.");
+            return false;
+          }
+          const res = await tpgCallJaanuNaraRouter({
+            baseUrl,
+            keys,
+            primaryModel,
+            backupModel,
+            systemPrompt: pingSys,
+            recentHistory: [],
+            userText: "Say OK",
+            timeoutMs: 15000
+          });
+          const note = res.failNotes && res.failNotes.length ? ` (Rotated after ${res.failNotes.join(", ")})` : "";
+          tpgSetJaanuApiStatus(true, `✅ NaraRouter Key ${res.keyIndex}/${keys.length} OK! Model: ${res.model}${note}`);
+          return true;
+        }
       } catch (err) {
-        tpgSetJaanuApiStatus(false, `❌ ${provider.toUpperCase()} Test Failed (${err?.status || "err"}): ${String(err?.message || "Unknown error").slice(0, 140)}`);
+        const extra = Array.isArray(err?.failNotes) && err.failNotes.length ? ` [${err.failNotes.join(" | ")}]` : "";
+        tpgSetJaanuApiStatus(false, `❌ ${provider.toUpperCase()} Test Failed (${err?.status || "err"}): ${String(err?.message || "Unknown error").slice(0, 120)}${extra}`);
         return false;
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
@@ -49618,8 +49847,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.36",
-      buildNumber: 19037,
+      appVersion: "1.9.37",
+      buildNumber: 19038,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "sahu7522-a11y/the-power-guys",
