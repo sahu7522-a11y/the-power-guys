@@ -6,6 +6,7 @@ import path from "path";
 import zlib from "zlib";
 import { fileURLToPath } from "url";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
+import { synthesizeEdgeNeuralTts } from "./src/edgeTts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1650,6 +1651,52 @@ CRITICAL HUMAN-LIKE QUALITY RULES:
         ok: false,
         error: isTimeout ? "AI server took too long to respond" : msg.slice(0, 220),
       });
+    }
+  });
+
+  // MICROSOFT EDGE NEURAL TTS (hi-IN-SwaraNeural & en-IN-NeerjaNeural -> MP3 base64)
+  const edgeTtsCache = new Map<string, { audioBase64: string; mimeType: string; voice: string }>();
+  app.post("/api/edge-tts", async (req, res) => {
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      const rawText = typeof body.text === "string" ? body.text.trim() : "";
+      if (!rawText) {
+        return res.status(400).json({ ok: false, error: "Text is required for speech." });
+      }
+      const voiceReq = typeof body.voice === "string" ? body.voice.trim() : "hi-IN-SwaraNeural";
+      const voice = voiceReq === "en-IN-NeerjaNeural" ? "en-IN-NeerjaNeural" : "hi-IN-SwaraNeural";
+      const rateNum = Number(body.rate);
+      const rate = Number.isFinite(rateNum) ? Math.max(0.8, Math.min(1.3, Math.round(rateNum * 20) / 20)) : 1.0;
+      const cleanText = rawText.slice(0, 1800);
+      const cacheKey = `${voice}|${rate.toFixed(2)}|${cleanText}`;
+
+      const cached = edgeTtsCache.get(cacheKey);
+      if (cached) {
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ ok: true, ...cached, cached: true });
+      }
+
+      const result = await synthesizeEdgeNeuralTts({
+        text: cleanText,
+        voice,
+        rate,
+        timeoutMs: 12000,
+      });
+      const payload = {
+        audioBase64: result.audio.toString("base64"),
+        mimeType: result.mimeType,
+        voice: result.voice,
+      };
+      if (edgeTtsCache.size >= 24) {
+        const firstKey = edgeTtsCache.keys().next().value;
+        if (firstKey) edgeTtsCache.delete(firstKey);
+      }
+      edgeTtsCache.set(cacheKey, payload);
+      res.setHeader("Cache-Control", "no-store");
+      return res.json({ ok: true, ...payload });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Microsoft Neural TTS unavailable";
+      return res.status(502).json({ ok: false, error: msg.slice(0, 200) });
     }
   });
 

@@ -187,14 +187,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.29", "1.9.28") === 1, "semver 1.9.29 > 1.9.28 failed");
-assert(sandbox.tpgCompareSemver("1.10.0", "1.9.28") === 1, "semver 1.10.0 > 1.9.28 failed");
-assert(sandbox.tpgCompareSemver("1.9.28", "1.9.28") === 0, "semver 1.9.28 === 1.9.28 failed");
+assert(sandbox.tpgCompareSemver("1.9.31", "1.9.30") === 1, "semver 1.9.31 > 1.9.30 failed");
+assert(sandbox.tpgCompareSemver("1.10.0", "1.9.30") === 1, "semver 1.10.0 > 1.9.30 failed");
+assert(sandbox.tpgCompareSemver("1.9.30", "1.9.30") === 0, "semver 1.9.30 === 1.9.30 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.28", buildNumber: 19029, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.30", buildNumber: 19031, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.29", buildNumber: 19030, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.31", buildNumber: 19032, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
@@ -272,25 +272,36 @@ function extractFn(src, fnName) {
   assert(fnIdx >= 0, `Could not find function ${fnName} in index.html`);
   const idx = (fnIdx >= 6 && src.slice(fnIdx - 6, fnIdx) === "async ") ? fnIdx - 6 : fnIdx;
   const braceStart = src.indexOf("{", fnIdx);
-  let d = 0, s = false, q = "", lc = false, bc = false, esc = false;
+  let d = 0, s = false, q = "", lc = false, bc = false, esc = false, rx = false, rxClass = false;
+  let lastNonWs = "{";
   for (let i = braceStart; i < src.length; i++) {
     const ch = src[i], nx = src[i + 1];
     if (lc) { if (ch === "\n") lc = false; continue; }
     if (bc) { if (ch === "*" && nx === "/") { bc = false; i++; } continue; }
+    if (rx) {
+      if (esc) { esc = false; continue; }
+      if (ch === "\\") { esc = true; continue; }
+      if (ch === "[") { rxClass = true; continue; }
+      if (ch === "]") { rxClass = false; continue; }
+      if (ch === "/" && !rxClass) { rx = false; lastNonWs = "/"; }
+      continue;
+    }
     if (s) {
       if (esc) { esc = false; continue; }
       if (ch === "\\") { esc = true; continue; }
-      if (ch === q) s = false;
+      if (ch === q) { s = false; lastNonWs = q; }
       continue;
     }
     if (ch === "/" && nx === "/") { lc = true; i++; continue; }
     if (ch === "/" && nx === "*") { bc = true; i++; continue; }
+    if (ch === "/" && /[(,=:[!&|?;{}+~^<>-]/.test(lastNonWs)) { rx = true; rxClass = false; continue; }
     if (ch === '"' || ch === "'" || ch === "`") { s = true; q = ch; continue; }
     if (ch === "{") d++;
     else if (ch === "}") {
       d--;
       if (d === 0) return src.slice(idx, i + 1);
     }
+    if (!/\s/.test(ch)) lastNonWs = ch;
   }
   fail(`Unclosed function ${fnName}`);
 }
@@ -814,9 +825,22 @@ assert(
   htmlText.includes("status === 503") &&
   htmlText.includes("function upmAiFormatErrorText(") &&
   htmlText.includes("function upmAiOnCustomModelInput(") &&
+  htmlText.includes('id="upm-assistant-name"') &&
+  htmlText.includes('id="upm-voice-mode"') &&
+  htmlText.includes('id="upm-voice-rate"') &&
+  htmlText.includes('hi-IN-SwaraNeural') &&
+  htmlText.includes('en-IN-NeerjaNeural') &&
+  htmlText.includes("function upmAiGetSystemPrompt(") &&
   htmlText.includes("function upmAiPickIndianFemaleVoice(") &&
+  htmlText.includes('id="upm-live-btn"') &&
+  htmlText.includes('id="upm-autovoice-btn"') &&
+  htmlText.includes('id="upm-live-status-bar"') &&
+  htmlText.includes('id="upm-live-stop-btn"') &&
+  htmlText.includes("function upmAiToggleLiveMode(") &&
+  htmlText.includes("function upmAiStopLiveAll(") &&
+  htmlText.includes("function upmAiHandleSpeechEnded(") &&
   htmlText.includes("async function upmAiTestActiveConnection("),
-  "Missing Ultra Power Mode direct client-side fetch (no Bridge/Proxy/Server relay), gemini-3.8-flash default, HTTP 503 messaging, or Indian Female TTS"
+  "Missing Ira AI header/name, Voice Settings, Live बात controls, Microsoft Swara/Neerja Neural TTS, direct client-side fetch, HTTP 503 messaging, or Indian Female TTS"
 );
 
 // Isolated VM behavioral verification for Ultra Power Mode AI Assistant (settings, deprecated model migration, custom models, provider switch, multi-provider API, relay non-JSON fail-fast, history save/restore/delete, Indian Female voice)
@@ -874,7 +898,15 @@ vm.runInContext([
   'const UPM_AI_SYSTEM_PROMPT = "Test system prompt";',
   extractBalancedDecl(mainScript, "const UPM_AI_DEFAULTS =", "{", "}"),
   extractBalancedDecl(mainScript, "const UPM_AI_DEPRECATED_MODELS =", "{", "}"),
-  "var tpgUltraPowerOn = true; var upmAiSettings = Object.assign({}, UPM_AI_DEFAULTS); var upmAiSessions = []; var upmAiActiveSessionId = ''; var upmAiCurrentTab = 'chat'; var upmAiHistoryOpen = false; var upmAiBusy = false; var upmAiBusySince = 0; var upmAiRequestSeq = 0; var upmAiActiveAbort = null; var upmAiListening = false; var upmAiRecognition = null; var upmAiSpeakingMsgId = ''; var upmAiLastTransport = ''; var upmAiLastUsedModel = '';",
+  "var tpgUltraPowerOn = true; var upmAiSettings = Object.assign({}, UPM_AI_DEFAULTS); var upmAiSessions = []; var upmAiActiveSessionId = ''; var upmAiCurrentTab = 'chat'; var upmAiHistoryOpen = false; var upmAiBusy = false; var upmAiBusySince = 0; var upmAiRequestSeq = 0; var upmAiActiveAbort = null; var upmAiListening = false; var upmAiRecognition = null; var upmAiSpeakingMsgId = ''; var upmAiSpeechSeq = 0; var upmAiActiveAudio = null; var upmAiTtsAbort = null; var upmAiNativeTtsFallbackTimer = null; var upmAiLiveMode = false; var upmAiLiveState = 'idle'; var upmAiLiveSeq = 0; var upmAiLivePauseTimer = null; var upmAiLiveResumeTimer = null; var upmAiLiveDraft = ''; var upmAiLiveSilentRetries = 0; const UPM_AI_LIVE_PAUSE_MS = 1500; const UPM_AI_LIVE_RESUME_DELAY_MS = 500; var upmAiLastTransport = ''; var upmAiLastUsedModel = ''; var voiceTargetMode = 'saman';",
+  extractFn(mainScript, "upmAiGetAssistantName"),
+  extractFn(mainScript, "upmAiGetHeaderTitle"),
+  extractFn(mainScript, "upmAiGetSystemPrompt"),
+  extractFn(mainScript, "upmAiClampVoiceRate"),
+  extractFn(mainScript, "upmAiUpdateHeaderTitleUI"),
+  extractFn(mainScript, "upmAiOnAssistantNameInput"),
+  extractFn(mainScript, "upmAiOnVoiceModeChange"),
+  extractFn(mainScript, "upmAiOnVoiceRateInput"),
   extractFn(mainScript, "upmAiCleanKey"),
   extractFn(mainScript, "upmAiProviderMeta"),
   extractFn(mainScript, "upmAiGetActiveConfig"),
@@ -889,6 +921,7 @@ vm.runInContext([
   extractFn(mainScript, "upmAiOnCustomModelInput"),
   extractFn(mainScript, "upmAiSyncSettingsUI"),
   extractFn(mainScript, "upmAiSwitchProvider"),
+  extractFn(mainScript, "upmAiToggleAutoSpeak"),
   extractFn(mainScript, "upmAiSetTab"),
   extractFn(mainScript, "upmAiUpdateHistoryBadge"),
   extractFn(mainScript, "upmAiRenderHistoryList"),
@@ -909,7 +942,24 @@ vm.runInContext([
   extractFn(mainScript, "upmAiExtractProviderReply"),
   extractFn(mainScript, "upmAiCallDirectHttps"),
   extractFn(mainScript, "upmAiFormatErrorText"),
+  extractFn(mainScript, "upmAiSetMicUI"),
+  extractFn(mainScript, "upmAiClearLiveTimers"),
+  extractFn(mainScript, "upmAiStopMicOnly"),
+  extractFn(mainScript, "upmAiGetLiveStatusLabel"),
+  extractFn(mainScript, "upmAiSyncLiveUI"),
+  extractFn(mainScript, "upmAiLiveCommitTranscript"),
+  extractFn(mainScript, "upmAiLiveScheduleNextTurn"),
+  extractFn(mainScript, "upmAiLiveStartListening"),
+  extractFn(mainScript, "upmAiStopLiveAll"),
+  extractFn(mainScript, "upmAiToggleLiveMode"),
+  extractFn(mainScript, "upmAiApplyVoiceText"),
+  extractFn(mainScript, "onUpmAiVoiceTranscript"),
+  extractFn(mainScript, "onUpmAiVoiceError"),
+  extractFn(mainScript, "upmAiStripForSpeech"),
+  extractFn(mainScript, "upmAiIsPureEnglishText"),
+  extractFn(mainScript, "upmAiResolveEdgeVoice"),
   extractFn(mainScript, "upmAiStopSpeech"),
+  extractFn(mainScript, "upmAiHandleSpeechEnded"),
   extractFn(mainScript, "upmAiPickIndianFemaleVoice"),
   "const upmAiLiveModelsCache = {};",
   extractFn(mainScript, "upmAiDiscoverLiveModels"),
@@ -1052,13 +1102,107 @@ const formatted503 = upmSandbox.upmAiFormatErrorText(
 );
 assert(formatted503.includes("HTTP 503") && formatted503.includes("अस्थायी लोड"), "503 error must clearly inform user about temporary model load");
 
-// 5. Verify Indian Female TTS voice auto-selection prefers female over male
+// 5. Verify Ira AI identity, strict female prompt, speech sanitizer, Microsoft Swara/Neerja routing, speed clamping, and Indian Female TTS fallback
+assert(upmSandbox.upmAiGetHeaderTitle() === "Ira AI", "Default header title must be 'Ira AI'");
+const iraPrompt = upmSandbox.upmAiGetSystemPrompt();
+assert(iraPrompt.includes("Ira") && iraPrompt.includes("karungi") && iraPrompt.includes("batati hoon") && iraPrompt.includes("NEVER use masculine"), "Ira system prompt must enforce strict feminine Indian Hindi/Hinglish grammar");
+upmSandbox.upmAiOnAssistantNameInput("Diya");
+assert(upmSandbox.upmAiGetHeaderTitle() === "Diya AI" && upmSandbox.upmAiGetSystemPrompt().includes("Diya"), "Editable assistant name must update header & system prompt immediately");
+upmSandbox.upmAiOnAssistantNameInput("Ira");
+const strippedSpeech = upmSandbox.upmAiStripForSpeech("⚡ **नमस्ते!** #Ira 😊 Main `test` karungi https://example.com");
+assert(strippedSpeech.includes("नमस्ते") && !strippedSpeech.includes("**") && !strippedSpeech.includes("#") && !strippedSpeech.includes("⚡") && !strippedSpeech.includes("😊"), `Speech sanitizer must strip emojis/markdown/urls, got: ${strippedSpeech}`);
+assert(upmSandbox.upmAiResolveEdgeVoice("Main aapki madad karungi", "swara") === "hi-IN-SwaraNeural", "Hinglish must use hi-IN-SwaraNeural");
+assert(upmSandbox.upmAiResolveEdgeVoice("नमस्ते मैं इरा हूँ", "swara") === "hi-IN-SwaraNeural", "Hindi must use hi-IN-SwaraNeural");
+assert(upmSandbox.upmAiResolveEdgeVoice("Hello, I will check your circuit load right away.", "swara") === "en-IN-NeerjaNeural", "Pure English must auto-switch to en-IN-NeerjaNeural");
+assert(upmSandbox.upmAiClampVoiceRate(0.5) === 0.8 && upmSandbox.upmAiClampVoiceRate(1.8) === 1.3 && upmSandbox.upmAiClampVoiceRate(1.15) === 1.15, "Voice rate must clamp to 0.8x - 1.3x");
+
 const pickedVoice = upmSandbox.upmAiPickIndianFemaleVoice([
   { name: "Microsoft Madhur Online (Natural) - Hindi (India)", lang: "hi-IN" },
   { name: "Microsoft Swara Online (Natural) - Hindi (India)", lang: "hi-IN" },
   { name: "Google US English", lang: "en-US" }
-]);
+], false);
 assert(pickedVoice && pickedVoice.name.includes("Swara"), "Indian Female voice auto-select must prefer Swara over Madhur");
+
+// 5b. Verify Hands-Free Live Voice Conversation (Live बात) + Auto-Voice + Smart Mic Lock + 0.5s Auto-Resume + Stop
+assert(upmSandbox.upmAiGetLiveStatusLabel("listening") === "🎙️ Ira सुन रही है...", "Live listening label mismatch");
+assert(upmSandbox.upmAiGetLiveStatusLabel("thinking") === "⏳ Ira सोच रही है...", "Live thinking label mismatch");
+assert(upmSandbox.upmAiGetLiveStatusLabel("speaking") === "🔊 Ira बोल रही है...", "Live speaking label mismatch");
+
+const liveTimers = [];
+let nextLiveTimerId = 1;
+upmSandbox.setTimeout = (fn, ms) => {
+  const id = nextLiveTimerId++;
+  liveTimers.push({ id, fn, ms, cleared: false });
+  return id;
+};
+upmSandbox.clearTimeout = (id) => {
+  const t = liveTimers.find((x) => x.id === id);
+  if (t) t.cleared = true;
+};
+const mockRecInstances = [];
+upmSandbox.window.SpeechRecognition = class MockSR {
+  constructor() {
+    this.lang = "";
+    this.interimResults = false;
+    this.continuous = false;
+    this.started = false;
+    this.aborted = false;
+    mockRecInstances.push(this);
+  }
+  start() { this.started = true; }
+  abort() { this.aborted = true; }
+  stop() { this.aborted = true; }
+};
+const spokenIds = [];
+upmSandbox.upmAiSpeakMessage = async (msgId) => {
+  upmSandbox.upmAiStopMicOnly();
+  upmSandbox.upmAiSpeakingMsgId = msgId;
+  if (upmSandbox.upmAiLiveMode) upmSandbox.upmAiLiveState = "speaking";
+  spokenIds.push(msgId);
+};
+
+// Normal chat with Live OFF + Auto-Voice ON must auto-speak reply
+upmSandbox.upmAiSwitchProvider("groq");
+upmSandbox.upmAiToggleAutoSpeak();
+assert(upmSandbox.upmAiSettings.autoSpeak === true, "Auto-Voice toggle ON failed");
+const spokenBeforeNormal = spokenIds.length;
+await upmSandbox.upmAiSendMessage("Normal typed message with Auto-Voice");
+assert(spokenIds.length === spokenBeforeNormal + 1, "Normal chat with Auto-Voice ON must automatically speak Ira's reply");
+upmSandbox.upmAiSpeakingMsgId = "";
+upmSandbox.upmAiToggleAutoSpeak();
+assert(upmSandbox.upmAiSettings.autoSpeak === false, "Auto-Voice toggle OFF failed");
+
+// Start Live बात -> must auto-start SpeechRecognition in hi-IN
+upmSandbox.upmAiToggleLiveMode();
+assert(upmSandbox.upmAiLiveMode === true && upmSandbox.upmAiLiveState === "listening", "Live mode must start in listening state");
+assert(mockRecInstances.length === 1 && mockRecInstances[0].started === true && mockRecInstances[0].lang === "hi-IN", "Live mode must start SpeechRecognition with hi-IN");
+
+// Simulate speech + 1.5s pause auto-send
+mockRecInstances[0].onresult({ results: [{ isFinal: true, 0: { transcript: "Ira aaj ka kaam batao" } }] });
+const pauseTimer = liveTimers.filter((t) => !t.cleared && t.ms === 1500).pop();
+assert(Boolean(pauseTimer), "Live mode must schedule a 1500ms (~1.5s) pause auto-send timer");
+const spokenBeforeLive = spokenIds.length;
+pauseTimer.fn();
+await new Promise((r) => setTimeout(r, 15));
+assert(mockRecInstances[0].aborted === true, "Mic must stop/lock immediately once user pauses and sends");
+assert(spokenIds.length === spokenBeforeLive + 1 && upmSandbox.upmAiLiveState === "speaking", "Live mode must write reply and immediately speak it");
+
+// Smart Mic Lock: attempting to start listening while speaking must NOT open a new mic
+const recCountWhileSpeaking = mockRecInstances.length;
+upmSandbox.upmAiLiveStartListening(upmSandbox.upmAiLiveSeq);
+assert(mockRecInstances.length === recCountWhileSpeaking, "Smart Mic Lock must block mic from opening while Ira is speaking");
+
+// Speech ends -> must schedule 500ms (0.5s) timer and reopen mic automatically
+const spokenMsgId = upmSandbox.upmAiSpeakingMsgId;
+upmSandbox.upmAiHandleSpeechEnded(spokenMsgId, upmSandbox.upmAiSpeechSeq);
+const resumeTimer = liveTimers.filter((t) => !t.cleared && t.ms === 500).pop();
+assert(Boolean(resumeTimer), "Live mode must schedule 500ms (0.5s) post-speech mic resume timer");
+resumeTimer.fn();
+assert(mockRecInstances.length === recCountWhileSpeaking + 1 && upmSandbox.upmAiLiveState === "listening", "Mic must auto-reopen 0.5s after Ira finishes speaking");
+
+// Stop button (⏹️ रोकें) -> must immediately stop both Live mode, mic, and speech
+upmSandbox.upmAiStopLiveAll();
+assert(upmSandbox.upmAiLiveMode === false && upmSandbox.upmAiListening === false && upmSandbox.upmAiSpeakingMsgId === "" && mockRecInstances[mockRecInstances.length - 1].aborted === true, "Stop button must immediately terminate Live mode, mic, and speech");
 
 // 6. Delete session + confirm classic app localStorage untouched
 upmSandbox.upmAiDeleteSession(firstSessionId);

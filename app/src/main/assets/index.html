@@ -5098,10 +5098,108 @@
       font-size: 12px;
       color: #fde68a;
     }
-    .upm-composer {
-      padding: 9px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    .upm-live-status-bar {
+      margin: 0 10px 6px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.95));
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 4px 16px rgba(2, 6, 23, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .upm-live-status-bar.is-visible { display: flex; }
+    .upm-live-status-bar.is-listening { border-color: rgba(16, 185, 129, 0.78); background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(15, 23, 42, 0.96)); }
+    .upm-live-status-bar.is-thinking { border-color: rgba(251, 191, 36, 0.78); background: linear-gradient(135deg, rgba(120, 53, 15, 0.36), rgba(15, 23, 42, 0.96)); }
+    .upm-live-status-bar.is-speaking { border-color: rgba(56, 189, 248, 0.85); background: linear-gradient(135deg, rgba(12, 74, 110, 0.44), rgba(30, 27, 75, 0.96)); }
+    .upm-live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: #10b981;
+      flex-shrink: 0;
+      animation: upmLivePulse 1.25s ease-in-out infinite;
+    }
+    .upm-live-status-bar.is-thinking .upm-live-dot { background: #fbbf24; }
+    .upm-live-status-bar.is-speaking .upm-live-dot { background: #38bdf8; }
+    @keyframes upmLivePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.38); opacity: 0.55; }
+    }
+    .upm-live-stop-btn {
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(252, 165, 165, 0.65);
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.4);
+    }
+    .upm-live-stop-btn:active { transform: scale(0.95); }
+    .upm-voice-bar {
+      padding: 6px 10px 4px;
       background: rgba(15, 23, 42, 0.96);
       border-top: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .upm-live-toggle-btn {
+      flex: 1;
+      height: 33px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(6, 78, 59, 0.28);
+      color: #a7f3d0;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .upm-live-toggle-btn.is-live {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      border-color: #6ee7b7;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.5);
+    }
+    .upm-autovoice-btn {
+      height: 33px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      background: rgba(30, 41, 59, 0.88);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .upm-autovoice-btn.is-on {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(251, 191, 36, 0.8);
+      color: #fde68a;
+    }
+    .upm-composer {
+      padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: rgba(15, 23, 42, 0.96);
       display: flex;
       align-items: flex-end;
       gap: 7px;
@@ -9236,7 +9334,7 @@
             </svg>
           </div>
           <div style="min-width:0;">
-            <div id="upm-title-el" style="font-size:14px;font-weight:900;color:#fef3c7;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ultra AI Assistant</div>
+            <div id="upm-title-el" style="font-size:14px;font-weight:900;color:#fef3c7;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ira AI</div>
             <div id="upm-active-model-label" style="font-size:10px;font-weight:700;color:#93c5fd;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Groq · llama-3.3-70b-versatile</div>
           </div>
         </div>
@@ -9288,6 +9386,22 @@
 
       <div id="upm-chat-feed" class="upm-chat-feed"></div>
 
+      <div id="upm-live-status-bar" class="upm-live-status-bar" role="status" aria-live="polite">
+        <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+          <span id="upm-live-dot" class="upm-live-dot" aria-hidden="true"></span>
+          <div style="min-width:0;flex:1;">
+            <div id="upm-live-status-text" style="font-size:12.5px;font-weight:900;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎙️ Ira सुन रही है...</div>
+            <div id="upm-live-transcript-preview" style="display:none;font-size:11px;font-weight:700;color:#cbd5e1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+          </div>
+        </div>
+        <button type="button" id="upm-live-stop-btn" class="upm-live-stop-btn" onclick="upmAiStopLiveAll()">⏹️ रोकें</button>
+      </div>
+
+      <div class="upm-voice-bar">
+        <button type="button" id="upm-live-btn" class="upm-live-toggle-btn" onclick="upmAiToggleLiveMode()" aria-pressed="false" title="Hands-Free Live Voice Conversation">🎙️ Live बात</button>
+        <button type="button" id="upm-autovoice-btn" class="upm-autovoice-btn" onclick="upmAiToggleAutoSpeak()" aria-pressed="false" title="जवाब अपने-आप बोलकर सुनाएँ">🔇 Auto-Voice</button>
+      </div>
+
       <div class="upm-composer">
         <button type="button" id="upm-mic-btn" class="upm-mic-btn" onclick="upmAiToggleMic()" title="बोलकर लिखें (Mic)" aria-label="Voice Input">🎤</button>
         <textarea
@@ -9306,12 +9420,22 @@
       <div class="upm-body">
         <div class="upm-card" style="background:linear-gradient(135deg,rgba(79,70,229,0.26),rgba(6,182,212,0.16));border-color:rgba(129,140,248,0.45);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-            <span style="font-size:13px;font-weight:900;color:#fef08a;">⚙️ Ultra AI Settings (localStorage Safe)</span>
+            <span style="font-size:13px;font-weight:900;color:#fef08a;">⚙️ Ira AI Settings (localStorage Safe)</span>
             <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:9999px;background:rgba(16,185,129,0.22);color:#6ee7b7;border:1px solid rgba(52,211,153,0.45);">Classic Safe</span>
           </div>
           <div style="font-size:11.5px;line-height:1.45;color:#cbd5e1;font-weight:600;">
-            तीनों API Keys आपके फ़ोन के localStorage में सुरक्षित सेव होंगी। ऊपर के Dropdown से कभी भी Groq, OpenRouter या Gemini तुरंत बदलें।
+            तीनों API Keys, Assistant का नाम और आवाज़ सेटिंग्स आपके फ़ोन के localStorage में सुरक्षित सेव होंगी।
           </div>
+        </div>
+
+        <!-- AI ASSISTANT NAME CARD -->
+        <div class="upm-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <span style="font-size:13px;font-weight:900;color:#f9a8d4;">✨ AI Assistant Name</span>
+            <span style="font-size:10px;font-weight:800;color:#94a3b8;">Header &amp; Tone</span>
+          </div>
+          <label class="upm-field-lbl" for="upm-assistant-name">Assistant का नाम (Default: Ira)</label>
+          <input id="upm-assistant-name" type="text" maxlength="24" autocomplete="off" spellcheck="false" class="upm-field-input" placeholder="Ira" value="Ira" oninput="upmAiOnAssistantNameInput(this.value)" />
         </div>
 
         <!-- GROQ SETTINGS CARD -->
@@ -9384,6 +9508,30 @@
             <option value="__custom__">✏️ Custom Model (नीचे लिखें)</option>
           </select>
           <input id="upm-custom-model-gemini" type="text" autocomplete="off" spellcheck="false" class="upm-field-input" style="margin-top:6px;" placeholder="Custom Gemini model लिखें (e.g. gemini-2.5-flash)" oninput="upmAiOnCustomModelInput('gemini', this.value)" />
+        </div>
+
+        <!-- VOICE SETTINGS CARD -->
+        <div class="upm-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span style="font-size:13px;font-weight:900;color:#67e8f9;">🎙️ Voice Settings (सुनो बटन)</span>
+            <span style="font-size:10px;font-weight:800;color:#a5f3fc;">Natural Indian Female</span>
+          </div>
+          <label class="upm-field-lbl" for="upm-voice-mode">आवाज़ चुनें (Neural Voice)</label>
+          <select id="upm-voice-mode" class="upm-field-select" style="margin-bottom:10px;" onchange="upmAiOnVoiceModeChange(this.value)">
+            <option value="swara">🎙️ Microsoft Swara (Natural Hindi Female)</option>
+            <option value="neerja">🎙️ Microsoft Neerja (Indian English Female)</option>
+            <option value="device">📱 Device Female Voice (Offline Indian)</option>
+          </select>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <label class="upm-field-lbl" for="upm-voice-rate" style="margin-bottom:0;">बोलने की स्पीड (Speaking Speed)</label>
+            <span id="upm-voice-rate-val" style="font-size:11.5px;font-weight:900;color:#fde68a;">1.00x</span>
+          </div>
+          <input id="upm-voice-rate" type="range" min="0.8" max="1.3" step="0.05" value="1.0" oninput="upmAiOnVoiceRateInput(this.value)" style="width:100%;accent-color:#f59e0b;margin-bottom:4px;" />
+          <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#94a3b8;">
+            <span>0.8x धीमा</span>
+            <span>1.0x सामान्य</span>
+            <span>1.3x तेज़</span>
+          </div>
         </div>
 
         <!-- ACTIVE PROVIDER & SAVE -->
@@ -44539,7 +44687,7 @@ const KEYS = {
           <div class="gemai-welcome">
             <div style="font-size:14px;font-weight:900;color:#312e81;margin-bottom:5px;">✦ नमस्ते! मैं आपकी असली Gemini AI हूँ</div>
             <div style="font-size:12px;font-weight:600;color:#334155;line-height:1.55;">
-              <b>Online में सब कुछ:</b> Live Google Search (ताज़ा खबरें, रेट, मौसम, जानकारी), <b>📷 फ़ोटो देखकर जवाब</b>, लिखना, हिसाब, कोडिंग, इलेक्ट्रिकल सलाह और आम इंसानी बातचीत।<br/>
+              <b>Online में सब कुछ:</b> Live Google Search (ताज़ा खबरें, रेट, मौसम, जानकारी), <b>📷 फ़ोटो देखकर जवाब</b>, लिखना, हिसाब, इलेक्ट्रिकल सलाह और आम इंसानी बातचीत।<br/>
               <b>Offline में ऐप के सारे फ़ीचर:</b> सीधे बोलकर या लिखकर खाता, सामान लिस्ट, कोटेशन, हाज़िरी, कैलकुलेटर और लोकल गाइड तुरंत चलाएँ।
             </div>
           </div>
@@ -45014,7 +45162,23 @@ const KEYS = {
     const ULTRA_POWER_KEY = "tpg_ultra_power_mode_v1";
     const UPM_AI_SETTINGS_KEY = "tpg_upm_ai_settings_v1";
     const UPM_AI_SESSIONS_KEY = "tpg_upm_ai_sessions_v1";
-    const UPM_AI_SYSTEM_PROMPT = "You are Ultra AI Assistant inside The Power Guys app. Reply clearly, naturally, and helpfully in the same language as the user (Hindi, Hinglish, or English). Keep answers accurate, well-structured, and practical.";
+    const UPM_AI_SYSTEM_PROMPT = "You are Ira (इरा), a warm, polite, smart, and natural Indian female personal assistant inside The Power Guys app. Reply clearly, practically, and conversationally in the same language as the user (Hindi, Hinglish, or English). STRICT GRAMMAR RULE: Whenever speaking in Hindi or Hinglish, ALWAYS use feminine first-person verbs and grammar (for example: 'Main aapki madad karungi', 'Main abhi check karke batati hoon', 'Yeh kaam aasaani se ho sakta hai, main kar dungi', 'मैं आपकी मदद करूँगी', 'मैं अभी बताती हूँ'). NEVER use masculine first-person words like 'karunga', 'sakta hoon', 'batata hoon', 'करूँगा', 'सकता हूँ', 'बताता हूँ'. Speak directly as The Power Guys' helpful personal assistant without robotic disclaimers.";
+
+    function upmAiGetAssistantName() {
+      const raw = String((upmAiSettings && upmAiSettings.assistantName) || UPM_AI_DEFAULTS.assistantName || "Ira").trim();
+      return (raw || "Ira").slice(0, 24);
+    }
+
+    function upmAiGetHeaderTitle() {
+      const name = upmAiGetAssistantName();
+      return /\bai$/i.test(name) ? name : `${name} AI`;
+    }
+
+    function upmAiGetSystemPrompt() {
+      const name = upmAiGetAssistantName();
+      const nameTag = name.toLowerCase() === "ira" ? "Ira (इरा)" : name;
+      return `You are ${nameTag}, a warm, polite, smart, and natural Indian female personal assistant inside The Power Guys app. Reply clearly, practically, and conversationally in the same language as the user (Hindi, Hinglish, or English). STRICT GRAMMAR RULE: Whenever replying in Hindi or Hinglish, ALWAYS use feminine first-person verbs and grammar (for example: "Main aapki madad karungi", "Main abhi check karke batati hoon", "Yeh kaam aasaani se ho sakta hai, main kar dungi", "मैं आपकी मदद करूँगी", "मैं अभी बताती हूँ", "मैं समझ गई"). NEVER use masculine first-person verbs like "karunga", "sakta hoon", "batata hoon", "dunga", "करूँगा", "सकता हूँ", "बताता हूँ", "दूँगा". Speak directly as The Power Guys' helpful personal assistant without robotic disclaimers.`;
+    }
 
     const UPM_AI_DEFAULTS = {
       provider: "groq",
@@ -45024,6 +45188,9 @@ const KEYS = {
       openrouterModel: "meta-llama/llama-3.3-70b-instruct:free",
       geminiKey: "",
       geminiModel: "gemini-2.5-flash",
+      assistantName: "Ira",
+      voiceMode: "swara",
+      voiceRate: 1.0,
       autoSpeak: false
     };
 
@@ -45052,6 +45219,19 @@ const KEYS = {
     let upmAiListening = false;
     let upmAiRecognition = null;
     let upmAiSpeakingMsgId = "";
+    let upmAiSpeechSeq = 0;
+    let upmAiActiveAudio = null;
+    let upmAiTtsAbort = null;
+    let upmAiNativeTtsFallbackTimer = null;
+    let upmAiLiveMode = false;
+    let upmAiLiveState = "idle";
+    let upmAiLiveSeq = 0;
+    let upmAiLivePauseTimer = null;
+    let upmAiLiveResumeTimer = null;
+    let upmAiLiveDraft = "";
+    let upmAiLiveSilentRetries = 0;
+    const UPM_AI_LIVE_PAUSE_MS = 1500;
+    const UPM_AI_LIVE_RESUME_DELAY_MS = 500;
 
     function upmAiCleanKey(raw) {
       let s = String(raw ?? "").trim();
@@ -45270,8 +45450,50 @@ const KEYS = {
       upmAiUpdateHeaderModelLabel();
     }
 
+    function upmAiClampVoiceRate(raw) {
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return 1.0;
+      return Math.max(0.8, Math.min(1.3, Math.round(n * 20) / 20));
+    }
+
+    function upmAiUpdateHeaderTitleUI() {
+      const titleEl = document.getElementById("upm-title-el");
+      if (titleEl) titleEl.textContent = upmAiGetHeaderTitle();
+    }
+
+    function upmAiOnAssistantNameInput(rawName) {
+      const clean = String(rawName || "").trim().slice(0, 24);
+      upmAiSettings.assistantName = clean || "Ira";
+      upmAiPersistSettings();
+      upmAiUpdateHeaderTitleUI();
+      if (typeof upmAiSyncLiveUI === "function") upmAiSyncLiveUI();
+      if (tpgUltraPowerOn && upmAiCurrentTab === "chat") upmAiRenderChat();
+    }
+
+    function upmAiOnVoiceModeChange(modeVal) {
+      upmAiSettings.voiceMode = ["swara", "neerja", "device"].includes(modeVal) ? modeVal : "swara";
+      upmAiPersistSettings();
+      const label = upmAiSettings.voiceMode === "neerja" ? "Microsoft Neerja" : (upmAiSettings.voiceMode === "device" ? "Device Female Voice" : "Microsoft Swara");
+      showUltraPowerToastText(`🎙️ Voice: ${label}`);
+    }
+
+    function upmAiOnVoiceRateInput(rateVal) {
+      const clamped = upmAiClampVoiceRate(rateVal);
+      upmAiSettings.voiceRate = clamped;
+      upmAiPersistSettings();
+      const lbl = document.getElementById("upm-voice-rate-val");
+      if (lbl) lbl.textContent = clamped.toFixed(2) + "x";
+    }
+
     function upmAiSyncSettingsUI() {
       const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal("upm-assistant-name", upmAiGetAssistantName());
+      const vMode = ["swara", "neerja", "device"].includes(upmAiSettings.voiceMode) ? upmAiSettings.voiceMode : "swara";
+      setVal("upm-voice-mode", vMode);
+      const vRate = upmAiClampVoiceRate(upmAiSettings.voiceRate);
+      setVal("upm-voice-rate", String(vRate));
+      const vRateLbl = document.getElementById("upm-voice-rate-val");
+      if (vRateLbl) vRateLbl.textContent = vRate.toFixed(2) + "x";
       setVal("upm-key-groq", upmAiSettings.groqKey || "");
       setVal("upm-key-openrouter", upmAiSettings.openrouterKey || "");
       setVal("upm-key-gemini", upmAiSettings.geminiKey || "");
@@ -45289,6 +45511,14 @@ const KEYS = {
         ttsBtn.textContent = upmAiSettings.autoSpeak ? "🔊" : "🔇";
         ttsBtn.classList.toggle("is-active", Boolean(upmAiSettings.autoSpeak));
       }
+      const autoVoiceBtn = document.getElementById("upm-autovoice-btn");
+      if (autoVoiceBtn) {
+        const on = Boolean(upmAiSettings.autoSpeak);
+        autoVoiceBtn.textContent = on ? "🔊 Auto-Voice ON" : "🔇 Auto-Voice";
+        autoVoiceBtn.classList.toggle("is-on", on);
+        autoVoiceBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      if (typeof upmAiSyncLiveUI === "function") upmAiSyncLiveUI();
 
       const updateTag = (elId, keyVal) => {
         const el = document.getElementById(elId);
@@ -45301,6 +45531,7 @@ const KEYS = {
       updateTag("upm-status-openrouter", upmAiSettings.openrouterKey);
       updateTag("upm-status-gemini", upmAiSettings.geminiKey);
 
+      upmAiUpdateHeaderTitleUI();
       upmAiUpdateHeaderModelLabel();
 
       const cfg = upmAiGetActiveConfig();
@@ -45328,6 +45559,12 @@ const KEYS = {
         if (dropVal && dropVal !== "__custom__") return dropVal;
         return fallback;
       };
+      const nameVal = readVal("upm-assistant-name", upmAiSettings.assistantName || "Ira").slice(0, 24);
+      upmAiSettings.assistantName = nameVal || "Ira";
+      const vModeVal = readVal("upm-voice-mode", upmAiSettings.voiceMode || "swara");
+      upmAiSettings.voiceMode = ["swara", "neerja", "device"].includes(vModeVal) ? vModeVal : "swara";
+      upmAiSettings.voiceRate = upmAiClampVoiceRate(readVal("upm-voice-rate", String(upmAiSettings.voiceRate ?? 1.0)));
+
       const prov = readVal("upm-settings-provider-select", upmAiSettings.provider);
       upmAiSettings.provider = ["groq", "openrouter", "gemini"].includes(prov) ? prov : "groq";
       upmAiSettings.groqKey = upmAiCleanKey(readVal("upm-key-groq", upmAiSettings.groqKey));
@@ -45347,11 +45584,11 @@ const KEYS = {
         const msgEl = document.getElementById("upm-settings-saved-msg");
         if (msgEl) {
           msgEl.style.color = "#6ee7b7";
-          msgEl.textContent = "✅ तीनों API Keys और Models localStorage में सेव हो गए!";
+          msgEl.textContent = "✅ तीनों API Keys, नाम और Voice Settings localStorage में सेव हो गए!";
           msgEl.style.display = "block";
           setTimeout(() => { if (msgEl && msgEl.textContent.startsWith("✅ तीनों")) msgEl.style.display = "none"; }, 2800);
         }
-        showUltraPowerToastText("✅ Ultra AI Settings Saved");
+        showUltraPowerToastText(`✅ ${upmAiGetHeaderTitle()} Settings Saved`);
       }
     }
 
@@ -45418,6 +45655,7 @@ const KEYS = {
     }
 
     function upmAiSwitchProvider(provider) {
+      if (upmAiLiveMode && typeof upmAiStopLiveAll === "function") upmAiStopLiveAll(true);
       if (upmAiBusy) upmAiCancelPending(true);
       const normalized = ["groq", "openrouter", "gemini"].includes(provider) ? provider : "groq";
       upmAiSettings.provider = normalized;
@@ -45429,10 +45667,10 @@ const KEYS = {
 
     function upmAiToggleAutoSpeak() {
       upmAiSettings.autoSpeak = !upmAiSettings.autoSpeak;
-      if (!upmAiSettings.autoSpeak) upmAiStopSpeech();
+      if (!upmAiSettings.autoSpeak && !upmAiLiveMode) upmAiStopSpeech();
       upmAiPersistSettings();
       upmAiSyncSettingsUI();
-      showUltraPowerToastText(upmAiSettings.autoSpeak ? "🔊 Auto-Speak ON" : "🔇 Auto-Speak OFF");
+      showUltraPowerToastText(upmAiSettings.autoSpeak ? "🔊 Auto-Voice ON" : "🔇 Auto-Voice OFF");
     }
 
     function upmAiToggleKeyMask(inputId, btn) {
@@ -45444,7 +45682,11 @@ const KEYS = {
     }
 
     function upmAiSetTab(tab) {
-      upmAiCurrentTab = tab === "settings" ? "settings" : "chat";
+      const nextTab = tab === "settings" ? "settings" : "chat";
+      if (nextTab === "settings" && upmAiLiveMode && typeof upmAiStopLiveAll === "function") {
+        upmAiStopLiveAll(true);
+      }
+      upmAiCurrentTab = nextTab;
       const chatView = document.getElementById("upm-chat-view");
       const setView = document.getElementById("upm-settings-view");
       const chatBtn = document.getElementById("upm-tab-chat");
@@ -45512,6 +45754,7 @@ const KEYS = {
     }
 
     function upmAiNewChat(closeDrawer) {
+      if (upmAiLiveMode && typeof upmAiStopLiveAll === "function") upmAiStopLiveAll(true);
       if (upmAiBusy) upmAiCancelPending(true);
       upmAiStopSpeech();
       // Drop any untouched empty session before creating a fresh one so history stays clean
@@ -45529,6 +45772,7 @@ const KEYS = {
     function upmAiSwitchSession(sessionId) {
       const target = upmAiSessions.find((s) => s.id === sessionId);
       if (!target) return;
+      if (upmAiLiveMode && typeof upmAiStopLiveAll === "function") upmAiStopLiveAll(true);
       if (upmAiBusy) upmAiCancelPending(true);
       upmAiStopSpeech();
       upmAiActiveSessionId = target.id;
@@ -45563,18 +45807,21 @@ const KEYS = {
       const cfg = upmAiGetActiveConfig();
 
       if (!sess.messages.length) {
+        const aiHeaderName = upmAiGetHeaderTitle();
+        const aiShortName = upmAiGetAssistantName();
         feed.innerHTML = `
           <div class="upm-card" style="margin:auto 0;background:linear-gradient(135deg,rgba(30,41,59,0.95),rgba(15,23,42,0.95));border-color:rgba(251,191,36,0.34);">
-            <div style="font-size:15px;font-weight:900;color:#fef3c7;margin-bottom:5px;">⚡ Ultra AI Assistant तैयार है</div>
+            <div style="font-size:15px;font-weight:900;color:#fef3c7;margin-bottom:5px;">✨ ${upmAiEscHtml(aiHeaderName)} तैयार है</div>
             <div style="font-size:12px;line-height:1.5;color:#cbd5e1;font-weight:600;margin-bottom:11px;">
+              नमस्ते! मैं <b>${upmAiEscHtml(aiShortName)}</b> हूँ — The Power Guys की आपकी पर्सनल असिस्टेंट।
               अभी सक्रिय Provider: <b>${upmAiEscHtml(cfg.icon + " " + cfg.label)}</b> (<code>${upmAiEscHtml(cfg.model)}</code>)।
-              आप टाइप करके या 🎤 Mic से बोलकर कुछ भी पूछ सकते हैं — हर चैट अपने-आप History में सेव होगी।
+              आप टाइप करके या 🎤 Mic से बोलकर कुछ भी पूछ सकते हैं, मैं अभी मदद करूँगी।
             </div>
             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;">
               <button type="button" class="upm-chip" onclick="upmAiQuickPrompt('3-Phase aur Single-Phase MCB selection ka aasan guide batao')">⚡ Electrical Guide</button>
               <button type="button" class="upm-chip" onclick="upmAiQuickPrompt('Customer ko payment reminder ke liye polite WhatsApp message likho')">💬 WhatsApp Draft</button>
               <button type="button" class="upm-chip" onclick="upmAiQuickPrompt('Aaj ke din ko productive banane ke 5 practical tips do')">🧠 Smart Tips</button>
-              <button type="button" class="upm-chip" onclick="upmAiSetTab('settings')">⚙️ API Keys सेट करें</button>
+              <button type="button" class="upm-chip" onclick="upmAiSetTab('settings')">⚙️ Settings &amp; Voice</button>
             </div>
           </div>
         `;
@@ -45598,7 +45845,7 @@ const KEYS = {
         return `
           <div class="upm-msg upm-msg-ai">
             <div class="upm-msg-meta">
-              <span>${pMeta.icon} ${upmAiEscHtml(pMeta.label)}${m.model ? " · " + upmAiEscHtml(m.model.split("/").pop()) : ""}</span>
+              <span>${pMeta.icon} ${upmAiEscHtml(upmAiGetAssistantName())} · ${upmAiEscHtml(pMeta.label)}${m.model ? " · " + upmAiEscHtml(m.model.split("/").pop()) : ""}</span>
               <span style="color:#94a3b8;">${timeStr}</span>
             </div>
             <div class="upm-msg-body">${upmAiFormatRichText(m.text)}</div>
@@ -45614,10 +45861,10 @@ const KEYS = {
         parts.push(`
           <div class="upm-msg upm-msg-ai" style="opacity:0.92;">
             <div class="upm-msg-meta">
-              <span>${cfg.icon} ${upmAiEscHtml(cfg.label)} सोच रहा है...</span>
+              <span>${cfg.icon} ${upmAiEscHtml(upmAiGetAssistantName())} सोच रही है...</span>
               <button type="button" class="upm-msg-action-btn" style="padding:2px 8px;border-color:rgba(248,113,113,0.55);color:#fca5a5;" onclick="upmAiCancelPending()">⏹️ रोकें</button>
             </div>
-            <div style="font-size:12.5px;color:#cbd5e1;font-weight:700;">⏳ जवाब तैयार हो रहा है...</div>
+            <div style="font-size:12.5px;color:#cbd5e1;font-weight:700;">⏳ जवाब तैयार कर रही हूँ...</div>
           </div>
         `);
       }
@@ -45694,6 +45941,7 @@ const KEYS = {
     }
 
     function upmAiBuildDirectRequest(cfg, recent, userText) {
+      const activeSystemPrompt = typeof upmAiGetSystemPrompt === "function" ? upmAiGetSystemPrompt() : UPM_AI_SYSTEM_PROMPT;
       if (cfg.provider === "groq") {
         return {
           url: "https://api.groq.com/openai/v1/chat/completions",
@@ -45704,7 +45952,7 @@ const KEYS = {
           body: JSON.stringify({
             model: cfg.model,
             messages: [
-              { role: "system", content: UPM_AI_SYSTEM_PROMPT },
+              { role: "system", content: activeSystemPrompt },
               ...recent.map((m) => ({ role: m.role, content: m.text })),
               { role: "user", content: userText }
             ],
@@ -45720,12 +45968,12 @@ const KEYS = {
             "Content-Type": "application/json",
             "Authorization": "Bearer " + cfg.apiKey,
             "HTTP-Referer": "https://thepowerguys.app",
-            "X-Title": "The Power Guys Ultra AI"
+            "X-Title": "The Power Guys Ira AI"
           },
           body: JSON.stringify({
             model: cfg.model,
             messages: [
-              { role: "system", content: UPM_AI_SYSTEM_PROMPT },
+              { role: "system", content: activeSystemPrompt },
               ...recent.map((m) => ({ role: m.role, content: m.text })),
               { role: "user", content: userText }
             ],
@@ -45754,13 +46002,13 @@ const KEYS = {
       }
       pushGeminiTurn("user", userText);
       if (isGemmaModel && cleanGeminiTurns.length && cleanGeminiTurns[0].role === "user") {
-        cleanGeminiTurns[0].parts[0].text = `[Instructions: ${UPM_AI_SYSTEM_PROMPT}]\n\n` + cleanGeminiTurns[0].parts[0].text;
+        cleanGeminiTurns[0].parts[0].text = `[Instructions: ${activeSystemPrompt}]\n\n` + cleanGeminiTurns[0].parts[0].text;
       }
       const geminiBody = {
         contents: cleanGeminiTurns
       };
       if (!isGemmaModel) {
-        geminiBody.systemInstruction = { parts: [{ text: UPM_AI_SYSTEM_PROMPT }] };
+        geminiBody.systemInstruction = { parts: [{ text: activeSystemPrompt }] };
       }
       if (!/^gemini-4-/i.test(cfg.model)) {
         geminiBody.generationConfig = { temperature: 0.7, maxOutputTokens: 4096 };
@@ -45912,7 +46160,7 @@ const KEYS = {
               provider: cfg.provider,
               apiKey: cfg.apiKey,
               model: cfg.model,
-              systemPrompt: UPM_AI_SYSTEM_PROMPT,
+              systemPrompt: typeof upmAiGetSystemPrompt === "function" ? upmAiGetSystemPrompt() : UPM_AI_SYSTEM_PROMPT,
               history: recent,
               userText
             };
@@ -46173,7 +46421,7 @@ const KEYS = {
       throw primaryErr || lastErr || new Error(`${cfg.label} request failed`);
     }
 
-    async function upmAiSendMessage(overrideText) {
+    async function upmAiSendMessage(overrideText, opts) {
       // Self-heal if a previous request was suspended by mobile OS for >70s
       if (upmAiBusy) {
         if (upmAiBusySince && Date.now() - upmAiBusySince > 70000) {
@@ -46188,17 +46436,24 @@ const KEYS = {
 
       const cfg = upmAiGetActiveConfig();
       if (!cfg.apiKey) {
+        if (upmAiLiveMode) upmAiStopLiveAll(true);
         showUltraPowerToastText(`⚠️ पहले ${cfg.label} API Key Settings में डालें`);
         upmAiSetTab("settings");
         return;
       }
       if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (upmAiLiveMode) upmAiStopLiveAll(true);
         showUltraPowerToastText("📡 इंटरनेट बंद है — ऑनलाइन होने पर कोशिश करें");
         return;
       }
 
       if (inp) inp.value = "";
+      upmAiStopMicOnly();
       upmAiStopSpeech();
+      if (upmAiLiveMode || (opts && opts.fromLive)) {
+        upmAiLiveState = "thinking";
+        upmAiSyncLiveUI("");
+      }
 
       const sess = upmAiGetActiveSession();
       const prevMessages = sess.messages.slice();
@@ -46223,10 +46478,12 @@ const KEYS = {
       upmAiRenderChat();
 
       let aiReplyText = "";
+      let hadError = false;
       try {
         aiReplyText = await upmAiCallProviderApi(cfg, prevMessages, text);
       } catch (err) {
         if (mySeq !== upmAiRequestSeq) return;
+        hadError = true;
         aiReplyText = upmAiFormatErrorText(cfg, err);
       } finally {
         if (mySeq !== upmAiRequestSeq) return;
@@ -46247,8 +46504,20 @@ const KEYS = {
         upmAiPersistSessions();
         upmAiRenderChat();
         if (upmAiHistoryOpen) upmAiRenderHistoryList();
-        if (upmAiSettings.autoSpeak && aiReplyText && !aiReplyText.startsWith("⚠️") && !aiReplyText.startsWith("🔑") && !aiReplyText.startsWith("⏱️") && !aiReplyText.startsWith("🚦") && !aiReplyText.startsWith("⏳") && !aiReplyText.startsWith("🔍")) {
-          upmAiSpeakMessage(replyMsg.id);
+        const isCleanReply = Boolean(
+          !hadError &&
+          aiReplyText &&
+          !aiReplyText.startsWith("⚠️") &&
+          !aiReplyText.startsWith("🔑") &&
+          !aiReplyText.startsWith("⏱️") &&
+          !aiReplyText.startsWith("🚦") &&
+          !aiReplyText.startsWith("⏳") &&
+          !aiReplyText.startsWith("🔍")
+        );
+        if ((upmAiLiveMode || upmAiSettings.autoSpeak) && isCleanReply) {
+          upmAiSpeakMessage(replyMsg.id, { fromLive: upmAiLiveMode });
+        } else if (upmAiLiveMode) {
+          upmAiStopLiveAll(true);
         }
       }
     }
@@ -46262,9 +46531,268 @@ const KEYS = {
       }
     }
 
+    function upmAiClearLiveTimers() {
+      if (upmAiLivePauseTimer) {
+        try { clearTimeout(upmAiLivePauseTimer); } catch (e) {}
+        upmAiLivePauseTimer = null;
+      }
+      if (upmAiLiveResumeTimer) {
+        try { clearTimeout(upmAiLiveResumeTimer); } catch (e) {}
+        upmAiLiveResumeTimer = null;
+      }
+    }
+
+    function upmAiStopMicOnly() {
+      if (upmAiLivePauseTimer) {
+        try { clearTimeout(upmAiLivePauseTimer); } catch (e) {}
+        upmAiLivePauseTimer = null;
+      }
+      upmAiLiveDraft = "";
+      if (upmAiRecognition) {
+        const rec = upmAiRecognition;
+        upmAiRecognition = null;
+        try {
+          rec.onresult = null;
+          rec.onerror = null;
+          rec.onend = null;
+          if (typeof rec.abort === "function") rec.abort();
+          else if (typeof rec.stop === "function") rec.stop();
+        } catch (e) {}
+      }
+      upmAiSetMicUI(false);
+    }
+
+    function upmAiGetLiveStatusLabel(state) {
+      const name = upmAiGetAssistantName();
+      if (state === "listening") return `🎙️ ${name} सुन रही है...`;
+      if (state === "thinking") return `⏳ ${name} सोच रही है...`;
+      if (state === "speaking") return `🔊 ${name} बोल रही है...`;
+      return `🎙️ ${name} तैयार है...`;
+    }
+
+    function upmAiSyncLiveUI(previewText) {
+      const liveBtn = document.getElementById("upm-live-btn");
+      if (liveBtn) {
+        liveBtn.classList.toggle("is-live", upmAiLiveMode);
+        liveBtn.textContent = upmAiLiveMode ? "🎙️ Live बात · ON" : "🎙️ Live बात";
+        liveBtn.setAttribute("aria-pressed", upmAiLiveMode ? "true" : "false");
+      }
+      const bar = document.getElementById("upm-live-status-bar");
+      const txtEl = document.getElementById("upm-live-status-text");
+      const prevEl = document.getElementById("upm-live-transcript-preview");
+      if (bar) {
+        bar.classList.toggle("is-visible", upmAiLiveMode);
+        bar.classList.toggle("is-listening", upmAiLiveMode && upmAiLiveState === "listening");
+        bar.classList.toggle("is-thinking", upmAiLiveMode && upmAiLiveState === "thinking");
+        bar.classList.toggle("is-speaking", upmAiLiveMode && upmAiLiveState === "speaking");
+      }
+      if (txtEl && upmAiLiveMode) {
+        txtEl.textContent = upmAiGetLiveStatusLabel(upmAiLiveState);
+      }
+      if (prevEl) {
+        const cleanPrev = typeof previewText === "string" ? previewText.trim() : "";
+        if (upmAiLiveMode && upmAiLiveState === "listening" && cleanPrev) {
+          prevEl.textContent = `"${cleanPrev}"`;
+          prevEl.style.display = "block";
+        } else {
+          prevEl.textContent = "";
+          prevEl.style.display = "none";
+        }
+      }
+    }
+
+    function upmAiLiveCommitTranscript(rawText, expectedSeq) {
+      const clean = String(rawText || "").trim();
+      upmAiStopMicOnly();
+      if (!upmAiLiveMode || (expectedSeq !== undefined && expectedSeq !== upmAiLiveSeq)) return;
+      if (!clean) {
+        upmAiLiveScheduleNextTurn(upmAiLiveSeq, 600);
+        return;
+      }
+      upmAiLiveSilentRetries = 0;
+      upmAiSendMessage(clean, { fromLive: true });
+    }
+
+    function upmAiLiveScheduleNextTurn(expectedSeq, delayMs) {
+      if (upmAiLiveResumeTimer) {
+        try { clearTimeout(upmAiLiveResumeTimer); } catch (e) {}
+        upmAiLiveResumeTimer = null;
+      }
+      if (!upmAiLiveMode || expectedSeq !== upmAiLiveSeq || upmAiBusy || upmAiSpeakingMsgId) return;
+      const wait = typeof delayMs === "number" ? delayMs : UPM_AI_LIVE_RESUME_DELAY_MS;
+      upmAiLiveResumeTimer = setTimeout(() => {
+        upmAiLiveResumeTimer = null;
+        if (upmAiLiveMode && expectedSeq === upmAiLiveSeq && !upmAiBusy && !upmAiSpeakingMsgId) {
+          upmAiLiveStartListening(expectedSeq);
+        }
+      }, wait);
+    }
+
+    function upmAiLiveStartListening(expectedSeq) {
+      const seq = expectedSeq !== undefined ? expectedSeq : upmAiLiveSeq;
+      if (!upmAiLiveMode || seq !== upmAiLiveSeq || upmAiBusy || upmAiSpeakingMsgId) return;
+
+      upmAiStopMicOnly();
+      upmAiLiveState = "listening";
+      upmAiSyncLiveUI("");
+
+      const langTag = upmAiSettings.voiceMode === "neerja" ? "en-IN" : "hi-IN";
+      const SR = (typeof window !== "undefined") && (window.SpeechRecognition || window.webkitSpeechRecognition);
+
+      if (SR) {
+        try {
+          const rec = new SR();
+          rec.lang = langTag;
+          rec.interimResults = true;
+          rec.continuous = true;
+          rec.maxAlternatives = 1;
+          let finalText = "";
+          let committed = false;
+
+          const flushDraft = () => {
+            if (committed) return;
+            const spoken = String(upmAiLiveDraft || finalText || "").trim();
+            if (!spoken) return;
+            committed = true;
+            upmAiLiveCommitTranscript(spoken, seq);
+          };
+
+          rec.onresult = (ev) => {
+            if (!upmAiLiveMode || seq !== upmAiLiveSeq || upmAiSpeakingMsgId || upmAiBusy) {
+              upmAiStopMicOnly();
+              return;
+            }
+            let interim = "";
+            let builtFinal = "";
+            const results = ev && ev.results ? ev.results : [];
+            for (let i = 0; i < results.length; i++) {
+              const part = results[i] && results[i][0] ? String(results[i][0].transcript || "") : "";
+              if (!part) continue;
+              if (results[i].isFinal) builtFinal += (builtFinal ? " " : "") + part.trim();
+              else interim += (interim ? " " : "") + part.trim();
+            }
+            finalText = builtFinal;
+            const combined = [builtFinal, interim].filter(Boolean).join(" ").trim();
+            upmAiLiveDraft = combined;
+            upmAiSyncLiveUI(combined);
+            if (upmAiLivePauseTimer) {
+              try { clearTimeout(upmAiLivePauseTimer); } catch (e) {}
+              upmAiLivePauseTimer = null;
+            }
+            if (combined) {
+              upmAiLivePauseTimer = setTimeout(flushDraft, UPM_AI_LIVE_PAUSE_MS);
+            }
+          };
+
+          rec.onerror = (ev) => {
+            const errCode = String((ev && ev.error) || "").toLowerCase();
+            if (errCode === "not-allowed" || errCode === "service-not-allowed" || errCode === "audio-capture") {
+              upmAiStopLiveAll(true);
+              showUltraPowerToastText("🎤 Mic की अनुमति (Permission) दें ताकि Live बात चल सके");
+              return;
+            }
+            if (errCode === "aborted") return;
+          };
+
+          rec.onend = () => {
+            if (upmAiRecognition === rec) upmAiRecognition = null;
+            upmAiSetMicUI(false);
+            if (committed || !upmAiLiveMode || seq !== upmAiLiveSeq || upmAiBusy || upmAiSpeakingMsgId) return;
+            const leftover = String(upmAiLiveDraft || finalText || "").trim();
+            if (leftover) {
+              flushDraft();
+              return;
+            }
+            upmAiLiveSilentRetries += 1;
+            if (upmAiLiveSilentRetries <= 4) {
+              upmAiLiveScheduleNextTurn(seq, 500);
+            } else {
+              upmAiStopLiveAll(true);
+              showUltraPowerToastText("🎙️ कोई आवाज़ नहीं मिली — दोबारा शुरू करने के लिए Live बात दबाएँ");
+            }
+          };
+
+          upmAiRecognition = rec;
+          upmAiSetMicUI(true);
+          rec.start();
+          return;
+        } catch (e) {
+          upmAiStopMicOnly();
+        }
+      }
+
+      // Android APK native voice recognizer fallback (auto-detects ~1.5s pause natively)
+      if (typeof window !== "undefined" && window.AndroidBridge && typeof window.AndroidBridge.startVoiceInput === "function") {
+        voiceTargetMode = "upm_ai";
+        upmAiSetMicUI(true);
+        try {
+          window.AndroidBridge.startVoiceInput(langTag);
+        } catch (e) {
+          upmAiStopLiveAll(true);
+          showUltraPowerToastText("🎤 Voice शुरू नहीं हो सका");
+        }
+        return;
+      }
+
+      upmAiStopLiveAll(true);
+      showUltraPowerToastText("🎤 इस डिवाइस में Live Voice उपलब्ध नहीं है");
+    }
+
+    function upmAiStopLiveAll(silent) {
+      upmAiLiveSeq += 1;
+      const wasActive = upmAiLiveMode || upmAiListening || Boolean(upmAiSpeakingMsgId) || upmAiBusy;
+      upmAiLiveMode = false;
+      upmAiLiveState = "idle";
+      upmAiLiveSilentRetries = 0;
+      upmAiClearLiveTimers();
+      upmAiStopMicOnly();
+      if (upmAiBusy) upmAiCancelPending(true);
+      upmAiStopSpeech();
+      upmAiSyncLiveUI("");
+      if (!silent && wasActive) {
+        showUltraPowerToastText("⏹️ Live बात बंद कर दी गई");
+      }
+    }
+
+    function upmAiToggleLiveMode() {
+      if (upmAiLiveMode) {
+        upmAiStopLiveAll(false);
+        return;
+      }
+      const cfg = upmAiGetActiveConfig();
+      if (!cfg.apiKey) {
+        showUltraPowerToastText(`⚠️ पहले ${cfg.label} API Key Settings में डालें`);
+        upmAiSetTab("settings");
+        return;
+      }
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        showUltraPowerToastText("📡 इंटरनेट बंद है — ऑनलाइन होने पर Live बात शुरू करें");
+        return;
+      }
+      if (upmAiCurrentTab !== "chat") upmAiSetTab("chat");
+      upmAiStopSpeech();
+      upmAiStopMicOnly();
+      upmAiClearLiveTimers();
+      upmAiLiveSeq += 1;
+      upmAiLiveMode = true;
+      upmAiLiveSilentRetries = 0;
+      upmAiLiveState = "listening";
+      upmAiSyncLiveUI("");
+      showUltraPowerToastText(`🎙️ ${upmAiGetAssistantName()} के साथ Live बात शुरू!`);
+      upmAiLiveStartListening(upmAiLiveSeq);
+    }
+
     function upmAiApplyVoiceText(spoken) {
       const clean = String(spoken || "").trim();
       upmAiSetMicUI(false);
+      if (upmAiLiveMode) {
+        if (clean) {
+          upmAiLiveCommitTranscript(clean, upmAiLiveSeq);
+        } else {
+          upmAiStopLiveAll(true);
+        }
+        return;
+      }
       if (!clean) return;
       const inp = document.getElementById("upm-chat-input");
       if (inp) {
@@ -46280,12 +46808,18 @@ const KEYS = {
 
     function onUpmAiVoiceError() {
       upmAiSetMicUI(false);
+      if (upmAiLiveMode) {
+        upmAiStopLiveAll(true);
+      }
     }
 
     function upmAiToggleMic() {
+      if (upmAiLiveMode) {
+        upmAiStopLiveAll(false);
+        return;
+      }
       if (upmAiListening) {
-        try { if (upmAiRecognition) upmAiRecognition.stop(); } catch (e) {}
-        upmAiSetMicUI(false);
+        upmAiStopMicOnly();
         return;
       }
       upmAiStopSpeech();
@@ -46325,18 +46859,59 @@ const KEYS = {
     }
 
     function upmAiStripForSpeech(text) {
-      return String(text || "")
-        .replace(/```[\s\S]*?```/g, " code block ")
-        .replace(/[`*_#>~|[\]]+/g, " ")
-        .replace(/https?:\/\/\S+/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
+      let s = String(text || "");
+      s = s.replace(/```[\s\S]*?```/g, " ");
+      s = s.replace(/https?:\/\/\S+/gi, " ");
+      try {
+        s = s.replace(/[\p{Extended_Pictographic}\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0E\uFE0F\u200D]/gu, " ");
+      } catch (e) {
+        s = s.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, " ");
+      }
+      s = s.replace(/[*#_`~>|[\]{}^•▪▸►◆●○✓✔✕✖★☆→←↑↓=+]+/g, " ");
+      s = s.replace(/^\s*[-–—]\s+/gm, " ");
+      s = s.replace(/\s+([,।.!?])/g, "$1");
+      return s.replace(/\s+/g, " ").trim();
+    }
+
+    function upmAiIsPureEnglishText(cleanText) {
+      const t = String(cleanText || "").trim();
+      if (!t) return false;
+      if (/[\u0900-\u097F]/.test(t)) return false;
+      const hinglishRx = /\b(hai|hain|hoon|hu|main|mein|aap|aapki|aapka|aapko|kya|kaise|kaisa|kaisi|karungi|karoongi|batati|dungi|doongi|nahi|nhi|bhai|chahiye|chahye|bilkul|abhi|theek|thik|samajh|batao|karo|hoga|hogi|sakti|sakta|raha|rahi|rahe|aur|par|lekin|kyunki|agar|toh|yeh|ye|woh|wo|mera|meri|mere|tum|tumhara|hum|hamara|kaam|madad|namaste|shukriya|dhanyawad|kripya|jaroor|zaroor|bhi|sirf|sabse|baat|dekho|suno)\b/i;
+      if (hinglishRx.test(t)) return false;
+      return /[A-Za-z]{2,}/.test(t);
+    }
+
+    function upmAiResolveEdgeVoice(cleanText, voiceMode) {
+      if (voiceMode === "neerja") return "en-IN-NeerjaNeural";
+      return upmAiIsPureEnglishText(cleanText) ? "en-IN-NeerjaNeural" : "hi-IN-SwaraNeural";
     }
 
     function upmAiStopSpeech() {
+      upmAiSpeechSeq += 1;
       upmAiSpeakingMsgId = "";
+      if (upmAiNativeTtsFallbackTimer) {
+        try { clearTimeout(upmAiNativeTtsFallbackTimer); } catch (e) {}
+        upmAiNativeTtsFallbackTimer = null;
+      }
+      if (upmAiTtsAbort) {
+        try { upmAiTtsAbort.abort(); } catch (e) {}
+        upmAiTtsAbort = null;
+      }
+      if (upmAiActiveAudio) {
+        try {
+          upmAiActiveAudio.onended = null;
+          upmAiActiveAudio.onerror = null;
+          upmAiActiveAudio.pause();
+          upmAiActiveAudio.src = "";
+        } catch (e) {}
+        upmAiActiveAudio = null;
+      }
       try { if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
       try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.stopSpeak === "function") {
+          window.AndroidBridge.stopSpeak();
+        }
         if (window.AndroidBridge && typeof window.AndroidBridge.stopSpeaking === "function") {
           window.AndroidBridge.stopSpeaking();
         }
@@ -46344,11 +46919,28 @@ const KEYS = {
       if (tpgUltraPowerOn && upmAiCurrentTab === "chat") upmAiRenderChat();
     }
 
-    function upmAiPickIndianFemaleVoice(voices) {
+    function upmAiHandleSpeechEnded(msgId, speechSeq) {
+      if (speechSeq !== upmAiSpeechSeq) return;
+      if (upmAiNativeTtsFallbackTimer) {
+        try { clearTimeout(upmAiNativeTtsFallbackTimer); } catch (e) {}
+        upmAiNativeTtsFallbackTimer = null;
+      }
+      if (upmAiSpeakingMsgId === msgId) {
+        upmAiSpeakingMsgId = "";
+        if (tpgUltraPowerOn && upmAiCurrentTab === "chat") upmAiRenderChat();
+      }
+      if (upmAiLiveMode && !upmAiBusy) {
+        upmAiLiveState = "listening";
+        upmAiSyncLiveUI("");
+        upmAiLiveScheduleNextTurn(upmAiLiveSeq, UPM_AI_LIVE_RESUME_DELAY_MS);
+      }
+    }
+
+    function upmAiPickIndianFemaleVoice(voices, preferEnglish) {
       const list = Array.isArray(voices) ? voices : [];
       if (!list.length) return null;
-      const femaleRx = /(swara|lekha|aditi|kavya|heera|kalpana|priya|shruti|ananya|neerja|meera|raveena|female|woman|google हिन्दी|google hindi|hi-in-x-hia|hi-in-x-hid|hi-in-x-hie)/i;
-      const maleRx = /(madhur|hemant|prabhat|ravi|rishabh|male|man|hi-in-x-hib|hi-in-x-hic)/i;
+      const femaleRx = /(swara|neerja|lekha|aditi|kavya|heera|kalpana|priya|shruti|ananya|meera|raveena|female|woman|google हिन्दी|google hindi|hi-in-x-hia|hi-in-x-hid|hi-in-x-hie|en-in-x-ena|en-in-x-enc)/i;
+      const maleRx = /(madhur|hemant|prabhat|ravi|rishabh|male|man|hi-in-x-hib|hi-in-x-hic|en-in-x-end|en-in-x-ene)/i;
       const naturalRx = /(neural|natural|wavenet|online|google)/i;
       let best = null;
       let bestScore = -999;
@@ -46359,7 +46951,9 @@ const KEYS = {
         const isHi = /^hi\b/i.test(lang);
         const isEnIn = /^en[-_]IN$/i.test(lang);
         if (!isHiIn && !isHi && !isEnIn) continue;
-        let score = isHiIn ? 100 : (isHi ? 75 : 40);
+        let score = preferEnglish
+          ? (isEnIn ? 105 : (isHiIn ? 70 : 50))
+          : (isHiIn ? 100 : (isHi ? 75 : 40));
         if (femaleRx.test(name)) score += 60;
         if (naturalRx.test(name)) score += 25;
         if (maleRx.test(name)) score -= 80;
@@ -46371,44 +46965,26 @@ const KEYS = {
       return best;
     }
 
-    function upmAiSpeakMessage(msgId) {
-      if (upmAiSpeakingMsgId && upmAiSpeakingMsgId === msgId) {
-        upmAiStopSpeech();
-        return;
-      }
-      const sess = upmAiGetActiveSession();
-      const msg = sess.messages.find((m) => m.id === msgId);
-      if (!msg || !msg.text) return;
-      const clean = upmAiStripForSpeech(msg.text);
-      if (!clean) return;
-
-      upmAiStopSpeech();
-      upmAiSpeakingMsgId = msgId;
-      upmAiRenderChat();
-
+    function upmAiSpeakViaDeviceFallback(msgId, speechSeq, clean, preferEnglish, rate) {
+      if (speechSeq !== upmAiSpeechSeq) return;
+      const langTag = preferEnglish ? "en-IN" : "hi-IN";
       if (typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
         try {
           const utter = new SpeechSynthesisUtterance(clean);
-          utter.lang = "hi-IN";
-          utter.rate = 0.98;
-          utter.pitch = 1.06;
+          utter.lang = langTag;
+          utter.rate = rate;
+          utter.pitch = 1.05;
           const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-          const indianFemale = upmAiPickIndianFemaleVoice(voices);
+          const indianFemale = upmAiPickIndianFemaleVoice(voices, preferEnglish);
           if (indianFemale) {
             utter.voice = indianFemale;
             if (indianFemale.lang) utter.lang = indianFemale.lang;
           }
           utter.onend = () => {
-            if (upmAiSpeakingMsgId === msgId) {
-              upmAiSpeakingMsgId = "";
-              upmAiRenderChat();
-            }
+            upmAiHandleSpeechEnded(msgId, speechSeq);
           };
           utter.onerror = () => {
-            if (upmAiSpeakingMsgId === msgId) {
-              upmAiSpeakingMsgId = "";
-              upmAiRenderChat();
-            }
+            upmAiHandleSpeechEnded(msgId, speechSeq);
           };
           window.speechSynthesis.speak(utter);
           return;
@@ -46417,12 +46993,160 @@ const KEYS = {
 
       if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function") {
         try {
-          window.AndroidBridge.speak(clean.slice(0, 1200), "hi-IN");
+          const spokenSlice = clean.slice(0, 1200);
+          window.AndroidBridge.speak(spokenSlice, langTag);
+          const estMs = Math.max(1800, Math.min(28000, Math.round((spokenSlice.length / (13 * (rate || 1))) * 1000)));
+          upmAiNativeTtsFallbackTimer = setTimeout(() => {
+            upmAiNativeTtsFallbackTimer = null;
+            upmAiHandleSpeechEnded(msgId, speechSeq);
+          }, estMs);
           return;
         } catch (e) {}
       }
-      upmAiSpeakingMsgId = "";
+      upmAiHandleSpeechEnded(msgId, speechSeq);
+    }
+
+    async function upmAiFetchEdgeNeuralAudio(cleanText, voice, rate, signal) {
+      const isApkOrigin =
+        typeof window !== "undefined" &&
+        (Boolean(window.AndroidBridge) || (window.location && window.location.hostname === "appassets.androidplatform.net"));
+      const cloudBase =
+        typeof TPG_APP_UPDATE_CONFIG !== "undefined" && TPG_APP_UPDATE_CONFIG.defaultCloudBase
+          ? TPG_APP_UPDATE_CONFIG.defaultCloudBase.replace(/\/+$/, "")
+          : "";
+      const endpoint = isApkOrigin
+        ? (cloudBase ? `${cloudBase}/api/edge-tts` : "")
+        : "/api/edge-tts";
+      if (!endpoint) return null;
+
+      const payloadStr = JSON.stringify({
+        text: cleanText.slice(0, 1600),
+        voice,
+        rate
+      });
+
+      const hasNativeBridge =
+        isApkOrigin &&
+        typeof tpgNativeHttpJsonWithHeaders === "function" &&
+        typeof window !== "undefined" &&
+        window.AndroidBridge &&
+        typeof window.AndroidBridge.nativeHttpJsonWithHeaders === "function";
+
+      if (hasNativeBridge) {
+        const nRes = await tpgNativeHttpJsonWithHeaders(
+          "POST",
+          endpoint,
+          { "Content-Type": "application/json", "Accept": "application/json" },
+          payloadStr,
+          9000,
+          signal
+        );
+        if (nRes && nRes.ok && nRes.body) {
+          try {
+            const parsed = JSON.parse(String(nRes.body));
+            if (parsed && parsed.ok && parsed.audioBase64) {
+              return { audioBase64: String(parsed.audioBase64), mimeType: String(parsed.mimeType || "audio/mpeg") };
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      if (typeof fetch !== "function") return null;
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: payloadStr,
+        cache: "no-store",
+        signal
+      });
+      if (!resp || !resp.ok) return null;
+      const data = await resp.json().catch(() => null);
+      if (data && data.ok && data.audioBase64) {
+        return { audioBase64: String(data.audioBase64), mimeType: String(data.mimeType || "audio/mpeg") };
+      }
+      return null;
+    }
+
+    async function upmAiSpeakMessage(msgId, opts) {
+      if (upmAiSpeakingMsgId && upmAiSpeakingMsgId === msgId && !(opts && opts.fromLive)) {
+        upmAiStopSpeech();
+        return;
+      }
+      const sess = upmAiGetActiveSession();
+      const msg = sess.messages.find((m) => m.id === msgId);
+      if (!msg || !msg.text) {
+        if (upmAiLiveMode) upmAiLiveScheduleNextTurn(upmAiLiveSeq, UPM_AI_LIVE_RESUME_DELAY_MS);
+        return;
+      }
+      const clean = upmAiStripForSpeech(msg.text);
+      if (!clean) {
+        if (upmAiLiveMode) upmAiLiveScheduleNextTurn(upmAiLiveSeq, UPM_AI_LIVE_RESUME_DELAY_MS);
+        return;
+      }
+
+      // Smart Mic Lock: ensure mic is always paused while Ira speaks so she never hears herself
+      upmAiStopMicOnly();
+      upmAiStopSpeech();
+      const mySeq = upmAiSpeechSeq;
+      upmAiSpeakingMsgId = msgId;
+      if (upmAiLiveMode) {
+        upmAiLiveState = "speaking";
+        upmAiSyncLiveUI("");
+      }
       upmAiRenderChat();
+
+      const voiceMode = ["swara", "neerja", "device"].includes(upmAiSettings.voiceMode) ? upmAiSettings.voiceMode : "swara";
+      const rate = upmAiClampVoiceRate(upmAiSettings.voiceRate);
+      const isPureEn = upmAiIsPureEnglishText(clean);
+      const preferEnglish = voiceMode === "neerja" || (voiceMode === "swara" && isPureEn);
+
+      if (voiceMode !== "device" && (typeof navigator === "undefined" || navigator.onLine !== false) && typeof Audio !== "undefined") {
+        const edgeVoice = upmAiResolveEdgeVoice(clean, voiceMode);
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        upmAiTtsAbort = ctrl;
+        const tId = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 9000) : null;
+        try {
+          const audioData = await upmAiFetchEdgeNeuralAudio(clean, edgeVoice, rate, ctrl ? ctrl.signal : undefined);
+          if (tId) clearTimeout(tId);
+          if (upmAiTtsAbort === ctrl) upmAiTtsAbort = null;
+          if (mySeq !== upmAiSpeechSeq) return;
+          if (audioData && audioData.audioBase64) {
+            const audio = new Audio(`data:${audioData.mimeType || "audio/mpeg"};base64,${audioData.audioBase64}`);
+            upmAiActiveAudio = audio;
+            const started = await new Promise((resolve) => {
+              let done = false;
+              const finishStart = (ok) => { if (!done) { done = true; resolve(ok); } };
+              audio.onended = () => {
+                if (upmAiActiveAudio === audio) upmAiActiveAudio = null;
+                upmAiHandleSpeechEnded(msgId, mySeq);
+              };
+              audio.onerror = () => {
+                if (upmAiActiveAudio === audio) upmAiActiveAudio = null;
+                finishStart(false);
+              };
+              try {
+                const p = audio.play();
+                if (p && typeof p.then === "function") {
+                  p.then(() => finishStart(true)).catch(() => finishStart(false));
+                } else {
+                  finishStart(true);
+                }
+              } catch (e) {
+                finishStart(false);
+              }
+            });
+            if (started) return;
+          }
+        } catch (e) {
+          if (tId) clearTimeout(tId);
+          if (upmAiTtsAbort === ctrl) upmAiTtsAbort = null;
+        }
+        if (mySeq !== upmAiSpeechSeq) return;
+      }
+
+      // Automatic silent fallback to Indian Female device speechSynthesis / Android TTS
+      upmAiSpeakViaDeviceFallback(msgId, mySeq, clean, preferEnglish, rate);
     }
 
     function upmAiCopyMessage(msgId) {
@@ -46472,8 +47196,11 @@ const KEYS = {
       tpgUltraPowerOn = !tpgUltraPowerOn;
       try { localStorage.setItem(ULTRA_POWER_KEY, tpgUltraPowerOn ? "1" : "0"); } catch (e) {}
       if (!tpgUltraPowerOn) {
-        if (upmAiBusy) upmAiCancelPending(true);
-        upmAiStopSpeech();
+        if (typeof upmAiStopLiveAll === "function") upmAiStopLiveAll(true);
+        else {
+          if (upmAiBusy) upmAiCancelPending(true);
+          upmAiStopSpeech();
+        }
         if (upmAiHistoryOpen) upmAiToggleHistoryDrawer(false);
       }
       syncUltraPowerSwitchUI();
@@ -46658,8 +47385,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.28",
-      buildNumber: 19029,
+      appVersion: "1.9.30",
+      buildNumber: 19031,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "sahu7522-a11y/the-power-guys",
