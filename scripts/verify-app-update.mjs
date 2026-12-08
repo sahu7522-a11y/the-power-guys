@@ -188,14 +188,14 @@ sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(moduleCode, sandbox);
 
-assert(sandbox.tpgCompareSemver("1.9.33", "1.9.32") === 1, "semver 1.9.33 > 1.9.32 failed");
-assert(sandbox.tpgCompareSemver("1.10.0", "1.9.32") === 1, "semver 1.10.0 > 1.9.32 failed");
-assert(sandbox.tpgCompareSemver("1.9.32", "1.9.32") === 0, "semver 1.9.32 === 1.9.32 failed");
+assert(sandbox.tpgCompareSemver("1.9.35", "1.9.34") === 1, "semver 1.9.35 > 1.9.34 failed");
+assert(sandbox.tpgCompareSemver("1.10.0", "1.9.34") === 1, "semver 1.10.0 > 1.9.34 failed");
+assert(sandbox.tpgCompareSemver("1.9.34", "1.9.34") === 0, "semver 1.9.34 === 1.9.34 failed");
 
-const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.32", buildNumber: 19033, minNativeVersionCode: 100000 });
+const sameRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.34", buildNumber: 19035, minNativeVersionCode: 100000 });
 assert(sameRes.updateAvailable === false, "Same build must not trigger infinite update loop");
 
-const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.33", buildNumber: 19034, minNativeVersionCode: 100000 });
+const otaRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "1.9.35", buildNumber: 19036, minNativeVersionCode: 100000 });
 assert(otaRes.updateAvailable === true && otaRes.installKind === "ota", "Newer compatible bundle should use Instant OTA on Android");
 
 const apkRes = sandbox.tpgEvaluateManifestUpdate({ appVersion: "2.0.0", buildNumber: 20000, minNativeVersionCode: 105000 });
@@ -844,8 +844,13 @@ assert(
   htmlText.includes("GITHUB_PRIVATE_404:") &&
   htmlText.includes('id="upm-title-el"') &&
   htmlText.includes('id="upm-settings-title-el"') &&
-  htmlText.includes('id="upm-mode-kaam"') &&
-  htmlText.includes('id="upm-mode-baatchit"') &&
+  htmlText.includes('id="upm-mode-select"') &&
+  htmlText.includes('id="classic-ira-fab"') &&
+  htmlText.includes('id="classic-ira-popup"') &&
+  htmlText.includes('id="classic-ira-mode-select"') &&
+  htmlText.includes("function toggleClassicIraPopup(") &&
+  htmlText.includes("function classicIraRenderMiniFeed(") &&
+  htmlText.includes('class="upm-3d-btn"') &&
   htmlText.includes('id="upm-api-pin-card"') &&
   htmlText.includes('id="upm-api-lock-shield"') &&
   htmlText.includes('id="upm-photo-btn"') &&
@@ -860,7 +865,7 @@ assert(
   htmlText.includes("function upmAiShareMsgWhatsApp(") &&
   htmlText.includes("function upmAiDownloadMessageImage(") &&
   htmlText.includes("async function upmAiTestActiveConnection("),
-  "Missing Ira exact name, Dual-Mode persona, 4-digit API PIN lock, Photo Vision/Image Gen, Shortcut Chips, WhatsApp Share, Live बात, Voice Settings, or direct client-side fetch"
+  "Missing Ira compact 3D UI, unified mode select, Classic Mode Ira popup, 4-digit API PIN lock, Photo Vision/Image Gen, Shortcut Chips, WhatsApp Share, Live बात, Voice Settings, or direct client-side fetch"
 );
 
 // Isolated VM behavioral verification for Ultra Power Mode AI Assistant (settings, deprecated model migration, custom models, provider switch, multi-provider API, relay non-JSON fail-fast, history save/restore/delete, Indian Female voice)

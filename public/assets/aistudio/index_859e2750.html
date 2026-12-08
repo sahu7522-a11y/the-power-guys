@@ -4885,104 +4885,156 @@
       z-index: 76;
       display: none;
       flex-direction: column;
-      background: linear-gradient(180deg, #0b1120 0%, #0f172a 55%, #111827 100%);
+      background:
+        radial-gradient(ellipse 80% 42% at 50% 0%, rgba(56, 189, 248, 0.11), transparent 65%),
+        radial-gradient(ellipse 75% 40% at 85% 100%, rgba(245, 158, 11, 0.08), transparent 65%),
+        linear-gradient(180deg, #070d1a 0%, #0b1324 55%, #0e1729 100%);
       color: #f8fafc;
       overflow: hidden;
     }
     .upm-overlay.is-open { display: flex; }
     .upm-topbar {
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
-      background: linear-gradient(135deg, #172554 0%, #1e1b4b 55%, #0f172a 100%);
-      border-bottom: 1.5px solid rgba(250, 204, 21, 0.42);
+      padding: calc(7px + env(safe-area-inset-top, 0px)) 10px 7px;
+      background: linear-gradient(180deg, #131e38 0%, #0d162b 100%);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.28);
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.55);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .upm-topbar-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
+    /* UNIQUE 3D TACTILE KEYCAP BUTTON SYSTEM */
     .upm-icon-btn {
-      height: 32px;
-      min-width: 32px;
-      padding: 0 9px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.32);
-      background: rgba(15, 23, 42, 0.72);
+      height: 28px;
+      min-width: 28px;
+      padding: 0 7px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      background: linear-gradient(180deg, #27354f 0%, #172236 100%);
       color: #e2e8f0;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 3px 0 #090f1d,
+        0 5px 10px rgba(2, 6, 23, 0.5);
+      transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
     }
-    .upm-icon-btn:active { transform: scale(0.95); }
+    .upm-icon-btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 1px 0 #090f1d,
+        0 2px 4px rgba(2, 6, 23, 0.45);
+    }
     .upm-icon-btn.is-active {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: rgba(251, 191, 36, 0.75);
-      color: #fde68a;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border-color: rgba(254, 240, 138, 0.85);
+      color: #0b1120;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        0 3px 0 #78350f,
+        0 5px 12px rgba(245, 158, 11, 0.35);
+    }
+    .upm-icon-btn.is-active:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 0 #78350f;
     }
     .upm-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 17px;
-      height: 17px;
-      padding: 0 4px;
-      border-radius: 9999px;
-      background: rgba(251, 191, 36, 0.25);
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3px;
+      border-radius: 6px;
+      background: rgba(251, 191, 36, 0.26);
       color: #fde68a;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 900;
     }
     .upm-subbar {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: nowrap;
     }
-    .upm-tabs {
-      display: inline-flex;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 10px;
-      padding: 2px;
-      flex-shrink: 0;
-    }
-    .upm-tab-btn {
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: #94a3b8;
-      font-size: 11.5px;
+    .upm-3d-select, .upm-provider-select {
+      height: 27px;
+      min-width: 0;
+      padding: 0 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(129, 140, 248, 0.48);
+      background: linear-gradient(180deg, #22304c 0%, #141e33 100%);
+      color: #f8fafc;
+      font-size: 10.5px;
       font-weight: 800;
+      outline: none;
       cursor: pointer;
-      white-space: nowrap;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 3px 0 #090f1d,
+        0 4px 8px rgba(2, 6, 23, 0.45);
+      transition: transform 90ms ease, box-shadow 90ms ease;
     }
-    .upm-tab-btn.is-active {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #0b1120;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    .upm-3d-select:active, .upm-provider-select:active {
+      transform: translateY(1.5px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 0 #090f1d;
+    }
+    .upm-mode-select {
+      flex: 1;
+      max-width: 112px;
+      border-color: rgba(251, 191, 36, 0.65);
+      background: linear-gradient(180deg, #422b0c 0%, #271807 100%);
+      color: #fef3c7;
+      box-shadow:
+        inset 0 1px 0 rgba(254, 243, 199, 0.28),
+        0 3px 0 #1c1003,
+        0 4px 9px rgba(245, 158, 11, 0.22);
+    }
+    .upm-mode-select.is-baatchit {
+      border-color: rgba(251, 113, 133, 0.72);
+      background: linear-gradient(180deg, #4c132b 0%, #2d0a1a 100%);
+      color: #ffe4e6;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 228, 230, 0.28),
+        0 3px 0 #1e0510,
+        0 4px 9px rgba(244, 63, 94, 0.26);
     }
     .upm-provider-select {
       flex: 1;
-      min-width: 0;
-      height: 31px;
-      padding: 0 8px;
-      border-radius: 10px;
-      border: 1px solid rgba(99, 102, 241, 0.55);
-      background: rgba(15, 23, 42, 0.92);
+    }
+    .upm-3d-select option, .upm-provider-select option {
+      background: #0f172a;
       color: #f8fafc;
-      font-size: 11.5px;
-      font-weight: 800;
-      outline: none;
+    }
+    .upm-3d-btn {
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        0 3px 0 rgba(2, 6, 23, 0.85),
+        0 5px 12px rgba(2, 6, 23, 0.45);
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .upm-3d-btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 1px 0 rgba(2, 6, 23, 0.85),
+        0 2px 4px rgba(2, 6, 23, 0.4);
     }
     .upm-view {
       flex: 1;
@@ -4995,92 +5047,107 @@
     .upm-chat-feed {
       flex: 1;
       overflow-y: auto;
-      padding: 12px 12px 16px;
+      padding: 10px 10px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
     .upm-key-alert {
-      margin: 8px 12px 0;
-      padding: 9px 11px;
-      border-radius: 12px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.55);
+      margin: 6px 10px 0;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.5);
       color: #fef3c7;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
     .upm-key-alert button {
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 8px;
-      border: none;
-      background: #f59e0b;
+      border: 1px solid rgba(254, 240, 138, 0.7);
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
       color: #0b1120;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 0 #78350f;
     }
     .upm-msg {
-      max-width: 88%;
-      border-radius: 15px;
-      padding: 10px 12px;
-      font-size: 13px;
-      line-height: 1.55;
+      max-width: 89%;
+      border-radius: 14px;
+      padding: 9px 11px;
+      font-size: 12.8px;
+      line-height: 1.52;
       word-break: break-word;
     }
     .upm-msg-user {
       align-self: flex-end;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      background: linear-gradient(145deg, #2563eb 0%, #4338ca 100%);
+      border: 1px solid rgba(147, 197, 253, 0.32);
       color: #ffffff;
       border-bottom-right-radius: 4px;
       font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(30, 58, 138, 0.35);
     }
     .upm-msg-ai {
       align-self: flex-start;
-      background: rgba(30, 41, 59, 0.94);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(17, 25, 42, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.24);
       color: #f1f5f9;
       border-bottom-left-radius: 4px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(2, 6, 23, 0.4);
     }
     .upm-msg-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 5px;
-      font-size: 10px;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 9.8px;
       font-weight: 800;
       color: #93c5fd;
     }
     .upm-msg-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 8px;
+      gap: 5px;
+      margin-top: 7px;
       padding-top: 6px;
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
     }
     .upm-msg-action-btn {
-      padding: 4px 9px;
-      border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: rgba(15, 23, 42, 0.72);
+      height: 23px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: linear-gradient(180deg, #25334d 0%, #151f33 100%);
       color: #e2e8f0;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
       cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 0 #090f1d;
+      transition: transform 80ms ease, box-shadow 80ms ease;
+    }
+    .upm-msg-action-btn:active {
+      transform: translateY(1.5px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0.5px 0 #090f1d;
     }
     .upm-msg-action-btn.is-speaking {
-      background: rgba(245, 158, 11, 0.26);
-      border-color: #fbbf24;
-      color: #fde68a;
+      background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+      border-color: #fde68a;
+      color: #fffbeb;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 0 #451a03;
     }
     .upm-msg-body pre {
       background: rgba(2, 6, 23, 0.85);
@@ -5099,16 +5166,16 @@
       color: #fde68a;
     }
     .upm-live-status-bar {
-      margin: 0 10px 6px;
-      padding: 8px 10px;
-      border-radius: 13px;
+      margin: 0 10px 5px;
+      padding: 6px 9px;
+      border-radius: 11px;
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.95));
-      border: 1.5px solid rgba(56, 189, 248, 0.55);
-      box-shadow: 0 4px 16px rgba(2, 6, 23, 0.5);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 4px 14px rgba(2, 6, 23, 0.5);
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
     .upm-live-status-bar.is-visible { display: flex; }
@@ -5116,8 +5183,8 @@
     .upm-live-status-bar.is-thinking { border-color: rgba(251, 191, 36, 0.78); background: linear-gradient(135deg, rgba(120, 53, 15, 0.36), rgba(15, 23, 42, 0.96)); }
     .upm-live-status-bar.is-speaking { border-color: rgba(56, 189, 248, 0.85); background: linear-gradient(135deg, rgba(12, 74, 110, 0.44), rgba(30, 27, 75, 0.96)); }
     .upm-live-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 9999px;
       background: #10b981;
       flex-shrink: 0;
@@ -5130,117 +5197,101 @@
       50% { transform: scale(1.38); opacity: 0.55; }
     }
     .upm-live-stop-btn {
-      padding: 7px 13px;
-      border-radius: 10px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 8px;
       border: 1px solid rgba(252, 165, 165, 0.65);
-      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 3px 0 #7f1d1d, 0 4px 10px rgba(220, 38, 38, 0.4);
+      transition: transform 90ms ease, box-shadow 90ms ease;
     }
-    .upm-live-stop-btn:active { transform: scale(0.95); }
-    .upm-voice-bar {
-      padding: 6px 10px 4px;
-      background: rgba(15, 23, 42, 0.96);
-      border-top: 1px solid rgba(148, 163, 184, 0.22);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-shrink: 0;
+    .upm-live-stop-btn:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 0 #7f1d1d;
     }
     .upm-live-toggle-btn {
-      flex: 1;
-      height: 33px;
-      padding: 0 11px;
-      border-radius: 10px;
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      background: rgba(6, 78, 59, 0.28);
+      height: 27px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(52, 211, 153, 0.52);
+      background: linear-gradient(180deg, #0d5044 0%, #07332c 100%);
       color: #a7f3d0;
-      font-size: 12px;
+      font-size: 10.5px;
       font-weight: 900;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 3px;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow:
+        inset 0 1px 0 rgba(167, 243, 208, 0.28),
+        0 3px 0 #04201b,
+        0 4px 9px rgba(2, 6, 23, 0.45);
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .upm-live-toggle-btn:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.18), 0 1px 0 #04201b;
     }
     .upm-live-toggle-btn.is-live {
-      background: linear-gradient(135deg, #059669, #0d9488);
-      border-color: #6ee7b7;
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      border-color: #a7f3d0;
       color: #ffffff;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.5);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 3px 0 #064e3b,
+        0 0 14px rgba(16, 185, 129, 0.55);
     }
     .upm-autovoice-btn {
-      height: 33px;
-      padding: 0 11px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.34);
-      background: rgba(30, 41, 59, 0.88);
+      height: 27px;
+      min-width: 28px;
+      padding: 0 7px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.36);
+      background: linear-gradient(180deg, #27354f 0%, #172236 100%);
       color: #cbd5e1;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 3px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 3px 0 #090f1d,
+        0 4px 8px rgba(2, 6, 23, 0.45);
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .upm-autovoice-btn:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 0 #090f1d;
     }
     .upm-autovoice-btn.is-on {
-      background: rgba(245, 158, 11, 0.24);
-      border-color: rgba(251, 191, 36, 0.8);
-      color: #fde68a;
-    }
-    .upm-mode-bar {
-      padding: 6px 10px 4px;
-      background: rgba(15, 23, 42, 0.96);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .upm-mode-btn {
-      flex: 1;
-      height: 30px;
-      padding: 0 8px;
-      border-radius: 9px;
-      border: 1px solid rgba(148, 163, 184, 0.26);
-      background: rgba(30, 41, 59, 0.72);
-      color: #94a3b8;
-      font-size: 11.5px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .upm-mode-btn.is-kaam-active {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(234, 88, 12, 0.22));
-      border-color: rgba(251, 191, 36, 0.82);
-      color: #fef3c7;
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.24);
-    }
-    .upm-mode-btn.is-baatchit-active {
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.3), rgba(219, 39, 119, 0.24));
-      border-color: rgba(251, 113, 133, 0.85);
-      color: #ffe4e6;
-      box-shadow: 0 0 10px rgba(244, 63, 94, 0.28);
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border-color: rgba(254, 240, 138, 0.88);
+      color: #0b1120;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        0 3px 0 #78350f,
+        0 4px 10px rgba(245, 158, 11, 0.35);
     }
     .upm-quick-chips {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       padding: 5px 10px 4px;
-      background: rgba(15, 23, 42, 0.96);
+      background: rgba(11, 19, 36, 0.96);
       border-top: 1px solid rgba(148, 163, 184, 0.16);
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -5249,40 +5300,50 @@
     }
     .upm-quick-chips::-webkit-scrollbar { display: none; }
     .upm-qchip {
-      padding: 5px 10px;
-      border-radius: 9999px;
-      border: 1px solid rgba(99, 102, 241, 0.42);
-      background: rgba(30, 41, 59, 0.92);
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(129, 140, 248, 0.42);
+      background: linear-gradient(180deg, #24334e 0%, #152035 100%);
       color: #e2e8f0;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2.5px 0 #090f1d;
+      transition: transform 80ms ease, box-shadow 80ms ease;
     }
-    .upm-qchip:active { transform: scale(0.95); }
+    .upm-qchip:active {
+      transform: translateY(1.5px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 0 #090f1d;
+    }
     .upm-qchip.is-art {
-      border-color: rgba(236, 72, 153, 0.55);
-      background: rgba(131, 24, 67, 0.34);
+      border-color: rgba(244, 114, 182, 0.58);
+      background: linear-gradient(180deg, #5e1740 0%, #3b0d28 100%);
       color: #fbcfe8;
+      box-shadow: inset 0 1px 0 rgba(251, 207, 232, 0.25), 0 2.5px 0 #210616;
     }
     .upm-attach-bar {
-      margin: 0 10px 6px;
-      padding: 7px 9px;
-      border-radius: 12px;
+      margin: 0 10px 5px;
+      padding: 6px 8px;
+      border-radius: 11px;
       background: rgba(30, 41, 59, 0.95);
       border: 1px solid rgba(56, 189, 248, 0.52);
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
     .upm-attach-bar.is-visible { display: flex; }
     .upm-attach-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 9px;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
       object-fit: cover;
       border: 1px solid rgba(148, 163, 184, 0.4);
       flex-shrink: 0;
@@ -5299,88 +5360,235 @@
       background: rgba(2, 6, 23, 0.65);
     }
     .upm-msg-action-btn.is-wa {
-      background: rgba(22, 163, 74, 0.24);
-      border-color: rgba(74, 222, 128, 0.55);
-      color: #bbf7d0;
+      background: linear-gradient(180deg, #15803d 0%, #14532d 100%);
+      border-color: rgba(134, 239, 172, 0.62);
+      color: #dcfce7;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 2px 0 #052e16;
     }
     .upm-msg-action-btn.is-dl {
-      background: rgba(14, 165, 233, 0.24);
-      border-color: rgba(56, 189, 248, 0.55);
-      color: #bae6fd;
+      background: linear-gradient(180deg, #0284c7 0%, #075985 100%);
+      border-color: rgba(125, 211, 252, 0.62);
+      color: #e0f2fe;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 2px 0 #082f49;
     }
     .upm-composer {
-      padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
-      background: rgba(15, 23, 42, 0.96);
+      padding: 5px 10px calc(9px + env(safe-area-inset-bottom, 0px));
+      background: rgba(11, 19, 36, 0.98);
       display: flex;
       align-items: flex-end;
       gap: 6px;
       flex-shrink: 0;
     }
     .upm-photo-btn {
-      width: 38px;
-      height: 40px;
-      border-radius: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      background: rgba(12, 74, 110, 0.34);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.52);
+      background: linear-gradient(180deg, #0e4a6b 0%, #082f49 100%);
       color: #bae6fd;
-      font-size: 16px;
+      font-size: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.26), 0 3px 0 #041b2c, 0 4px 8px rgba(2, 6, 23, 0.45);
+      transition: transform 90ms ease, box-shadow 90ms ease;
     }
-    .upm-photo-btn:active { transform: scale(0.95); }
+    .upm-photo-btn:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 1px 0 #041b2c;
+    }
     .upm-mic-btn {
-      width: 38px;
-      height: 40px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: rgba(30, 41, 59, 0.95);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      background: linear-gradient(180deg, #27354f 0%, #172236 100%);
       color: #e2e8f0;
-      font-size: 16px;
+      font-size: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 0 #090f1d, 0 4px 8px rgba(2, 6, 23, 0.45);
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .upm-mic-btn:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 0 #090f1d;
     }
     .upm-mic-btn.is-listening {
-      background: #dc2626;
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
       border-color: #fca5a5;
       color: #ffffff;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.65);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 3px 0 #7f1d1d, 0 0 12px rgba(239, 68, 68, 0.65);
     }
     .upm-input {
       flex: 1;
       min-width: 0;
-      min-height: 40px;
-      max-height: 110px;
-      padding: 9px 12px;
-      border-radius: 12px;
+      min-height: 35px;
+      max-height: 100px;
+      padding: 7px 10px;
+      border-radius: 10px;
       border: 1px solid rgba(148, 163, 184, 0.32);
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(19, 29, 49, 0.94);
       color: #f8fafc;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       line-height: 1.35;
       resize: none;
       outline: none;
+      box-shadow: inset 0 2px 5px rgba(2, 6, 23, 0.45);
     }
     .upm-input:focus { border-color: #fbbf24; }
     .upm-send-btn {
-      height: 40px;
-      padding: 0 14px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(254, 240, 138, 0.78);
+      background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
       color: #0b1120;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 900;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 3px 0 #7c2d12, 0 5px 12px rgba(234, 88, 12, 0.38);
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .upm-send-btn:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 0 #7c2d12;
     }
     .upm-send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .upm-chip {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(129, 140, 248, 0.42);
+      background: linear-gradient(180deg, #253450 0%, #162137 100%);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 0 #090f1d;
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .upm-chip:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 0 #090f1d;
+    }
+    /* CLASSIC MODE FLOATING 3D IRA POPUP BUTTON & MINI-CHAT POPUP */
+    .classic-ira-fab {
+      position: fixed;
+      right: 10px;
+      bottom: calc(9.15rem + env(safe-area-inset-bottom, 0px));
+      z-index: 46;
+      height: 33px;
+      padding: 0 10px 0 6px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(251, 191, 36, 0.85);
+      background: linear-gradient(180deg, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
+      color: #fef3c7;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        0 3.5px 0 #090d1f,
+        0 8px 18px rgba(15, 23, 42, 0.58),
+        0 0 12px rgba(245, 158, 11, 0.3);
+      transition: transform 90ms ease, box-shadow 90ms ease, opacity 160ms ease;
+    }
+    .classic-ira-fab:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 0 #090d1f;
+    }
+    .classic-ira-fab.is-hidden { display: none; }
+    .classic-ira-fab-emblem {
+      width: 20px;
+      height: 20px;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #fbbf24 0%, #f97316 60%, #ec4899 100%);
+      color: #0b1120;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .classic-ira-popup {
+      position: fixed;
+      right: 10px;
+      bottom: calc(9.15rem + env(safe-area-inset-bottom, 0px));
+      z-index: 72;
+      width: min(336px, calc(100vw - 20px));
+      height: min(410px, 60vh);
+      border-radius: 16px;
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(9, 15, 29, 0.99) 100%);
+      color: #f8fafc;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 18px 40px rgba(2, 6, 23, 0.72),
+        0 0 24px rgba(245, 158, 11, 0.16);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      transform-origin: bottom right;
+      animation: classicIraPopIn 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .classic-ira-popup.is-open { display: flex; }
+    @keyframes classicIraPopIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .classic-ira-head {
+      padding: 7px 9px;
+      background: linear-gradient(180deg, #1b2744 0%, #111b33 100%);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .classic-ira-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .classic-ira-composer {
+      padding: 6px 8px;
+      background: rgba(11, 19, 36, 0.98);
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .classic-ira-input {
+      flex: 1;
+      min-width: 0;
+      height: 31px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(19, 29, 49, 0.95);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+    .classic-ira-input:focus { border-color: #fbbf24; }
     .upm-body {
       flex: 1;
       overflow-y: auto;
@@ -9448,41 +9656,105 @@
     </div>
   </div>
 
+  <!-- CLASSIC MODE FLOATING 3D IRA POPUP BUTTON & MINI-CHAT POPUP -->
+  <button
+    type="button"
+    id="classic-ira-fab"
+    class="classic-ira-fab"
+    onclick="toggleClassicIraPopup()"
+    title="Ira Quick Popup Chat"
+    aria-label="Open Ira Quick Popup"
+    aria-expanded="false"
+  >
+    <span class="classic-ira-fab-emblem" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
+      </svg>
+    </span>
+    <span id="classic-ira-fab-name">Ira</span>
+  </button>
+
+  <div id="classic-ira-popup" class="classic-ira-popup" role="dialog" aria-label="Ira Quick Chat">
+    <div class="classic-ira-head">
+      <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+        <span class="classic-ira-fab-emblem" style="width:22px;height:22px;" aria-hidden="true">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
+          </svg>
+        </span>
+        <span id="classic-ira-popup-title" style="font-size:12.5px;font-weight:900;color:#fef3c7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ira</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+        <select id="classic-ira-mode-select" class="upm-3d-select upm-mode-select" style="height:24px;font-size:10px;padding:0 5px;max-width:88px;" onchange="upmAiSetPersonaMode(this.value)" aria-label="Ira Mode">
+          <option value="kaam">⚡ Kaam</option>
+          <option value="baatchit">❤️ Baat</option>
+        </select>
+        <button type="button" class="upm-icon-btn" style="height:24px;min-width:24px;padding:0 5px;font-size:11px;" onclick="classicIraLaunchLive()" title="Live बात" aria-label="Start Live Voice">🎙️</button>
+        <button type="button" class="upm-icon-btn" style="height:24px;min-width:24px;padding:0 5px;font-size:11px;" onclick="classicIraOpenFull()" title="Full Screen Ira" aria-label="Open Full Ira">⛶</button>
+        <button type="button" class="upm-icon-btn" style="height:24px;min-width:24px;padding:0 5px;font-size:11px;" onclick="toggleClassicIraPopup(false)" title="Close" aria-label="Close Ira Popup">✕</button>
+      </div>
+    </div>
+    <div id="classic-ira-feed" class="classic-ira-feed"></div>
+    <div class="classic-ira-composer">
+      <button type="button" id="classic-ira-mic-btn" class="upm-mic-btn" style="width:30px;height:30px;font-size:13px;" onclick="classicIraToggleMic()" title="बोलें" aria-label="Voice Input">🎤</button>
+      <input
+        id="classic-ira-input"
+        type="text"
+        class="classic-ira-input"
+        placeholder="Ira से पूछें..."
+        autocomplete="off"
+        onkeydown="if(event.key==='Enter'){ event.preventDefault(); classicIraSend(); }"
+      />
+      <button type="button" id="classic-ira-send-btn" class="upm-send-btn" style="height:30px;padding:0 10px;font-size:12px;" onclick="classicIraSend()" aria-label="Send">➤</button>
+    </div>
+  </div>
+
   <!-- ULTRA POWER MODE — ISOLATED WORKSPACE FOR ALL FUTURE NEW APP FEATURES (CLASSIC APP 100% UNTOUCHED) -->
   <div id="tpg-ultra-toast" class="tpg-ultra-toast" role="status" aria-live="polite"></div>
   <div id="ultra-power-overlay" class="upm-overlay" role="dialog" aria-modal="true" aria-labelledby="upm-title-el">
     <div class="upm-topbar">
       <div class="upm-topbar-row">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-          <div style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#f97316,#06b6d4);color:#0b1120;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 10px rgba(245,158,11,0.4);">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+          <div style="width:28px;height:28px;border-radius:9px;background:linear-gradient(145deg,#fbbf24,#f97316,#ec4899);color:#0b1120;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 3px 0 #7c2d12,0 4px 10px rgba(245,158,11,0.38);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
             </svg>
           </div>
           <div style="min-width:0;">
-            <div id="upm-title-el" style="font-size:14px;font-weight:900;color:#fef3c7;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ira</div>
-            <div id="upm-active-model-label" style="font-size:10px;font-weight:700;color:#93c5fd;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Groq · llama-3.3-70b-versatile</div>
+            <div id="upm-title-el" style="font-size:13.5px;font-weight:900;color:#fef3c7;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ira</div>
+            <div id="upm-active-model-label" style="font-size:9.5px;font-weight:700;color:#93c5fd;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Groq · llama-3.3-70b-versatile</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-          <button type="button" id="upm-history-btn" class="upm-icon-btn" onclick="upmAiToggleHistoryDrawer()" title="Purani Chats / History">
-            <span>🕘</span>
-            <span>History</span>
+          <button type="button" id="upm-history-btn" class="upm-icon-btn" onclick="upmAiToggleHistoryDrawer()" title="Purani Chats / History" aria-label="Chat History">
+            <span style="font-size:12px;">🕘</span>
             <span id="upm-history-badge" class="upm-badge">0</span>
           </button>
           <button type="button" id="upm-new-chat-btn" class="upm-icon-btn" onclick="upmAiNewChat()" title="New Chat / नई चैट" aria-label="New Chat">
-            <span style="font-size:15px;line-height:1;">➕</span>
+            <span style="font-size:12px;line-height:1;">➕</span>
+          </button>
+          <button type="button" id="upm-tab-chat" class="upm-icon-btn is-active" onclick="upmAiSetTab('chat')" role="tab" aria-selected="true" title="Chat" aria-label="AI Chat">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </button>
+          <button type="button" id="upm-tab-settings" class="upm-icon-btn" onclick="upmAiSetTab(upmAiCurrentTab === 'settings' ? 'chat' : 'settings')" role="tab" aria-selected="false" title="Settings" aria-label="Ira Settings">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
           </button>
           <button
             type="button"
             id="upm-inner-switch-btn"
             onclick="toggleUltraPowerMode()"
-            title="Turn OFF Ultra Power Mode"
+            title="Classic Mode पर वापस जाएँ"
             aria-label="Turn OFF Ultra Power Mode"
             aria-pressed="true"
-            class="hdr-ultra-switch is-on"
+            class="upm-icon-btn is-active"
+            style="width:28px;padding:0;"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
             </svg>
           </button>
@@ -9490,26 +9762,22 @@
       </div>
 
       <div class="upm-subbar">
-        <div class="upm-tabs" role="tablist" aria-label="Ultra AI Sections">
-          <button type="button" id="upm-tab-chat" class="upm-tab-btn is-active" onclick="upmAiSetTab('chat')" role="tab" aria-selected="true">💬 AI Chat</button>
-          <button type="button" id="upm-tab-settings" class="upm-tab-btn" onclick="upmAiSetTab('settings')" role="tab" aria-selected="false">⚙️ Settings</button>
-        </div>
+        <select id="upm-mode-select" class="upm-3d-select upm-mode-select" onchange="upmAiSetPersonaMode(this.value)" aria-label="Select Ira Mode">
+          <option value="kaam">⚡ Kaam Mode</option>
+          <option value="baatchit">❤️ Baatchit</option>
+        </select>
         <select id="upm-provider-select" class="upm-provider-select" onchange="upmAiSwitchProvider(this.value)" aria-label="Select AI Provider">
           <option value="groq">⚡ Groq</option>
           <option value="openrouter">🌐 OpenRouter</option>
           <option value="gemini">✦ Gemini</option>
         </select>
-        <button type="button" id="upm-tts-btn" class="upm-icon-btn" onclick="upmAiToggleAutoSpeak()" title="Auto-Speak AI Reply" aria-label="Toggle Auto Speak">🔇</button>
+        <button type="button" id="upm-live-btn" class="upm-live-toggle-btn" onclick="upmAiToggleLiveMode()" aria-pressed="false" title="Hands-Free Live Voice Conversation">🎙️ Live</button>
+        <button type="button" id="upm-autovoice-btn" class="upm-autovoice-btn" onclick="upmAiToggleAutoSpeak()" aria-pressed="false" title="Auto-Voice (जवाब अपने-आप सुनाएँ)" aria-label="Toggle Auto Voice">🔇</button>
       </div>
     </div>
 
     <!-- AI CHAT VIEW -->
     <div id="upm-chat-view" class="upm-view is-active">
-      <div class="upm-mode-bar" role="group" aria-label="Ira Mode Switch">
-        <button type="button" id="upm-mode-kaam" class="upm-mode-btn is-kaam-active" onclick="upmAiSetPersonaMode('kaam')" aria-pressed="true">⚡ Kaam Mode</button>
-        <button type="button" id="upm-mode-baatchit" class="upm-mode-btn" onclick="upmAiSetPersonaMode('baatchit')" aria-pressed="false">❤️ Baatchit Mode</button>
-      </div>
-
       <div id="upm-key-alert" class="upm-key-alert" style="display:none;">
         <span id="upm-key-alert-text">API Key सेट नहीं है — चैट शुरू करने के लिए Settings में Key डालें।</span>
         <button type="button" onclick="upmAiSetTab('settings')">⚙️ Key सेट करें</button>
@@ -9518,11 +9786,11 @@
       <div id="upm-chat-feed" class="upm-chat-feed"></div>
 
       <div id="upm-live-status-bar" class="upm-live-status-bar" role="status" aria-live="polite">
-        <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
           <span id="upm-live-dot" class="upm-live-dot" aria-hidden="true"></span>
           <div style="min-width:0;flex:1;">
-            <div id="upm-live-status-text" style="font-size:12.5px;font-weight:900;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎙️ Ira सुन रही है...</div>
-            <div id="upm-live-transcript-preview" style="display:none;font-size:11px;font-weight:700;color:#cbd5e1;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+            <div id="upm-live-status-text" style="font-size:12px;font-weight:900;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎙️ Ira सुन रही है...</div>
+            <div id="upm-live-transcript-preview" style="display:none;font-size:10.5px;font-weight:700;color:#cbd5e1;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
           </div>
         </div>
         <button type="button" id="upm-live-stop-btn" class="upm-live-stop-btn" onclick="upmAiStopLiveAll()">⏹️ रोकें</button>
@@ -9532,24 +9800,19 @@
         <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
           <img id="upm-attach-thumb" class="upm-attach-thumb" src="" alt="Preview" />
           <div style="min-width:0;">
-            <div id="upm-attach-name" style="font-size:11.5px;font-weight:900;color:#e0f2fe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Photo Ready</div>
-            <div id="upm-attach-hint" style="font-size:10px;font-weight:700;color:#7dd3fc;">फ़ोटो देखकर fault या सामान की डिटेल बताएगी</div>
+            <div id="upm-attach-name" style="font-size:11px;font-weight:900;color:#e0f2fe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Photo Ready</div>
+            <div id="upm-attach-hint" style="font-size:9.8px;font-weight:700;color:#7dd3fc;">फ़ोटो देखकर fault या सामान बताएगी</div>
           </div>
         </div>
-        <button type="button" onclick="upmAiClearPendingPhoto()" style="padding:4px 9px;border-radius:8px;border:1px solid rgba(248,113,113,0.5);background:rgba(127,29,29,0.55);color:#fecaca;font-size:11px;font-weight:900;cursor:pointer;">✕</button>
+        <button type="button" class="upm-icon-btn" style="height:24px;min-width:24px;padding:0 6px;border-color:rgba(248,113,113,0.55);color:#fecaca;" onclick="upmAiClearPendingPhoto()">✕</button>
       </div>
 
       <div class="upm-quick-chips" role="toolbar" aria-label="Quick Shortcuts">
-        <button type="button" class="upm-qchip" onclick="upmAiUseShortcutChip('estimate')">📋 Estimate Banao</button>
-        <button type="button" class="upm-qchip" onclick="upmAiUseShortcutChip('samaan')">🔌 Samaan List</button>
-        <button type="button" class="upm-qchip" onclick="upmAiUseShortcutChip('customer')">💬 Customer Message</button>
-        <button type="button" class="upm-qchip" onclick="upmAiUseShortcutChip('fault')">⚡ Fault Check</button>
-        <button type="button" class="upm-qchip is-art" onclick="upmAiUseShortcutChip('photo_gen')">🎨 Photo Banao</button>
-      </div>
-
-      <div class="upm-voice-bar">
-        <button type="button" id="upm-live-btn" class="upm-live-toggle-btn" onclick="upmAiToggleLiveMode()" aria-pressed="false" title="Hands-Free Live Voice Conversation">🎙️ Live बात</button>
-        <button type="button" id="upm-autovoice-btn" class="upm-autovoice-btn" onclick="upmAiToggleAutoSpeak()" aria-pressed="false" title="जवाब अपने-आप बोलकर सुनाएँ">🔇 Auto-Voice</button>
+        <button type="button" class="upm-qchip" onclick="upmAiUseShortcutChip('estimate')">📋 Estimate</button>
+        <button type="button" class="upm-qchip" onclick="upmAiUseShortcutChip('samaan')">🔌 Samaan</button>
+        <button type="button" class="upm-qchip" onclick="upmAiUseShortcutChip('customer')">💬 Msg</button>
+        <button type="button" class="upm-qchip" onclick="upmAiUseShortcutChip('fault')">⚡ Fault</button>
+        <button type="button" class="upm-qchip is-art" onclick="upmAiUseShortcutChip('photo_gen')">🎨 Photo</button>
       </div>
 
       <div class="upm-composer">
@@ -9563,7 +9826,7 @@
           placeholder="कुछ भी पूछें, 📷 फ़ोटो भेजें या 🎤 बोलें..."
           onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); upmAiSendMessage(); }"
         ></textarea>
-        <button type="button" id="upm-send-btn" class="upm-send-btn" onclick="upmAiHandleSendOrCancel()">भेजें</button>
+        <button type="button" id="upm-send-btn" class="upm-send-btn" onclick="upmAiHandleSendOrCancel()">➤</button>
       </div>
     </div>
 
@@ -9606,7 +9869,7 @@
               <input id="upm-pin-new" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="upm-field-input" placeholder="नया 4-Digit PIN" />
               <input id="upm-pin-confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="upm-field-input" placeholder="PIN दोबारा लिखें" />
             </div>
-            <button type="button" onclick="upmAiSetApiPinFromUI()" style="width:100%;height:36px;border-radius:10px;border:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b1120;font-size:12px;font-weight:900;cursor:pointer;">🔒 4-Digit PIN सेट करके लॉक करें</button>
+            <button type="button" class="upm-3d-btn" onclick="upmAiSetApiPinFromUI()" style="width:100%;height:32px;background:linear-gradient(180deg,#fbbf24,#d97706);color:#0b1120;font-size:11.5px;font-weight:900;cursor:pointer;">🔒 4-Digit PIN सेट करके लॉक करें</button>
           </div>
 
           <!-- STATE B: Locked Shield -->
@@ -9621,7 +9884,7 @@
             </div>
             <div style="display:flex;gap:7px;">
               <input id="upm-pin-unlock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="upm-field-input" placeholder="4-Digit PIN डालें" onkeydown="if(event.key==='Enter'){ event.preventDefault(); upmAiUnlockApiKeysFromUI(); }" />
-              <button type="button" onclick="upmAiUnlockApiKeysFromUI()" style="padding:0 14px;height:38px;border-radius:10px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#ffffff;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">🔓 Unlock</button>
+              <button type="button" class="upm-3d-btn" onclick="upmAiUnlockApiKeysFromUI()" style="padding:0 12px;height:36px;background:linear-gradient(180deg,#10b981,#047857);color:#ffffff;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;">🔓 Unlock</button>
             </div>
           </div>
 
@@ -9630,8 +9893,8 @@
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
               <span style="font-size:11.5px;font-weight:800;color:#6ee7b7;">🔓 API Keys अभी अनलॉक हैं</span>
               <div style="display:flex;gap:6px;">
-                <button type="button" id="upm-api-lock-now-btn" onclick="upmAiLockApiKeys()" style="padding:6px 11px;border-radius:9px;border:1px solid rgba(251,191,36,0.65);background:rgba(245,158,11,0.22);color:#fef3c7;font-size:11.5px;font-weight:900;cursor:pointer;">🔒 Lock</button>
-                <button type="button" onclick="upmAiToggleChangePinForm()" style="padding:6px 10px;border-radius:9px;border:1px solid rgba(148,163,184,0.35);background:rgba(30,41,59,0.9);color:#e2e8f0;font-size:11px;font-weight:800;cursor:pointer;">🔑 PIN बदलें</button>
+                <button type="button" id="upm-api-lock-now-btn" class="upm-3d-btn" onclick="upmAiLockApiKeys()" style="padding:5px 10px;background:linear-gradient(180deg,#d97706,#92400e);color:#fef3c7;font-size:11px;font-weight:900;cursor:pointer;">🔒 Lock</button>
+                <button type="button" class="upm-3d-btn" onclick="upmAiToggleChangePinForm()" style="padding:5px 9px;background:linear-gradient(180deg,#27354f,#172236);color:#e2e8f0;font-size:10.5px;font-weight:800;cursor:pointer;">🔑 PIN बदलें</button>
               </div>
             </div>
             <div id="upm-pin-change-box" style="display:none;margin-top:9px;padding-top:9px;border-top:1px solid rgba(148,163,184,0.2);">
@@ -9641,8 +9904,8 @@
                 <input id="upm-pin-change-confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="upm-field-input" placeholder="दोबारा" />
               </div>
               <div style="display:flex;gap:6px;">
-                <button type="button" onclick="upmAiChangeApiPinFromUI()" style="flex:1;height:34px;border-radius:9px;border:none;background:#38bdf8;color:#082f49;font-size:11.5px;font-weight:900;cursor:pointer;">✅ नया PIN सेव करें</button>
-                <button type="button" onclick="upmAiRemoveApiPinFromUI()" style="padding:0 10px;height:34px;border-radius:9px;border:1px solid rgba(248,113,113,0.45);background:rgba(127,29,29,0.35);color:#fecaca;font-size:11px;font-weight:800;cursor:pointer;">हटाएँ</button>
+                <button type="button" class="upm-3d-btn" onclick="upmAiChangeApiPinFromUI()" style="flex:1;height:31px;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#082f49;font-size:11px;font-weight:900;cursor:pointer;">✅ नया PIN सेव करें</button>
+                <button type="button" class="upm-3d-btn" onclick="upmAiRemoveApiPinFromUI()" style="padding:0 9px;height:31px;background:linear-gradient(180deg,#991b1b,#7f1d1d);color:#fecaca;font-size:10.5px;font-weight:800;cursor:pointer;">हटाएँ</button>
               </div>
             </div>
           </div>
@@ -9759,15 +10022,15 @@
             <input id="upm-settings-autospeak" type="checkbox" style="width:16px;height:16px;accent-color:#f59e0b;" />
             <span>🔊 AI जवाब आते ही अपने-आप बोलकर सुनाएँ (Auto-Speak)</span>
           </label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="upm-save-settings-btn" onclick="upmAiSaveSettingsFromUI()" style="flex:1;min-width:130px;height:42px;border-radius:12px;border:none;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#0b1120;font-size:13px;font-weight:900;cursor:pointer;">💾 Save करें</button>
-            <button type="button" id="upm-test-api-btn" onclick="upmAiTestActiveConnection()" style="height:42px;padding:0 13px;border-radius:12px;border:1px solid rgba(56,189,248,0.45);background:rgba(14,116,144,0.28);color:#bae6fd;font-size:12.5px;font-weight:900;cursor:pointer;">🔌 API Test</button>
-            <button type="button" onclick="upmAiSetTab('chat')" style="height:42px;padding:0 13px;border-radius:12px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.9);color:#f8fafc;font-size:12.5px;font-weight:800;cursor:pointer;">💬 Chat</button>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button type="button" id="upm-save-settings-btn" class="upm-3d-btn" onclick="upmAiSaveSettingsFromUI()" style="flex:1;min-width:120px;height:35px;background:linear-gradient(180deg,#fbbf24,#ea580c);color:#0b1120;font-size:12px;font-weight:900;cursor:pointer;">💾 Save करें</button>
+            <button type="button" id="upm-test-api-btn" class="upm-3d-btn" onclick="upmAiTestActiveConnection()" style="height:35px;padding:0 11px;background:linear-gradient(180deg,#0284c7,#075985);color:#e0f2fe;font-size:11.5px;font-weight:900;cursor:pointer;">🔌 Test</button>
+            <button type="button" class="upm-3d-btn" onclick="upmAiSetTab('chat')" style="height:35px;padding:0 11px;background:linear-gradient(180deg,#27354f,#172236);color:#f8fafc;font-size:11.5px;font-weight:800;cursor:pointer;">💬 Chat</button>
           </div>
           <div id="upm-settings-saved-msg" style="display:none;margin-top:8px;font-size:11.5px;font-weight:800;color:#6ee7b7;text-align:center;line-height:1.45;"></div>
         </div>
 
-        <button type="button" onclick="toggleUltraPowerMode()" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(251,191,36,0.35);background:rgba(15,23,42,0.85);color:#fde68a;font-size:12px;font-weight:800;cursor:pointer;">
+        <button type="button" class="upm-3d-btn" onclick="toggleUltraPowerMode()" style="width:100%;height:34px;background:linear-gradient(180deg,#1e293b,#0f172a);color:#fde68a;font-size:11.5px;font-weight:800;cursor:pointer;">
           🛡️ Classic App (पुराना ऐप) पर वापस जाएँ
         </button>
       </div>
@@ -12491,8 +12754,8 @@ const KEYS = {
             </div>
 
             <div class="flex gap-2">
-              <button type="button" id="tpg-upd-check-btn" onclick="checkForAppUpdate({ manual: true })" class="flex-1 py-2 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#091833] font-black text-xs active:scale-95 transition">
-                🔄 ${hi ? "अपडेट चेक करें" : "Check for Update"}
+              <button type="button" id="tpg-upd-check-btn" onclick="checkForAppUpdate({ manual: true, oneClick: true })" class="flex-1 py-2 px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#091833] font-black text-xs active:scale-95 transition">
+                ⚡ ${hi ? "1-Click अपडेट" : "1-Click Update"}
               </button>
               <button type="button" id="tpg-upd-settings-install-btn" onclick="triggerAppUpdateInstall()" class="hidden flex-1 py-2 px-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-[#062016] font-black text-xs active:scale-95 transition">
                 ⚡ ${hi ? "अभी अपडेट करें" : "Update Now"}
@@ -45699,19 +45962,25 @@ const KEYS = {
       if (titleEl) titleEl.textContent = exactName;
       const setTitleEl = document.getElementById("upm-settings-title-el");
       if (setTitleEl) setTitleEl.textContent = `⚙️ ${exactName} Settings (localStorage Safe)`;
+      const fabNameEl = document.getElementById("classic-ira-fab-name");
+      if (fabNameEl) fabNameEl.textContent = exactName;
+      const popTitleEl = document.getElementById("classic-ira-popup-title");
+      if (popTitleEl) popTitleEl.textContent = exactName;
+      const popInput = document.getElementById("classic-ira-input");
+      if (popInput) popInput.placeholder = `${exactName} से पूछें...`;
     }
 
     function upmAiSyncPersonaModeUI() {
       const mode = upmAiGetPersonaMode();
-      const kaamBtn = document.getElementById("upm-mode-kaam");
-      const baatBtn = document.getElementById("upm-mode-baatchit");
-      if (kaamBtn) {
-        kaamBtn.classList.toggle("is-kaam-active", mode === "kaam");
-        kaamBtn.setAttribute("aria-pressed", mode === "kaam" ? "true" : "false");
+      const modeSel = document.getElementById("upm-mode-select");
+      if (modeSel) {
+        modeSel.value = mode;
+        modeSel.classList.toggle("is-baatchit", mode === "baatchit");
       }
-      if (baatBtn) {
-        baatBtn.classList.toggle("is-baatchit-active", mode === "baatchit");
-        baatBtn.setAttribute("aria-pressed", mode === "baatchit" ? "true" : "false");
+      const popSel = document.getElementById("classic-ira-mode-select");
+      if (popSel) {
+        popSel.value = mode;
+        popSel.classList.toggle("is-baatchit", mode === "baatchit");
       }
     }
 
@@ -45963,15 +46232,10 @@ const KEYS = {
       const autoChk = document.getElementById("upm-settings-autospeak");
       if (autoChk) autoChk.checked = Boolean(upmAiSettings.autoSpeak);
 
-      const ttsBtn = document.getElementById("upm-tts-btn");
-      if (ttsBtn) {
-        ttsBtn.textContent = upmAiSettings.autoSpeak ? "🔊" : "🔇";
-        ttsBtn.classList.toggle("is-active", Boolean(upmAiSettings.autoSpeak));
-      }
       const autoVoiceBtn = document.getElementById("upm-autovoice-btn");
       if (autoVoiceBtn) {
         const on = Boolean(upmAiSettings.autoSpeak);
-        autoVoiceBtn.textContent = on ? "🔊 Auto-Voice ON" : "🔇 Auto-Voice";
+        autoVoiceBtn.textContent = on ? "🔊" : "🔇";
         autoVoiceBtn.classList.toggle("is-on", on);
         autoVoiceBtn.setAttribute("aria-pressed", on ? "true" : "false");
       }
@@ -46291,6 +46555,7 @@ const KEYS = {
             </div>
           </div>
         `;
+        if (typeof classicIraRenderMiniFeed === "function") classicIraRenderMiniFeed();
         return;
       }
 
@@ -46350,20 +46615,28 @@ const KEYS = {
       feed.innerHTML = parts.join("");
       feed.scrollTop = feed.scrollHeight;
       upmAiSyncSendButton();
+      if (typeof classicIraRenderMiniFeed === "function") classicIraRenderMiniFeed();
     }
 
     function upmAiSyncSendButton() {
       const sendBtn = document.getElementById("upm-send-btn");
-      if (!sendBtn) return;
-      sendBtn.disabled = false;
-      if (upmAiBusy) {
-        sendBtn.textContent = "⏹️ रोकें";
-        sendBtn.style.background = "linear-gradient(135deg,#dc2626,#b91c1c)";
-        sendBtn.style.color = "#ffffff";
-      } else {
-        sendBtn.textContent = "भेजें";
-        sendBtn.style.background = "";
-        sendBtn.style.color = "";
+      if (sendBtn) {
+        sendBtn.disabled = false;
+        if (upmAiBusy) {
+          sendBtn.textContent = "⏹️";
+          sendBtn.style.background = "linear-gradient(180deg,#ef4444,#b91c1c)";
+          sendBtn.style.color = "#ffffff";
+        } else {
+          sendBtn.textContent = "➤";
+          sendBtn.style.background = "";
+          sendBtn.style.color = "";
+        }
+      }
+      const popSend = document.getElementById("classic-ira-send-btn");
+      if (popSend) {
+        popSend.textContent = upmAiBusy ? "⏹️" : "➤";
+        popSend.style.background = upmAiBusy ? "linear-gradient(180deg,#ef4444,#b91c1c)" : "";
+        popSend.style.color = upmAiBusy ? "#ffffff" : "";
       }
     }
 
@@ -47351,7 +47624,7 @@ const KEYS = {
       const liveBtn = document.getElementById("upm-live-btn");
       if (liveBtn) {
         liveBtn.classList.toggle("is-live", upmAiLiveMode);
-        liveBtn.textContent = upmAiLiveMode ? "🎙️ Live बात · ON" : "🎙️ Live बात";
+        liveBtn.textContent = upmAiLiveMode ? "🎙️ ON" : "🎙️ Live";
         liveBtn.setAttribute("aria-pressed", upmAiLiveMode ? "true" : "false");
       }
       const bar = document.getElementById("upm-live-status-bar");
@@ -48031,6 +48304,161 @@ const KEYS = {
       showUltraPowerToastText(isOn ? "⚡ Ultra Power Mode ON" : "Ultra Power Mode OFF");
     }
 
+    let classicIraPopupOpen = false;
+
+    function classicIraSyncFabVisibility() {
+      const fab = document.getElementById("classic-ira-fab");
+      const pop = document.getElementById("classic-ira-popup");
+      if (tpgUltraPowerOn) {
+        classicIraPopupOpen = false;
+        if (fab) fab.classList.add("is-hidden");
+        if (pop) pop.classList.remove("is-open");
+      } else {
+        if (fab) {
+          fab.classList.toggle("is-hidden", classicIraPopupOpen);
+          fab.setAttribute("aria-expanded", classicIraPopupOpen ? "true" : "false");
+        }
+        if (pop) pop.classList.toggle("is-open", classicIraPopupOpen);
+      }
+    }
+
+    function classicIraRenderMiniFeed() {
+      const feed = document.getElementById("classic-ira-feed");
+      if (!feed) return;
+      const sess = upmAiGetActiveSession();
+      const name = upmAiGetAssistantName();
+      const recent = (sess.messages || []).slice(-14);
+      if (!recent.length) {
+        feed.innerHTML = `
+          <div style="margin:auto 0;padding:10px;border-radius:12px;background:rgba(30,41,59,0.85);border:1px solid rgba(251,191,36,0.28);text-align:center;">
+            <div style="font-size:12.5px;font-weight:900;color:#fef3c7;margin-bottom:4px;">✨ ${upmAiEscHtml(name)} तैयार है</div>
+            <div style="font-size:11px;color:#cbd5e1;line-height:1.45;margin-bottom:9px;">Classic Mode में रहते हुए भी मुझसे कुछ भी पूछें — मैं तुरंत मदद करूँगी।</div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px;">
+              <button type="button" class="upm-qchip" onclick="classicIraQuickAsk('estimate')">📋 Estimate</button>
+              <button type="button" class="upm-qchip" onclick="classicIraQuickAsk('samaan')">🔌 Samaan</button>
+              <button type="button" class="upm-qchip" onclick="classicIraQuickAsk('fault')">⚡ Fault</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      const html = recent.map((m) => {
+        const isUser = m.role === "user";
+        const imgDataUrl = upmAiMediaCache[m.id] || m.imageDataUrl || "";
+        if (isUser) {
+          return `
+            <div class="upm-msg upm-msg-user" style="padding:7px 9px;font-size:11.8px;">
+              ${imgDataUrl ? `<img class="upm-msg-img" style="max-height:140px;" src="${upmAiEscHtml(imgDataUrl)}" alt="Photo" />` : ""}
+              <div>${upmAiEscHtml(m.text).replace(/\n/g, "<br>")}</div>
+            </div>
+          `;
+        }
+        const mid = upmAiEscHtml(m.id);
+        const speaking = upmAiSpeakingMsgId === m.id;
+        return `
+          <div class="upm-msg upm-msg-ai" style="padding:7px 9px;font-size:11.8px;">
+            ${imgDataUrl ? `<img class="upm-msg-img" style="max-height:160px;" src="${upmAiEscHtml(imgDataUrl)}" alt="Generated" />` : ""}
+            <div class="upm-msg-body">${upmAiFormatRichText(m.text)}</div>
+            <div class="upm-msg-actions" style="margin-top:5px;padding-top:4px;">
+              <button type="button" class="upm-msg-action-btn ${speaking ? "is-speaking" : ""}" onclick="upmAiSpeakMessage('${mid}')">${speaking ? "⏹️" : "🔊"}</button>
+              <button type="button" class="upm-msg-action-btn" onclick="upmAiCopyMessage('${mid}')">📋</button>
+              <button type="button" class="upm-msg-action-btn is-wa" onclick="upmAiShareMsgWhatsApp('${mid}')">📲 WA</button>
+            </div>
+          </div>
+        `;
+      });
+      if (upmAiBusy) {
+        html.push(`
+          <div class="upm-msg upm-msg-ai" style="padding:7px 9px;font-size:11.5px;opacity:0.9;">
+            ⏳ ${upmAiEscHtml(name)} जवाब लिख रही है...
+          </div>
+        `);
+      }
+      feed.innerHTML = html.join("");
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function toggleClassicIraPopup(forceState) {
+      if (tpgUltraPowerOn) return;
+      classicIraPopupOpen = typeof forceState === "boolean" ? forceState : !classicIraPopupOpen;
+      classicIraSyncFabVisibility();
+      if (classicIraPopupOpen) {
+        upmAiUpdateHeaderTitleUI();
+        upmAiSyncPersonaModeUI();
+        classicIraRenderMiniFeed();
+        const inp = document.getElementById("classic-ira-input");
+        if (inp) setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
+      }
+    }
+
+    function classicIraQuickAsk(kind) {
+      const map = {
+        estimate: "2 BHK ghar ki full electrical wiring ka estimate banao.",
+        samaan: "12 module switchboard ka complete samaan list banao.",
+        fault: "MCB baar-baar trip ho rahi hai — step-by-step fault check batao."
+      };
+      const inp = document.getElementById("classic-ira-input");
+      if (inp) {
+        inp.value = map[kind] || "";
+        inp.focus();
+      }
+    }
+
+    function classicIraSend() {
+      if (upmAiBusy) {
+        upmAiCancelPending();
+        return;
+      }
+      const inp = document.getElementById("classic-ira-input");
+      const text = inp ? String(inp.value || "").trim() : "";
+      if (!text) return;
+      inp.value = "";
+      upmAiSendMessage(text);
+    }
+
+    function classicIraToggleMic() {
+      if (upmAiListening) {
+        upmAiToggleMic();
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showUltraPowerToastText("🎤 Mic उपलब्ध नहीं है");
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = "hi-IN";
+        rec.interimResults = false;
+        const btn = document.getElementById("classic-ira-mic-btn");
+        if (btn) btn.classList.add("is-listening");
+        rec.onresult = (ev) => {
+          const transcript = Array.from(ev.results || []).map((r) => r[0]?.transcript || "").join(" ").trim();
+          const inp = document.getElementById("classic-ira-input");
+          if (inp && transcript) {
+            inp.value = transcript;
+            classicIraSend();
+          }
+        };
+        rec.onend = () => { if (btn) btn.classList.remove("is-listening"); };
+        rec.onerror = () => { if (btn) btn.classList.remove("is-listening"); };
+        rec.start();
+      } catch (e) {}
+    }
+
+    function classicIraOpenFull() {
+      classicIraPopupOpen = false;
+      if (!tpgUltraPowerOn) toggleUltraPowerMode();
+    }
+
+    function classicIraLaunchLive() {
+      classicIraPopupOpen = false;
+      if (!tpgUltraPowerOn) toggleUltraPowerMode();
+      setTimeout(() => {
+        if (!upmAiLiveMode && typeof upmAiToggleLiveMode === "function") upmAiToggleLiveMode();
+      }, 120);
+    }
+
     function syncUltraPowerSwitchUI() {
       const hdrBtn = document.getElementById("hdr-ultra-power-btn");
       if (hdrBtn) {
@@ -48039,10 +48467,14 @@ const KEYS = {
       }
       const ov = document.getElementById("ultra-power-overlay");
       if (ov) ov.classList.toggle("is-open", tpgUltraPowerOn);
+      classicIraSyncFabVisibility();
+      upmAiUpdateHeaderTitleUI();
       if (tpgUltraPowerOn) {
         upmAiSyncSettingsUI();
         upmAiRenderChat();
         upmAiRenderHistoryList();
+      } else {
+        upmAiSyncPersonaModeUI();
       }
     }
 
@@ -48090,7 +48522,8 @@ const KEYS = {
     });
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (gemAiHistoryOpen) gemAiToggleHistoryDrawer(false);
+        if (classicIraPopupOpen) toggleClassicIraPopup(false);
+        else if (gemAiHistoryOpen) gemAiToggleHistoryDrawer(false);
         else if (gemAiOpen) closeGeminiOnlineView();
         else if (upmAiHistoryOpen) upmAiToggleHistoryDrawer(false);
         else if (tpgUltraPowerOn) toggleUltraPowerMode();
@@ -48240,12 +48673,12 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.32",
-      buildNumber: 19033,
+      appVersion: "1.9.34",
+      buildNumber: 19035,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "sahu7522-a11y/the-power-guys",
-      autoCheckCooldownMs: 30 * 60 * 1000,
+      autoCheckCooldownMs: 2 * 60 * 1000,
       fetchTimeoutMs: 6500
     });
 
@@ -48682,6 +49115,16 @@ const KEYS = {
       renderAppUpdateBanner();
       refreshAppUpdateSettingsUI();
 
+      const oneClick = Boolean(options.oneClick);
+      if (oneClick && evalRes.updateAvailable && evalRes.installKind === "ota" && !tpgUpdateRuntime.installing) {
+        if (!silent && typeof showToast === "function") {
+          const hi = currentLang === "hi";
+          showToast(hi ? ("⚡ नया अपडेट v" + manifest.appVersion + " मिला — 1-Click इंस्टॉल शुरू!") : ("⚡ Found v" + manifest.appVersion + " — starting 1-click install!"), "success");
+        }
+        triggerAppUpdateInstall();
+        return;
+      }
+
       if (manual && !silent && typeof showToast === "function") {
         const hi = currentLang === "hi";
         if (evalRes.updateAvailable) {
@@ -48804,8 +49247,8 @@ const KEYS = {
       if (checkBtn) {
         checkBtn.disabled = tpgUpdateRuntime.checking || tpgUpdateRuntime.installing;
         checkBtn.textContent = tpgUpdateRuntime.checking
-          ? (hi ? "⏳ चेक हो रहा है..." : "⏳ Checking...")
-          : (hi ? "🔄 अपडेट चेक करें" : "🔄 Check for Update");
+          ? (hi ? "⏳ GitHub चेक हो रहा..." : "⏳ Checking GitHub...")
+          : (hi ? "⚡ 1-Click अपडेट (GitHub)" : "⚡ 1-Click Update (GitHub)");
       }
       if (installBtn) {
         const showInstall = Boolean(tpgUpdateRuntime.available && manifest);
@@ -49101,7 +49544,7 @@ const KEYS = {
       } catch (e) {}
       setTimeout(() => {
         try { tpgMaybeAutoCheckUpdate(); } catch (e) {}
-      }, 3500);
+      }, 1200);
     })();
     /* === PROTECTED: TPG_APP_UPDATE_MODULE END === */
 </script>
