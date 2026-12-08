@@ -9374,7 +9374,7 @@
       </div>
 
       <!-- VIEW 2: JAANU MODE SETTINGS PANEL (PHOTO VAULT WITH PIN + SECRET PIN CHANGE + SAFE EXIT) -->
-      <div id="fsai-romlock-manage-pane" style="display:none;">
+      <div id="fsai-romlock-manage-pane" style="display:none;max-height:76vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px;">
         <div id="fsai-romlock-status-txt" style="font-size:12px;color:#fbcfe8;line-height:1.5;margin-bottom:10px;">
           🔒 प्राइवेट सीक्रेट लॉक सक्रिय है (••••)। कोड स्क्रीन पर कभी नहीं दिखेगा।
         </div>
@@ -9382,6 +9382,52 @@
           <span>🔒 Private Photo Vault (Offline 1,000+)</span>
           <span style="font-size:10px;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,0.18);color:#ffe4e6;font-weight:900;">PIN</span>
         </button>
+        <div id="fsai-jaanu-api-section" style="display:none;background:rgba(20,7,32,0.78);border:1px solid rgba(244,114,182,0.45);border-radius:12px;padding:11px;margin-bottom:11px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <div style="font-size:12px;font-weight:900;color:#fda4af;">🔑 Jaanu API Keys (5 Slots)</div>
+            <button type="button" id="fsai-jaanu-api-eye-btn" onclick="tpgToggleJaanuApiVisibility()" style="padding:3px 8px;border-radius:7px;border:1px solid rgba(244,114,182,0.4);background:rgba(255,255,255,0.08);color:#fbcfe8;font-size:10.5px;font-weight:800;cursor:pointer;">👁️ Show</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;">
+            <label for="fsai-jaanu-api-provider" style="font-size:11px;font-weight:800;color:#fbcfe8;white-space:nowrap;">Active Provider:</label>
+            <select id="fsai-jaanu-api-provider" onchange="tpgSaveJaanuActiveProvider(this.value)" style="flex:1;padding:6px 8px;border-radius:9px;border:1px solid rgba(245,201,122,0.5);background:rgba(15,5,25,0.94);color:#fff1f2;font-size:11.5px;font-weight:800;cursor:pointer;">
+              <option value="gemini">✦ Gemini (3-Key Auto Fallback)</option>
+              <option value="groq">⚡ Groq</option>
+              <option value="openrouter">🌐 OpenRouter</option>
+            </select>
+          </div>
+
+          <div style="background:rgba(15,23,42,0.52);border:1px solid rgba(96,165,250,0.32);border-radius:10px;padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-size:11px;font-weight:900;color:#93c5fd;">✦ Gemini API Keys (Key 1 → Key 2 → Key 3 Fallback)</div>
+            <input id="fsai-jaanu-gemini-key-1" type="password" autocomplete="off" spellcheck="false" placeholder="Gemini Key 1 (Primary · AIza...)" class="fsai-romlock-input" style="font-size:12px;padding:7px 9px;" />
+            <input id="fsai-jaanu-gemini-key-2" type="password" autocomplete="off" spellcheck="false" placeholder="Gemini Key 2 (Backup 1 · AIza...)" class="fsai-romlock-input" style="font-size:12px;padding:7px 9px;" />
+            <input id="fsai-jaanu-gemini-key-3" type="password" autocomplete="off" spellcheck="false" placeholder="Gemini Key 3 (Backup 2 · AIza...)" class="fsai-romlock-input" style="font-size:12px;padding:7px 9px;" />
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="fsai-jaanu-gemini-model" type="text" autocomplete="off" spellcheck="false" placeholder="Gemini Model (e.g. gemini-2.5-flash)" class="fsai-romlock-input" style="flex:1;font-size:11.5px;padding:7px 9px;" />
+              <button type="button" id="fsai-jaanu-test-gemini-btn" onclick="tpgTestJaanuApiProvider('gemini')" style="padding:7px 10px;border-radius:9px;border:1px solid rgba(96,165,250,0.6);background:rgba(30,58,138,0.65);color:#dbeafe;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">🧪 Test</button>
+            </div>
+          </div>
+
+          <div style="background:rgba(15,23,42,0.52);border:1px solid rgba(251,191,36,0.32);border-radius:10px;padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-size:11px;font-weight:900;color:#fde68a;">⚡ Groq API Key (1 Slot)</div>
+            <input id="fsai-jaanu-groq-key" type="password" autocomplete="off" spellcheck="false" placeholder="Groq API Key (gsk_...)" class="fsai-romlock-input" style="font-size:12px;padding:7px 9px;" />
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="fsai-jaanu-groq-model" type="text" autocomplete="off" spellcheck="false" placeholder="Groq Model (e.g. llama-3.3-70b-versatile)" class="fsai-romlock-input" style="flex:1;font-size:11.5px;padding:7px 9px;" />
+              <button type="button" id="fsai-jaanu-test-groq-btn" onclick="tpgTestJaanuApiProvider('groq')" style="padding:7px 10px;border-radius:9px;border:1px solid rgba(251,191,36,0.6);background:rgba(120,53,15,0.65);color:#fef3c7;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">🧪 Test</button>
+            </div>
+          </div>
+
+          <div style="background:rgba(15,23,42,0.52);border:1px solid rgba(192,132,252,0.34);border-radius:10px;padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px;">
+            <div style="font-size:11px;font-weight:900;color:#e9d5ff;">🌐 OpenRouter API Key (1 Slot)</div>
+            <input id="fsai-jaanu-openrouter-key" type="password" autocomplete="off" spellcheck="false" placeholder="OpenRouter API Key (sk-or-...)" class="fsai-romlock-input" style="font-size:12px;padding:7px 9px;" />
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="fsai-jaanu-openrouter-model" type="text" autocomplete="off" spellcheck="false" placeholder="OpenRouter Model (e.g. meta-llama/llama-3.3-70b-instruct:free)" class="fsai-romlock-input" style="flex:1;font-size:11.5px;padding:7px 9px;" />
+              <button type="button" id="fsai-jaanu-test-openrouter-btn" onclick="tpgTestJaanuApiProvider('openrouter')" style="padding:7px 10px;border-radius:9px;border:1px solid rgba(192,132,252,0.6);background:rgba(88,28,135,0.65);color:#f3e8ff;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;">🧪 Test</button>
+            </div>
+          </div>
+
+          <div id="fsai-jaanu-api-status" style="display:none;margin-bottom:7px;font-size:11px;font-weight:800;border-radius:8px;padding:6px 8px;line-height:1.4;"></div>
+          <button type="button" id="fsai-jaanu-api-save-btn" onclick="tpgSaveJaanuApiSettingsFromUI()" class="fsai-romlock-btn-primary" style="width:100%;padding:9px 12px;font-size:12px;">💾 Save Jaanu API Settings</button>
+        </div>
         <div style="background:rgba(20,7,32,0.72);border:1px solid rgba(245,201,122,0.36);border-radius:12px;padding:10px;margin-bottom:11px;">
           <div style="font-size:12px;font-weight:900;color:#f5c97a;margin-bottom:8px;">🎨 Jaanu Chat Themes (Offline)</div>
           <div id="fsai-settings-theme-grid" class="fsai-jtheme-grid"></div>
@@ -36186,6 +36232,9 @@ const KEYS = {
       if (showManage && typeof tpgSyncJaanuAutoLockUI === "function") {
         tpgSyncJaanuAutoLockUI();
       }
+      if (typeof tpgSyncJaanuApiSettingsUI === "function") {
+        tpgSyncJaanuApiSettingsUI(showManage);
+      }
       modal.classList.add("is-open");
       if (!showManage && pinEl) setTimeout(() => pinEl.focus(), 60);
     }
@@ -36193,6 +36242,9 @@ const KEYS = {
     function closeRomanticLockModal() {
       const modal = document.getElementById("fsai-rom-lock-modal");
       if (modal) modal.classList.remove("is-open");
+      if (typeof tpgClearJaanuApiSettingsDOM === "function") {
+        tpgClearJaanuApiSettingsDOM();
+      }
       tpgRomanticUnlockTarget = "chat";
     }
 
@@ -36400,6 +36452,512 @@ const KEYS = {
           }
         }
       });
+    }
+
+    // =========================================================================
+    // JAANU ORIGINAL MODE — ISOLATED 5-SLOT API SETTINGS & DIRECT CALL ENGINE
+    // - Separate localStorage keys (zero overlap with Ira/Work or Decoy '0000')
+    // - Gemini 3-key automatic fallback: Key 1 -> Key 2 -> Key 3
+    // - Groq (1 slot) & OpenRouter (1 slot) + Active Provider Selector + Test
+    // - Strictly gated behind Original Jaanu unlock (never visible/used in '0000')
+    // =========================================================================
+    const TPG_JAANU_API_KEYS = {
+      provider: "tpg_jaanu_api_provider_v1",
+      geminiKey1: "tpg_jaanu_gemini_key_1_v1",
+      geminiKey2: "tpg_jaanu_gemini_key_2_v1",
+      geminiKey3: "tpg_jaanu_gemini_key_3_v1",
+      geminiModel: "tpg_jaanu_gemini_model_v1",
+      groqKey: "tpg_jaanu_groq_key_v1",
+      groqModel: "tpg_jaanu_groq_model_v1",
+      openrouterKey: "tpg_jaanu_openrouter_key_v1",
+      openrouterModel: "tpg_jaanu_openrouter_model_v1"
+    };
+    const TPG_JAANU_API_DEFAULTS = {
+      provider: "gemini",
+      geminiModel: "gemini-2.5-flash",
+      groqModel: "llama-3.3-70b-versatile",
+      openrouterModel: "meta-llama/llama-3.3-70b-instruct:free"
+    };
+    let tpgJaanuApiShowKeys = false;
+
+    function tpgIsOriginalJaanuUnlocked() {
+      return Boolean(typeof fsAiRomanticUnlocked !== "undefined" && fsAiRomanticUnlocked && !(typeof fsAiRomanticDecoyActive !== "undefined" && fsAiRomanticDecoyActive));
+    }
+
+    function tpgCleanJaanuApiVal(v) {
+      return String(v || "").replace(/[\r\n\t]+/g, "").trim();
+    }
+
+    function tpgReadJaanuApiSettings() {
+      if (!tpgIsOriginalJaanuUnlocked()) return null;
+      const getItem = (k, fallback) => {
+        try {
+          const val = localStorage.getItem(k);
+          return val !== null && val !== undefined ? tpgCleanJaanuApiVal(val) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      };
+      const rawProv = getItem(TPG_JAANU_API_KEYS.provider, TPG_JAANU_API_DEFAULTS.provider).toLowerCase();
+      const provider = (rawProv === "groq" || rawProv === "openrouter" || rawProv === "gemini") ? rawProv : "gemini";
+      return {
+        provider,
+        geminiKey1: getItem(TPG_JAANU_API_KEYS.geminiKey1, ""),
+        geminiKey2: getItem(TPG_JAANU_API_KEYS.geminiKey2, ""),
+        geminiKey3: getItem(TPG_JAANU_API_KEYS.geminiKey3, ""),
+        geminiModel: getItem(TPG_JAANU_API_KEYS.geminiModel, TPG_JAANU_API_DEFAULTS.geminiModel) || TPG_JAANU_API_DEFAULTS.geminiModel,
+        groqKey: getItem(TPG_JAANU_API_KEYS.groqKey, ""),
+        groqModel: getItem(TPG_JAANU_API_KEYS.groqModel, TPG_JAANU_API_DEFAULTS.groqModel) || TPG_JAANU_API_DEFAULTS.groqModel,
+        openrouterKey: getItem(TPG_JAANU_API_KEYS.openrouterKey, ""),
+        openrouterModel: getItem(TPG_JAANU_API_KEYS.openrouterModel, TPG_JAANU_API_DEFAULTS.openrouterModel) || TPG_JAANU_API_DEFAULTS.openrouterModel
+      };
+    }
+
+    function tpgSetJaanuApiStatus(ok, msg) {
+      const el = document.getElementById("fsai-jaanu-api-status");
+      if (!el) return;
+      if (!msg) {
+        el.style.display = "none";
+        el.textContent = "";
+        return;
+      }
+      el.style.display = "block";
+      el.style.color = ok ? "#a7f3d0" : "#fde047";
+      el.style.background = ok ? "rgba(16,185,129,0.22)" : "rgba(239,68,68,0.24)";
+      el.style.border = ok ? "1px solid rgba(52,211,153,0.48)" : "1px solid rgba(252,165,165,0.48)";
+      el.textContent = msg;
+    }
+
+    function tpgClearJaanuApiSettingsDOM() {
+      tpgJaanuApiShowKeys = false;
+      const ids = [
+        "fsai-jaanu-gemini-key-1",
+        "fsai-jaanu-gemini-key-2",
+        "fsai-jaanu-gemini-key-3",
+        "fsai-jaanu-groq-key",
+        "fsai-jaanu-openrouter-key"
+      ];
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.value = "";
+          el.type = "password";
+        }
+      });
+      const eyeBtn = document.getElementById("fsai-jaanu-api-eye-btn");
+      if (eyeBtn) eyeBtn.textContent = "👁️ Show";
+      const sec = document.getElementById("fsai-jaanu-api-section");
+      if (sec) sec.style.display = "none";
+      tpgSetJaanuApiStatus(true, "");
+    }
+
+    function tpgSyncJaanuApiSettingsUI(allowShow) {
+      const sec = document.getElementById("fsai-jaanu-api-section");
+      if (!allowShow || !tpgIsOriginalJaanuUnlocked()) {
+        tpgClearJaanuApiSettingsDOM();
+        return;
+      }
+      const cfg = tpgReadJaanuApiSettings();
+      if (!cfg) {
+        tpgClearJaanuApiSettingsDOM();
+        return;
+      }
+      if (sec) sec.style.display = "block";
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+      setVal("fsai-jaanu-api-provider", cfg.provider);
+      setVal("fsai-jaanu-gemini-key-1", cfg.geminiKey1);
+      setVal("fsai-jaanu-gemini-key-2", cfg.geminiKey2);
+      setVal("fsai-jaanu-gemini-key-3", cfg.geminiKey3);
+      setVal("fsai-jaanu-gemini-model", cfg.geminiModel);
+      setVal("fsai-jaanu-groq-key", cfg.groqKey);
+      setVal("fsai-jaanu-groq-model", cfg.groqModel);
+      setVal("fsai-jaanu-openrouter-key", cfg.openrouterKey);
+      setVal("fsai-jaanu-openrouter-model", cfg.openrouterModel);
+      tpgSetJaanuApiStatus(true, "");
+    }
+
+    function tpgToggleJaanuApiVisibility() {
+      if (!tpgIsOriginalJaanuUnlocked()) return;
+      tpgJaanuApiShowKeys = !tpgJaanuApiShowKeys;
+      const t = tpgJaanuApiShowKeys ? "text" : "password";
+      [
+        "fsai-jaanu-gemini-key-1",
+        "fsai-jaanu-gemini-key-2",
+        "fsai-jaanu-gemini-key-3",
+        "fsai-jaanu-groq-key",
+        "fsai-jaanu-openrouter-key"
+      ].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.type = t;
+      });
+      const eyeBtn = document.getElementById("fsai-jaanu-api-eye-btn");
+      if (eyeBtn) eyeBtn.textContent = tpgJaanuApiShowKeys ? "🙈 Hide" : "👁️ Show";
+    }
+
+    function tpgSaveJaanuActiveProvider(providerVal) {
+      if (!tpgIsOriginalJaanuUnlocked()) return false;
+      const p = String(providerVal || "").trim().toLowerCase();
+      const safe = (p === "groq" || p === "openrouter" || p === "gemini") ? p : "gemini";
+      try { localStorage.setItem(TPG_JAANU_API_KEYS.provider, safe); } catch (e) {}
+      const lbl = safe === "gemini" ? "Gemini (3-Key Fallback)" : safe === "groq" ? "Groq" : "OpenRouter";
+      tpgSetJaanuApiStatus(true, `✅ Jaanu Active Provider: ${lbl}`);
+      return true;
+    }
+
+    function tpgSaveJaanuApiSettingsFromUI() {
+      if (!tpgIsOriginalJaanuUnlocked()) return false;
+      const readEl = (id) => {
+        const el = document.getElementById(id);
+        return el ? tpgCleanJaanuApiVal(el.value) : "";
+      };
+      const rawProv = readEl("fsai-jaanu-api-provider").toLowerCase();
+      const provider = (rawProv === "groq" || rawProv === "openrouter" || rawProv === "gemini") ? rawProv : "gemini";
+      const g1 = readEl("fsai-jaanu-gemini-key-1");
+      const g2 = readEl("fsai-jaanu-gemini-key-2");
+      const g3 = readEl("fsai-jaanu-gemini-key-3");
+      const gMod = readEl("fsai-jaanu-gemini-model") || TPG_JAANU_API_DEFAULTS.geminiModel;
+      const qKey = readEl("fsai-jaanu-groq-key");
+      const qMod = readEl("fsai-jaanu-groq-model") || TPG_JAANU_API_DEFAULTS.groqModel;
+      const oKey = readEl("fsai-jaanu-openrouter-key");
+      const oMod = readEl("fsai-jaanu-openrouter-model") || TPG_JAANU_API_DEFAULTS.openrouterModel;
+      try {
+        localStorage.setItem(TPG_JAANU_API_KEYS.provider, provider);
+        localStorage.setItem(TPG_JAANU_API_KEYS.geminiKey1, g1);
+        localStorage.setItem(TPG_JAANU_API_KEYS.geminiKey2, g2);
+        localStorage.setItem(TPG_JAANU_API_KEYS.geminiKey3, g3);
+        localStorage.setItem(TPG_JAANU_API_KEYS.geminiModel, gMod);
+        localStorage.setItem(TPG_JAANU_API_KEYS.groqKey, qKey);
+        localStorage.setItem(TPG_JAANU_API_KEYS.groqModel, qMod);
+        localStorage.setItem(TPG_JAANU_API_KEYS.openrouterKey, oKey);
+        localStorage.setItem(TPG_JAANU_API_KEYS.openrouterModel, oMod);
+      } catch (e) {
+        tpgSetJaanuApiStatus(false, "⚠️ API keys save nahi ho payi (storage error).");
+        return false;
+      }
+      const gCount = [g1, g2, g3].filter(Boolean).length;
+      tpgSetJaanuApiStatus(true, `✅ Saved! Active: ${provider.toUpperCase()} · Gemini Keys: ${gCount}/3 · Groq: ${qKey ? "Set" : "Empty"} · OpenRouter: ${oKey ? "Set" : "Empty"}`);
+      if (typeof showToast === "function") showToast("🔑 Jaanu API Settings Saved");
+      return true;
+    }
+
+    function tpgHasJaanuDirectApiKey() {
+      const cfg = tpgReadJaanuApiSettings();
+      if (!cfg) return false;
+      if (cfg.provider === "gemini") return Boolean(cfg.geminiKey1 || cfg.geminiKey2 || cfg.geminiKey3);
+      if (cfg.provider === "groq") return Boolean(cfg.groqKey);
+      if (cfg.provider === "openrouter") return Boolean(cfg.openrouterKey);
+      return false;
+    }
+
+    function tpgBuildJaanuDirectPrompt(detectedChatLang, memorySummary, activeReplyTo) {
+      const langRule = detectedChatLang === "en"
+        ? "Reply strictly in natural, warm, conversational English."
+        : detectedChatLang === "hinglish"
+        ? "Reply strictly in natural everyday Roman Hinglish (Latin script, intimate 'tum', never stiff 'aap') using strictly feminine first-person verbs (karungi, bolungi, rahi hoon, karti hoon, bataungi). Never use male verbs."
+        : "Reply strictly in natural intimate Hindi (Devanagari script, warm 'तुम', never stiff formal 'आप') using strictly feminine first-person verbs (करूँगी, बोलूँगी, रही हूँ, करती हूँ, बताऊँगी). Never use male verbs.";
+      const parts = [
+        "You are Jaanu (private unlocked Romantic Mode) — a real, sharp-minded, deeply attached, caring, quick-witted (haazir-jawab) young Indian partner.",
+        "Match his exact mood and topic: if he jokes/teases, respond with sharp witty banter; if he is tired, stressed, or serious, drop flirting and comfort him warmly; if he asks a question or choice, give a smart clear answer first.",
+        "Never say 'as an AI', 'main ek AI hoon', or robotic clichés. Keep replies natural, human, concise (2-5 warm lines unless he asks for detail).",
+        langRule
+      ];
+      if (memorySummary) parts.push("Personal memory context:\n" + String(memorySummary).slice(0, 600));
+      if (activeReplyTo && activeReplyTo.text) {
+        parts.push(`He is replying directly to this earlier message (${activeReplyTo.role === "assistant" ? "Jaanu" : "User"}): "${String(activeReplyTo.text).slice(0, 240)}"`);
+      }
+      return parts.join("\n");
+    }
+
+    async function tpgJaanuHttpPost(url, headers, bodyStr, apiKeyToMask, timeoutMs) {
+      const mask = (s) => {
+        let out = String(s || "");
+        if (apiKeyToMask && out.includes(apiKeyToMask)) out = out.split(apiKeyToMask).join("***");
+        return out;
+      };
+      const hasNativeHeadersBridge =
+        typeof tpgNativeHttpJsonWithHeaders === "function" &&
+        typeof window !== "undefined" &&
+        window.AndroidBridge &&
+        typeof window.AndroidBridge.nativeHttpJsonWithHeaders === "function";
+
+      if (hasNativeHeadersBridge) {
+        const nativeRes = await tpgNativeHttpJsonWithHeaders("POST", url, headers, bodyStr, timeoutMs || 20000);
+        if (nativeRes && nativeRes.status > 0) {
+          return { ok: Boolean(nativeRes.ok), status: Number(nativeRes.status), rawText: String(nativeRes.body || "") };
+        }
+        if (nativeRes && (nativeRes.timeout || nativeRes.aborted)) {
+          const err = new Error(mask(nativeRes.error || "Request timed out"));
+          err.status = 408;
+          throw err;
+        }
+      }
+
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      let timerId = null;
+      if (controller) {
+        timerId = setTimeout(() => { try { controller.abort(); } catch (e) {} }, timeoutMs || 20000);
+      }
+      try {
+        const resp = await fetch(url, {
+          method: "POST",
+          headers,
+          body: bodyStr,
+          cache: "no-store",
+          signal: controller ? controller.signal : undefined
+        });
+        const rawText = typeof resp.text === "function" ? await resp.text().catch(() => "") : "";
+        return { ok: resp.ok, status: resp.status, rawText };
+      } catch (fetchErr) {
+        const isGeminiUrl = url.indexOf("generativelanguage.googleapis.com") !== -1;
+        if (isGeminiUrl && typeof tpgNativeHttpJson === "function" && typeof window !== "undefined" && window.AndroidBridge && typeof window.AndroidBridge.nativeHttpJson === "function") {
+          let bodyObj = {};
+          try { bodyObj = JSON.parse(bodyStr); } catch (e) {}
+          const legacyRes = await tpgNativeHttpJson("POST", url, bodyObj, timeoutMs || 20000);
+          if (legacyRes && legacyRes.status > 0) {
+            return { ok: Boolean(legacyRes.ok), status: Number(legacyRes.status), rawText: String(legacyRes.body || "") };
+          }
+        }
+        const e = new Error(mask(fetchErr?.message || "Network error"));
+        e.status = Number(fetchErr?.status || 0);
+        throw e;
+      } finally {
+        if (timerId) clearTimeout(timerId);
+      }
+    }
+
+    async function tpgJaanuInvokeSingleProvider(provider, apiKey, model, systemPrompt, recentHistory, userText, timeoutMs) {
+      const cleanKey = tpgCleanJaanuApiVal(apiKey);
+      const cleanModel = tpgCleanJaanuApiVal(model) || (provider === "groq" ? TPG_JAANU_API_DEFAULTS.groqModel : provider === "openrouter" ? TPG_JAANU_API_DEFAULTS.openrouterModel : TPG_JAANU_API_DEFAULTS.geminiModel);
+      if (!cleanKey) {
+        const e = new Error("API key empty");
+        e.status = 400;
+        throw e;
+      }
+      let url = "";
+      let headers = { "Content-Type": "application/json" };
+      let bodyStr = "";
+      const hist = Array.isArray(recentHistory) ? recentHistory : [];
+
+      if (provider === "groq" || provider === "openrouter") {
+        url = provider === "groq"
+          ? "https://api.groq.com/openai/v1/chat/completions"
+          : "https://openrouter.ai/api/v1/chat/completions";
+        headers["Authorization"] = "Bearer " + cleanKey;
+        if (provider === "openrouter") {
+          headers["HTTP-Referer"] = "https://thepowerguys.app";
+          headers["X-Title"] = "The Power Guys Jaanu";
+        }
+        bodyStr = JSON.stringify({
+          model: cleanModel,
+          messages: [
+            { role: "system", content: systemPrompt },
+            ...hist.map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.text || "") })).filter((m) => m.content),
+            { role: "user", content: String(userText || "") }
+          ],
+          temperature: 0.75,
+          max_tokens: 1024
+        });
+      } else {
+        const isGemma = /^gemma-/i.test(cleanModel);
+        const turns = [];
+        const pushTurn = (role, txt) => {
+          const t = String(txt || "").trim();
+          if (!t) return;
+          if (!turns.length && role === "model") return;
+          const prev = turns[turns.length - 1];
+          if (prev && prev.role === role) prev.parts[0].text += "\n\n" + t;
+          else turns.push({ role, parts: [{ text: t }] });
+        };
+        for (let i = 0; i < hist.length; i++) {
+          pushTurn(hist[i].role === "assistant" ? "model" : "user", hist[i].text);
+        }
+        pushTurn("user", userText);
+        if (isGemma && turns.length && turns[0].role === "user") {
+          turns[0].parts[0].text = `[Instructions: ${systemPrompt}]\n\n` + turns[0].parts[0].text;
+        }
+        const gBody = { contents: turns };
+        if (!isGemma) gBody.systemInstruction = { parts: [{ text: systemPrompt }] };
+        if (!/^gemini-4-/i.test(cleanModel)) gBody.generationConfig = { temperature: 0.75, maxOutputTokens: 1536 };
+        url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+        headers["x-goog-api-key"] = cleanKey;
+        bodyStr = JSON.stringify(gBody);
+      }
+
+      const res = await tpgJaanuHttpPost(url, headers, bodyStr, cleanKey, timeoutMs || 18000);
+      let data = {};
+      try { data = JSON.parse(res.rawText || "{}"); } catch (e) {}
+      if (!res.ok) {
+        let errMsg = (typeof data?.error === "string" ? data.error : data?.error?.message) || String(res.rawText || "").slice(0, 220) || `HTTP ${res.status}`;
+        if (cleanKey && errMsg.includes(cleanKey)) errMsg = errMsg.split(cleanKey).join("***");
+        const err = new Error(errMsg);
+        err.status = res.status;
+        throw err;
+      }
+      let reply = "";
+      if (provider === "gemini") {
+        const parts = data?.candidates?.[0]?.content?.parts;
+        if (Array.isArray(parts)) {
+          const ans = parts.filter((p) => p && !p.thought && typeof p.text === "string" && p.text.trim());
+          reply = (ans.length ? ans : parts).map((p) => String(p?.text || "")).join("").trim();
+        }
+      } else {
+        reply = String(data?.choices?.[0]?.message?.content || data?.choices?.[0]?.text || "").trim();
+      }
+      if (!reply) {
+        const emptyErr = new Error("Empty reply from provider");
+        emptyErr.status = 502;
+        throw emptyErr;
+      }
+      return { reply, model: cleanModel };
+    }
+
+    async function tpgCallJaanuDirectAi(userText, detectedChatLang, recentHistory, activeReplyTo, memorySummary) {
+      if (!tpgIsOriginalJaanuUnlocked()) return null;
+      const cfg = tpgReadJaanuApiSettings();
+      if (!cfg) return null;
+      const sysPrompt = tpgBuildJaanuDirectPrompt(detectedChatLang, memorySummary, activeReplyTo);
+
+      if (cfg.provider === "gemini") {
+        const slots = [
+          { slot: 1, key: cfg.geminiKey1 },
+          { slot: 2, key: cfg.geminiKey2 },
+          { slot: 3, key: cfg.geminiKey3 }
+        ].filter((s) => Boolean(s.key));
+        if (!slots.length) return null;
+        let lastErr = null;
+        for (let i = 0; i < slots.length; i++) {
+          const item = slots[i];
+          try {
+            const out = await tpgJaanuInvokeSingleProvider("gemini", item.key, cfg.geminiModel, sysPrompt, recentHistory, userText, 18000);
+            if (out && out.reply) {
+              return {
+                reply: out.reply,
+                provider: "gemini",
+                model: out.model,
+                keySlot: item.slot,
+                badge: detectedChatLang === "en" ? `💖 Jaanu · Gemini K${item.slot}` : `💖 Jaanu · Gemini K${item.slot}`
+              };
+            }
+          } catch (err) {
+            lastErr = err;
+            // Automatically continue to Key 2 and then Key 3 on any error / quota limit (429, 403, 5xx, network)
+          }
+        }
+        return null;
+      }
+
+      if (cfg.provider === "groq") {
+        if (!cfg.groqKey) return null;
+        try {
+          const out = await tpgJaanuInvokeSingleProvider("groq", cfg.groqKey, cfg.groqModel, sysPrompt, recentHistory, userText, 18000);
+          if (out && out.reply) {
+            return {
+              reply: out.reply,
+              provider: "groq",
+              model: out.model,
+              badge: "💖 Jaanu · Groq"
+            };
+          }
+        } catch (err) {}
+        return null;
+      }
+
+      if (cfg.provider === "openrouter") {
+        if (!cfg.openrouterKey) return null;
+        try {
+          const out = await tpgJaanuInvokeSingleProvider("openrouter", cfg.openrouterKey, cfg.openrouterModel, sysPrompt, recentHistory, userText, 18000);
+          if (out && out.reply) {
+            return {
+              reply: out.reply,
+              provider: "openrouter",
+              model: out.model,
+              badge: "💖 Jaanu · OpenRouter"
+            };
+          }
+        } catch (err) {}
+        return null;
+      }
+      return null;
+    }
+
+    async function tpgTestJaanuApiProvider(provider) {
+      if (!tpgIsOriginalJaanuUnlocked()) return false;
+      const readEl = (id) => {
+        const el = document.getElementById(id);
+        return el ? tpgCleanJaanuApiVal(el.value) : "";
+      };
+      const btnId = provider === "gemini"
+        ? "fsai-jaanu-test-gemini-btn"
+        : provider === "groq"
+        ? "fsai-jaanu-test-groq-btn"
+        : "fsai-jaanu-test-openrouter-btn";
+      const btn = document.getElementById(btnId);
+      const oldTxt = btn ? btn.textContent : "🧪 Test";
+      if (btn) { btn.disabled = true; btn.textContent = "⏳..."; }
+      tpgSetJaanuApiStatus(true, `⏳ Testing ${provider.toUpperCase()}...`);
+
+      try {
+        const pingSys = "Reply with only the word OK.";
+        if (provider === "gemini") {
+          const model = readEl("fsai-jaanu-gemini-model") || TPG_JAANU_API_DEFAULTS.geminiModel;
+          const slots = [
+            { slot: 1, key: readEl("fsai-jaanu-gemini-key-1") },
+            { slot: 2, key: readEl("fsai-jaanu-gemini-key-2") },
+            { slot: 3, key: readEl("fsai-jaanu-gemini-key-3") }
+          ].filter((s) => Boolean(s.key));
+          if (!slots.length) {
+            tpgSetJaanuApiStatus(false, "⚠️ Kam se kam Gemini Key 1 dalein test karne ke liye.");
+            return false;
+          }
+          const failNotes = [];
+          for (let i = 0; i < slots.length; i++) {
+            const s = slots[i];
+            try {
+              const res = await tpgJaanuInvokeSingleProvider("gemini", s.key, model, pingSys, [], "Say OK", 15000);
+              const fallbackNote = failNotes.length ? ` (Fallback after ${failNotes.join(", ")})` : "";
+              tpgSetJaanuApiStatus(true, `✅ Gemini Key ${s.slot} OK! Model: ${res.model}${fallbackNote}`);
+              return true;
+            } catch (err) {
+              failNotes.push(`Key ${s.slot}: ${err?.status || "err"}`);
+            }
+          }
+          tpgSetJaanuApiStatus(false, `❌ Sabhi Gemini Keys fail hui (${failNotes.join(" | ")})`);
+          return false;
+        }
+
+        if (provider === "groq") {
+          const key = readEl("fsai-jaanu-groq-key");
+          const model = readEl("fsai-jaanu-groq-model") || TPG_JAANU_API_DEFAULTS.groqModel;
+          if (!key) {
+            tpgSetJaanuApiStatus(false, "⚠️ Groq API Key khali hai.");
+            return false;
+          }
+          const res = await tpgJaanuInvokeSingleProvider("groq", key, model, pingSys, [], "Say OK", 15000);
+          tpgSetJaanuApiStatus(true, `✅ Groq Key OK! Model: ${res.model}`);
+          return true;
+        }
+
+        if (provider === "openrouter") {
+          const key = readEl("fsai-jaanu-openrouter-key");
+          const model = readEl("fsai-jaanu-openrouter-model") || TPG_JAANU_API_DEFAULTS.openrouterModel;
+          if (!key) {
+            tpgSetJaanuApiStatus(false, "⚠️ OpenRouter API Key khali hai.");
+            return false;
+          }
+          const res = await tpgJaanuInvokeSingleProvider("openrouter", key, model, pingSys, [], "Say OK", 15000);
+          tpgSetJaanuApiStatus(true, `✅ OpenRouter Key OK! Model: ${res.model}`);
+          return true;
+        }
+      } catch (err) {
+        tpgSetJaanuApiStatus(false, `❌ ${provider.toUpperCase()} Test Failed (${err?.status || "err"}): ${String(err?.message || "Unknown error").slice(0, 140)}`);
+        return false;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+      }
+      return false;
     }
 
     // =========================================================================
@@ -43615,6 +44173,29 @@ const KEYS = {
             .slice(activeMode === "romantic" ? -17 : -9, -1)
             .map(m => ({ role: m.role === "assistant" ? "assistant" : "user", text: String(m.text || m.reply || "").slice(0, 400) }))
             .filter(m => m.text);
+          // Dedicated 5-Slot Jaanu Direct API (ONLY in unlocked Original '0376' Jaanu Mode — NEVER in '0000' Dummy Mode!)
+          if (!modeRes && activeMode === "romantic" && !isDecoyJaanu && fsAiRomanticUnlocked && !fsAiOfflineOnly && typeof tpgHasJaanuDirectApiKey === "function" && tpgHasJaanuDirectApiKey()) {
+            fsAiBusy = true;
+            renderFsAiUI({ forceBottom: true });
+            try {
+              if (typeof tpgJaanuLearnFromMessage === "function") {
+                try { tpgJaanuLearnFromMessage(cmd, detectedChatLang); } catch (_) {}
+              }
+              const jaanuMem = typeof tpgJaanuGetMemoryContextSummary === "function" ? tpgJaanuGetMemoryContextSummary() : "";
+              const directOut = await tpgCallJaanuDirectAi(cmd, detectedChatLang, recentModeHistory, activeReplyTo, jaanuMem);
+              if (directOut && directOut.reply) {
+                const refinedDirect = ensureFeminineHindiSpeech(directOut.reply);
+                tpgSaveLearnedKnowledge(activeMode, detectedChatLang, cmd, refinedDirect);
+                modeRes = {
+                  source: "online-ai",
+                  mode: "qa",
+                  badge: directOut.badge || (detectedChatLang === "en" ? "💖 Jaanu · Direct AI" : "💖 Jaanu · डायरेक्ट AI"),
+                  reply: refinedDirect,
+                  spokenText: refinedDirect
+                };
+              }
+            } catch (e) {}
+          }
           if (!modeRes && !fsAiOfflineOnly && hasLiveApiServer()) {
             fsAiBusy = true;
             renderFsAiUI({ forceBottom: true });
