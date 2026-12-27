@@ -7457,6 +7457,19 @@
           </div>
         </div>
 
+        <!-- 2-TAB HISAB SWITCHER: POINT HISAB (EXISTING) vs DIRECT THEKA (NEW) -->
+        <div class="grid grid-cols-2 gap-1.5 bg-[#06142e] p-1.5 rounded-2xl shadow-lg border border-amber-400/40">
+          <button type="button" id="hisab-top-tab-point" onclick="switchHisabTopMode('point')" class="py-2.5 px-2 text-xs font-black rounded-xl tpg-btn-gold transition flex items-center justify-center gap-1.5">
+            <span>📒</span>
+            <span id="lbl-hisab-tab-point">Point Hisab</span>
+          </button>
+          <button type="button" id="hisab-top-tab-theka" onclick="switchHisabTopMode('theka')" class="py-2.5 px-2 text-xs font-black rounded-xl text-blue-100/90 hover:bg-white/10 transition flex items-center justify-center gap-1.5">
+            <span>🏗️</span>
+            <span id="lbl-hisab-tab-theka">Direct Theka</span>
+          </button>
+        </div>
+
+        <div id="hisab-point-root" class="space-y-3.5">
         <div class="grid grid-cols-4 sm:grid-cols-7 gap-1 bg-[#06142e] p-1.5 rounded-2xl shadow-lg border border-sky-400/30">
           <button type="button" id="hsub-customers" onclick="switchHisabSub('customers')" data-i18n="hsub_khata" class="py-2 px-1 text-[11px] font-extrabold rounded-xl transition">Ledger</button>
           <button type="button" id="hsub-reminders" onclick="switchHisabSub('reminders')" class="py-2 px-1 text-[11px] font-extrabold rounded-xl transition">🔔 Alerts <span id="hsub-rem-badge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-black">0</span></button>
@@ -7672,6 +7685,8 @@
             </button>
           </div>
         </div>
+        </div>
+        <div id="hisab-theka-root" class="hidden space-y-3.5"></div>
         </div>
       </section>
 
@@ -10337,6 +10352,7 @@ const KEYS = {
       v6SolarPlans: "tpg_v6_solar_plans_v1",
       romanticLock: "tpg_romantic_lock_v1",
       jaanuPhotos: "tpg_jaanu_photos_v1",
+      directTheka: "tpg_direct_theka_v1",
       appUpdate: "tpg_app_update_meta_v1"
     };
 
@@ -13136,6 +13152,9 @@ const KEYS = {
         renderTeam();
         renderFaultGuide();
         renderWarranties();
+        if (typeof switchHisabTopMode === "function") {
+          switchHisabTopMode(typeof activeHisabTopMode === "string" ? activeHisabTopMode : "point", true);
+        }
       } else if (tab === "v3") {
         renderV3Dashboard();
         renderAiChat();
@@ -17255,6 +17274,1253 @@ const KEYS = {
       setStore(KEYS.customers, getStore(KEYS.customers, []).filter(c => c.id !== cid));
       renderCustomers();
       closeModal();
+    }
+
+    /* =========================================================================
+       DIRECT THEKA HISAB MODULE ("tpg_direct_theka_v1") — 100% OFFLINE & ISOLATED
+       - Does NOT touch Point Hisab (KEYS.customers / KEYS.expenses / KEYS.team)
+       - Zero dummy entries; clean empty state when no records exist
+       - Real Native Call / SMS / WhatsApp / AlertDialog / A4 PDF & Print
+       ========================================================================= */
+    let activeHisabTopMode = "point";
+    let dtViewMode = "list"; // "list" | "detail"
+    let dtActiveId = null;
+    let dtDetailSubTab = "jama"; // "jama" | "kharch"
+    const dtPendingConfirmCallbacks = {};
+
+    window.onAndroidConfirmResult = function (reqId, confirmed) {
+      const fn = dtPendingConfirmCallbacks[String(reqId || "")];
+      delete dtPendingConfirmCallbacks[String(reqId || "")];
+      if (typeof fn === "function") {
+        fn(Boolean(confirmed));
+      }
+    };
+
+    function dtConfirmNativeDialog(title, message, positiveLabel, negativeLabel, onConfirmed) {
+      if (
+        typeof window !== "undefined" &&
+        window.AndroidBridge &&
+        typeof window.AndroidBridge.confirmDialog === "function"
+      ) {
+        const reqId = "dt_cfm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        dtPendingConfirmCallbacks[reqId] = (ok) => {
+          if (ok && typeof onConfirmed === "function") onConfirmed();
+        };
+        try {
+          window.AndroidBridge.confirmDialog(
+            String(title || "Confirm"),
+            String(message || ""),
+            reqId,
+            String(positiveLabel || "Delete"),
+            String(negativeLabel || "Cancel")
+          );
+          return;
+        } catch (e) {
+          delete dtPendingConfirmCallbacks[reqId];
+        }
+      }
+      if (typeof window !== "undefined" && typeof window.confirm === "function") {
+        if (window.confirm((title ? title + "\n\n" : "") + (message || ""))) {
+          if (typeof onConfirmed === "function") onConfirmed();
+        }
+      }
+    }
+
+    function dtReadList() {
+      try {
+        const raw = getStore(KEYS.directTheka, []);
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function dtSaveList(list) {
+      setStore(KEYS.directTheka, Array.isArray(list) ? list : []);
+    }
+
+    function dtFindById(id) {
+      return dtReadList().find(x => String(x.id) === String(id)) || null;
+    }
+
+    function dtNormalize10Digit(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length < 10) return "";
+      return digits.slice(-10);
+    }
+
+    function dtFormatSignedINR(num) {
+      const v = Number(num) || 0;
+      if (v < 0) return "-₹" + Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+      return formatINR(v);
+    }
+
+    function dtSortByDateDesc(arr) {
+      return [...(Array.isArray(arr) ? arr : [])].sort((a, b) => {
+        const da = String(a?.date || "");
+        const db = String(b?.date || "");
+        if (db !== da) return db.localeCompare(da);
+        return String(b?.id || "").localeCompare(String(a?.id || ""));
+      });
+    }
+
+    function dtSortByDateAsc(arr) {
+      return [...(Array.isArray(arr) ? arr : [])].sort((a, b) => {
+        const da = String(a?.date || "");
+        const db = String(b?.date || "");
+        if (da !== db) return da.localeCompare(db);
+        return String(a?.id || "").localeCompare(String(b?.id || ""));
+      });
+    }
+
+    function dtCalcStats(theka) {
+      const thekaAmount = Math.max(0, Number(theka?.thekaAmount) || 0);
+      const jamaList = Array.isArray(theka?.jamaList) ? theka.jamaList : [];
+      const kharchList = Array.isArray(theka?.kharchList) ? theka.kharchList : [];
+
+      let totalJama = 0;
+      jamaList.forEach(j => { totalJama += Math.max(0, Number(j?.amount) || 0); });
+
+      let petrolTotal = 0, teamTotal = 0, nastaTotal = 0, anyaTotal = 0;
+      kharchList.forEach(k => {
+        const amt = Math.max(0, Number(k?.amount) || 0);
+        if (k?.category === "Petrol") petrolTotal += amt;
+        else if (k?.category === "Team Kharch") teamTotal += amt;
+        else if (k?.category === "Nasta Kharch") nastaTotal += amt;
+        else anyaTotal += amt;
+      });
+
+      const totalKharch = petrolTotal + teamTotal + nastaTotal + anyaTotal;
+      const rawBaki = thekaAmount - totalJama;
+      const bakiAmount = Math.max(0, rawBaki);
+      const extraPaid = rawBaki < 0 ? Math.abs(rawBaki) : 0;
+      const isPaid = thekaAmount > 0 ? (rawBaki <= 0) : (totalJama > 0);
+      const haathMeBachat = totalJama - totalKharch;
+      const netBachat = thekaAmount - totalKharch;
+
+      return {
+        thekaAmount,
+        totalJama,
+        rawBaki,
+        bakiAmount,
+        extraPaid,
+        isPaid,
+        petrolTotal,
+        teamTotal,
+        nastaTotal,
+        anyaTotal,
+        totalKharch,
+        haathMeBachat,
+        netBachat
+      };
+    }
+
+    function switchHisabTopMode(mode, skipSubRender) {
+      activeHisabTopMode = mode === "theka" ? "theka" : "point";
+      const pointBtn = document.getElementById("hisab-top-tab-point");
+      const thekaBtn = document.getElementById("hisab-top-tab-theka");
+      const pointRoot = document.getElementById("hisab-point-root");
+      const thekaRoot = document.getElementById("hisab-theka-root");
+
+      if (pointRoot) pointRoot.classList.toggle("hidden", activeHisabTopMode !== "point");
+      if (thekaRoot) thekaRoot.classList.toggle("hidden", activeHisabTopMode !== "theka");
+
+      if (pointBtn) {
+        pointBtn.className = activeHisabTopMode === "point"
+          ? "py-2.5 px-2 text-xs font-black rounded-xl tpg-btn-gold transition flex items-center justify-center gap-1.5"
+          : "py-2.5 px-2 text-xs font-black rounded-xl text-blue-100/90 hover:bg-white/10 transition flex items-center justify-center gap-1.5";
+      }
+      if (thekaBtn) {
+        thekaBtn.className = activeHisabTopMode === "theka"
+          ? "py-2.5 px-2 text-xs font-black rounded-xl tpg-btn-gold transition flex items-center justify-center gap-1.5"
+          : "py-2.5 px-2 text-xs font-black rounded-xl text-blue-100/90 hover:bg-white/10 transition flex items-center justify-center gap-1.5";
+      }
+
+      if (activeHisabTopMode === "theka") {
+        renderDirectThekaRoot();
+      } else if (!skipSubRender && typeof renderCustomers === "function") {
+        renderCustomers();
+      }
+    }
+
+    function dtCallCustomer(id) {
+      const t = dtFindById(id);
+      if (!t) return;
+      const hi = currentLang === "hi";
+      const ten = dtNormalize10Digit(t.mobile);
+      if (!ten) {
+        showToast(hi ? "Customer का 10-अंकों का मोबाइल नंबर नहीं डाला गया है" : "Customer 10-digit mobile number is missing", "error");
+        return;
+      }
+      if (window.AndroidBridge && typeof window.AndroidBridge.dialPhone === "function") {
+        window.AndroidBridge.dialPhone(ten);
+      } else {
+        window.location.href = "tel:+91" + ten;
+      }
+    }
+
+    function dtBuildCustomerSmsText(t) {
+      const st = dtCalcStats(t);
+      const s = getSettings();
+      const hi = currentLang === "hi";
+      // STRICT RULE: NEVER include Petrol, Team Kharch, Nasta Kharch, Anya Kharch, or Net Bachat in Customer SMS!
+      return [
+        `${s.businessName}`,
+        `${hi ? "ग्राहक" : "Customer"}: ${t.customerName}${t.site ? " (" + t.site + ")" : ""}`,
+        `${hi ? "कुल ठेका" : "Total Theka"}: ${formatINR(st.thekaAmount)}`,
+        `${hi ? "कुल जमा" : "Total Jama"}: ${formatINR(st.totalJama)}`,
+        `${hi ? "बाकी राशि" : "Baki Amount"}: ${st.isPaid ? (hi ? "Paid (पूरा जमा)" : "Paid") : formatINR(st.bakiAmount)}`,
+        s.phone ? `Mob: ${s.phone}` : ""
+      ].filter(Boolean).join("\n");
+    }
+
+    function dtSendCustomerSms(id) {
+      const t = dtFindById(id);
+      if (!t) return;
+      const hi = currentLang === "hi";
+      const ten = dtNormalize10Digit(t.mobile);
+      if (!ten) {
+        showToast(hi ? "SMS भेजने के लिए 10-अंकों का मोबाइल नंबर डालें" : "Add a 10-digit mobile number to send SMS", "error");
+        return;
+      }
+      const body = dtBuildCustomerSmsText(t);
+      if (window.AndroidBridge && typeof window.AndroidBridge.sendSms === "function") {
+        window.AndroidBridge.sendSms(ten, body);
+      } else {
+        window.location.href = `smsto:+91${ten}?body=${encodeURIComponent(body)}`;
+      }
+    }
+
+    function dtBuildCustomerWhatsAppText(t) {
+      const st = dtCalcStats(t);
+      const s = getSettings();
+      const phoneStr = getFormattedPhones(s);
+      const hi = currentLang === "hi";
+      const jamaSorted = dtSortByDateAsc(t.jamaList || []);
+
+      // STRICT RULE: NEVER include Petrol, Team Kharch, Nasta Kharch, Anya Kharch, or Net Bachat!
+      const lines = [
+        `*⚡ ${s.businessName.toUpperCase()}*`,
+        s.tagline ? `_${s.tagline}_` : "",
+        phoneStr ? `📞 ${phoneStr}` : "",
+        s.address ? `📍 ${s.address}` : "",
+        "--------------------------------",
+        `👤 *${hi ? "ग्राहक" : "Customer"}:* ${t.customerName}`,
+        t.site ? `🏠 *${hi ? "साइट" : "Site"}:* ${t.site}` : "",
+        t.workName ? `🔧 *${hi ? "काम" : "Work"}:* ${t.workName}` : "",
+        `💼 *${hi ? "कुल ठेका राशि" : "Total Theka"}:* ${formatINR(st.thekaAmount)}`,
+        "--------------------------------",
+        `💰 *${hi ? "तारीख-वार जमा विवरण" : "Date-wise Jama Details"}:*`
+      ];
+
+      if (jamaSorted.length) {
+        jamaSorted.forEach((j, idx) => {
+          lines.push(`${idx + 1}. ${formatDateIN(j.date)} — *${formatINR(j.amount)}* (${j.mode || "Cash"})`);
+        });
+      } else {
+        lines.push(hi ? "• अभी तक कोई जमा राशि नहीं" : "• No payment received yet");
+      }
+
+      lines.push("--------------------------------");
+      lines.push(`✅ *${hi ? "कुल जमा" : "Total Jama"}:* ${formatINR(st.totalJama)}`);
+      lines.push(`🔴 *${hi ? "बाकी राशि" : "Baki Amount"}:* ${st.isPaid ? (hi ? "₹0 (Paid ✓)" : "₹0 (Paid ✓)") : formatINR(st.bakiAmount)}`);
+      if (s.upiId) lines.push(`💳 UPI ID: ${s.upiId}`);
+      lines.push(`— *${s.owner}* (${s.businessName})`);
+      return lines.filter(Boolean).join("\n");
+    }
+
+    function dtShareCustomerWhatsApp(id) {
+      const t = dtFindById(id);
+      if (!t) return;
+      const ten = dtNormalize10Digit(t.mobile);
+      const msg = dtBuildCustomerWhatsAppText(t);
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareWhatsAppOrText === "function") {
+        window.AndroidBridge.shareWhatsAppOrText(ten, msg);
+      } else {
+        const url = ten
+          ? `https://wa.me/91${ten}?text=${encodeURIComponent(msg)}`
+          : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.location.href = url;
+      }
+    }
+
+    function openDirectThekaFormModal(editId) {
+      const hi = currentLang === "hi";
+      const existing = editId ? dtFindById(editId) : null;
+      const title = existing
+        ? (hi ? "✏️ Direct Theka एडिट करें" : "✏️ Edit Direct Theka")
+        : (hi ? "🏗️ नया Direct Theka जोड़ें" : "🏗️ Add New Direct Theka");
+
+      openModal(title, `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">${hi ? "Customer Name (ग्राहक का नाम) *" : "Customer Name *"}</label>
+            <input id="dt-form-name" type="text" value="${esc(existing?.customerName || "")}" placeholder="${hi ? "जैसे: रमेश कुमार" : "e.g. Ramesh Kumar"}" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">${hi ? "Mobile Number (10-digit)" : "Mobile Number (10-digit)"}</label>
+              <input id="dt-form-phone" type="tel" inputmode="numeric" maxlength="13" value="${esc(existing?.mobile || "")}" placeholder="9876543210" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">${hi ? "Start Date (शुरू तारीख)" : "Start Date"}</label>
+              <input id="dt-form-date" type="date" value="${esc(existing?.startDate || todayISO())}" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">${hi ? "Site / Address (साइट व पता)" : "Site / Address"}</label>
+            <input id="dt-form-site" type="text" value="${esc(existing?.site || "")}" placeholder="${hi ? "जैसे: सूरजपुर मेन रोड" : "e.g. Surajpur Main Road"}" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">${hi ? "काम का नाम (Work Name)" : "Work Name"}</label>
+            <input id="dt-form-work" type="text" value="${esc(existing?.workName || "")}" placeholder="e.g. Full House Wiring" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">${hi ? "Direct Total Theka Amount (₹) *" : "Direct Total Theka Amount (₹) *"}</label>
+            <input id="dt-form-amount" type="number" min="1" inputmode="numeric" value="${existing ? esc(existing.thekaAmount) : ""}" placeholder="e.g. 20000" class="w-full px-3 py-2.5 text-base font-black text-[#0f2957] bg-amber-50 border border-amber-300 rounded-xl" />
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">${hi ? "रद्द करें" : "Cancel"}</button>
+            <button type="button" onclick="saveDirectThekaForm('${esc(existing?.id || "")}')" class="flex-1 py-2.5 rounded-xl tpg-btn-gold font-black text-sm">${existing ? (hi ? "अपडेट करें" : "Update") : (hi ? "सेव करें" : "Save Theka")}</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveDirectThekaForm(editId) {
+      const hi = currentLang === "hi";
+      const customerName = String(document.getElementById("dt-form-name")?.value || "").trim();
+      const rawPhone = String(document.getElementById("dt-form-phone")?.value || "").trim();
+      const digitsOnly = rawPhone.replace(/\D/g, "");
+      const site = String(document.getElementById("dt-form-site")?.value || "").trim();
+      const workName = String(document.getElementById("dt-form-work")?.value || "").trim();
+      const startDate = String(document.getElementById("dt-form-date")?.value || todayISO()).trim() || todayISO();
+      const thekaAmount = Number(document.getElementById("dt-form-amount")?.value) || 0;
+
+      if (!customerName) {
+        showToast(hi ? "Customer Name डालना ज़रूरी है" : "Customer Name is required", "error");
+        return;
+      }
+      if (digitsOnly.length > 0 && digitsOnly.length < 10) {
+        showToast(hi ? "कृपया सही 10-अंकों का मोबाइल नंबर डालें" : "Enter a valid 10-digit mobile number", "error");
+        return;
+      }
+      if (thekaAmount <= 0) {
+        showToast(hi ? "कृपया सही Total Theka Amount (₹) डालें" : "Enter valid Total Theka Amount (₹)", "error");
+        return;
+      }
+
+      const mobile = digitsOnly.length >= 10 ? digitsOnly.slice(-10) : "";
+      const list = dtReadList();
+      if (editId) {
+        const idx = list.findIndex(x => String(x.id) === String(editId));
+        if (idx >= 0) {
+          list[idx] = {
+            ...list[idx],
+            customerName,
+            mobile,
+            site,
+            workName,
+            startDate,
+            thekaAmount,
+            updatedAt: Date.now()
+          };
+          dtSaveList(list);
+          closeModal();
+          renderDirectThekaRoot();
+          showToast(hi ? "Theka अपडेट हो गया!" : "Theka updated!");
+          return;
+        }
+      }
+
+      const newObj = {
+        id: "dt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        customerName,
+        mobile,
+        site,
+        workName,
+        startDate,
+        thekaAmount,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        jamaList: [],
+        kharchList: []
+      };
+      list.unshift(newObj);
+      dtSaveList(list);
+      closeModal();
+      dtViewMode = "list";
+      renderDirectThekaRoot();
+      showToast(hi ? "नया Direct Theka सेव हो गया!" : "New Direct Theka saved!");
+    }
+
+    function confirmDeleteDirectTheka(id) {
+      const t = dtFindById(id);
+      if (!t) return;
+      const hi = currentLang === "hi";
+      dtConfirmNativeDialog(
+        hi ? "Theka डिलीट करें?" : "Delete Direct Theka?",
+        hi
+          ? `"${t.customerName}" का पूरा ठेका, जमा और साइट खर्च रिकॉर्ड हमेशा के लिए हट जाएगा।`
+          : `Delete "${t.customerName}" along with all Jama & Expense entries?`,
+        hi ? "डिलीट करें" : "Delete",
+        hi ? "रद्द करें" : "Cancel",
+        () => {
+          const next = dtReadList().filter(x => String(x.id) !== String(id));
+          dtSaveList(next);
+          if (String(dtActiveId) === String(id)) {
+            dtActiveId = null;
+            dtViewMode = "list";
+          }
+          renderDirectThekaRoot();
+          showToast(hi ? "Theka डिलीट हो गया" : "Direct Theka deleted", "info");
+        }
+      );
+    }
+
+    function openDirectThekaDetail(id) {
+      const t = dtFindById(id);
+      if (!t) return;
+      dtActiveId = t.id;
+      dtViewMode = "detail";
+      renderDirectThekaRoot();
+    }
+
+    function backToDirectThekaList() {
+      dtViewMode = "list";
+      dtActiveId = null;
+      renderDirectThekaRoot();
+    }
+
+    function switchDtDetailSubTab(sub) {
+      dtDetailSubTab = sub === "kharch" ? "kharch" : "jama";
+      renderDirectThekaRoot();
+    }
+
+    function addDtJamaEntry(thekaId) {
+      const hi = currentLang === "hi";
+      const date = String(document.getElementById("dt-jama-date")?.value || todayISO()).trim() || todayISO();
+      const amount = Number(document.getElementById("dt-jama-amt")?.value) || 0;
+      const mode = String(document.getElementById("dt-jama-mode")?.value || "Cash");
+      const note = String(document.getElementById("dt-jama-note")?.value || "").trim();
+
+      if (amount <= 0) {
+        showToast(hi ? "कृपया सही Jama Amount (₹) डालें" : "Enter valid Jama amount (₹)", "error");
+        return;
+      }
+
+      const list = dtReadList();
+      const t = list.find(x => String(x.id) === String(thekaId));
+      if (!t) return;
+      t.jamaList = Array.isArray(t.jamaList) ? t.jamaList : [];
+      t.jamaList.unshift({
+        id: "dj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date,
+        amount,
+        mode,
+        note
+      });
+      t.updatedAt = Date.now();
+      dtSaveList(list);
+      dtDetailSubTab = "jama";
+      renderDirectThekaRoot();
+      showToast(hi ? "Jama राशि सेव हो गई!" : "Payment saved!");
+    }
+
+    function openEditDtJamaModal(thekaId, entryId) {
+      const t = dtFindById(thekaId);
+      if (!t) return;
+      const entry = (t.jamaList || []).find(j => String(j.id) === String(entryId));
+      if (!entry) return;
+      const hi = currentLang === "hi";
+
+      openModal(hi ? "✏️ Jama एंट्री एडिट करें" : "✏️ Edit Jama Entry", `
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">${hi ? "तारीख (Date)" : "Date"}</label>
+              <input id="dt-ej-date" type="date" value="${esc(entry.date || todayISO())}" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">${hi ? "मोड (Mode)" : "Mode"}</label>
+              <select id="dt-ej-mode" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl">
+                <option value="Cash" ${entry.mode === "Cash" ? "selected" : ""}>Cash</option>
+                <option value="UPI" ${entry.mode === "UPI" ? "selected" : ""}>UPI</option>
+                <option value="Bank" ${entry.mode === "Bank" ? "selected" : ""}>Bank</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">${hi ? "राशि (₹) *" : "Amount (₹) *"}</label>
+            <input id="dt-ej-amt" type="number" min="1" inputmode="numeric" value="${esc(entry.amount)}" class="w-full px-3 py-2 text-base font-black text-emerald-700 bg-emerald-50 border border-emerald-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">${hi ? "नोट (Note)" : "Note"}</label>
+            <input id="dt-ej-note" type="text" value="${esc(entry.note || "")}" placeholder="${hi ? "वैकल्पिक नोट" : "Optional note"}" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">${hi ? "रद्द करें" : "Cancel"}</button>
+            <button type="button" onclick="saveEditDtJama('${esc(thekaId)}','${esc(entryId)}')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-black text-sm">${hi ? "अपडेट करें" : "Update"}</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveEditDtJama(thekaId, entryId) {
+      const hi = currentLang === "hi";
+      const date = String(document.getElementById("dt-ej-date")?.value || todayISO()).trim() || todayISO();
+      const mode = String(document.getElementById("dt-ej-mode")?.value || "Cash");
+      const amount = Number(document.getElementById("dt-ej-amt")?.value) || 0;
+      const note = String(document.getElementById("dt-ej-note")?.value || "").trim();
+      if (amount <= 0) {
+        showToast(hi ? "सही राशि डालें" : "Enter valid amount", "error");
+        return;
+      }
+      const list = dtReadList();
+      const t = list.find(x => String(x.id) === String(thekaId));
+      if (!t) return;
+      const idx = (t.jamaList || []).findIndex(j => String(j.id) === String(entryId));
+      if (idx >= 0) {
+        t.jamaList[idx] = { ...t.jamaList[idx], date, mode, amount, note };
+        t.updatedAt = Date.now();
+        dtSaveList(list);
+      }
+      closeModal();
+      renderDirectThekaRoot();
+      showToast(hi ? "Jama एंट्री अपडेट हो गई!" : "Jama entry updated!");
+    }
+
+    function confirmDeleteDtJama(thekaId, entryId) {
+      const hi = currentLang === "hi";
+      dtConfirmNativeDialog(
+        hi ? "Jama एंट्री हटाएँ?" : "Delete Jama Entry?",
+        hi ? "क्या आप यह जमा राशि एंट्री डिलीट करना चाहते हैं?" : "Remove this payment entry?",
+        hi ? "डिलीट करें" : "Delete",
+        hi ? "रद्द करें" : "Cancel",
+        () => {
+          const list = dtReadList();
+          const t = list.find(x => String(x.id) === String(thekaId));
+          if (!t) return;
+          t.jamaList = (t.jamaList || []).filter(j => String(j.id) !== String(entryId));
+          t.updatedAt = Date.now();
+          dtSaveList(list);
+          renderDirectThekaRoot();
+          showToast(hi ? "Jama एंट्री हट गई" : "Payment entry deleted", "info");
+        }
+      );
+    }
+
+    function addDtKharchEntry(thekaId) {
+      const hi = currentLang === "hi";
+      const date = String(document.getElementById("dt-kh-date")?.value || todayISO()).trim() || todayISO();
+      const category = String(document.getElementById("dt-kh-cat")?.value || "Petrol");
+      const amount = Number(document.getElementById("dt-kh-amt")?.value) || 0;
+      const note = String(document.getElementById("dt-kh-note")?.value || "").trim();
+
+      if (amount <= 0) {
+        showToast(hi ? "कृपया सही Kharch Amount (₹) डालें" : "Enter valid expense amount (₹)", "error");
+        return;
+      }
+
+      const list = dtReadList();
+      const t = list.find(x => String(x.id) === String(thekaId));
+      if (!t) return;
+      t.kharchList = Array.isArray(t.kharchList) ? t.kharchList : [];
+      t.kharchList.unshift({
+        id: "dk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date,
+        category,
+        amount,
+        note
+      });
+      t.updatedAt = Date.now();
+      dtSaveList(list);
+      dtDetailSubTab = "kharch";
+      renderDirectThekaRoot();
+      showToast(hi ? "Site Kharch सेव हो गया!" : "Site expense saved!");
+    }
+
+    function openEditDtKharchModal(thekaId, entryId) {
+      const t = dtFindById(thekaId);
+      if (!t) return;
+      const entry = (t.kharchList || []).find(k => String(k.id) === String(entryId));
+      if (!entry) return;
+      const hi = currentLang === "hi";
+      const cats = ["Petrol", "Team Kharch", "Nasta Kharch", "Anya Kharch"];
+
+      openModal(hi ? "✏️ Site Kharch एडिट करें" : "✏️ Edit Site Expense", `
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">${hi ? "तारीख (Date)" : "Date"}</label>
+              <input id="dt-ek-date" type="date" value="${esc(entry.date || todayISO())}" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">${hi ? "कैटेगरी (Category)" : "Category"}</label>
+              <select id="dt-ek-cat" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl">
+                ${cats.map(c => `<option value="${c}" ${entry.category === c ? "selected" : ""}>${c}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">${hi ? "खर्च राशि (₹) *" : "Amount (₹) *"}</label>
+            <input id="dt-ek-amt" type="number" min="1" inputmode="numeric" value="${esc(entry.amount)}" class="w-full px-3 py-2 text-base font-black text-orange-700 bg-orange-50 border border-orange-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">${hi ? "नोट (Note)" : "Note"}</label>
+            <input id="dt-ek-note" type="text" value="${esc(entry.note || "")}" placeholder="${hi ? "वैकल्पिक नोट" : "Optional note"}" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">${hi ? "रद्द करें" : "Cancel"}</button>
+            <button type="button" onclick="saveEditDtKharch('${esc(thekaId)}','${esc(entryId)}')" class="flex-1 py-2.5 rounded-xl bg-orange-600 text-white font-black text-sm">${hi ? "अपडेट करें" : "Update"}</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveEditDtKharch(thekaId, entryId) {
+      const hi = currentLang === "hi";
+      const date = String(document.getElementById("dt-ek-date")?.value || todayISO()).trim() || todayISO();
+      const category = String(document.getElementById("dt-ek-cat")?.value || "Petrol");
+      const amount = Number(document.getElementById("dt-ek-amt")?.value) || 0;
+      const note = String(document.getElementById("dt-ek-note")?.value || "").trim();
+      if (amount <= 0) {
+        showToast(hi ? "सही खर्च राशि डालें" : "Enter valid amount", "error");
+        return;
+      }
+      const list = dtReadList();
+      const t = list.find(x => String(x.id) === String(thekaId));
+      if (!t) return;
+      const idx = (t.kharchList || []).findIndex(k => String(k.id) === String(entryId));
+      if (idx >= 0) {
+        t.kharchList[idx] = { ...t.kharchList[idx], date, category, amount, note };
+        t.updatedAt = Date.now();
+        dtSaveList(list);
+      }
+      closeModal();
+      renderDirectThekaRoot();
+      showToast(hi ? "Kharch एंट्री अपडेट हो गई!" : "Expense entry updated!");
+    }
+
+    function confirmDeleteDtKharch(thekaId, entryId) {
+      const hi = currentLang === "hi";
+      dtConfirmNativeDialog(
+        hi ? "Kharch एंट्री हटाएँ?" : "Delete Expense Entry?",
+        hi ? "क्या आप यह साइट खर्च एंट्री डिलीट करना चाहते हैं?" : "Remove this expense entry?",
+        hi ? "डिलीट करें" : "Delete",
+        hi ? "रद्द करें" : "Cancel",
+        () => {
+          const list = dtReadList();
+          const t = list.find(x => String(x.id) === String(thekaId));
+          if (!t) return;
+          t.kharchList = (t.kharchList || []).filter(k => String(k.id) !== String(entryId));
+          t.updatedAt = Date.now();
+          dtSaveList(list);
+          renderDirectThekaRoot();
+          showToast(hi ? "Kharch एंट्री हट गई" : "Expense entry deleted", "info");
+        }
+      );
+    }
+
+    function buildDirectThekaPrintHTML(t, reportType) {
+      const s = getSettings();
+      const phoneStr = getFormattedPhones(s);
+      const hi = currentLang === "hi";
+      const st = dtCalcStats(t);
+      const isFullPersonal = reportType === "personal";
+      const jamaRows = dtSortByDateAsc(t.jamaList || []);
+      const kharchRows = dtSortByDateAsc(t.kharchList || []);
+      const upiId = s.upiId || "9691454741@ybl";
+      const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(s.businessName)}&cu=INR`;
+      const qrSrc = s.upiQrImg || `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(upiUri)}`;
+
+      const docTitleBadge = isFullPersonal
+        ? (hi ? "फुल पर्सनल ठेका हिसाब" : "FULL PERSONAL HISAB RECORD")
+        : (hi ? "डायरेक्ट ठेका ग्राहक बिल" : "CUSTOMER CONTRACT BILL");
+
+      const jamaTableRows = jamaRows.length
+        ? jamaRows.map((j, idx) => {
+            const bg = idx % 2 === 1 ? "background-color:#eef5ff;" : "background-color:#ffffff;";
+            return `
+              <tr style="${bg}break-inside:avoid;page-break-inside:avoid;">
+                <td class="border border-[#cbd5e1] px-1.5 py-2 text-center font-bold text-[#0c234b]">${idx + 1}</td>
+                <td class="border border-[#cbd5e1] px-2 py-2 font-semibold text-[#0f172a]">${formatDateIN(j.date)}</td>
+                <td class="border border-[#cbd5e1] px-2 py-2 font-bold text-[#1e3a8a]">${esc(j.mode || "Cash")}</td>
+                <td class="border border-[#cbd5e1] px-2 py-2 text-[#334155]">${esc(j.note || (hi ? "जमा राशि" : "Payment Received"))}</td>
+                <td class="border border-[#cbd5e1] px-2 py-2 text-right font-extrabold text-[#047857]">${formatINR(j.amount)}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="5" class="border border-[#cbd5e1] px-3 py-4 text-center text-slate-500">${hi ? "अभी कोई जमा एंट्री नहीं है" : "No payments recorded yet"}</td></tr>`;
+
+      const kharchSectionHTML = isFullPersonal ? `
+        <!-- PERSONAL KHARCH CATEGORY BREAKDOWN -->
+        <div class="print-no-break mb-3" style="break-inside:avoid;page-break-inside:avoid;">
+          <div class="text-xs font-black uppercase tracking-wider mb-1.5" style="color:#0c234b;">${hi ? "साइट खर्च सारांश (निजी रिकॉर्ड)" : "Site Expense Breakdown (Personal)"}</div>
+          <div class="grid grid-cols-5 gap-1.5 text-center text-xs">
+            <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:6px;">
+              <div style="font-size:10px;color:#9a3412;font-weight:700;">Petrol</div>
+              <div style="font-weight:900;color:#c2410c;">${formatINR(st.petrolTotal)}</div>
+            </div>
+            <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:6px;">
+              <div style="font-size:10px;color:#9a3412;font-weight:700;">Team Kharch</div>
+              <div style="font-weight:900;color:#c2410c;">${formatINR(st.teamTotal)}</div>
+            </div>
+            <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:6px;">
+              <div style="font-size:10px;color:#9a3412;font-weight:700;">Nasta Kharch</div>
+              <div style="font-weight:900;color:#c2410c;">${formatINR(st.nastaTotal)}</div>
+            </div>
+            <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:6px;">
+              <div style="font-size:10px;color:#9a3412;font-weight:700;">Anya</div>
+              <div style="font-weight:900;color:#c2410c;">${formatINR(st.anyaTotal)}</div>
+            </div>
+            <div style="background:#ffedd5;border:1.5px solid #ea580c;border-radius:8px;padding:6px;">
+              <div style="font-size:10px;color:#7c2d12;font-weight:800;">Total Kharch</div>
+              <div style="font-weight:900;color:#9a3412;">${formatINR(st.totalKharch)}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DATE-WISE KHARCH TABLE -->
+        <div class="print-table-wrap mb-4" style="width:100%;overflow:visible;">
+          <div class="text-xs font-black uppercase tracking-wider mb-1.5" style="color:#9a3412;">${hi ? "तारीख-वार साइट खर्च सूची" : "Date-wise Site Expenses"}</div>
+          <table class="print-doc-table text-xs" style="width:100%;table-layout:fixed;border-collapse:collapse;word-wrap:break-word;overflow-wrap:break-word;">
+            <colgroup>
+              <col style="width:8%;" />
+              <col style="width:20%;" />
+              <col style="width:24%;" />
+              <col style="width:28%;" />
+              <col style="width:20%;" />
+            </colgroup>
+            <thead>
+              <tr style="background:linear-gradient(90deg,#7c2d12 0%,#c2410c 100%);color:#ffffff;">
+                <th class="border border-[#9a3412] px-1.5 py-2 text-center font-extrabold">Sr.</th>
+                <th class="border border-[#9a3412] px-2 py-2 text-left font-extrabold">${hi ? "तारीख" : "Date"}</th>
+                <th class="border border-[#9a3412] px-2 py-2 text-left font-extrabold">${hi ? "कैटेगरी" : "Category"}</th>
+                <th class="border border-[#9a3412] px-2 py-2 text-left font-extrabold">${hi ? "विवरण" : "Note"}</th>
+                <th class="border border-[#9a3412] px-2 py-2 text-right font-extrabold">${hi ? "राशि" : "Amount"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${kharchRows.length
+                ? kharchRows.map((k, idx) => {
+                    const bg = idx % 2 === 1 ? "background-color:#fff7ed;" : "background-color:#ffffff;";
+                    return `
+                      <tr style="${bg}break-inside:avoid;page-break-inside:avoid;">
+                        <td class="border border-[#fed7aa] px-1.5 py-2 text-center font-bold text-[#7c2d12]">${idx + 1}</td>
+                        <td class="border border-[#fed7aa] px-2 py-2 font-semibold text-[#0f172a]">${formatDateIN(k.date)}</td>
+                        <td class="border border-[#fed7aa] px-2 py-2 font-bold text-[#c2410c]">${esc(k.category || "Anya Kharch")}</td>
+                        <td class="border border-[#fed7aa] px-2 py-2 text-[#334155]">${esc(k.note || "—")}</td>
+                        <td class="border border-[#fed7aa] px-2 py-2 text-right font-extrabold text-[#9a3412]">${formatINR(k.amount)}</td>
+                      </tr>
+                    `;
+                  }).join("")
+                : `<tr><td colspan="5" class="border border-[#fed7aa] px-3 py-4 text-center text-slate-500">${hi ? "कोई साइट खर्च दर्ज नहीं है" : "No site expenses recorded"}</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      ` : "";
+
+      const summaryCardHTML = isFullPersonal
+        ? `
+          <div class="print-summary-box print-no-break w-full rounded-xl overflow-hidden text-xs shadow-xs" style="border:1.5px solid #0c234b;break-inside:avoid;page-break-inside:avoid;">
+            <div class="grid grid-cols-3 gap-0">
+              <div class="px-3 py-2 border-b border-r border-[#cbd5e1]" style="background:#f8fafc;">
+                <div class="text-[10px] font-bold text-slate-600">${hi ? "कुल ठेका राशि" : "Total Theka"}</div>
+                <div class="text-sm font-black text-[#0f172a]">${formatINR(st.thekaAmount)}</div>
+              </div>
+              <div class="px-3 py-2 border-b border-r border-[#cbd5e1]" style="background:#ecfdf5;">
+                <div class="text-[10px] font-bold text-emerald-800">${hi ? "कुल जमा" : "Total Jama"}</div>
+                <div class="text-sm font-black text-emerald-700">${formatINR(st.totalJama)}</div>
+              </div>
+              <div class="px-3 py-2 border-b border-[#cbd5e1]" style="background:#fef2f2;">
+                <div class="text-[10px] font-bold text-rose-800">${hi ? "बाकी राशि" : "Baki Amount"}</div>
+                <div class="text-sm font-black ${st.isPaid ? "text-emerald-700" : "text-rose-700"}">${st.isPaid ? "₹0 (Paid)" : formatINR(st.bakiAmount)}</div>
+              </div>
+              <div class="px-3 py-2 border-r border-[#cbd5e1]" style="background:#fff7ed;">
+                <div class="text-[10px] font-bold text-orange-800">${hi ? "कुल साइट खर्च" : "Total Site Kharch"}</div>
+                <div class="text-sm font-black text-orange-700">${formatINR(st.totalKharch)}</div>
+              </div>
+              <div class="px-3 py-2 border-r border-[#cbd5e1]" style="background:#eff6ff;">
+                <div class="text-[10px] font-bold text-blue-900">${hi ? "अभी हाथ में बचत (जमा - खर्च)" : "Cash in Hand (Jama - Kharch)"}</div>
+                <div class="text-sm font-black ${st.haathMeBachat >= 0 ? "text-emerald-700" : "text-rose-700"}">${dtFormatSignedINR(st.haathMeBachat)}</div>
+              </div>
+              <div class="px-3 py-2" style="background:linear-gradient(135deg,#071226 0%,#123168 100%);color:#fde68a;">
+                <div class="text-[10px] font-bold" style="color:#fde68a;">${hi ? "पूरा मिलने पर Net बचत" : "Projected Net Bachat"}</div>
+                <div class="text-sm font-black" style="color:#ffffff;">${dtFormatSignedINR(st.netBachat)}</div>
+              </div>
+            </div>
+          </div>
+        `
+        : `
+          <div class="print-no-break flex flex-wrap justify-between items-start gap-3 mb-4" style="break-inside:avoid;page-break-inside:avoid;">
+            <div class="print-upi-box print-no-break flex items-center gap-2.5 p-2 rounded-xl" style="background-color:#f0fdf4;border:1.5px solid #16a34a;break-inside:avoid;page-break-inside:avoid;">
+              <img src="${esc(qrSrc)}" alt="UPI QR" class="w-16 h-16 object-contain rounded bg-white p-0.5 border border-emerald-200 shrink-0" />
+              <div class="text-[11px] min-w-0">
+                <div class="font-extrabold uppercase" style="color:#166534;">${hi ? "UPI पेमेंट स्कैन" : "Scan & Pay (UPI)"}</div>
+                <div class="font-bold text-[#0f172a] break-all">${esc(upiId)}</div>
+                <div class="text-[10px] text-emerald-700 mt-0.5">PhonePe • GPay • Paytm</div>
+              </div>
+            </div>
+            <div class="print-summary-box print-no-break w-full sm:w-72 rounded-xl overflow-hidden text-xs shadow-xs" style="border:1.5px solid #0c234b;break-inside:avoid;page-break-inside:avoid;">
+              <div class="px-3 py-2 flex justify-between items-center text-sm font-black" style="background:linear-gradient(90deg,#071226 0%,#123168 100%);color:#fde68a;">
+                <span>${hi ? "कुल ठेका राशि" : "Total Theka Amount"}:</span>
+                <span style="color:#ffffff;">${formatINR(st.thekaAmount)}</span>
+              </div>
+              <div class="px-3 py-2 flex justify-between" style="background-color:#ecfdf5;border-bottom:1px solid #a7f3d0;">
+                <span class="font-bold text-emerald-900">${hi ? "कुल जमा (Total Jama)" : "Total Jama"}:</span>
+                <strong class="text-emerald-700">${formatINR(st.totalJama)}</strong>
+              </div>
+              <div class="px-3 py-2 flex justify-between items-center text-sm font-black" style="background:linear-gradient(90deg,#fef3c7 0%,#fde68a 100%);color:#071226;border-top:2px solid #f59e0b;">
+                <span>${hi ? "बाकी राशि (Baki Amount)" : "Baki Amount"}:</span>
+                <span style="color:${st.isPaid ? "#047857" : "#991b1b"};">${st.isPaid ? "₹0 (Paid ✓)" : formatINR(st.bakiAmount)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+      return `
+        <div class="font-sans text-[#0f172a]" style="width:100%;overflow:visible;">
+          <!-- COLORFUL NAVY & GOLD LETTERHEAD -->
+          <div class="print-no-break rounded-xl overflow-hidden mb-3 shadow-sm" style="background:linear-gradient(135deg,#071226 0%,#0c234b 55%,#123168 100%);border-bottom:4px solid #f59e0b;break-inside:avoid;page-break-inside:avoid;">
+            <div class="px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${s.logoImg ? `<img src="${esc(s.logoImg)}" class="w-12 h-12 rounded-xl object-cover border-2 border-[#f59e0b] shrink-0 bg-white" />` : `<div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-black text-lg" style="background:linear-gradient(135deg,#fde68a 0%,#f59e0b 100%);color:#071226;">⚡</div>`}
+                <div class="min-w-0">
+                  <div class="print-brand-heading text-xl sm:text-2xl font-black uppercase leading-tight" style="color:#fde68a;">${esc(s.businessName)}</div>
+                  <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider mt-0.5" style="color:#f59e0b;">${esc(s.tagline)}</div>
+                  <div class="text-[11px] mt-0.5" style="color:#e2e8f0;">${esc(s.address)}</div>
+                </div>
+              </div>
+              <div class="text-left sm:text-right shrink-0">
+                <div class="inline-block px-3 py-1 rounded-lg text-[10.5px] font-black uppercase tracking-wider mb-1.5" style="background:linear-gradient(135deg,#fde68a 0%,#f59e0b 100%);color:#071226;">
+                  ${esc(docTitleBadge)}
+                </div>
+                <div class="text-xs font-extrabold" style="color:#ffffff;">Mob: ${esc(phoneStr)}</div>
+                <div class="text-[11px] mt-0.5" style="color:#fde68a;">${hi ? "प्रिंट तारीख" : "Date"}: <strong style="color:#ffffff;">${formatDateIN(todayISO())}</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CUSTOMER INFO CARD -->
+          <div class="print-no-break grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs mb-3 rounded-lg p-2.5" style="background-color:#f0f6ff;border:1px solid #bfdbfe;border-left:4px solid #123168;break-inside:avoid;page-break-inside:avoid;">
+            <div><strong style="color:#0c234b;">${hi ? "ग्राहक" : "Customer"}:</strong> ${esc(t.customerName)}</div>
+            <div><strong style="color:#0c234b;">${hi ? "मोबाइल" : "Phone"}:</strong> ${esc(t.mobile ? "+91 " + t.mobile : "—")}</div>
+            <div><strong style="color:#0c234b;">${hi ? "साइट / पता" : "Site"}:</strong> ${esc(t.site || "—")}</div>
+            <div><strong style="color:#0c234b;">${hi ? "काम व शुरू तारीख" : "Work & Start"}:</strong> ${esc(t.workName || "Contract Work")} • ${formatDateIN(t.startDate)}</div>
+          </div>
+
+          <!-- DATE-WISE JAMA LIST TABLE -->
+          <div class="print-table-wrap mb-4" style="width:100%;overflow:visible;">
+            <div class="text-xs font-black uppercase tracking-wider mb-1.5" style="color:#0c234b;">${hi ? "तारीख-वार जमा भुगतान विवरण (Jama History)" : "Date-wise Payment Received (Jama History)"}</div>
+            <table class="print-doc-table text-xs" style="width:100%;table-layout:fixed;border-collapse:collapse;word-wrap:break-word;overflow-wrap:break-word;">
+              <colgroup>
+                <col style="width:8%;" />
+                <col style="width:20%;" />
+                <col style="width:15%;" />
+                <col style="width:37%;" />
+                <col style="width:20%;" />
+              </colgroup>
+              <thead>
+                <tr style="background:linear-gradient(90deg,#071226 0%,#123168 100%);color:#fde68a;">
+                  <th class="border border-[#0c234b] px-1.5 py-2 text-center font-extrabold" style="color:#fde68a;">Sr.</th>
+                  <th class="border border-[#0c234b] px-2 py-2 text-left font-extrabold" style="color:#ffffff;">${hi ? "तारीख" : "Date"}</th>
+                  <th class="border border-[#0c234b] px-2 py-2 text-left font-extrabold" style="color:#fde68a;">${hi ? "मोड" : "Mode"}</th>
+                  <th class="border border-[#0c234b] px-2 py-2 text-left font-extrabold" style="color:#ffffff;">${hi ? "विवरण / नोट" : "Note"}</th>
+                  <th class="border border-[#0c234b] px-2 py-2 text-right font-extrabold" style="color:#fde68a;">${hi ? "जमा राशि" : "Jama (₹)"}</th>
+                </tr>
+              </thead>
+              <tbody>${jamaTableRows}</tbody>
+            </table>
+          </div>
+
+          ${kharchSectionHTML}
+          ${summaryCardHTML}
+
+          <!-- OFFICIAL SEAL & SIGNATURE FOOTER -->
+          <div class="print-footer-seal print-no-break flex flex-wrap justify-between items-end gap-4 pt-3 mt-3 text-xs" style="border-top:2px solid #0c234b;break-inside:avoid;page-break-inside:avoid;">
+            <div style="min-width:170px;max-width:260px;">
+              <div class="font-extrabold text-[#0c234b]">${hi ? `${s.businessName} चुनने के लिए धन्यवाद!` : `Thank you for choosing ${esc(s.businessName)}!`}</div>
+              <div class="text-[11px] font-semibold text-amber-700">${hi ? "गुणवत्ता और सुरक्षा की गारंटी" : "Quality & Safety Guaranteed"}</div>
+            </div>
+            ${buildSealAndSignHTML(s)}
+          </div>
+        </div>
+      `;
+    }
+
+    function openDtPrintChoiceModal(thekaId) {
+      const t = dtFindById(thekaId);
+      if (!t) return;
+      const hi = currentLang === "hi";
+      openModal(hi ? "🖨️ PDF / Print चुनें" : "🖨️ Select PDF / Print Format", `
+        <div class="space-y-3 text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-semibold">
+            ${esc(t.customerName)}${t.site ? " • " + esc(t.site) : ""}
+          </div>
+          <button type="button" onclick="printDirectThekaPDF('${esc(t.id)}','customer')" class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-[#0c234b] to-[#1e3a8a] text-left text-white shadow-md active:scale-[0.99] transition">
+            <div class="text-sm font-black text-amber-300">1) Customer Bill PDF / Print</div>
+            <div class="text-[11px] text-blue-100 mt-0.5">${hi ? "सिर्फ ठेका राशि, तारीख-वार जमा लिस्ट, कुल जमा, बाकी राशि और The Power Guys सील/साइन (बिना किसी खर्च के)।" : "Only Theka Amount, Date-wise Jama list, Total Jama, Baki Amount & Official Seal/Signature (no expense details)."}</div>
+          </button>
+          <button type="button" onclick="printDirectThekaPDF('${esc(t.id)}','personal')" class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 text-left text-white shadow-md active:scale-[0.99] transition">
+            <div class="text-sm font-black text-white">2) Full Personal Hisab PDF / Print</div>
+            <div class="text-[11px] text-orange-50 mt-0.5">${hi ? "ठेका + जमा के साथ Petrol, Team Kharch, Nasta Kharch, Anya Kharch और Net बचत का पूरा रिकॉर्ड।" : "Complete record with Jama + Petrol, Team Kharch, Nasta Kharch, Anya Kharch & Net Profit."}</div>
+          </button>
+          <button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">${hi ? "बंद करें" : "Cancel"}</button>
+        </div>
+      `);
+    }
+
+    function printDirectThekaPDF(thekaId, reportType) {
+      const t = dtFindById(thekaId);
+      if (!t) return;
+      const container = document.getElementById("print-v3-doc");
+      if (!container) return;
+      closeModal();
+      const safeName = String(t.customerName || "Customer").replace(/[^a-zA-Z0-9 _-]/g, "").trim() || "DirectTheka";
+      document.title = (reportType === "personal" ? "Personal-Hisab-" : "Customer-Bill-") + safeName;
+      container.innerHTML = buildDirectThekaPrintHTML(t, reportType);
+      document.body.classList.remove("print-material", "print-bill");
+      document.body.classList.add("print-v3");
+      setTimeout(() => {
+        window.print();
+      }, 160);
+    }
+
+    function renderDirectThekaRoot() {
+      const root = document.getElementById("hisab-theka-root");
+      if (!root) return;
+      const hi = currentLang === "hi";
+      const list = dtReadList();
+
+      if (dtViewMode === "detail" && dtActiveId) {
+        const t = list.find(x => String(x.id) === String(dtActiveId));
+        if (!t) {
+          dtViewMode = "list";
+          dtActiveId = null;
+        } else {
+          const st = dtCalcStats(t);
+          const jamaRows = dtSortByDateDesc(t.jamaList || []);
+          const kharchRows = dtSortByDateDesc(t.kharchList || []);
+          const cats = ["Petrol", "Team Kharch", "Nasta Kharch", "Anya Kharch"];
+
+          root.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+              <button type="button" onclick="backToDirectThekaList()" class="px-3 py-1.5 rounded-full bg-white/15 border border-sky-300/40 text-white text-xs font-extrabold active:scale-95 transition">
+                ← ${hi ? "सभी ठेका" : "All Contracts"}
+              </button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openDirectThekaFormModal('${esc(t.id)}')" class="px-3 py-1.5 rounded-full bg-amber-400 text-[#091833] text-xs font-black active:scale-95 transition">✏️ ${hi ? "Edit" : "Edit"}</button>
+                <button type="button" onclick="confirmDeleteDirectTheka('${esc(t.id)}')" class="px-3 py-1.5 rounded-full bg-rose-600 text-white text-xs font-black active:scale-95 transition">🗑️ ${hi ? "Delete" : "Delete"}</button>
+              </div>
+            </div>
+
+            <!-- DETAIL HEADER + NATIVE ACTIONS -->
+            <div class="tpg-card p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-base font-black text-[#0f2957] truncate">${esc(t.customerName)}</h3>
+                  <div class="text-xs text-slate-600 font-semibold mt-0.5">
+                    ${t.mobile ? "📱 " + esc(t.mobile) : (hi ? "📱 नंबर नहीं है" : "📱 No mobile")}
+                    ${t.site ? " • 📍 " + esc(t.site) : ""}
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">
+                    ${t.workName ? "🔧 " + esc(t.workName) + " • " : ""}📅 ${formatDateIN(t.startDate)}
+                  </div>
+                </div>
+                <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black ${st.isPaid ? "bg-emerald-100 text-emerald-700 border border-emerald-300" : "bg-rose-100 text-rose-700 border border-rose-300"}">
+                  ${st.isPaid ? "Paid ✓" : "Baki Hai"}
+                </span>
+              </div>
+
+              <!-- 6-METRIC LIVE SUMMARY CARD -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl bg-slate-100 border border-slate-200 p-2.5">
+                  <div class="text-[10px] font-bold uppercase text-slate-500">${hi ? "Total Theka Amount" : "Total Theka Amount"}</div>
+                  <div class="text-sm font-black text-[#0f2957] mt-0.5">${formatINR(st.thekaAmount)}</div>
+                </div>
+                <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5">
+                  <div class="text-[10px] font-bold uppercase text-emerald-700">${hi ? "Total Jama (मिला)" : "Total Jama"}</div>
+                  <div class="text-sm font-black text-emerald-700 mt-0.5">${formatINR(st.totalJama)}</div>
+                </div>
+                <div class="rounded-xl ${st.isPaid ? "bg-emerald-50 border-emerald-200" : "bg-rose-50 border-rose-200"} border p-2.5">
+                  <div class="text-[10px] font-bold uppercase ${st.isPaid ? "text-emerald-700" : "text-rose-700"}">${hi ? "Baki Amount (Theka - Jama)" : "Baki Amount"}</div>
+                  <div class="text-sm font-black ${st.isPaid ? "text-emerald-700" : "text-rose-600"} mt-0.5">${formatINR(st.bakiAmount)}${st.extraPaid > 0 ? ` (+${formatINR(st.extraPaid)})` : ""}</div>
+                </div>
+                <div class="rounded-xl bg-orange-50 border border-orange-200 p-2.5">
+                  <div class="text-[10px] font-bold uppercase text-orange-700">${hi ? "Total Site Kharch" : "Total Site Kharch"}</div>
+                  <div class="text-sm font-black text-orange-600 mt-0.5">${formatINR(st.totalKharch)}</div>
+                </div>
+                <div class="rounded-xl bg-sky-50 border border-sky-200 p-2.5">
+                  <div class="text-[10px] font-bold uppercase text-sky-800">${hi ? "अभी हाथ में बचत (Jama - Kharch)" : "Abhi Haath Me Bachat"}</div>
+                  <div class="text-sm font-black ${st.haathMeBachat >= 0 ? "text-sky-900" : "text-rose-600"} mt-0.5">${dtFormatSignedINR(st.haathMeBachat)}</div>
+                </div>
+                <div class="rounded-xl bg-[#0f2957] border border-amber-400/50 p-2.5">
+                  <div class="text-[10px] font-bold uppercase text-amber-300">${hi ? "पूरा मिलने पर Net Bachat" : "Net Bachat (Theka - Kharch)"}</div>
+                  <div class="text-sm font-black ${st.netBachat >= 0 ? "text-white" : "text-rose-300"} mt-0.5">${dtFormatSignedINR(st.netBachat)}</div>
+                </div>
+              </div>
+
+              <!-- 4 REAL NATIVE ACTION BUTTONS -->
+              <div class="grid grid-cols-4 gap-1.5 pt-1">
+                <button type="button" onclick="dtCallCustomer('${esc(t.id)}')" class="py-2 px-1.5 rounded-xl bg-blue-50 text-[#0f2957] border border-blue-200 text-[11px] font-black active:scale-95 transition">📞 Call</button>
+                <button type="button" onclick="dtSendCustomerSms('${esc(t.id)}')" class="py-2 px-1.5 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-black active:scale-95 transition">💬 SMS</button>
+                <button type="button" onclick="dtShareCustomerWhatsApp('${esc(t.id)}')" class="py-2 px-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-black active:scale-95 transition">📲 WhatsApp</button>
+                <button type="button" onclick="openDtPrintChoiceModal('${esc(t.id)}')" class="py-2 px-1.5 rounded-xl bg-amber-400 text-[#091833] text-[11px] font-black active:scale-95 transition">🖨️ PDF/Print</button>
+              </div>
+            </div>
+
+            <!-- 2 DETAIL SUB-TABS -->
+            <div class="grid grid-cols-2 gap-1.5 bg-[#06142e] p-1.5 rounded-2xl border border-sky-400/30">
+              <button type="button" onclick="switchDtDetailSubTab('jama')" class="py-2 px-2 rounded-xl text-xs font-black transition ${dtDetailSubTab === "jama" ? "tpg-btn-green text-white" : "text-blue-100 hover:bg-white/10"}">
+                💰 ${hi ? "Jama History" : "Jama History"} (${jamaRows.length})
+              </button>
+              <button type="button" onclick="switchDtDetailSubTab('kharch')" class="py-2 px-2 rounded-xl text-xs font-black transition ${dtDetailSubTab === "kharch" ? "bg-orange-500 text-white shadow" : "text-blue-100 hover:bg-white/10"}">
+                🧾 ${hi ? "Site Kharch" : "Site Kharch"} (${kharchRows.length})
+              </button>
+            </div>
+
+            ${dtDetailSubTab === "jama" ? `
+              <!-- SUB-TAB A: JAMA HISTORY -->
+              <div class="tpg-card p-4 space-y-3">
+                <div class="text-xs font-black uppercase tracking-wider text-emerald-800">
+                  + ${hi ? "नया जमा जोड़ें (किस तारीख को कितना लिया)" : "Add Payment Received (Jama)"}
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">${hi ? "तारीख (Date)" : "Date"}</label>
+                    <input id="dt-jama-date" type="date" value="${todayISO()}" class="w-full px-2.5 py-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl" />
+                  </div>
+                  <div>
+                    <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">${hi ? "पेमेंट मोड" : "Mode"}</label>
+                    <select id="dt-jama-mode" class="w-full px-2.5 py-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
+                      <option value="Cash">Cash</option>
+                      <option value="UPI">UPI</option>
+                      <option value="Bank">Bank</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-12 gap-2">
+                  <input id="dt-jama-amt" type="number" min="1" inputmode="numeric" placeholder="₹ Amount *" class="col-span-5 px-3 py-2 text-sm font-black text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-xl" />
+                  <input id="dt-jama-note" type="text" placeholder="${hi ? "नोट (जैसे: पहली किस्त)" : "Note (optional)"}" class="col-span-7 px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl" />
+                </div>
+                <button type="button" onclick="addDtJamaEntry('${esc(t.id)}')" class="w-full py-2.5 rounded-xl tpg-btn-green text-white text-xs font-black active:scale-[0.99] transition">
+                  + ${hi ? "Jama राशि सेव करें" : "Save Jama Payment"}
+                </button>
+              </div>
+
+              <div class="space-y-2">
+                ${jamaRows.length
+                  ? jamaRows.map(j => `
+                      <div class="tpg-card p-3 flex items-center justify-between gap-2 border border-emerald-200/80">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs font-black text-slate-800">📅 ${formatDateIN(j.date)}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">${esc(j.mode || "Cash")}</span>
+                          </div>
+                          ${j.note ? `<div class="text-[11px] text-slate-600 font-semibold mt-0.5 truncate">${esc(j.note)}</div>` : ""}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <span class="text-sm font-black text-emerald-700">+${formatINR(j.amount)}</span>
+                          <button type="button" onclick="openEditDtJamaModal('${esc(t.id)}','${esc(j.id)}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">✏️</button>
+                          <button type="button" onclick="confirmDeleteDtJama('${esc(t.id)}','${esc(j.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">🗑️</button>
+                        </div>
+                      </div>
+                    `).join("")
+                  : `<div class="tpg-card p-5 text-center text-xs text-slate-500">${hi ? "अभी तक कोई जमा राशि दर्ज नहीं की गई है।" : "No Jama entries added yet."}</div>`}
+              </div>
+            ` : `
+              <!-- SUB-TAB B: SITE KHARCH (PETROL / TEAM / NASTA / ANYA) -->
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-center">
+                <div class="rounded-xl bg-white p-2 border border-orange-200 shadow-xs">
+                  <div class="text-[10px] font-bold text-slate-500">⛽ Petrol Total</div>
+                  <div class="text-xs font-black text-orange-600 mt-0.5">${formatINR(st.petrolTotal)}</div>
+                </div>
+                <div class="rounded-xl bg-white p-2 border border-orange-200 shadow-xs">
+                  <div class="text-[10px] font-bold text-slate-500">👷 Team Kharch</div>
+                  <div class="text-xs font-black text-orange-600 mt-0.5">${formatINR(st.teamTotal)}</div>
+                </div>
+                <div class="rounded-xl bg-white p-2 border border-orange-200 shadow-xs">
+                  <div class="text-[10px] font-bold text-slate-500">☕ Nasta Kharch</div>
+                  <div class="text-xs font-black text-orange-600 mt-0.5">${formatINR(st.nastaTotal)}</div>
+                </div>
+                <div class="rounded-xl bg-white p-2 border border-orange-200 shadow-xs">
+                  <div class="text-[10px] font-bold text-slate-500">📦 Anya Total</div>
+                  <div class="text-xs font-black text-orange-600 mt-0.5">${formatINR(st.anyaTotal)}</div>
+                </div>
+                <div class="col-span-2 sm:col-span-1 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 p-2 text-white shadow-xs">
+                  <div class="text-[10px] font-bold text-orange-100">🔥 Grand Total</div>
+                  <div class="text-xs font-black mt-0.5">${formatINR(st.totalKharch)}</div>
+                </div>
+              </div>
+
+              <div class="tpg-card p-4 space-y-3">
+                <div class="text-xs font-black uppercase tracking-wider text-orange-700">
+                  + ${hi ? "साइट खर्च जोड़ें (Petrol / Team / Nasta)" : "Add Site Expense"}
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">${hi ? "तारीख (Date)" : "Date"}</label>
+                    <input id="dt-kh-date" type="date" value="${todayISO()}" class="w-full px-2.5 py-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl" />
+                  </div>
+                  <div>
+                    <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">${hi ? "कैटेगरी (Category)" : "Category"}</label>
+                    <select id="dt-kh-cat" class="w-full px-2.5 py-2 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
+                      ${cats.map(c => `<option value="${c}">${c}</option>`).join("")}
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-12 gap-2">
+                  <input id="dt-kh-amt" type="number" min="1" inputmode="numeric" placeholder="₹ Amount *" class="col-span-5 px-3 py-2 text-sm font-black text-orange-800 bg-orange-50 border border-orange-300 rounded-xl" />
+                  <input id="dt-kh-note" type="text" placeholder="${hi ? "नोट (जैसे: बाइक पेट्रोल / चाय-नाश्ता)" : "Note (optional)"}" class="col-span-7 px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl" />
+                </div>
+                <button type="button" onclick="addDtKharchEntry('${esc(t.id)}')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-black shadow active:scale-[0.99] transition">
+                  + ${hi ? "Kharch सेव करें" : "Save Site Expense"}
+                </button>
+              </div>
+
+              <div class="space-y-2">
+                ${kharchRows.length
+                  ? kharchRows.map(k => `
+                      <div class="tpg-card p-3 flex items-center justify-between gap-2 border border-orange-200/80">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs font-black text-slate-800">📅 ${formatDateIN(k.date)}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-black">${esc(k.category || "Anya Kharch")}</span>
+                          </div>
+                          ${k.note ? `<div class="text-[11px] text-slate-600 font-semibold mt-0.5 truncate">${esc(k.note)}</div>` : ""}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <span class="text-sm font-black text-orange-600">${formatINR(k.amount)}</span>
+                          <button type="button" onclick="openEditDtKharchModal('${esc(t.id)}','${esc(k.id)}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">✏️</button>
+                          <button type="button" onclick="confirmDeleteDtKharch('${esc(t.id)}','${esc(k.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">🗑️</button>
+                        </div>
+                      </div>
+                    `).join("")
+                  : `<div class="tpg-card p-5 text-center text-xs text-slate-500">${hi ? "अभी तक कोई साइट खर्च दर्ज नहीं किया गया है।" : "No site expenses added yet."}</div>`}
+              </div>
+            `}
+          `;
+          return;
+        }
+      }
+
+      // LIST VIEW
+      let sumTheka = 0, sumJama = 0, sumBaki = 0, sumKharch = 0, sumNet = 0;
+      list.forEach(t => {
+        const st = dtCalcStats(t);
+        sumTheka += st.thekaAmount;
+        sumJama += st.totalJama;
+        sumBaki += st.bakiAmount;
+        sumKharch += st.totalKharch;
+        sumNet += st.netBachat;
+      });
+
+      const cardsHTML = list.length
+        ? list.map(t => {
+            const st = dtCalcStats(t);
+            return `
+              <div class="tpg-card border ${st.isPaid ? "border-emerald-300" : "border-white/90"} p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <h4 class="text-sm font-black text-slate-900 truncate">${esc(t.customerName)}</h4>
+                    <p class="text-xs text-slate-600 truncate font-semibold">
+                      ${t.mobile ? "📱 " + esc(t.mobile) : (hi ? "मोबाइल नहीं" : "No Mobile")}${t.site ? " • 📍 " + esc(t.site) : ""}
+                    </p>
+                    ${t.workName || t.startDate ? `<p class="text-[11px] text-slate-500 truncate mt-0.5">${t.workName ? "🔧 " + esc(t.workName) + " • " : ""}📅 ${formatDateIN(t.startDate)}</p>` : ""}
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-[11px] font-black px-2.5 py-1 rounded-full ${st.isPaid ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">
+                      ${st.isPaid ? "Paid" : "Baki Hai"}
+                    </span>
+                    <button type="button" onclick="openDirectThekaFormModal('${esc(t.id)}')" class="p-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold" title="Edit">✏️</button>
+                    <button type="button" onclick="confirmDeleteDirectTheka('${esc(t.id)}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold" title="Delete">🗑️</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-5 gap-1 text-center bg-slate-50 rounded-xl p-2 border border-slate-200/80 text-[11px]">
+                  <div>
+                    <div class="text-[9.5px] font-bold text-slate-500">Theka</div>
+                    <div class="font-black text-[#0f2957] truncate">${formatINR(st.thekaAmount)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[9.5px] font-bold text-slate-500">Jama</div>
+                    <div class="font-black text-emerald-600 truncate">${formatINR(st.totalJama)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[9.5px] font-bold text-slate-500">Baki</div>
+                    <div class="font-black ${st.isPaid ? "text-emerald-600" : "text-rose-600"} truncate">${formatINR(st.bakiAmount)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[9.5px] font-bold text-slate-500">Kharch</div>
+                    <div class="font-black text-orange-600 truncate">${formatINR(st.totalKharch)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[9.5px] font-bold text-slate-500">Net</div>
+                    <div class="font-black ${st.netBachat >= 0 ? "text-teal-700" : "text-rose-600"} truncate">${dtFormatSignedINR(st.netBachat)}</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-1.5">
+                  <button type="button" onclick="dtCallCustomer('${esc(t.id)}')" class="py-2 px-1 rounded-xl bg-blue-50 text-[#0f2957] border border-blue-200 text-[11px] font-black active:scale-95 transition">📞 Call</button>
+                  <button type="button" onclick="dtSendCustomerSms('${esc(t.id)}')" class="py-2 px-1 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-black active:scale-95 transition">💬 SMS</button>
+                  <button type="button" onclick="dtShareCustomerWhatsApp('${esc(t.id)}')" class="py-2 px-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-black active:scale-95 transition">📲 WhatsApp</button>
+                  <button type="button" onclick="openDirectThekaDetail('${esc(t.id)}')" class="py-2 px-1 rounded-xl bg-[#0f2957] text-amber-300 text-[11px] font-black active:scale-95 transition">📂 Hisab Kholen</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `
+          <div class="tpg-card p-6 text-center space-y-3 border border-slate-200">
+            <div class="text-3xl">🏗️</div>
+            <div class="text-sm font-black text-[#0f2957]">${hi ? "अभी कोई Direct Theka सेव नहीं है" : "No Direct Theka Contracts Saved Yet"}</div>
+            <p class="text-xs text-slate-500 max-w-xs mx-auto">
+              ${hi ? "ऊपर '+ नया ठेका जोड़ें' बटन दबाकर अपने ठेके का काम, जमा राशि और साइट खर्च का पूरा हिसाब शुरू करें।" : "Tap '+ Add Direct Theka' above to track fixed-rate contracts, payments received, and site expenses."}
+            </p>
+            <button type="button" onclick="openDirectThekaFormModal()" class="px-5 py-2.5 rounded-full tpg-btn-gold text-xs font-black active:scale-95 transition">
+              + ${hi ? "पहला ठेका जोड़ें" : "Add First Theka"}
+            </button>
+          </div>
+        `;
+
+      root.innerHTML = `
+        <div class="grid grid-cols-3 gap-2">
+          <div class="tpg-dark-card text-white rounded-2xl p-3 text-center">
+            <div class="text-[10px] text-blue-100 font-bold uppercase">${hi ? "कुल ठेका" : "Total Theka"}</div>
+            <div class="text-sm sm:text-base font-black text-[#ffd21f] mt-0.5">${formatINR(sumTheka)}</div>
+          </div>
+          <div class="tpg-btn-green text-white rounded-2xl p-3 text-center border border-emerald-300/35">
+            <div class="text-[10px] text-emerald-50 font-bold uppercase">${hi ? "कुल जमा" : "Total Jama"}</div>
+            <div class="text-sm sm:text-base font-black mt-0.5">${formatINR(sumJama)}</div>
+          </div>
+          <div class="bg-gradient-to-br from-rose-500 to-rose-700 text-white rounded-2xl p-3 text-center border border-rose-300/35 shadow-md">
+            <div class="text-[10px] text-rose-100 font-bold uppercase">${hi ? "बाकी राशि" : "Total Baki"}</div>
+            <div class="text-sm sm:text-base font-black mt-0.5">${formatINR(sumBaki)}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 text-white p-2.5 px-3.5 flex items-center justify-between shadow-sm">
+            <span class="text-[11px] font-bold text-orange-50">🔥 ${hi ? "कुल साइट खर्च" : "Total Kharch"}</span>
+            <span class="text-sm font-black">${formatINR(sumKharch)}</span>
+          </div>
+          <div class="rounded-2xl bg-[#0f2957] border border-amber-400/40 text-white p-2.5 px-3.5 flex items-center justify-between shadow-sm">
+            <span class="text-[11px] font-bold text-amber-200">💎 ${hi ? "कुल Net बचत" : "Net Bachat"}</span>
+            <span class="text-sm font-black ${sumNet >= 0 ? "text-emerald-300" : "text-rose-300"}">${dtFormatSignedINR(sumNet)}</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-100">
+            🏗️ ${hi ? "Direct Theka सूची" : "Direct Theka Contracts"} (${list.length})
+          </h3>
+          <button type="button" onclick="openDirectThekaFormModal()" class="text-xs font-black tpg-btn-gold px-4 py-2 rounded-full active:scale-95 transition">
+            + ${hi ? "नया ठेका जोड़ें" : "Add Direct Theka"}
+          </button>
+        </div>
+
+        <div class="space-y-3">${cardsHTML}</div>
+      `;
     }
 
     function renderProfitPanel() {
@@ -50247,8 +51513,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.38",
-      buildNumber: 19039,
+      appVersion: "1.9.39",
+      buildNumber: 19040,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "sahu7522-a11y/the-power-guys",

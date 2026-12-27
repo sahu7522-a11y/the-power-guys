@@ -36,6 +36,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -540,6 +541,18 @@ public class MainActivity extends AppCompatActivity {
         Intent intent;
         if ("tel".equalsIgnoreCase(scheme)) {
             intent = new Intent(Intent.ACTION_DIAL, uri);
+        } else if ("smsto".equalsIgnoreCase(scheme) || "sms".equalsIgnoreCase(scheme)) {
+            String ssp = uri.getSchemeSpecificPart();
+            String numPart = ssp != null && ssp.contains("?") ? ssp.substring(0, ssp.indexOf('?')) : (ssp == null ? "" : ssp);
+            String bodyVal = null;
+            try {
+                bodyVal = uri.getQueryParameter("body");
+            } catch (Exception ignored) {
+            }
+            intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + numPart));
+            if (bodyVal != null && !bodyVal.isEmpty()) {
+                intent.putExtra("sms_body", bodyVal);
+            }
         } else if ("mailto".equalsIgnoreCase(scheme)) {
             intent = new Intent(Intent.ACTION_SENDTO, uri);
         } else {
@@ -619,6 +632,117 @@ public class MainActivity extends AppCompatActivity {
                     (fileName == null || fileName.trim().isEmpty()) ? "the-power-guys-sld.png" : fileName.trim(),
                     base64DataUrl == null ? "" : base64DataUrl
             ));
+        }
+
+        @JavascriptInterface
+        public void dialPhone(String rawPhone) {
+            runOnUiThread(() -> {
+                String digits = rawPhone == null ? "" : rawPhone.replaceAll("\\D+", "");
+                if (digits.length() > 10) {
+                    digits = digits.substring(digits.length() - 10);
+                }
+                if (digits.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "Mobile number missing", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String target = digits.length() == 10 ? ("+91" + digits) : digits;
+                try {
+                    startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + target)));
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "No Dialer app found", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void sendSms(String rawPhone, String smsBody) {
+            runOnUiThread(() -> {
+                String digits = rawPhone == null ? "" : rawPhone.replaceAll("\\D+", "");
+                if (digits.length() > 10) {
+                    digits = digits.substring(digits.length() - 10);
+                }
+                if (digits.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "Mobile number missing for SMS", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String target = digits.length() == 10 ? ("+91" + digits) : digits;
+                Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + target));
+                if (smsBody != null && !smsBody.isEmpty()) {
+                    intent.putExtra("sms_body", smsBody);
+                }
+                try {
+                    startActivity(intent);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "No SMS app found", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareWhatsAppOrText(String rawPhone, String text) {
+            runOnUiThread(() -> {
+                String safeText = text == null ? "" : text;
+                String digits = rawPhone == null ? "" : rawPhone.replaceAll("\\D+", "");
+                if (digits.length() > 10) {
+                    digits = digits.substring(digits.length() - 10);
+                }
+                String waUrl = digits.length() == 10
+                        ? "https://wa.me/91" + digits + "?text=" + Uri.encode(safeText)
+                        : "https://wa.me/?text=" + Uri.encode(safeText);
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(waUrl)));
+                } catch (ActivityNotFoundException e) {
+                    try {
+                        Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                        sendIntent.setType("text/plain");
+                        sendIntent.putExtra(Intent.EXTRA_TEXT, safeText);
+                        startActivity(Intent.createChooser(sendIntent, "Share Bill"));
+                    } catch (ActivityNotFoundException ex) {
+                        Toast.makeText(MainActivity.this, "No app available to share", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void confirmDialog(String title, String message, String reqId, String positiveLabel, String negativeLabel) {
+            runOnUiThread(() -> {
+                final String safeId = reqId == null ? "" : reqId;
+                final boolean[] resolved = new boolean[]{false};
+                String posTxt = (positiveLabel == null || positiveLabel.trim().isEmpty()) ? "Delete" : positiveLabel.trim();
+                String negTxt = (negativeLabel == null || negativeLabel.trim().isEmpty()) ? "Cancel" : negativeLabel.trim();
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle(title == null ? "Confirm" : title)
+                        .setMessage(message == null ? "" : message)
+                        .setCancelable(true)
+                        .setPositiveButton(posTxt, (d, w) -> {
+                            resolved[0] = true;
+                            if (webView != null) {
+                                webView.evaluateJavascript(
+                                        "window.onAndroidConfirmResult && window.onAndroidConfirmResult(" + JSONObject.quote(safeId) + ", true);",
+                                        null
+                                );
+                            }
+                        })
+                        .setNegativeButton(negTxt, (d, w) -> {
+                            resolved[0] = true;
+                            if (webView != null) {
+                                webView.evaluateJavascript(
+                                        "window.onAndroidConfirmResult && window.onAndroidConfirmResult(" + JSONObject.quote(safeId) + ", false);",
+                                        null
+                                );
+                            }
+                        })
+                        .setOnCancelListener(d -> {
+                            if (!resolved[0] && webView != null) {
+                                webView.evaluateJavascript(
+                                        "window.onAndroidConfirmResult && window.onAndroidConfirmResult(" + JSONObject.quote(safeId) + ", false);",
+                                        null
+                                );
+                            }
+                        })
+                        .show();
+            });
         }
 
         @JavascriptInterface
