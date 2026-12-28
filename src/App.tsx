@@ -19,7 +19,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 
-const APP_PREVIEW_VERSION = 'v9.6';
+const APP_PREVIEW_VERSION = 'v9.7';
 
 interface ProjectFile {
   path: string;
@@ -259,10 +259,39 @@ export default function App() {
   const lastStampRef = useRef<number | null>(null);
   const [selectedFile, setSelectedFile] = useState<string>(PROJECT_FILES[0].path);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
+  const [liveManifest, setLiveManifest] = useState<{
+    appVersion?: string;
+    buildNumber?: number;
+    bundleSha256?: string;
+    bundleSize?: number;
+  } | null>(null);
 
   useEffect(() => {
     setIframeLoaded(false);
   }, [reloadTick, activeView]);
+
+  useEffect(() => {
+    let active = true;
+    const loadManifest = async () => {
+      try {
+        const res = await fetch(`/api/app-update/manifest?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          appVersion?: string;
+          buildNumber?: number;
+          bundleSha256?: string;
+          bundleSize?: number;
+        };
+        if (active && data?.appVersion) setLiveManifest(data);
+      } catch {
+        // Ignore transient network errors
+      }
+    };
+    loadManifest();
+    return () => {
+      active = false;
+    };
+  }, [activeView, reloadTick]);
 
   useEffect(() => {
     if (activeView !== 'preview') return;
@@ -484,6 +513,18 @@ export default function App() {
                 <code className="text-amber-200">app/src/main/assets/index.html</code> with complete compiled offline CSS embedded inside{' '}
                 <code className="text-emerald-300">&lt;style&gt;</code> (zero CDN required).
               </p>
+              {liveManifest?.appVersion && (
+                <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px]">
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-bold">
+                    Live v{liveManifest.appVersion} (#{liveManifest.buildNumber}) · Synced
+                  </span>
+                  {liveManifest.bundleSha256 && (
+                    <span className="text-slate-400 font-mono">
+                      SHA: {liveManifest.bundleSha256.slice(0, 10)}…
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </section>
 

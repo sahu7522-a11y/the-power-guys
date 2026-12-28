@@ -1089,6 +1089,7 @@ CRITICAL RULES:
         `Current Quotation: ${Number(ctx.quotePoints || 0)} points @ ₹${Number(ctx.quoteRate || 0)}/pt`,
         `Helpers/Workers Registered: ${Number(ctx.haziriWorkers || 0)} (Marked today: ${Number(ctx.haziriMarkedToday || 0)})`,
         `Pending Udhaar Total: ₹${Number(ctx.udhaarPending || 0)}`,
+        ctx.liveBusinessDigest ? `Live Synced Hisab & Direct Theka Data (READ-ONLY — never edit/delete without user PIN Lock): ${String(ctx.liveBusinessDigest).slice(0, 1800)}` : "",
         ctx.missingSummary ? `Detected Missing Hints: ${String(ctx.missingSummary).slice(0, 260)}` : "",
       ]
         .filter(Boolean)
