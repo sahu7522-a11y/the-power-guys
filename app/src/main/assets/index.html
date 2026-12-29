@@ -18381,6 +18381,95 @@ const KEYS = {
       });
     }
 
+    const DT_WORK_STAGES = [
+      "Advance / Booking",
+      "Chhat Pipe (Slab Piping)",
+      "Jhirri & Box Fitting",
+      "Wire Pulling (Tar Dalte Time)",
+      "Switch Board & Final Fitting",
+      "False Ceiling / Profile Light",
+      "MCB / Inverter / Earthing",
+      "Final Settlement"
+    ];
+    const DT_WORK_STAGE_OTHER = "__OTHER__";
+    const DT_DEFAULT_STAGE_LABEL = "General Jama";
+
+    function dtNormalizeStage(stageVal) {
+      const s = String(stageVal || "").trim();
+      return s || DT_DEFAULT_STAGE_LABEL;
+    }
+
+    function dtShortStageLabel(stageVal) {
+      const s = dtNormalizeStage(stageVal);
+      if (s === "Advance / Booking") return "Advance";
+      if (s === "Chhat Pipe (Slab Piping)") return "Chhat Pipe";
+      if (s === "Jhirri & Box Fitting") return "Jhirri & Box";
+      if (s === "Wire Pulling (Tar Dalte Time)") return "Wire Pulling";
+      if (s === "Switch Board & Final Fitting") return "Switch Board";
+      if (s === "False Ceiling / Profile Light") return "False Ceiling";
+      if (s === "MCB / Inverter / Earthing") return "MCB / Earthing";
+      if (s === "Final Settlement") return "Final Settlement";
+      return s;
+    }
+
+    function dtComputeStageTotals(jamaList) {
+      const map = new Map();
+      (Array.isArray(jamaList) ? jamaList : []).forEach(j => {
+        const amt = Math.max(0, parseFloat(j?.amount) || 0);
+        if (amt <= 0) return;
+        const stage = dtNormalizeStage(j?.workStage);
+        if (!map.has(stage)) {
+          map.set(stage, { stage, shortLabel: dtShortStageLabel(stage), total: 0, count: 0 });
+        }
+        const row = map.get(stage);
+        row.total += amt;
+        row.count += 1;
+      });
+      return Array.from(map.values());
+    }
+
+    function dtStageBadgeStyle(stageVal) {
+      const s = dtNormalizeStage(stageVal);
+      if (s.includes("Advance")) return "background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;";
+      if (s.includes("Chhat Pipe")) return "background:#fef3c7;color:#92400e;border:1px solid #fcd34d;";
+      if (s.includes("Jhirri")) return "background:#ffedd5;color:#9a3412;border:1px solid #fdba74;";
+      if (s.includes("Wire Pulling")) return "background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;";
+      if (s.includes("Switch Board")) return "background:#ccfbf1;color:#115e59;border:1px solid #5eead4;";
+      if (s.includes("False Ceiling")) return "background:#fce7f3;color:#9d174d;border:1px solid #f9a8d4;";
+      if (s.includes("MCB")) return "background:#e0e7ff;color:#3730a3;border:1px solid #a5b4fc;";
+      if (s.includes("Final")) return "background:#dcfce7;color:#166534;border:1px solid #86efac;";
+      if (s === DT_DEFAULT_STAGE_LABEL) return "background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;";
+      return "background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe;";
+    }
+
+    function onDtJamaStageChange(prefix) {
+      const sel = document.getElementById(prefix + "-stage");
+      const wrap = document.getElementById(prefix + "-stage-custom-wrap");
+      const inp = document.getElementById(prefix + "-stage-custom");
+      if (!sel || !wrap) return;
+      const isOther = sel.value === DT_WORK_STAGE_OTHER;
+      wrap.classList.toggle("hidden", !isOther);
+      if (isOther && inp && typeof inp.focus === "function") {
+        setTimeout(() => inp.focus(), 30);
+      }
+    }
+
+    function dtResolveStageFromInputs(selectId, customInputId) {
+      const selEl = document.getElementById(selectId);
+      const customEl = document.getElementById(customInputId);
+      const selected = String(selEl?.value || "").trim();
+      if (selected === DT_WORK_STAGE_OTHER) {
+        const customVal = String(customEl?.value || "").trim();
+        if (!customVal) {
+          if (typeof showToast === "function") showToast("Kripya custom stage / kaam ka naam likhein", "error");
+          if (customEl && typeof customEl.focus === "function") customEl.focus();
+          return null;
+        }
+        return customVal;
+      }
+      return dtNormalizeStage(selected || DT_WORK_STAGES[0]);
+    }
+
     function dtCalcStats(theka) {
       const thekaAmount = Math.max(0, parseFloat(theka?.thekaAmount) || 0);
       const jamaList = Array.isArray(theka?.jamaList)
@@ -18409,6 +18498,7 @@ const KEYS = {
       const isPaid = thekaAmount > 0 ? (rawBaki <= 0) : (totalJama > 0);
       const haathMeBachat = totalJama - totalKharch;
       const netBachat = thekaAmount - totalKharch;
+      const stageTotals = dtComputeStageTotals(jamaList);
 
       return {
         thekaAmount,
@@ -18423,7 +18513,8 @@ const KEYS = {
         anyaTotal,
         totalKharch,
         haathMeBachat,
-        netBachat
+        netBachat,
+        stageTotals
       };
     }
 
@@ -18475,6 +18566,10 @@ const KEYS = {
       const st = dtCalcStats(t);
       const s = getSettings();
       const hi = currentLang === "hi";
+      const jamaSorted = dtSortByDateAsc(t.jamaList || []);
+      const jamaLines = jamaSorted.map(j =>
+        `- ${formatDateIN(j.date)} | ${dtNormalizeStage(j.workStage)} | ${formatINR(j.amount)} (${j.mode || "Cash"})`
+      );
       // STRICT RULE: Customer Name, Mobile, Site & Direct Theka at TOP; NEVER include Petrol, Team Kharch, Nasta Kharch, Anya Kharch, or Net Bachat!
       return [
         `${hi ? "ग्राहक" : "Customer"}: ${t.customerName}`,
@@ -18483,6 +18578,7 @@ const KEYS = {
         `---`,
         `${s.businessName}`,
         `${hi ? "कुल ठेका" : "Total Theka"}: ${formatINR(st.thekaAmount)}`,
+        ...(jamaLines.length ? [`${hi ? "जमा विवरण" : "Jama History"}:`, ...jamaLines] : []),
         `${hi ? "कुल जमा" : "Total Jama"}: ${formatINR(st.totalJama)}`,
         `${hi ? "बाकी राशि" : "Baki Amount"}: ${st.isPaid ? (hi ? "Paid (पूरा जमा)" : "Paid") : formatINR(st.bakiAmount)}`,
         s.phone ? `Mob: ${s.phone}` : ""
@@ -18526,12 +18622,13 @@ const KEYS = {
         s.address ? `📍 ${s.address}` : "",
         "--------------------------------",
         `💼 *${hi ? "कुल ठेका राशि" : "Total Theka"}:* ${formatINR(st.thekaAmount)}`,
-        `💰 *${hi ? "तारीख-वार जमा विवरण" : "Date-wise Jama Details"}:*`
+        `💰 *${hi ? "स्टेज व तारीख-वार जमा विवरण" : "Stage & Date-wise Jama Details"}:*`
       ];
 
       if (jamaSorted.length) {
-        jamaSorted.forEach((j, idx) => {
-          lines.push(`${idx + 1}. ${formatDateIN(j.date)} — *${formatINR(j.amount)}* (${j.mode || "Cash"})`);
+        jamaSorted.forEach((j) => {
+          const stg = dtNormalizeStage(j.workStage);
+          lines.push(`- ${formatDateIN(j.date)} | ${stg} | *${formatINR(j.amount)}* (${j.mode || "Cash"})${j.note ? ` — ${j.note}` : ""}`);
         });
       } else {
         lines.push(hi ? "• अभी तक कोई जमा राशि नहीं" : "• No payment received yet");
@@ -18736,11 +18833,16 @@ const KEYS = {
       const amtEl = document.getElementById("dt-jama-amt");
       const modeEl = document.getElementById("dt-jama-mode");
       const noteEl = document.getElementById("dt-jama-note");
+      const stageSelEl = document.getElementById("dt-jama-stage");
+      const stageCustomEl = document.getElementById("dt-jama-stage-custom");
+      const stageWrapEl = document.getElementById("dt-jama-stage-custom-wrap");
 
       const date = String(dateEl?.value || todayISO()).trim() || todayISO();
       const amount = parseFloat(String(amtEl?.value ?? "").trim());
       const mode = String(modeEl?.value || "Cash");
       const note = String(noteEl?.value || "").trim();
+      const workStage = dtResolveStageFromInputs("dt-jama-stage", "dt-jama-stage-custom");
+      if (workStage === null) return;
 
       if (!Number.isFinite(amount) || amount <= 0) {
         showToast("Kripya sahi rashi (₹) dalein", "error");
@@ -18763,12 +18865,16 @@ const KEYS = {
         date,
         amount,
         mode,
+        workStage,
         note
       });
       t.updatedAt = Date.now();
       dtSaveList(list);
       if (amtEl) amtEl.value = "";
       if (noteEl) noteEl.value = "";
+      if (stageCustomEl) stageCustomEl.value = "";
+      if (stageWrapEl) stageWrapEl.classList.add("hidden");
+      if (stageSelEl) stageSelEl.value = DT_WORK_STAGES[0];
       dtActiveId = t.id;
       dtDetailSubTab = "jama";
       renderDirectThekaRoot();
@@ -18780,7 +18886,8 @@ const KEYS = {
       if (!t) return;
       const entry = (t.jamaList || []).find(j => String(j.id) === String(entryId));
       if (!entry) return;
-      const summary = `${t.customerName} — Jama ${formatINR(entry.amount)} (${entry.mode || "Cash"})`;
+      const stageLabel = dtNormalizeStage(entry.workStage);
+      const summary = `${t.customerName} — ${stageLabel} • Jama ${formatINR(entry.amount)} (${entry.mode || "Cash"})`;
       requireSecurityPinForAction({
         mode: "edit",
         summary,
@@ -18794,6 +18901,15 @@ const KEYS = {
       const entry = (t.jamaList || []).find(j => String(j.id) === String(entryId));
       if (!entry) return;
       const hi = currentLang === "hi";
+      const curStage = dtNormalizeStage(entry.workStage);
+      const isPreset = DT_WORK_STAGES.includes(curStage);
+      const isLegacyDefault = curStage === DT_DEFAULT_STAGE_LABEL;
+      const isCustom = !isPreset && !isLegacyDefault;
+      const stageOptionsHtml = [
+        ...(isLegacyDefault ? [`<option value="${esc(DT_DEFAULT_STAGE_LABEL)}" selected>${esc(DT_DEFAULT_STAGE_LABEL)}</option>`] : []),
+        ...DT_WORK_STAGES.map(st => `<option value="${esc(st)}" ${curStage === st ? "selected" : ""}>${esc(st)}</option>`),
+        `<option value="${DT_WORK_STAGE_OTHER}" ${isCustom ? "selected" : ""}>Other (Custom Likhein)</option>`
+      ].join("");
 
       openModal(hi ? "✏️ Jama एंट्री एडिट करें" : "✏️ Edit Jama Entry", `
         <div class="space-y-3 text-xs">
@@ -18803,11 +18919,11 @@ const KEYS = {
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-bold text-slate-700 mb-1">${hi ? "तारीख (Date)" : "Date"}</label>
-              <input id="dt-ej-date" type="date" value="${esc(entry.date || todayISO())}" class="w-full px-3 py-2 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl" />
+              <input id="dt-ej-date" type="date" value="${esc(entry.date || todayISO())}" style="width:100%;min-width:0;box-sizing:border-box;height:44px;padding:8px 10px;border-radius:12px;border:1.5px solid #cbd5e1;background:#ffffff;color:#111827;font-size:13px;font-weight:700;" />
             </div>
             <div>
               <label class="block font-bold text-slate-700 mb-1">${hi ? "मोड (Mode)" : "Mode"}</label>
-              <select id="dt-ej-mode" class="w-full px-3 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl">
+              <select id="dt-ej-mode" style="width:100%;min-width:0;box-sizing:border-box;height:44px;padding:8px 10px;border-radius:12px;border:1.5px solid #cbd5e1;background:#ffffff;color:#111827;font-size:13px;font-weight:700;">
                 <option value="Cash" ${entry.mode === "Cash" ? "selected" : ""}>Cash</option>
                 <option value="UPI" ${entry.mode === "UPI" ? "selected" : ""}>UPI</option>
                 <option value="Bank" ${entry.mode === "Bank" ? "selected" : ""}>Bank</option>
@@ -18815,12 +18931,22 @@ const KEYS = {
             </div>
           </div>
           <div>
+            <label for="dt-ej-stage" class="block font-bold text-slate-700 mb-1">Kaam ka Stage (Kis Samay Paisa Liya)</label>
+            <select id="dt-ej-stage" onchange="onDtJamaStageChange('dt-ej')" style="width:100%;min-width:0;box-sizing:border-box;height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid #a855f7;background:#ffffff;color:#111827;font-size:13px;font-weight:700;">
+              ${stageOptionsHtml}
+            </select>
+          </div>
+          <div id="dt-ej-stage-custom-wrap" class="${isCustom ? "" : "hidden"}">
+            <label for="dt-ej-stage-custom" class="block font-bold text-purple-800 mb-1">Custom Kaam / Stage Likhein *</label>
+            <input id="dt-ej-stage-custom" type="text" value="${isCustom ? esc(curStage) : ""}" placeholder="जैसे: 2nd Floor Pipe या Submersible Connection" style="width:100%;min-width:0;box-sizing:border-box;height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid #9333ea;background:#ffffff;color:#111827;font-size:13px;font-weight:700;" />
+          </div>
+          <div>
             <label class="block font-bold text-slate-700 mb-1">${hi ? "राशि (₹) *" : "Amount (₹) *"}</label>
-            <input id="dt-ej-amt" type="number" min="1" inputmode="numeric" value="${esc(entry.amount)}" class="w-full px-3 py-2 text-base font-black text-emerald-700 bg-emerald-50 border border-emerald-300 rounded-xl" />
+            <input id="dt-ej-amt" type="number" min="1" step="any" inputmode="decimal" value="${esc(entry.amount)}" style="width:100%;min-width:0;box-sizing:border-box;height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid #34d399;background:#ffffff;color:#111827;font-size:15px;font-weight:900;" />
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">${hi ? "नोट (Note)" : "Note"}</label>
-            <input id="dt-ej-note" type="text" value="${esc(entry.note || "")}" placeholder="${hi ? "वैकल्पिक नोट" : "Optional note"}" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl" />
+            <input id="dt-ej-note" type="text" value="${esc(entry.note || "")}" placeholder="${hi ? "वैकल्पिक नोट" : "Optional note"}" style="width:100%;min-width:0;box-sizing:border-box;height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid #cbd5e1;background:#ffffff;color:#111827;font-size:13px;font-weight:600;" />
           </div>
           <div class="flex gap-2">
             <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">${hi ? "रद्द करें" : "Cancel"}</button>
@@ -18835,6 +18961,8 @@ const KEYS = {
       const mode = String(document.getElementById("dt-ej-mode")?.value || "Cash");
       const amount = parseFloat(String(document.getElementById("dt-ej-amt")?.value ?? "").trim());
       const note = String(document.getElementById("dt-ej-note")?.value || "").trim();
+      const workStage = dtResolveStageFromInputs("dt-ej-stage", "dt-ej-stage-custom");
+      if (workStage === null) return;
       if (!Number.isFinite(amount) || amount <= 0) {
         showToast("Kripya sahi rashi (₹) dalein", "error");
         return;
@@ -18847,7 +18975,7 @@ const KEYS = {
       }
       const idx = t.jamaList.findIndex(j => String(j.id) === String(entryId));
       if (idx >= 0) {
-        t.jamaList[idx] = { ...t.jamaList[idx], date, mode, amount, note };
+        t.jamaList[idx] = { ...t.jamaList[idx], date, mode, amount, workStage, note };
         t.updatedAt = Date.now();
         dtSaveList(list);
       }
@@ -18862,7 +18990,8 @@ const KEYS = {
       const entry = (t.jamaList || []).find(j => String(j.id) === String(entryId));
       if (!entry) return;
       const hi = currentLang === "hi";
-      const summary = `${t.customerName} — Jama ${formatINR(entry.amount)} (${entry.mode || "Cash"})${entry.note ? " • " + entry.note : ""}`;
+      const stageLabel = dtNormalizeStage(entry.workStage);
+      const summary = `${t.customerName} — ${stageLabel} • Jama ${formatINR(entry.amount)} (${entry.mode || "Cash"})${entry.note ? " • " + entry.note : ""}`;
       requireSecurityPinForAction({
         mode: "delete",
         summary,
@@ -19045,17 +19174,30 @@ const KEYS = {
       const jamaTableRows = jamaRows.length
         ? jamaRows.map((j, idx) => {
             const bg = idx % 2 === 1 ? "background-color:#eef5ff;" : "background-color:#ffffff;";
+            const stg = dtNormalizeStage(j.workStage);
             return `
               <tr style="${bg}break-inside:avoid;page-break-inside:avoid;">
                 <td class="border border-[#cbd5e1] px-1.5 py-2 text-center font-bold text-[#0c234b]">${idx + 1}</td>
                 <td class="border border-[#cbd5e1] px-2 py-2 font-semibold text-[#0f172a]">${formatDateIN(j.date)}</td>
+                <td class="border border-[#cbd5e1] px-2 py-2 font-bold text-[#5b21b6]">${esc(stg)}</td>
                 <td class="border border-[#cbd5e1] px-2 py-2 font-bold text-[#1e3a8a]">${esc(j.mode || "Cash")}</td>
-                <td class="border border-[#cbd5e1] px-2 py-2 text-[#334155]">${esc(j.note || (hi ? "जमा राशि" : "Payment Received"))}</td>
+                <td class="border border-[#cbd5e1] px-2 py-2 text-[#334155]">${esc(j.note || "—")}</td>
                 <td class="border border-[#cbd5e1] px-2 py-2 text-right font-extrabold text-[#047857]">${formatINR(j.amount)}</td>
               </tr>
             `;
           }).join("")
-        : `<tr><td colspan="5" class="border border-[#cbd5e1] px-3 py-4 text-center text-slate-500">${hi ? "अभी कोई जमा एंट्री नहीं है" : "No payments recorded yet"}</td></tr>`;
+        : `<tr><td colspan="6" class="border border-[#cbd5e1] px-3 py-4 text-center text-slate-500">${hi ? "अभी कोई जमा एंट्री नहीं है" : "No payments recorded yet"}</td></tr>`;
+
+      const stageSummaryHTML = (st.stageTotals && st.stageTotals.length)
+        ? `
+          <div class="print-no-break mb-3 rounded-xl p-2.5" style="background:#f5f3ff;border:1px solid #c4b5fd;break-inside:avoid;page-break-inside:avoid;">
+            <div style="font-size:10px;font-weight:900;color:#5b21b6;text-transform:uppercase;margin-bottom:4px;">${hi ? "स्टेज-वार जमा सारांश (Stage-wise Jama Summary)" : "Stage-wise Payment Summary"}</div>
+            <div style="font-size:11px;font-weight:800;color:#1e1b4b;line-height:1.5;">
+              ${st.stageTotals.map(x => `<span style="display:inline-block;background:#ffffff;border:1px solid #ddd6fe;border-radius:9999px;padding:2px 8px;margin:2px 4px 2px 0;">${esc(x.shortLabel)}: <strong style="color:#047857;">${formatINR(x.total)}</strong></span>`).join("")}
+            </div>
+          </div>
+        `
+        : "";
 
       const kharchSectionHTML = isFullPersonal ? `
         <!-- PERSONAL KHARCH CATEGORY BREAKDOWN -->
@@ -19224,24 +19366,28 @@ const KEYS = {
             <div><strong style="color:#0c234b;">${hi ? "काम व शुरू तारीख" : "Work & Start"}:</strong> ${esc(t.workName || "Contract Work")} • ${formatDateIN(t.startDate)}</div>
           </div>
 
-          <!-- DATE-WISE JAMA LIST TABLE -->
+          ${stageSummaryHTML}
+
+          <!-- DATE-WISE & STAGE-WISE JAMA LIST TABLE -->
           <div class="print-table-wrap mb-4" style="width:100%;overflow:visible;">
-            <div class="text-xs font-black uppercase tracking-wider mb-1.5" style="color:#0c234b;">${hi ? "तारीख-वार जमा भुगतान विवरण (Jama History)" : "Date-wise Payment Received (Jama History)"}</div>
+            <div class="text-xs font-black uppercase tracking-wider mb-1.5" style="color:#0c234b;">${hi ? "स्टेज व तारीख-वार जमा भुगतान विवरण (Jama History)" : "Stage & Date-wise Payment Received (Jama History)"}</div>
             <table class="print-doc-table text-xs" style="width:100%;table-layout:fixed;border-collapse:collapse;word-wrap:break-word;overflow-wrap:break-word;">
               <colgroup>
-                <col style="width:8%;" />
-                <col style="width:20%;" />
-                <col style="width:15%;" />
-                <col style="width:37%;" />
-                <col style="width:20%;" />
+                <col style="width:7%;" />
+                <col style="width:16%;" />
+                <col style="width:29%;" />
+                <col style="width:12%;" />
+                <col style="width:18%;" />
+                <col style="width:18%;" />
               </colgroup>
               <thead>
                 <tr style="background:linear-gradient(90deg,#071226 0%,#123168 100%);color:#fde68a;">
                   <th class="border border-[#0c234b] px-1.5 py-2 text-center font-extrabold" style="color:#fde68a;">Sr.</th>
                   <th class="border border-[#0c234b] px-2 py-2 text-left font-extrabold" style="color:#ffffff;">${hi ? "तारीख" : "Date"}</th>
-                  <th class="border border-[#0c234b] px-2 py-2 text-left font-extrabold" style="color:#fde68a;">${hi ? "मोड" : "Mode"}</th>
-                  <th class="border border-[#0c234b] px-2 py-2 text-left font-extrabold" style="color:#ffffff;">${hi ? "विवरण / नोट" : "Note"}</th>
-                  <th class="border border-[#0c234b] px-2 py-2 text-right font-extrabold" style="color:#fde68a;">${hi ? "जमा राशि" : "Jama (₹)"}</th>
+                  <th class="border border-[#0c234b] px-2 py-2 text-left font-extrabold" style="color:#fde68a;">${hi ? "काम का स्टेज" : "Work Stage"}</th>
+                  <th class="border border-[#0c234b] px-2 py-2 text-left font-extrabold" style="color:#ffffff;">${hi ? "मोड" : "Mode"}</th>
+                  <th class="border border-[#0c234b] px-2 py-2 text-left font-extrabold" style="color:#fde68a;">${hi ? "नोट" : "Note"}</th>
+                  <th class="border border-[#0c234b] px-2 py-2 text-right font-extrabold" style="color:#ffffff;">${hi ? "जमा राशि" : "Jama (₹)"}</th>
                 </tr>
               </thead>
               <tbody>${jamaTableRows}</tbody>
@@ -19670,13 +19816,13 @@ const KEYS = {
             </div>
 
             ${dtDetailSubTab === "jama" ? `
-              <!-- SUB-TAB A: JAMA HISTORY -->
+              <!-- SUB-TAB A: JAMA HISTORY (STAGE-WISE) -->
               <div class="tpg-card p-4" style="display:flex;flex-direction:column;gap:12px;">
                 <div class="rounded-xl bg-emerald-50 border-2 border-emerald-400 px-3 py-2 text-xs font-black text-[#0f2957]">
                   📌 Entry jud rahi hai: <span class="text-emerald-800">${esc(t.customerName)}</span> ke hisab me
                 </div>
                 <div class="text-xs font-black uppercase tracking-wider text-emerald-800">
-                  + नया जमा जोड़ें (किस तारीख को कितना लिया)
+                  + नया जमा जोड़ें (किस काम के समय कितना लिया)
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                   <div style="min-width:0;">
@@ -19691,6 +19837,17 @@ const KEYS = {
                       <option value="Bank">Bank</option>
                     </select>
                   </div>
+                </div>
+                <div style="width:100%;min-width:0;">
+                  <label for="dt-jama-stage" style="display:block;font-size:11px;font-weight:800;color:#5b21b6;margin-bottom:4px;">Kaam ka Stage (Kis Samay Paisa Liya)</label>
+                  <select id="dt-jama-stage" onchange="onDtJamaStageChange('dt-jama')" style="width:100%;min-width:0;box-sizing:border-box;height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid #a855f7;background:#ffffff;color:#111827;font-size:13px;font-weight:700;">
+                    ${DT_WORK_STAGES.map(stg => `<option value="${esc(stg)}">${esc(stg)}</option>`).join("")}
+                    <option value="${DT_WORK_STAGE_OTHER}">Other (Custom Likhein)</option>
+                  </select>
+                </div>
+                <div id="dt-jama-stage-custom-wrap" class="hidden" style="width:100%;min-width:0;">
+                  <label for="dt-jama-stage-custom" style="display:block;font-size:11px;font-weight:800;color:#6b21a8;margin-bottom:4px;">Custom Kaam / Stage Likhein *</label>
+                  <input id="dt-jama-stage-custom" type="text" placeholder="जैसे: 2nd Floor Pipe या Submersible Connection" style="width:100%;min-width:0;box-sizing:border-box;height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid #9333ea;background:#ffffff;color:#111827;font-size:13px;font-weight:700;" />
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                   <div style="min-width:0;">
@@ -19707,11 +19864,33 @@ const KEYS = {
                 </button>
               </div>
 
+              ${(st.stageTotals && st.stageTotals.length) ? `
+                <div id="dt-stage-summary-bar" class="rounded-2xl p-3 space-y-2 shadow-sm" style="background:linear-gradient(135deg,#1e1b4b 0%,#312e81 100%);border:1.5px solid rgba(251,191,36,0.5);">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-black uppercase tracking-wider text-amber-300">📊 Stage-wise Jama Summary</span>
+                    <span class="text-[10px] font-bold text-indigo-200">${st.stageTotals.length} Stage(s)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${st.stageTotals.map(x => `
+                      <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:9999px;background:rgba(255,255,255,0.12);border:1px solid rgba(253,224,71,0.45);color:#fef3c7;font-size:11px;font-weight:800;">
+                        <span>${esc(x.shortLabel)}:</span>
+                        <span style="color:#6ee7b7;font-weight:900;">${formatINR(x.total)}</span>
+                      </span>
+                    `).join("")}
+                  </div>
+                </div>
+              ` : ""}
+
               <div class="space-y-2">
                 ${jamaRows.length
-                  ? jamaRows.map(j => `
+                  ? jamaRows.map(j => {
+                      const stageLabel = dtNormalizeStage(j.workStage);
+                      return `
                       <div class="tpg-card p-3 flex items-center justify-between gap-2 border border-emerald-200/80">
                         <div class="min-w-0">
+                          <div class="mb-1">
+                            <span style="display:inline-block;padding:2px 8px;border-radius:9999px;font-size:10.5px;font-weight:900;${dtStageBadgeStyle(stageLabel)}">🏗️ ${esc(stageLabel)}</span>
+                          </div>
                           <div class="flex items-center gap-1.5 flex-wrap">
                             <span class="text-xs font-black text-slate-800">📅 ${formatDateIN(j.date)}</span>
                             <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">${esc(j.mode || "Cash")}</span>
@@ -19724,7 +19903,8 @@ const KEYS = {
                           <button type="button" onclick="confirmDeleteDtJama('${esc(t.id)}','${esc(j.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold">🗑️</button>
                         </div>
                       </div>
-                    `).join("")
+                    `;
+                    }).join("")
                   : `<div class="tpg-card p-5 text-center text-xs text-slate-500">${hi ? "अभी तक कोई जमा राशि दर्ज नहीं की गई है।" : "No Jama entries added yet."}</div>`}
               </div>
             ` : `
@@ -25496,6 +25676,7 @@ const KEYS = {
               date,
               amount,
               mode,
+              workStage: purpose || (typeof DT_DEFAULT_STAGE_LABEL !== "undefined" ? DT_DEFAULT_STAGE_LABEL : "General Jama"),
               note: `Receipt ${receiptNo}${refNo ? " • " + refNo : ""} — ${purpose}`
             });
             dtSaveList(dtList);
@@ -28140,6 +28321,79 @@ const KEYS = {
           featureLabel: isEn ? "Open Hisab & Sites" : "हिसाब और साइट्स खोलें",
           suggestions: ["Direct Theka ka total jama aur kharch batao"]
         };
+      }
+
+      // 2b. Live query: Direct Theka Stage-wise Jama lookup ("Ramesh ne chhat pipe ya jhirri ke time kitna paisa diya tha?")
+      const stageMatchMap = [
+        { key: "chhat", rx: /(?:chhat|chatt|slab|छत|स्लैब)/i, label: "Chhat Pipe (Slab Piping)" },
+        { key: "jhirri", rx: /(?:jhirri|jhiri|jiri|box\s*fitting|झिर्री|बॉक्स)/i, label: "Jhirri & Box Fitting" },
+        { key: "wire", rx: /(?:wire|tar\b|taar|तार|वायर)/i, label: "Wire Pulling (Tar Dalte Time)" },
+        { key: "switch", rx: /(?:switch|board|final\s*fitting|स्विच|बोर्ड)/i, label: "Switch Board & Final Fitting" },
+        { key: "ceiling", rx: /(?:ceiling|profile|फाल्स\s*सीलिंग|सीलिंग|प्रोफाइल)/i, label: "False Ceiling / Profile Light" },
+        { key: "mcb", rx: /(?:mcb|inverter|earthing|इनवर्टर|अर्थिंग)/i, label: "MCB / Inverter / Earthing" },
+        { key: "advance", rx: /(?:advance|booking|एडवांस|बुकिंग)/i, label: "Advance / Booking" },
+        { key: "final", rx: /(?:final\s*settlement|settlement|फाइनल)/i, label: "Final Settlement" },
+        { key: "general", rx: /(?:general\s*jama)/i, label: "General Jama" }
+      ];
+      const matchedStageRx = stageMatchMap.filter(m => m.rx.test(q));
+      const asksStageWord = /(?:stage|kis\s*kaam|kaam\s*ke\s*samay|स्टेज)/i.test(q);
+      const dtRawForStage = getStore(KEYS.directTheka, []);
+      const dtArrForStage = Array.isArray(dtRawForStage) ? dtRawForStage : [];
+      const customStageTerms = new Set();
+      dtArrForStage.forEach(t => {
+        (Array.isArray(t?.jamaList) ? t.jamaList : []).forEach(j => {
+          const stg = String(j?.workStage || "").trim();
+          if (stg && stg.length >= 3 && q.toLowerCase().includes(stg.toLowerCase())) {
+            customStageTerms.add(stg.toLowerCase());
+          }
+        });
+      });
+
+      if ((matchedStageRx.length > 0 || customStageTerms.size > 0 || asksStageWord) && dtArrForStage.length > 0) {
+        const stopW = new Set(["ne", "ka", "ke", "ki", "ko", "se", "me", "mein", "par", "pe", "time", "samay", "jab", "ya", "aur", "and", "kitna", "kitne", "paisa", "paise", "jama", "diya", "diye", "tha", "the", "thi", "mila", "mile", "batao", "bata", "dikhao", "stage", "stages", "summary", "direct", "theka", "chhat", "pipe", "slab", "jhirri", "jhiri", "box", "fitting", "wire", "pulling", "tar", "taar", "switch", "board", "false", "ceiling", "profile", "light", "mcb", "inverter", "earthing", "advance", "booking", "final", "settlement", "general", "what", "how", "much", "paid", "during", "did", "give"]);
+        const custTokens = q.toLowerCase().replace(/[^a-z0-9\u0900-\u097f\s]/g, " ").split(/\s+/).filter(w => w.length >= 3 && !stopW.has(w));
+        let targetContracts = dtArrForStage;
+        if (custTokens.length) {
+          const filteredCust = dtArrForStage.filter(t => {
+            const hay = `${t.customerName || ""} ${t.site || ""} ${t.mobile || ""}`.toLowerCase();
+            return custTokens.some(tok => hay.includes(tok));
+          });
+          if (filteredCust.length) targetContracts = filteredCust;
+        }
+        const entryMatchesRequestedStage = (stgStr) => {
+          if (asksStageWord && matchedStageRx.length === 0 && customStageTerms.size === 0) return true;
+          const low = String(stgStr || "").toLowerCase();
+          if (matchedStageRx.some(m => m.rx.test(stgStr) || low.includes(m.key))) return true;
+          for (const ct of customStageTerms) {
+            if (low.includes(ct)) return true;
+          }
+          return false;
+        };
+        const outBlocks = [];
+        targetContracts.forEach(t => {
+          const jamaArr = Array.isArray(t?.jamaList) ? t.jamaList : (Array.isArray(t?.payments) ? t.payments : []);
+          const matchedEntries = jamaArr.filter(j => entryMatchesRequestedStage(typeof dtNormalizeStage === "function" ? dtNormalizeStage(j?.workStage) : (j?.workStage || "General Jama")));
+          if (matchedEntries.length) {
+            const subTotal = matchedEntries.reduce((s, j) => s + Math.max(0, parseFloat(j?.amount) || 0), 0);
+            const fmtDate = typeof formatDateIN === "function" ? formatDateIN : (d) => String(d || "");
+            const entryLines = matchedEntries.map(j => {
+              const stg = typeof dtNormalizeStage === "function" ? dtNormalizeStage(j?.workStage) : (j?.workStage || "General Jama");
+              return `  • ${fmtDate(j.date)} | ${stg} | ${fmt(j.amount)} (${j.mode || "Cash"})${j.note ? " — " + j.note : ""}`;
+            });
+            outBlocks.push(`👤 *${t.customerName}*${t.site ? " (" + t.site + ")" : ""} — कुल ${fmt(subTotal)}:\n${entryLines.join("\n")}`);
+          }
+        });
+        if (outBlocks.length) {
+          const reply = isEn
+            ? `🏗️ Direct Theka Stage-wise Jama Details:\n${outBlocks.join("\n\n")}`
+            : `🏗️ Direct Theka स्टेज-वार जमा विवरण:\n${outBlocks.join("\n\n")}`;
+          return {
+            reply,
+            featureId: "khata",
+            featureLabel: isEn ? "Open Direct Theka" : "Direct Theka खोलें",
+            suggestions: ["Direct Theka ka total jama aur kharch batao", "Kis customer ki kitni sites hain?"]
+          };
+        }
       }
 
       // 3. Live query: Direct Theka overall summary
@@ -34628,11 +34882,19 @@ const KEYS = {
         const topCustLines = grouped.slice(0, 12).map(g =>
           `${g.name} (${g.siteCount} sites: ${g.sites.join("/")}; ${g.sources.join("+")}): Total ${fmt(g.totalBillOrTheka)}, Paid/Jama ${fmt(g.totalPaidOrJama)}, Baki ${fmt(g.totalBaki)}${g.totalKharch > 0 ? ", Kharch " + fmt(g.totalKharch) : ""}`
         ).join(" | ");
+        const dtRawList = getStore(KEYS.directTheka, []);
+        const stageDigestLines = (Array.isArray(dtRawList) ? dtRawList : []).slice(0, 10).map(t => {
+          const jl = Array.isArray(t?.jamaList) ? t.jamaList : [];
+          if (!jl.length) return "";
+          const jText = jl.slice(0, 10).map(j => `${String(j.date || "")} ${typeof dtNormalizeStage === "function" ? dtNormalizeStage(j.workStage) : (j.workStage || "General Jama")} ${fmt(j.amount)} (${j.mode || "Cash"})`).join("; ");
+          return `${t.customerName}: [${jText}]`;
+        }).filter(Boolean).join(" | ");
         liveBusinessDigest = [
           `Point Hisab: ${pt.count} customers, Bills ${fmt(pt.totalBill)}, Paid ${fmt(pt.totalPaid)}, Baki ${fmt(pt.totalBaki)}.`,
           `Direct Theka: ${dt.count} contracts, Total Theka ${fmt(dt.totalTheka)}, Jama ${fmt(dt.totalJama)}, Baki ${fmt(dt.totalBaki)}, Site Kharch ${fmt(dt.totalKharch)} (Petrol ${fmt(dt.petrolTotal)}, Team ${fmt(dt.teamTotal)}, Nasta ${fmt(dt.nastaTotal)}, Anya ${fmt(dt.anyaTotal)}), Net Bachat ${fmt(dt.netBachat)}.`,
           `Overall Profit: Income ${fmt(pr.totalIncome)}, Expense ${fmt(pr.totalExpenses)}, Net Profit ${fmt(pr.netProfit)}.`,
-          topCustLines ? `Customers & Sites: ${topCustLines}` : ""
+          topCustLines ? `Customers & Sites: ${topCustLines}` : "",
+          stageDigestLines ? `Direct Theka Stage Payments: ${stageDigestLines}` : ""
         ].filter(Boolean).join(" ");
       }
 
@@ -53441,8 +53703,8 @@ const KEYS = {
        - 100% Data-Safe: NEVER clears or alters business/chat localStorage keys
        ========================================================================= */
     const TPG_APP_UPDATE_CONFIG = Object.freeze({
-      appVersion: "1.9.44",
-      buildNumber: 19045,
+      appVersion: "1.9.45",
+      buildNumber: 19046,
       minNativeVersionCode: 100000,
       defaultCloudBase: "https://ais-pre-t7vrjblwpzlon7u52nvbhb-865097176321.asia-northeast1.run.app",
       defaultGithubRepo: "sahu7522-a11y/the-power-guys",

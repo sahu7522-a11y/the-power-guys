@@ -19,7 +19,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 
-const APP_PREVIEW_VERSION = 'v9.7';
+const APP_PREVIEW_VERSION = 'v9.8';
 
 interface ProjectFile {
   path: string;
